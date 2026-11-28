@@ -13,10 +13,10 @@ import com.dero.juststudykorean.ui.theme.Motion
 
 /** M-1 (design/polish.md P-06): a progress bar whose fill grows to its new width in 240 ms (ease-out): you moved one on. */
 @Composable
-fun ProgressBar(progress: Float, modifier: Modifier = Modifier) {
+fun ProgressBar(progress: Float, modifier: Modifier = Modifier, track: androidx.compose.ui.graphics.Color? = null) {
     val c = JustStudyTheme.colors
     val shown by animateFloatAsState(progress.coerceIn(0f, 1f), tween(Motion.Base, easing = Motion.EaseOut), label = "progress")
     LinearProgressIndicator(
-        { shown }, modifier, color = c.brand, trackColor = c.canvas, gapSize = 0.dp, drawStopIndicator = {}, strokeCap = StrokeCap.Round,
+        { shown }, modifier, color = c.brand, trackColor = track ?: c.canvas, gapSize = 0.dp, drawStopIndicator = {}, strokeCap = StrokeCap.Round,
     )
 }

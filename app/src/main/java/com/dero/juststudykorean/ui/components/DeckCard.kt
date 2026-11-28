@@ -187,7 +187,7 @@ private fun DeckRowBody(
  * 2 s between passes); with reduce motion it stands still, shortened in the middle (P-04). TalkBack reads it whole.
  */
 @Composable
-private fun DeckName(name: String, style: TextStyle, align: TextAlign, maxChars: Int) {
+internal fun DeckName(name: String, style: TextStyle, align: TextAlign, maxChars: Int) {
     val still = reduceMotion()
     val frozen = LocalFrozenMotion.current // screenshot tests: the marquee's first frame, without an endless animation
     Text(

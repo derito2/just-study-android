@@ -34,6 +34,10 @@ sealed interface Screen {
     data object Mistakes : Screen
     /** [documentId]: null = choose a document first. */
     data class Reader(val documentId: Long?) : Screen
+    /** Phase 12 (design/music.md): My Songs, Add a Song and the editor ([songId]: null = the song being imported). */
+    data object Music : Screen
+    data object MusicImport : Screen
+    data class MusicEdit(val songId: Long?) : Screen
 
     companion object {
         fun encode(s: Screen): String = when (s) {
@@ -47,6 +51,9 @@ sealed interface Screen {
             is Listening -> "listening|" + (s.keys?.let { "=" + it.joinToString("\n") } ?: "")
             Mistakes -> "mistakes|"
             is Reader -> "reader|${s.documentId ?: ""}"
+            Music -> "music|"
+            MusicImport -> "musicimport|"
+            is MusicEdit -> "musicedit|${s.songId ?: ""}"
         }
         fun decode(text: String): Screen {
             val p = text.split("|", limit = 3)
@@ -60,6 +67,9 @@ sealed interface Screen {
                 "listening" -> Listening(p.drop(1).joinToString("|").takeIf { it.startsWith("=") }?.drop(1)?.split("\n")?.filter { it.isNotEmpty() })
                 "mistakes" -> Mistakes
                 "reader" -> Reader(p[1].toLongOrNull())
+                "music" -> Music
+                "musicimport" -> MusicImport
+                "musicedit" -> MusicEdit(p[1].toLongOrNull())
                 else -> Results(p.drop(1).joinToString("|"))
             }
         }

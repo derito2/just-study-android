@@ -44,8 +44,8 @@ class BetaTest {
     fun eachOpenOpensItsScreenInTheDesignsOrder() {
         val opened = mutableListOf<Screen>()
         compose.setContent { JustStudyTheme { BetaScreen(onBack = {}, onOpen = { opened += it }) } }
-        for (tag in listOf("listening", "grammar", "mistakes", "reader")) compose.onNodeWithTag("beta-open-$tag").performClick()
-        assertEquals(listOf(Screen.Listening(null), Screen.GrammarLab(null), Screen.Mistakes, Screen.Reader(null)), opened)
+        for (tag in listOf("listening", "grammar", "mistakes", "reader", "music")) compose.onNodeWithTag("beta-open-$tag").performClick()
+        assertEquals(listOf(Screen.Listening(null), Screen.GrammarLab(null), Screen.Mistakes, Screen.Reader(null), Screen.Music), opened)
         compose.onNodeWithText("Time here doesn't count toward your streak.").assertExists() // D11-2
     }
 

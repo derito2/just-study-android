@@ -42,6 +42,7 @@ enum class Lucide(internal val durationMs: Int) {
     Keyboard(0), // design/beta.md 3: still
     RotateCcw(0), Turtle(0), // design/beta.md 4: still
     Bell(0), // design/beta.md 8: still
+    Music(0), Star(0), EllipsisVertical(0), Bookmark(0), Clipboard(0), File(0), // design/music.md: still
 }
 
 /** How one part of an icon moves at progress t (0..1). Pivot in icon units (24 × 24). */
@@ -85,7 +86,7 @@ private fun Lucide.pose(part: Int, t: Float): PartPose = when (this) {
     Lucide.Gamepad2, Lucide.Pause, Lucide.Play, Lucide.Flame, Lucide.Volume2, Lucide.Delete, Lucide.Mic, Lucide.Lightbulb, Lucide.Clock,
     Lucide.SlidersHorizontal, Lucide.Rocket, Lucide.BookOpenText,
     Lucide.FlaskConical, Lucide.Headphones, Lucide.Dumbbell, Lucide.NotebookPen, Lucide.BookOpen, Lucide.Keyboard,
-    Lucide.RotateCcw, Lucide.Turtle, Lucide.Bell -> PartPose()
+    Lucide.RotateCcw, Lucide.Turtle, Lucide.Bell, Lucide.Music, Lucide.Star, Lucide.EllipsisVertical, Lucide.Bookmark, Lucide.Clipboard, Lucide.File -> PartPose()
     Lucide.BadgeAlert -> PartPose(rotation = 8f * sin(4 * PI * t).toFloat() * (1f - t), scale = 1f + 0.1f * wave(t))
 }
 
@@ -102,6 +103,7 @@ fun LucideIcon(
     strokeWidth: Float = 2f,
     tint: Color = LocalContentColor.current,
     animateKey: Any? = null,
+    filled: Boolean = false, // design/music.md 2: the marked star
 ) {
     val paths = remember(icon) { icon.paths.map { PathParser().parsePathString(it).toPath() } }
     val progress = remember(icon) { Animatable(1f) }
@@ -124,6 +126,7 @@ fun LucideIcon(
                 translate(p.dx, p.dy) {
                     rotate(p.rotation, pivot = p.pivot) {
                         scale(p.scale, pivot = Offset(12f, 12f)) {
+                            if (filled) drawPath(path, tint.copy(alpha = tint.alpha * p.alpha))
                             drawPath(trimmed(path, p.trimEnd), tint.copy(alpha = tint.alpha * p.alpha), style = stroke)
                         }
                     }

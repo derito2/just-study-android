@@ -94,6 +94,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     val labSystemKeyboard: Flow<Boolean> = store.data.map { it[LAB_SYSTEM_KEYBOARD] ?: false }
     suspend fun setLabSystemKeyboard(on: Boolean) { store.edit { it[LAB_SYSTEM_KEYBOARD] = on } }
     /** Listening Lab (design/beta.md 4): the mode (Dictation, Shadowing, HandsFree) and the speed, remembered. */
+    /** design/music.md 2: My Songs' filter (a SongFilter name). */
+    val musicFilter: Flow<String> = store.data.map { it[MUSIC_FILTER] ?: "All" }
+    suspend fun setMusicFilter(name: String) { store.edit { it[MUSIC_FILTER] = name } }
     val listeningMode: Flow<String> = store.data.map { it[LISTENING_MODE] ?: "Dictation" }
     val listeningRate: Flow<Float> = store.data.map { it[LISTENING_RATE] ?: 1f }
     suspend fun setListeningMode(mode: String) { store.edit { it[LISTENING_MODE] = mode } }
@@ -128,6 +131,7 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val LISTEN_CARDS = booleanPreferencesKey("listen_cards")
         val LAB_SYSTEM_KEYBOARD = booleanPreferencesKey("lab_system_keyboard")
         val LISTENING_MODE = stringPreferencesKey("listening_mode")
+        val MUSIC_FILTER = stringPreferencesKey("music_filter")
         val LISTENING_RATE = floatPreferencesKey("listening_rate")
         val WORD_STATE_BUILT_V6 = booleanPreferencesKey("wordStateBuiltV6")
         val CHART_UNIT = stringPreferencesKey("chart_unit")

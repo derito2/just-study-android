@@ -3,6 +3,7 @@ package com.dero.juststudykorean.data.music
 import androidx.room3.withWriteTransaction
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.SongLinesEntity
+import com.dero.juststudykorean.data.db.SongSummary
 import com.dero.juststudykorean.data.db.SongsEntity
 import com.dero.juststudykorean.data.time.AppClock
 import com.dero.juststudykorean.korean.music.LyricLine
@@ -24,6 +25,7 @@ class SongRepository @Inject constructor(private val db: JustStudyDatabase, priv
     private fun now() = clock.now().toEpochMilli()
 
     suspend fun songs(): List<SongsEntity> = withContext(Dispatchers.IO) { db.songsDao().all() }
+    suspend fun summaries(): List<SongSummary> = withContext(Dispatchers.IO) { db.songsDao().summaries() }
     suspend fun song(id: Long): SongsEntity? = withContext(Dispatchers.IO) { db.songsDao().get(id) }
     suspend fun lines(songId: Long): List<SongLinesEntity> = withContext(Dispatchers.IO) { db.songLinesDao().of(songId) }
 

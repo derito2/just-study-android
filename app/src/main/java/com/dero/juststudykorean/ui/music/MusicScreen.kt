@@ -1,0 +1,182 @@
+package com.dero.juststudykorean.ui.music
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.data.db.SongSummary
+import com.dero.juststudykorean.ui.components.DeckName
+import com.dero.juststudykorean.ui.components.EmptyState
+import com.dero.juststudykorean.ui.components.FilterPill
+import com.dero.juststudykorean.ui.components.JsDialog
+import com.dero.juststudykorean.ui.components.JsSheet
+import com.dero.juststudykorean.ui.components.JsTextField
+import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.LoadingState
+import com.dero.juststudykorean.ui.components.Lucide
+import com.dero.juststudykorean.ui.components.LucideIcon
+import com.dero.juststudykorean.ui.components.ProgressBar
+import com.dero.juststudykorean.ui.components.StickerButton
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.theme.JustStudyTheme
+import com.dero.juststudykorean.ui.theme.Tokens
+
+/** What My Songs can do; empty by default for the screenshots. */
+data class MusicActions(
+    val onBack: () -> Unit = {},
+    val onAdd: () -> Unit = {},
+    val onOpen: (Long) -> Unit = {},
+    val onEdit: (Long) -> Unit = {},
+    val onFilter: (SongFilter) -> Unit = {},
+    val onFavorite: (Long) -> Unit = {},
+    val onRename: (Long, String, String, String) -> Unit = { _, _, _, _ -> },
+    val onDelete: (Long) -> Unit = {},
+)
+
+@Composable
+fun MusicScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, vm: MusicViewModel = hiltViewModel()) {
+    LaunchedEffect(Unit) { vm.load() }
+    val ui by vm.state.collectAsStateWithLifecycle()
+    MusicContent(ui, MusicActions(onBack, onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }))
+}
+
+/** design/music.md 2: My Songs. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MusicContent(ui: MusicUi, a: MusicActions) {
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val pad = Modifier.padding(horizontal = Tokens.Space4)
+    var menu by remember { mutableStateOf<SongSummary?>(null) }
+    var renaming by remember { mutableStateOf<SongSummary?>(null) }
+    var deleting by remember { mutableStateOf<SongSummary?>(null) }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
+        JsTopBar("Music Study", "음악 공부", "Your songs, only on this phone.", null, scroll, onMore = null, onBack = a.onBack)
+        when {
+            ui.loading -> LoadingState(modifier = pad)
+            ui.total == 0 -> EmptyState(
+                Lucide.Music, "No songs yet", "아직 노래가 없어요", "Add the lyrics of a song you like: paste them, or pick a .txt or PDF.", pad,
+                action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
+            )
+            else -> {
+                StickerButton("Add a Song", a.onAdd, pad.testTag("music-add"), ko = "노래 추가") // no `plus`: with an icon, StickerButton shows only the icon
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(Tokens.Space4),
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.Space2),
+                ) { SongFilter.entries.forEach { f -> FilterPill(f.label, f == ui.filter, { a.onFilter(f) }) } }
+                if (ui.songs.isEmpty()) {
+                    Text("No songs here.", pad, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
+                } else {
+                    LazyColumn(
+                        Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+                        verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
+                    ) { items(ui.songs, key = { it.id }) { s -> SongCard(s, { a.onOpen(s.id) }, { a.onFavorite(s.id) }, { menu = s }) } }
+                }
+            }
+        }
+    }
+    menu?.let { s ->
+        JsSheet({ menu = null }, title = s.title) {
+            SheetRow(Lucide.SquarePen, "Edit lyrics") { menu = null; a.onEdit(s.id) }
+            SheetRow(Lucide.FileText, "Rename") { menu = null; renaming = s }
+            SheetRow(Lucide.Trash2, "Delete") { menu = null; deleting = s }
+        }
+    }
+    renaming?.let { s -> RenameDialog(s, { renaming = null }) { t, ar, al -> renaming = null; a.onRename(s.id, t, ar, al) } }
+    deleting?.let { s ->
+        JsDialog(
+            "Delete \"${s.title}\"?", null, "Its lines, your translations and the saved analyses are deleted.", { deleting = null },
+            confirm = { m -> StickerButton("Delete", { deleting = null; a.onDelete(s.id) }, m, ko = "삭제", color = StickerColor.Danger) },
+            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
+        )
+    }
+}
+
+/** One song: 88 dp, the title scrolls if long (AJ-29), progress, the star and the menu. */
+@Composable
+private fun SongCard(s: SongSummary, onOpen: () -> Unit, onFavorite: () -> Unit, onMenu: () -> Unit) {
+    val c = JustStudyTheme.colors
+    val muted = MaterialTheme.typography.bodySmall
+    Row(
+        Modifier.fillMaxWidth().height(88.dp).border(Tokens.Border, c.line, MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large).clickable(onClick = onOpen)
+            .padding(start = Tokens.Space4, end = Tokens.Space1),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            DeckName(s.title, JustStudyTheme.korean.bodyBold, TextAlign.Start, maxChars = 28)
+            Text(listOfNotNull(s.artist, "${s.lines} lines").joinToString(" · "), style = muted, color = c.muted, maxLines = 1)
+            ProgressBar(if (s.lines == 0) 0f else s.reviewed.toFloat() / s.lines, Modifier.fillMaxWidth().height(4.dp), track = c.tint)
+            Text("${s.reviewed} of ${s.lines} reviewed", style = muted, color = c.muted)
+        }
+        Box(Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = if (s.favorite) "Unfavorite" else "Favorite", onClick = onFavorite), Alignment.Center) {
+            LucideIcon(Lucide.Star, if (s.favorite) "Unfavorite" else "Favorite", tint = if (s.favorite) c.fix else c.control, filled = s.favorite)
+        }
+        Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onMenu), Alignment.Center) {
+            LucideIcon(Lucide.EllipsisVertical, "More for ${s.title}", tint = c.control)
+        }
+    }
+}
+
+@Composable
+private fun SheetRow(icon: Lucide, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = Tokens.Space6),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space4),
+    ) {
+        LucideIcon(icon, null, tint = JustStudyTheme.colors.control)
+        Text(text, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun RenameDialog(s: SongSummary, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
+    var title by rememberSaveable { mutableStateOf(s.title) }
+    var artist by rememberSaveable { mutableStateOf(s.artist.orEmpty()) }
+    var album by rememberSaveable { mutableStateOf(s.album.orEmpty()) }
+    JsDialog(
+        "Rename", null, null, onDismiss,
+        confirm = { m -> StickerButton("Save", { onSave(title, artist, album) }, m, ko = "저장", color = StickerColor.Go, enabled = title.isNotBlank()) },
+        dismiss = { m -> StickerButton("Cancel", onDismiss, m, ko = "취소", color = StickerColor.Gray) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+            JsTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = "Title")
+            JsTextField(artist, { artist = it }, Modifier.fillMaxWidth(), placeholder = "Artist")
+            JsTextField(album, { album = it }, Modifier.fillMaxWidth(), placeholder = "Album")
+        }
+    }
+}
