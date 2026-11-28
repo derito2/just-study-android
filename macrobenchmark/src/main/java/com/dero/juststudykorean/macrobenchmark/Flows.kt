@@ -86,3 +86,33 @@ fun MacrobenchmarkScope.reader() {
     repeat(4) { list.fling(androidx.test.uiautomator.Direction.UP) }
     device.pressBack()
 }
+
+/** The benchmark song: 400 invented lines, never real lyrics (D12-8). */
+private const val BENCH_SONG = "Benchmark Song"
+private val BENCH_LINES = (1..400).joinToString("\n") { i -> if (i % 3 == 0) "line $i on a rainy day 비가 와요" else "$i 번째 줄 작은 고양이가 걸어요" }
+
+/**
+ * Music Study (phase 12, PR 3): More → Beta → Music Study's Open, the 400-line song (pasted the first time: songs are not
+ * in the backup, D12-3), then scroll it down and up (FASE_12_PLAN PR 3: P90 ≤ 8.4 ms).
+ */
+fun MacrobenchmarkScope.music() {
+    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
+    if (!tap("Beta")) return
+    device.wait(Until.hasObject(any("Music Study")), 5_000)
+    device.findObjects(any("Open")).lastOrNull()?.click() ?: return
+    device.waitForIdle()
+    if (!tap(BENCH_SONG, 3_000)) {
+        if (!tap("Add a Song")) return
+        if (!tap("Paste Lyrics")) return
+        device.wait(Until.findObject(By.clazz("android.widget.EditText")), 5_000)?.text = BENCH_LINES
+        if (!tap("Continue")) return
+        device.wait(Until.findObject(By.clazz("android.widget.EditText")), 5_000)?.text = BENCH_SONG // Title, the first field
+        if (!tap("Save", 5_000)) return
+    }
+    device.wait(Until.hasObject(By.textContains("of 400 reviewed")), 5_000)
+    val list = device.findObject(By.scrollable(true)) ?: return
+    list.setGestureMargin(device.displayWidth / 5)
+    repeat(4) { list.fling(androidx.test.uiautomator.Direction.DOWN) }
+    repeat(4) { list.fling(androidx.test.uiautomator.Direction.UP) }
+    device.pressBack()
+}
