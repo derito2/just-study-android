@@ -13,6 +13,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **D12-6:** forma base, partícula y terminación las dan **las reglas** (Lookup, ya corregido en #80; EndingMatch). Nano solo explica en inglés.
 - **D12-7:** **una palabra de una canción solo pasa a tus tarjetas si tú confirmas o corriges su significado**, en el mazo propio **Songs**. Lo que no confirmas nunca se guarda como tuyo.
 - **D12-8:** sin búsqueda, sin APIs, sin streaming, sin compartir y sin OCR. **Ninguna letra en git, en los logs ni en las pruebas:** los textos de prueba los inventa Code (originales, nunca de canciones reales).
+- **D12-9** (2026-11-28): **sin detector de romanización;** el dueño limpia la letra antes de guardarla. Nada de romanizador ni lista de palabras, ni en las pruebas. El editor solo edita, parte, une y borra líneas a mano.
 
 ## 2026-11-28 — Music Study aprobado (PoC 7)
 **Decisión del dueño:** Music Study entra en **BETA** como función independiente (no toca Library, Quiz, Teacher, Games ni el respaldo; canciones y análisis fuera del respaldo, como Games). Explicaciones solo en inglés; letra en coreano e inglés. Forma base, partícula y patrón por reglas (Lookup corregido en #80, EndingMatch); Nano solo explica. Vocabulario: si la palabra está en tus notas se enlaza; si no, el significado de Nano solo se guarda si lo confirmas o corriges (mazo «Songs»).
