@@ -103,6 +103,7 @@ fun LucideIcon(
     strokeWidth: Float = 2f,
     tint: Color = LocalContentColor.current,
     animateKey: Any? = null,
+    filled: Boolean = false, // design/music.md 2: the marked star
 ) {
     val paths = remember(icon) { icon.paths.map { PathParser().parsePathString(it).toPath() } }
     val progress = remember(icon) { Animatable(1f) }
@@ -125,6 +126,7 @@ fun LucideIcon(
                 translate(p.dx, p.dy) {
                     rotate(p.rotation, pivot = p.pivot) {
                         scale(p.scale, pivot = Offset(12f, 12f)) {
+                            if (filled) drawPath(path, tint.copy(alpha = tint.alpha * p.alpha))
                             drawPath(trimmed(path, p.trimEnd), tint.copy(alpha = tint.alpha * p.alpha), style = stroke)
                         }
                     }

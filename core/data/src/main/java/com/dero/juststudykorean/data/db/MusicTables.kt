@@ -63,8 +63,18 @@ data class SongWordsEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
+/** My Songs' row: a song with its line count and how many are reviewed. */
+data class SongSummary(val id: Long, val title: String, val artist: String?, val album: String?, val favorite: Boolean, val lines: Int, val reviewed: Int)
+
 @Dao
 interface SongsDao {
+    /** Opened songs first, by the last opening; then the never opened, newest first (design/music.md 2). */
+    @Query(
+        "SELECT s.id, s.title, s.artist, s.album, s.favorite, (SELECT COUNT(*) FROM song_lines l WHERE l.song_id = s.id) AS lines, " +
+            "(SELECT COUNT(*) FROM song_lines l WHERE l.song_id = s.id AND l.reviewed_at IS NOT NULL) AS reviewed " +
+            "FROM songs s ORDER BY s.opened_at IS NULL, s.opened_at DESC, s.created_at DESC, s.id DESC",
+    )
+    suspend fun summaries(): List<SongSummary>
     @Insert suspend fun insert(row: SongsEntity)
     @Query("SELECT COALESCE(MAX(id), 0) FROM songs") suspend fun maxId(): Long
     @Query("SELECT * FROM songs ORDER BY id") suspend fun all(): List<SongsEntity>

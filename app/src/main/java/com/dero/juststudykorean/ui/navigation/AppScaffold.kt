@@ -78,6 +78,11 @@ fun AppScaffold(
                             onBack = back, onGrammarLab = { nav.push(route.tab, Screen.GrammarLab(it)) }, onDictation = { nav.push(route.tab, Screen.Listening(it)) },
                             onQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
                         )
+                        // shortcut: tapping a song opens its editor until the reader (PR 3) takes over.
+                        screen is Screen.Music -> com.dero.juststudykorean.ui.music.MusicScreen(
+                            onBack = back, onAdd = { nav.push(route.tab, Screen.MusicImport) },
+                            onOpen = { nav.push(route.tab, Screen.MusicEdit(it)) }, onEdit = { nav.push(route.tab, Screen.MusicEdit(it)) },
+                        )
                         screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
                         route == Route(TopLevel.Library) -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
                         route == Route(TopLevel.Quiz) -> QuizHomeScreen(
