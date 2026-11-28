@@ -136,7 +136,7 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
     ) {
         Canvas(
             Modifier.size(CELL * spec.cols, CELL * spec.rows)
-                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "Crossword, ${spec.entries.size} words. $said" }
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "Crossword, ${com.dero.juststudykorean.ui.components.plural(spec.entries.size, "word")}. $said" }
                 .pointerInput(spec) {
                     detectTapGestures { p ->
                         val i = (p.y / CELL.toPx()).toInt() * spec.cols + (p.x / CELL.toPx()).toInt()

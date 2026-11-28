@@ -76,11 +76,11 @@ fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult
         val at = Evaluators.hangmanReveals(spec, key)
         if (at.isEmpty()) {
             misses++
-            said = "$key: no. ${LIVES - misses} lanterns left"
+            said = "$key: no. ${com.dero.juststudykorean.ui.components.plural(LIVES - misses, "lantern")} left"
             if (misses >= LIVES) outcome = Outcome.LOST
         } else {
             revealed += at
-            said = "$key: yes, ${at.size} places"
+            said = "$key: yes, ${com.dero.juststudykorean.ui.components.plural(at.size, "place")}"
             if (Evaluators.hangmanSolved(spec, revealed.toSet())) outcome = Outcome.WON
         }
     }

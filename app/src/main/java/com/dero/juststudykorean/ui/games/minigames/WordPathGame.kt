@@ -150,7 +150,7 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics { contentDescription = "$tries tries left" }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(tries, "try", "tries")} left" }) {
             repeat(TRIES) { Box(Modifier.size(10.dp).background(if (it < tries) c.brand else c.field, CircleShape)) }
         }
         other?.let { Text("That's a word from your notes ($it), but not this one.", style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.Center) }
