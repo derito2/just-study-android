@@ -46,6 +46,9 @@ class IntegrityTest : GoldenDb() {
         Relation("deck_places", "group_id", "deck_groups"),
         Relation("notes_fts", "document_id", "documents"),
         Relation("processing_jobs", "document_id", "documents"),
+        // Phase 12: a song's lines and analyses go with it (song_words stays: it shows "(deleted song)").
+        Relation("song_lines", "song_id", "songs"),
+        Relation("song_analyses", "song_id", "songs"),
     )
 
     /** Rows whose column points at nothing, per relation. */

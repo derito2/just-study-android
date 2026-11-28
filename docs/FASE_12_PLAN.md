@@ -3,7 +3,7 @@
 > **Para Claude Code:** PR pequeños, en el orden de la sección 3. Un commit por tarea; cada tarea empieza por sus pruebas. **No se mergea ningún PR sin la confirmación del dueño.** Tras cada PR: informe corto con ✅/⚠️/❌ y **para**.
 >
 > **Diseño:** `design/music.md`. Manda sobre las demás fichas donde las contradiga.
-> **Medición y prompts:** `docs/poc/7-music.md` (PoC 7, prompts v3, validadores y heurística de romanización).
+> **Medición y prompts:** `docs/poc/7-music.md` (PoC 7, prompts v3 y validadores). La heurística de romanización de la PoC **no** se usa (D12-9).
 > **Plan de referencia del dueño:** su archivo «Music Study Feature» (copia en `qa/private/music/`). **Este plan manda sobre él.**
 >
 > 📱 **Teléfono:** en los PR que lo dicen. Siempre con la app QA (`.qa`) y el respaldo del dueño; **la app QA se desinstala al acabar cada prueba**. La app del dueño solo se toca con su OK y con `install -r`.
@@ -22,8 +22,9 @@
 | D12-6 | Forma base, partícula y terminación las dan **las reglas** (Lookup, ya corregido en #80; EndingMatch). Nano solo explica en inglés. |
 | D12-7 | **Una palabra de una canción solo pasa a tus tarjetas si tú confirmas o corriges su significado**, en el mazo propio **Songs**. Lo que no confirmas nunca se guarda como tuyo. |
 | D12-8 | Sin búsqueda, sin APIs, sin streaming, sin compartir y sin OCR. **Ninguna letra en git, en los logs ni en las pruebas:** los textos de prueba los inventa Code (originales, nunca de canciones reales). |
+| D12-9 | **Sin detector de romanización;** el dueño limpia la letra antes de guardarla. Nada de romanizador, ni en las pruebas. |
 
-En el PR 0 se anotan D12-1…D12-8 en `docs/DECISIONS.md`.
+En el PR 0 se anotan D12-1…D12-8 en `docs/DECISIONS.md`; D12-9, en el PR 1.
 
 ---
 
@@ -53,7 +54,7 @@ En el PR 0 se anotan D12-1…D12-8 en `docs/DECISIONS.md`.
 | # | Rama | Contenido | 📱 | Migración |
 |---|---|---|---|---|
 | 0 | `docs/fase-12` | Este plan, `design/music.md` y D12-1…8 en DECISIONS | NO | — |
-| 1 | `fase-12/datos` | Tablas, repositorio, importar (pegar, .txt y PDF), heurística de romanización, sin pantallas | NO | v7 → v8 |
+| 1 | `fase-12/datos` | Tablas, repositorio, importar (pegar, .txt y PDF), sin pantallas | NO | v7 → v8 |
 | 2 | `fase-12/biblioteca` | Card en BETA, My Songs, Add a Song (origen + editor) | SÍ | — |
 | 3 | `fase-12/lector` | Lector, selección, hoja de palabra (Reader de F8), tu traducción y el progreso | SÍ | — |
 | 4 | `fase-12/analisis` | Hoja de análisis con las 5 pestañas, `NanoGate`, caché y estados | SÍ (Nano) | — |
@@ -83,16 +84,14 @@ En el PR 0 se anotan D12-1…D12-8 en `docs/DECISIONS.md`.
    - las líneas vacías como saltos de estrofa;
    - límite de 400 líneas.
    El PDF pasa por el lector de `:core:pdf` y se queda con el texto por líneas; sin texto, error *no_text*.
-4. **`K/music/Romanization.kt`:** la heurística de la PoC 7 tal cual. **Antes de copiarla,** di qué lista de palabras inglesas usó la PoC, de dónde viene, su licencia y su tamaño. Si no es de dominio público o MIT/Apache, o pasa de ~150 KB, **PARA y pregunta.**
-5. **Pruebas** con textos de prueba **inventados**, nunca canciones reales:
+4. **Pruebas** con textos de prueba **inventados**, nunca canciones reales:
    - `LyricsImportTest`: título y artista, estrofas, 400 líneas, vacío, solo espacios y texto con mezcla;
-   - `RomanizationTest`: los casos de la regla 1 y la 2, y que las líneas en inglés de verdad no se marcan;
    - `SongRepositoryTest`: CRUD, borrar en cascada y progreso.
 
 ### PR 2 · Biblioteca e importación (`music.md` §1–3)
 - `Screen.Music`, `Screen.MusicImport` y `Screen.MusicEdit(songId?)`, con su `encode` y prueba de ida y vuelta.
-- La Card en BETA, My Songs (filtros, estrella, menú, borrar) y Add a Song (los tres orígenes y el editor con el aviso de romanización).
-- **Pruebas:** ViewModels (filtros, guardar deshabilitado sin título, descartar cambios) y Roborazzi de My Songs (vacío y con 3 canciones), el origen, el editor con aviso y el error de PDF sin texto, en claro y oscuro.
+- La Card en BETA, My Songs (filtros, estrella, menú, borrar) y Add a Song (los tres orígenes y el editor para editar, partir, unir y borrar líneas a mano).
+- **Pruebas:** ViewModels (filtros, guardar deshabilitado sin título, descartar cambios) y Roborazzi de My Songs (vacío y con 3 canciones), el origen, el editor y el error de PDF sin texto, en claro y oscuro.
 - 📱 En la app QA: importa con el arnés las 5 canciones de `qa/private/music/canciones/*.txt` (sin pasar por el selector). Abre el editor de una y guarda. Y una importación por **Paste** escribiendo 3 líneas **inventadas**. Desinstala al acabar.
 
 ### PR 3 · Lector (`music.md` §4)
@@ -154,7 +153,6 @@ Para y pregunta si:
 - cambia una dorada o una tabla del respaldo (sha256), o guardar una palabra exige cambiar el esquema del respaldo;
 - una migración no deja idénticas las tablas del respaldo;
 - cambia una captura de una pantalla fuera de BETA o Music Study;
-- la lista de palabras inglesas no tiene licencia libre clara o pesa más de ~150 KB;
 - `music-3e` baja de 8/10 o el p90 pasa de 10 s;
 - aparece una letra real en un archivo que va a git, en una prueba o en un log;
 - algo pide aceptar un diálogo del sistema o cambiar un ajuste del teléfono;

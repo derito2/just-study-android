@@ -63,11 +63,6 @@ Base: `design/shell.md`, `design/polish.md`, `design/ajustes.md` y `design/beta.
 ### 3.2 · Editor
 - **JsTopBar:** Check the Lyrics · 가사 확인.
 - **Campos:** **Title** (obligatorio; si el .txt trae «Título - Artista» en la primera línea, se rellenan solos y esa línea sale de la letra), **Artist** y **Album** (opcionales).
-- **Aviso de romanización:**
-  - con la heurística de `docs/poc/7-music.md`, las líneas sospechosas llevan un `Pill warn` *Looks like romanization*;
-  - arriba, un ResultBanner `warn`: *{n} lines look like romanization.*, con **Remove All** (Small, `Gray`);
-  - cada línea marcada tiene también su **Remove** (Small, `Gray`).
-  - Nunca se borra nada solo.
 - **Lista de líneas** (LazyColumn):
   - número de línea en `muted` (12 sp) y el texto en `font-hangul` (16 sp);
   - las partes en inglés, en cursiva;
@@ -154,4 +149,4 @@ ModalBottomSheet alto (hasta el 90 %), con su SheetHeader *Analyze* · 분석.
 
 ## 7 · Lo que no hay
 
-Sin búsqueda de canciones, sin APIs, sin enlaces a streaming, sin compartir, sin OCR, sin juegos ni quizzes. Sin romanización automática. El tiempo en Music Study **no** cuenta como estudio (D11-2). Las canciones y sus análisis **no** entran en el respaldo.
+Sin búsqueda de canciones, sin APIs, sin enlaces a streaming, sin compartir, sin OCR, sin juegos ni quizzes. Sin romanización automática ni detector de romanización (D12-9): el dueño limpia la letra antes de guardarla. El tiempo en Music Study **no** cuenta como estudio (D11-2). Las canciones y sus análisis **no** entran en el respaldo.
