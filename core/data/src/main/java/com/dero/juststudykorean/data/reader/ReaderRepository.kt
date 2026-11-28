@@ -17,6 +17,9 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import com.dero.juststudykorean.korean.hasForm
+import com.dero.juststudykorean.korean.norm
+import com.dero.juststudykorean.korean.teacher.patternForms
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -69,6 +72,19 @@ class ReaderRepository @Inject constructor(
             words, index.verbs, index.points.map { it.second.pattern to it.second.meaning }, index.sentences.map { it.first },
             index.points.groupBy({ it.second.pattern }) { p -> p.second.examples.flatMap { ex -> tokens(ex.firstOrNull().orEmpty()).map { it.text } } }.mapValues { (_, v) -> v.flatten().toSet() },
         )
+    }
+
+    /** Up to [limit] sentences of your notes (Teacher's index) with a form of one of [words], and their document (design/music.md 5, Explain). */
+    suspend fun examplesWith(words: List<String>, limit: Int = 2): List<Pair<String, String>> = withContext(Dispatchers.Default) {
+        val forms = words.flatMap { w -> patternForms(w).filter { it.length >= 2 } + w }.toSet()
+        teacher.index().sentences.filter { (line, _) -> forms.any { hasForm(line.substringBefore("="), it) } }
+            .take(limit).map { (line, hit) -> line to hit.chunk.filename }
+    }
+
+    /** Which of [words] you already have as a card (by their Korean, normalized). */
+    suspend fun inCards(words: Collection<String>): Set<String> = withContext(Dispatchers.IO) {
+        val have = db.flashcardsDao().all().map { norm(it.koreanWord) }.toSet()
+        words.filter { norm(it) in have }.toSet()
     }
 
     /** Your own decks, where a word can be added (a document's deck holds that document's words only). */

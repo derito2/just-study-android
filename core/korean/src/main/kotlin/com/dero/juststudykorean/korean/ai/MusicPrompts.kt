@@ -31,23 +31,26 @@ fun segments(text: String): List<Pair<String, String>> = SPAN.findAll(text).mapN
     m.value.trim(' ', ',', '.', '!', '?', '~').takeIf { it.isNotEmpty() }?.let { (if (HANGUL_CHAR.containsMatchIn(it)) "ko" else "en") to it }
 }.toList()
 
-/**
- * The rules' facts for each Korean word (never the model's, D12-6): base form and particle (Lookup), the meaning if your
- * notes have it, and the ending (EndingMatch). No "grammar point" facts (v3: the model trusted wrong ones).
- */
-fun musicFacts(text: String, notes: ReaderNotes): List<String> = tokens(text).map { it.text }.distinct().mapNotNull { t ->
-    val parts = mutableListOf<String>()
-    when (val g = lookup(t, notes)) {
-        is Gloss.Entry -> parts += "in the learner's notes: ${g.english}"
-        is Gloss.Inflected -> {
-            parts += "base form ${g.lemma}"
-            g.particle?.let { parts += "particle $it" }
-            g.entry?.let { parts += "in the learner's notes: ${it.english}" }
-        }
-        else -> Unit
+/** What the rules say about one Korean word (D12-6): base form and particle (Lookup), your notes' meaning, the ending (EndingMatch), a point of your notes. */
+data class RuleRow(val surface: String, val base: String?, val particle: String?, val meaning: String?, val ending: String?, val point: Pair<String, String>?)
+
+fun ruleRows(text: String, notes: ReaderNotes): List<RuleRow> = tokens(text).map { it.text }.distinct().map { t ->
+    val g = lookup(t, notes)
+    val ending = (minOf(4, t.length - 1) downTo 1).firstNotNullOfOrNull { k -> endingOf("-" + t.takeLast(k))?.label }
+    when (g) {
+        is Gloss.Entry -> RuleRow(t, null, null, g.english, ending, null)
+        is Gloss.Inflected -> RuleRow(t, g.lemma, g.particle, g.entry?.english, ending, null)
+        is Gloss.Grammar -> RuleRow(t, null, null, null, ending, g.pattern to g.meaning)
+        is Gloss.NotFound -> RuleRow(t, null, null, null, ending, null)
     }
-    (minOf(4, t.length - 1) downTo 1).firstNotNullOfOrNull { k -> endingOf("-" + t.takeLast(k))?.label }?.let { parts += "ending $it" }
-    if (parts.isEmpty()) null else "$t: ${parts.joinToString("; ")}"
+}
+
+/** The facts the prompt gets, from [ruleRows]; no "grammar point" facts (v3: the model trusted wrong ones). */
+fun musicFacts(text: String, notes: ReaderNotes): List<String> = ruleRows(text, notes).mapNotNull { r ->
+    val parts = listOfNotNull(
+        r.base?.let { "base form $it" }, r.particle?.let { "particle $it" }, r.meaning?.let { "in the learner's notes: $it" }, r.ending?.let { "ending $it" },
+    )
+    if (parts.isEmpty()) null else "${r.surface}: ${parts.joinToString("; ")}"
 }
 
 private fun block(sel: MusicSelection) = buildString {
