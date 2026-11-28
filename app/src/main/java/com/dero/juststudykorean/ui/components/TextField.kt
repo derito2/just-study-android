@@ -49,6 +49,7 @@ fun JsTextField(
     onDone: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    lines: Int = 1, // more: a multi-line field that shows [lines] and scrolls after twice that (design/music.md 3.1)
 ) {
     val colors = JustStudyTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -57,7 +58,7 @@ fun JsTextField(
     BasicTextField(
         // TalkBack names the field by its placeholder (drawn apart, it was an unnamed edit box: phase 7, task 5).
         value, onValueChange, if (placeholder != null) modifier.semantics { contentDescription = placeholder } else modifier,
-        enabled = enabled, singleLine = true, interactionSource = source,
+        enabled = enabled, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else lines * 2, interactionSource = source,
         textStyle = style.copy(color = ink, textAlign = if (center) TextAlign.Center else TextAlign.Start),
         cursorBrush = SolidColor(colors.brand),
         keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) ImeAction.Done else ImeAction.Default),
