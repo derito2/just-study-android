@@ -331,6 +331,9 @@ private fun Modifier.board(): Modifier {
     return this.background(MaterialTheme.colorScheme.surface, shape).border(2.dp, c.line, shape)
 }
 
+/** The top bar's won pill, read by TalkBack: "1 round won", "2 rounds won". */
+internal fun roundsWon(n: Int) = "${com.dero.juststudykorean.ui.components.plural(n, "round")} won"
+
 /** 5: pause, the game's name (entering from below when it changes), the won rounds and the streak (≥ 2). */
 @Composable
 private fun GameTopBar(game: GameType?, counts: SessionCounts, onPause: () -> Unit, modifier: Modifier = Modifier) {
@@ -340,7 +343,7 @@ private fun GameTopBar(game: GameType?, counts: SessionCounts, onPause: () -> Un
             val text = game?.let { GAME_TEXTS.getValue(it) }
             if (text != null) GameName(text.name, text.ko)
         }
-        Pill(Lucide.Check, counts.won.toString(), "${counts.won} rounds won", Color.White)
+        Pill(Lucide.Check, counts.won.toString(), roundsWon(counts.won), Color.White)
         if (counts.streak >= 2) {
             Spacer(Modifier.width(8.dp))
             Pill(Lucide.Flame, counts.streak.toString(), "Streak ${counts.streak}", Tokens.Lantern)

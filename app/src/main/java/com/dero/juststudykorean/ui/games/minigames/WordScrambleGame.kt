@@ -94,7 +94,7 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
             }
         }
         // Three dots: the tries left (6 dp, field; spent: wrong-border).
-        Row(Modifier.semantics { contentDescription = "${TRIES - wrongTries} tries left" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(TRIES - wrongTries, "try", "tries")} left" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(TRIES) { Box(Modifier.size(6.dp).background(if (it < wrongTries) c.wrongBorder else c.field, CircleShape)) }
         }
         if (outcome == Outcome.WON) Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted)
