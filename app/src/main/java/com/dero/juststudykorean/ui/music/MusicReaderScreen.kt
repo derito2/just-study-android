@@ -27,7 +27,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,28 +57,42 @@ import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.reader.GlossSheet
 import com.dero.juststudykorean.ui.reader.ReaderUi
 import com.dero.juststudykorean.ui.reader.SheetActions
+import com.dero.juststudykorean.ui.reader.word
+import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 data class ReaderActions(
     val onBack: () -> Unit = {},
     val onFont: (Int) -> Unit = {},
-    val onWord: (String) -> Unit = {},
+    val onWord: (String, Int) -> Unit = { _, _ -> },
     val onLongPress: (Int) -> Unit = {},
     val onTapLine: (Int) -> Unit = {},
     val onClear: () -> Unit = {},
-    /** PR 4: the analysis sheet; null hides Analyze. */
+    /** The analysis sheet (design/music.md 5); null hides Analyze. */
     val onAnalyze: (() -> Unit)? = null,
 )
 
 @Composable
-fun MusicReaderScreen(songId: Long, onBack: () -> Unit, vm: MusicReaderViewModel = hiltViewModel()) {
+fun MusicReaderScreen(songId: Long, onBack: () -> Unit, onSettings: () -> Unit, vm: MusicReaderViewModel = hiltViewModel()) {
     LaunchedEffect(songId) { vm.open(songId) }
     val ui by vm.state.collectAsStateWithLifecycle()
-    MusicReaderContent(ui, ReaderActions(onBack, { vm.font(it) }, { vm.tapWord(it) }, vm::longPress, vm::tapLine, vm::clearSelection))
-    if (ui.gloss != null) {
+    var wordLine by remember { mutableIntStateOf(0) }
+    MusicReaderContent(ui, ReaderActions(onBack, { vm.font(it) }, { w, line -> wordLine = line; vm.tapWord(w) }, vm::longPress, vm::tapLine, vm::clearSelection, vm::analyze))
+    val gloss = ui.gloss
+    if (gloss != null) {
         val sheet = SheetActions(vm::closeSheet, { vm.speakWord() }, { vm.chooseDeck() }, { vm.addTo(it) }, {}, {}, {})
-        JsSheet(vm::closeSheet) { GlossSheet(ReaderUi(loading = false, gloss = ui.gloss, decks = ui.decks, added = ui.added), sheet) }
+        JsSheet(vm::closeSheet) {
+            GlossSheet(ReaderUi(loading = false, gloss = gloss, decks = ui.decks, added = ui.added), sheet)
+            if (ui.decks == null) StickerButton(
+                "Analyze this Word", { vm.analyzeWord(gloss.word(), wordLine) }, Modifier.padding(start = Tokens.Space6, top = Tokens.Space3),
+            )
+        }
+    }
+    ui.analysis?.let { an ->
+        JsSheet(vm::closeAnalysis, title = "Analyze", ko = "분석") {
+            AnalysisSheet(an, AnalysisActions(vm::setTab, vm::setContext, vm::cancel, vm::retry, onSettings, vm::saveYours))
+        }
     }
 }
 
@@ -99,7 +115,7 @@ fun MusicReaderContent(ui: MusicReaderUi, a: ReaderActions) {
             } else {
                 val n = sel.last - sel.first + 1
                 Text("$n ${if (n == 1) "line" else "lines"} selected", Modifier.weight(1f).padding(start = Tokens.Space2), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-                a.onAnalyze?.let { com.dero.juststudykorean.ui.components.StickerButton("Analyze", it, ko = "분석", color = com.dero.juststudykorean.ui.components.StickerColor.Go) }
+                a.onAnalyze?.let { StickerButton("Analyze", it, ko = "분석", color = com.dero.juststudykorean.ui.components.StickerColor.Go) }
                 IconBox(Lucide.X, "Clear selection", a.onClear)
             }
         }
@@ -132,7 +148,7 @@ private fun LyricRow(line: SongLinesEntity, fontSize: Int, selected: Boolean, se
             englishRanges(line.text).forEach { addStyle(SpanStyle(fontStyle = FontStyle.Italic), it.first, it.last + 1) }
             if (!selecting) {
                 val styles = TextLinkStyles(pressedStyle = SpanStyle(background = c.tint))
-                for (t in tokens(line.text)) addLink(LinkAnnotation.Clickable(t.text, styles) { a.onWord(t.text) }, t.start, t.end)
+                for (t in tokens(line.text)) addLink(LinkAnnotation.Clickable(t.text, styles) { a.onWord(t.text, i) }, t.start, t.end)
             }
         }
     }

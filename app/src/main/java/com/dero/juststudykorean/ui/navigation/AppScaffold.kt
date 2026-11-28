@@ -89,7 +89,7 @@ fun AppScaffold(
                         screen is Screen.MusicEdit -> com.dero.juststudykorean.ui.music.MusicEditScreen(
                             screen.songId, onBack = back, onSaved = { nav.push(route.tab, Screen.MusicReader(it), replace = true) },
                         )
-                        screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back)
+                        screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back, onSettings = { nav.open(MoreDestination.Settings) })
                         screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
                         route == Route(TopLevel.Library) -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
                         route == Route(TopLevel.Quiz) -> QuizHomeScreen(
