@@ -33,8 +33,12 @@ import androidx.room3.RoomDatabase
         QuestionWordsEntity::class,
         GrammarDrillAttemptsEntity::class,
         ListeningAttemptsEntity::class,
+        SongsEntity::class,
+        SongLinesEntity::class,
+        SongAnalysesEntity::class,
+        SongWordsEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class JustStudyDatabase : RoomDatabase() {
@@ -65,5 +69,9 @@ abstract class JustStudyDatabase : RoomDatabase() {
     abstract fun questionWordsDao(): QuestionWordsDao
     abstract fun grammarDrillAttemptsDao(): GrammarDrillAttemptsDao
     abstract fun listeningAttemptsDao(): ListeningAttemptsDao
+    abstract fun songsDao(): SongsDao
+    abstract fun songLinesDao(): SongLinesDao
+    abstract fun songAnalysesDao(): SongAnalysesDao
+    abstract fun songWordsDao(): SongWordsDao
     abstract fun hotDao(): HotDao
 }
