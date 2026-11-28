@@ -2,6 +2,18 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-11-28 — Fase 12: Music Study en BETA (D12-1…D12-8)
+**Origen:** PoC 7 (`docs/poc/7-music.md`). Plan en `docs/FASE_12_PLAN.md`; diseño en `design/music.md` (manda sobre las demás fichas donde las contradiga).
+**Decisiones del dueño (2026-11-27/28):**
+- **D12-1:** **Music Study va en BETA y es independiente.** No toca Library, Quiz, Teacher, Games, Grammar ni el Dashboard. Las letras **no** son notas: no entran en Library, ni en la búsqueda de Teacher, ni en Games ni en el Quiz. El tiempo aquí no cuenta como estudio (D11-2).
+- **D12-2:** las explicaciones van **solo en inglés**. La letra puede mezclar coreano e inglés, y esa mezcla es parte central de la función.
+- **D12-3:** las canciones, sus líneas, los análisis y el origen de las palabras guardadas quedan **fuera del respaldo**: son tablas solo del teléfono, como Games, y se pierden al desinstalar.
+- **D12-4:** **prompts v3 de la PoC 7.** Explain va **sin ejemplos coreanos del modelo** (los ejemplos salen de tus notas; si no hay, ninguno). *Other readings* **no se muestra**.
+- **D12-5:** Translation lleva la etiqueta **«AI translation · may be wrong»**. Tu traducción por línea es tuya: sin AiMark.
+- **D12-6:** forma base, partícula y terminación las dan **las reglas** (Lookup, ya corregido en #80; EndingMatch). Nano solo explica en inglés.
+- **D12-7:** **una palabra de una canción solo pasa a tus tarjetas si tú confirmas o corriges su significado**, en el mazo propio **Songs**. Lo que no confirmas nunca se guarda como tuyo.
+- **D12-8:** sin búsqueda, sin APIs, sin streaming, sin compartir y sin OCR. **Ninguna letra en git, en los logs ni en las pruebas:** los textos de prueba los inventa Code (originales, nunca de canciones reales).
+
 ## 2026-11-28 — Music Study aprobado (PoC 7)
 **Decisión del dueño:** Music Study entra en **BETA** como función independiente (no toca Library, Quiz, Teacher, Games ni el respaldo; canciones y análisis fuera del respaldo, como Games). Explicaciones solo en inglés; letra en coreano e inglés. Forma base, partícula y patrón por reglas (Lookup corregido en #80, EndingMatch); Nano solo explica. Vocabulario: si la palabra está en tus notas se enlaza; si no, el significado de Nano solo se guarda si lo confirmas o corriges (mazo «Songs»).
 - **Sin ejemplos coreanos del modelo:** Explain usa ejemplos de tus notas; si no hay, ninguno (78 % correctos frente al 90 % pedido).
