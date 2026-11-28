@@ -31,3 +31,10 @@ fun deleteLine(lines: List<LyricLine>, i: Int): List<LyricLine> {
 /** Adds or removes the stanza break before line [i] (not before the first). */
 fun toggleBreak(lines: List<LyricLine>, i: Int): List<LyricLine> =
     if (i == 0) lines else lines.mapIndexed { j, l -> if (j == i) l.copy(stanzaBreak = !l.stanzaBreak) else l }
+
+private val ENGLISH = Regex("[A-Za-z][A-Za-z0-9'’ .,!?-]*")
+
+/** The English parts of a line (shown in italics): from a Latin letter up to the next Korean, without trailing spaces. */
+fun englishRanges(text: String): List<IntRange> = ENGLISH.findAll(text).map { m ->
+    IntRange(m.range.first, m.range.first + m.value.trimEnd().length - 1)
+}.toList()
