@@ -78,16 +78,18 @@ fun AppScaffold(
                             onBack = back, onGrammarLab = { nav.push(route.tab, Screen.GrammarLab(it)) }, onDictation = { nav.push(route.tab, Screen.Listening(it)) },
                             onQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
                         )
-                        // shortcut: tapping a song opens its editor until the reader (PR 3) takes over.
                         screen is Screen.Music -> com.dero.juststudykorean.ui.music.MusicScreen(
                             onBack = back, onAdd = { nav.push(route.tab, Screen.MusicImport) },
-                            onOpen = { nav.push(route.tab, Screen.MusicEdit(it)) }, onEdit = { nav.push(route.tab, Screen.MusicEdit(it)) },
+                            onOpen = { nav.push(route.tab, Screen.MusicReader(it)) }, onEdit = { nav.push(route.tab, Screen.MusicEdit(it)) },
                         )
                         screen is Screen.MusicImport -> com.dero.juststudykorean.ui.music.MusicImportScreen(
                             onBack = back, onReady = { nav.push(route.tab, Screen.MusicEdit(null), replace = true) },
                         )
-                        // shortcut: Save goes back to My Songs until the reader (PR 3) opens instead (design/music.md 3.2).
-                        screen is Screen.MusicEdit -> com.dero.juststudykorean.ui.music.MusicEditScreen(screen.songId, onBack = back, onSaved = { back() })
+                        // design/music.md 3.2: Save opens the reader in the editor's place.
+                        screen is Screen.MusicEdit -> com.dero.juststudykorean.ui.music.MusicEditScreen(
+                            screen.songId, onBack = back, onSaved = { nav.push(route.tab, Screen.MusicReader(it), replace = true) },
+                        )
+                        screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back)
                         screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
                         route == Route(TopLevel.Library) -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
                         route == Route(TopLevel.Quiz) -> QuizHomeScreen(
