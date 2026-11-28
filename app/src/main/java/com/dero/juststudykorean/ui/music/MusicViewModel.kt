@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dero.juststudykorean.data.db.SongSummary
 import com.dero.juststudykorean.data.music.SongRepository
+import com.dero.juststudykorean.data.music.SongWordsRepository
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,11 +25,15 @@ enum class SongFilter(val label: String) {
     }
 }
 
-data class MusicUi(val loading: Boolean = true, val filter: SongFilter = SongFilter.All, val songs: List<SongSummary> = emptyList(), val total: Int = 0)
+data class MusicUi(val loading: Boolean = true, val filter: SongFilter = SongFilter.All, val songs: List<SongSummary> = emptyList(), val total: Int = 0, val words: Int = 0)
 
 /** My Songs (design/music.md 2). Not study time (D11-2). */
 @HiltViewModel
-class MusicViewModel @Inject constructor(private val repo: SongRepository, private val prefs: UserPrefs) : ViewModel() {
+class MusicViewModel @Inject constructor(
+    private val repo: SongRepository,
+    private val prefs: UserPrefs,
+    private val songWords: SongWordsRepository? = null,
+) : ViewModel() {
     private val _state = MutableStateFlow(MusicUi())
     val state = _state.asStateFlow()
 
@@ -39,7 +44,7 @@ class MusicViewModel @Inject constructor(private val repo: SongRepository, priva
 
     private suspend fun show(filter: SongFilter) {
         val all = repo.summaries()
-        _state.value = MusicUi(loading = false, filter = filter, songs = all.filter(filter::matches), total = all.size)
+        _state.value = MusicUi(loading = false, filter = filter, songs = all.filter(filter::matches), total = all.size, words = songWords?.count() ?: 0)
     }
 
     fun setFilter(f: SongFilter) = viewModelScope.launch { prefs.setMusicFilter(f.name); show(f) }

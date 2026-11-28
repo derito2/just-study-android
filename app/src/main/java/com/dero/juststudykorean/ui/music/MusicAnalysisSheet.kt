@@ -40,6 +40,8 @@ import com.dero.juststudykorean.ui.components.ThemeSwitch
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
+private val HANGUL = Regex("[가-힣]")
+
 data class AnalysisActions(
     val onTab: (MusicAction) -> Unit = {},
     val onContext: (Boolean) -> Unit = {},
@@ -47,6 +49,8 @@ data class AnalysisActions(
     val onRetry: () -> Unit = {},
     val onSettings: () -> Unit = {},
     val onYours: (String) -> Unit = {},
+    /** Save Word (design/music.md 6.1): the word, its base form from the rules (or null) and the model's meaning. */
+    val onSaveWord: (String, String?, String) -> Unit = { _, _, _ -> },
 )
 
 /** design/music.md 5: the quoted text, Include Nearby Lines, the five tabs and each tab's state. Goes inside a JsSheet titled Analyze. */
@@ -83,7 +87,7 @@ fun AnalysisSheet(an: AnalysisUi, a: AnalysisActions) {
                 action = { StickerButton("Retry", a.onRetry, size = StickerSize.Small, color = StickerColor.Gray) },
             )
             TabState.Cancelled -> Retry("Analysis cancelled.", a.onRetry)
-            is TabState.Ok -> Result(an, s.text)
+            is TabState.Ok -> Result(an, s.text, a.onSaveWord)
         }
         if (an.tab == MusicAction.Translation && an.word == null && an.first == an.last) YourTranslation(an.yours, a.onYours)
         if (an.tab == MusicAction.Explain) Examples(an)
@@ -104,7 +108,7 @@ private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bod
 
 /** The model's part of a tab, with its AiMark. */
 @Composable
-private fun Result(an: AnalysisUi, text: String) {
+private fun Result(an: AnalysisUi, text: String, onSaveWord: (String, String?, String) -> Unit) {
     when (an.tab) {
         MusicAction.Meaning -> { AiMark(); meaningSections(text).forEach { (h, t) -> Title(h); Body(t) } }
         MusicAction.Translation -> {
@@ -121,7 +125,15 @@ private fun Result(an: AnalysisUi, text: String) {
             val rows = bullets(text).map { it.substringBefore(":").trim() to it.substringAfter(":", "").trim() }
                 .filter { (w, _) -> norm(w.substringBefore(" (")) !in known }.take(5)
             if (rows.isNotEmpty()) AiMark()
-            rows.forEach { (w, meaning) -> Column { Title(w); Body(meaning) } }
+            rows.forEach { (w, meaning) ->
+                val word = w.substringBefore(" (").trim()
+                val base = an.rules.firstOrNull { it.surface == word }?.base ?: w.substringAfter(" (", "").substringBefore(")").takeIf { HANGUL.containsMatchIn(it) }
+                Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
+                    Title(w); Body(meaning.substringBefore(" — "))
+                    // English expressions have a meaning but are not saved (design/music.md 5).
+                    if (HANGUL.containsMatchIn(word)) StickerButton("Save Word", { onSaveWord(word, base, meaning.substringBefore(" — ").trim()) }, size = StickerSize.Small)
+                }
+            }
         }
         MusicAction.Explain -> { AiMark(); Body(explanation(text)) }
     }

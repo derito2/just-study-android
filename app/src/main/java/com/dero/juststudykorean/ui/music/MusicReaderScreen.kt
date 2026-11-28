@@ -47,7 +47,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.SongLinesEntity
 import com.dero.juststudykorean.korean.music.englishRanges
 import com.dero.juststudykorean.korean.reader.tokens
+import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
+import com.dero.juststudykorean.ui.components.JsSnackbarHost
+import com.dero.juststudykorean.ui.components.JsTextField
+import androidx.compose.material3.SnackbarHostState
 import com.dero.juststudykorean.ui.components.JsTopBar
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
@@ -91,7 +95,30 @@ fun MusicReaderScreen(songId: Long, onBack: () -> Unit, onSettings: () -> Unit, 
     }
     ui.analysis?.let { an ->
         JsSheet(vm::closeAnalysis, title = "Analyze", ko = "분석") {
-            AnalysisSheet(an, AnalysisActions(vm::setTab, vm::setContext, vm::cancel, vm::retry, onSettings, vm::saveYours))
+            AnalysisSheet(an, AnalysisActions(vm::setTab, vm::setContext, vm::cancel, vm::retry, onSettings, vm::saveYours, { w, b, m -> vm.startSave(w, b, m) }))
+        }
+    }
+    ui.saveWord?.let { SaveWordDialog(it, vm::setSaveKorean, vm::setSaveMeaning, vm::cancelSave) { vm.confirmSave() } }
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(ui.saved) { ui.saved?.let { snackbar.showSnackbar(it); vm.savedShown() } }
+    Box(Modifier.fillMaxSize().navigationBarsPadding(), Alignment.BottomCenter) { JsSnackbarHost(snackbar) }
+}
+
+/** design/music.md 6.1: Save to Your Cards. Korean in Hangul only; the meaning to check. Nothing is saved without Save. */
+@Composable
+internal fun SaveWordDialog(s: SaveWordUi, onKorean: (String) -> Unit, onMeaning: (String) -> Unit, onCancel: () -> Unit, onSave: () -> Unit) {
+    JsDialog(
+        "Save to Your Cards", null, null, onCancel,
+        confirm = { m ->
+            if (s.already) Text("Already in your cards.", m, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
+            else StickerButton("Save", onSave, m, color = com.dero.juststudykorean.ui.components.StickerColor.Go, enabled = s.korean.isNotBlank() && s.meaning.isNotBlank())
+        },
+        dismiss = { m -> StickerButton("Cancel", onCancel, m, color = com.dero.juststudykorean.ui.components.StickerColor.Gray) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+            JsTextField(s.korean, onKorean, Modifier.fillMaxWidth(), placeholder = "Korean", style = JustStudyTheme.korean.koBody)
+            Text("Check it. Once saved, it's yours.", fontSize = 12.sp, color = JustStudyTheme.colors.muted)
+            JsTextField(s.meaning, onMeaning, Modifier.fillMaxWidth(), placeholder = "Meaning")
         }
     }
 }

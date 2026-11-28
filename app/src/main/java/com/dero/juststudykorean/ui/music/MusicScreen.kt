@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,13 +67,14 @@ data class MusicActions(
     val onFavorite: (Long) -> Unit = {},
     val onRename: (Long, String, String, String) -> Unit = { _, _, _, _ -> },
     val onDelete: (Long) -> Unit = {},
+    val onWords: () -> Unit = {},
 )
 
 @Composable
-fun MusicScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, vm: MusicViewModel = hiltViewModel()) {
+fun MusicScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, onWords: () -> Unit, vm: MusicViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.load() }
     val ui by vm.state.collectAsStateWithLifecycle()
-    MusicContent(ui, MusicActions(onBack, onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }))
+    MusicContent(ui, MusicActions(onBack, onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }, onWords))
 }
 
 /** design/music.md 2: My Songs. */
@@ -93,7 +95,11 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                 action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
             )
             else -> {
-                StickerButton("Add a Song", a.onAdd, pad.testTag("music-add"), ko = "노래 추가") // no `plus`: with an icon, StickerButton shows only the icon
+                Row(pad, verticalAlignment = Alignment.CenterVertically) {
+                    StickerButton("Add a Song", a.onAdd, Modifier.testTag("music-add"), ko = "노래 추가") // no `plus`: with an icon, StickerButton shows only the icon
+                    Spacer(Modifier.weight(1f))
+                    SongWordsLink(ui.words, a.onWords)
+                }
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(Tokens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.Space2),
@@ -149,6 +155,19 @@ private fun SongCard(s: SongSummary, onOpen: () -> Unit, onFavorite: () -> Unit,
         Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onMenu), Alignment.Center) {
             LucideIcon(Lucide.EllipsisVertical, "More for ${s.title}", tint = c.control)
         }
+    }
+}
+
+/** design/music.md 2: `bookmark` + Song Words, with how many in `muted` (48 dp row). */
+@Composable
+private fun SongWordsLink(count: Int, onClick: () -> Unit) {
+    Row(
+        Modifier.height(48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = Tokens.Space2),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2),
+    ) {
+        LucideIcon(Lucide.Bookmark, null, tint = JustStudyTheme.colors.control)
+        Text("Song Words", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+        Text("$count", style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
     }
 }
 
