@@ -37,4 +37,7 @@ class StartupBenchmark {
     @Test fun gamesFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { games() }
 
     @Test fun readerFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { reader() }
+
+    /** Phase 12 (FASE_12_PLAN PR 3): scrolling a 400-line song; P90 ≤ 8.4 ms (the reference of 2026-11-27). */
+    @Test fun musicFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { music() }
 }

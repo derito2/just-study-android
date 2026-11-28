@@ -258,4 +258,6 @@ internal val Lucide.paths: List<String>
             "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
         )
         Lucide.File -> listOf("M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4")
+        Lucide.AArrowDown -> listOf("M3.5 13h6", "m2 16 4.5-9 4.5 9", "M18 7v9", "m14 12 4 4 4-4")
+        Lucide.AArrowUp -> listOf("M3.5 13h6", "m2 16 4.5-9 4.5 9", "M18 16V7", "m14 11 4-4 4 4")
     }
