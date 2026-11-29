@@ -3,6 +3,7 @@ package com.dero.juststudykorean.korean.reader
 import com.dero.juststudykorean.korean.grammar.WordKind
 import com.dero.juststudykorean.korean.grammar.conjugate
 import com.dero.juststudykorean.korean.grammar.endingOf
+import com.dero.juststudykorean.korean.hangul.decompose
 import com.dero.juststudykorean.korean.hasForm
 import com.dero.juststudykorean.korean.lemmas
 import com.dero.juststudykorean.korean.teacher.MAX_EXAMPLES
@@ -110,4 +111,31 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
         if (ends && (surface in patternForms(point.first) || fitsStem(surface, point.first, notes))) return Gloss.Grammar(point.first, point.second)
     }
     return Gloss.NotFound(surface, notes.sentences.filter { surface in it }.take(MAX_EXAMPLES))
+}
+
+/** A point's items: "-거야, -거예요", "-는 것 vs -기" (as Teacher's patternForms splits them). */
+private val POINT_ITEMS = Regex(",|\\s+vs\\.?\\s+")
+
+/**
+ * The points of your notes in a sentence, for Explain this sentence (beta round B-14): each word's own point (Lookup) and
+ * a point of two words (-는 것: 읽는 것을) when a word with a stem ends in its first piece and the next word is its second,
+ * alone or with a particle. Order of the sentence, each point once.
+ */
+fun pointsIn(sentence: String, notes: ReaderNotes): List<Pair<String, String>> {
+    val words = tokens(sentence).map { it.text }
+    val found = linkedSetOf<Pair<String, String>>()
+    for ((i, w) in words.withIndex()) {
+        (lookup(w, notes) as? Gloss.Grammar)?.let { found += it.pattern to it.meaning }
+        val next = words.getOrNull(i + 1) ?: continue
+        for (point in notes.grammar) for (item in point.first.split(POINT_ITEMS)) {
+            val pieces = item.trim().split(Regex("\\s+"))
+            if (pieces.size != 2) continue
+            for (first in patternForms(pieces[0])) for (second in patternForms(pieces[1])) {
+            if (first.isEmpty() || second.isEmpty()) continue
+            val ends = (w.endsWith(first) && w.length > first.length) || (first.length == 1 && decompose(w.last())?.tail == first) // ㄴ 것: the ㄴ of 간
+            if (ends && (next == second || (next.startsWith(second) && next.drop(second.length) in PARTICLES))) found += point
+            }
+        }
+    }
+    return found.toList()
 }

@@ -9,6 +9,7 @@ import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.flashcards.Deck
 import com.dero.juststudykorean.data.reader.ReaderPage
 import com.dero.juststudykorean.data.reader.ReaderRepository
+import com.dero.juststudykorean.korean.ai.sentenceFacts
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.ReaderNotes
 import com.dero.juststudykorean.korean.reader.lookup
@@ -139,7 +140,8 @@ class ReaderViewModel @Inject constructor(
         }
         // Its translation, when your notes have this sentence as "Korean = English".
         val translation = mine.sentences.firstOrNull { it.substringBefore("=").trim() == line.substringBefore("=").trim() }?.substringAfter("=", "")?.trim()?.ifEmpty { null }
-        val explanation = if (ai?.ready() == true) ai.explain(line, translation, glosses.filter { it.second != "Not in your notes." }.map { "${it.first} = ${it.second}" }) else null
+        val facts = withContext(Dispatchers.Default) { sentenceFacts(spokenPart(line), mine) } // the Korean side of "Korean = English"
+        val explanation = if (ai?.ready() == true) ai.explain(line, translation, glosses.filter { it.second != "Not in your notes." }.map { "${it.first} = ${it.second}" }, facts) else null
         if (_state.value.sentence?.line == line) _state.value = _state.value.copy(sentence = SentenceUi(line, explanation = explanation, glosses = glosses))
     }
 
