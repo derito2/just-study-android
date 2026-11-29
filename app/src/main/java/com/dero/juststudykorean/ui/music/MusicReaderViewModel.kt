@@ -33,6 +33,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -115,15 +116,18 @@ class MusicReaderViewModel @Inject constructor(
         viewModelScope.launch {
             songs.open(id)
             val song = songs.song(id)
-            _state.value = _state.value.copy(
-                loading = false, title = song?.title.orEmpty(), artist = song?.artist, fontSize = prefs.musicFontSize.first(),
-                lines = songs.lines(id), progress = songs.progress(id),
-            )
+            val size = prefs.musicFontSize.first()
+            val lines = songs.lines(id)
+            val progress = songs.progress(id)
+            _state.update { it.copy(loading = false, title = song?.title.orEmpty(), artist = song?.artist, fontSize = size, lines = lines, progress = progress) }
         }
     }
 
+    // Read everything first, then update: a copy taken before a suspension would undo what changed meanwhile.
     private suspend fun reload() {
-        _state.value = _state.value.copy(lines = songs.lines(songId), progress = songs.progress(songId))
+        val lines = songs.lines(songId)
+        val progress = songs.progress(songId)
+        _state.update { it.copy(lines = lines, progress = progress) }
     }
 
     fun font(step: Int) {
@@ -158,7 +162,7 @@ class MusicReaderViewModel @Inject constructor(
 
     fun speakWord() = viewModelScope.launch { if (tapped.isNotEmpty()) { voice.stop(); runCatchingCancellable { voice.speak(tapped, 1f) } } }
 
-    fun chooseDeck() = viewModelScope.launch { _state.value = _state.value.copy(decks = reader.decks()) }
+    fun chooseDeck() = viewModelScope.launch { val decks = reader.decks(); _state.update { it.copy(decks = decks) } }
 
     /** Add to deck, only for a word of your notes (the Reader's rule: its entry's Korean). */
     fun addTo(deckId: Long?) = viewModelScope.launch {
@@ -180,14 +184,12 @@ class MusicReaderViewModel @Inject constructor(
         val text = word ?: lines.filter { it.position in first..last }.joinToString("\n") { it.text }
         val rows = withContext(Dispatchers.Default) { ruleRows(text, notes.await()) }
         val bases = rows.map { it.base ?: it.surface }
-        _state.value = _state.value.copy(
-            selection = null, tooMany = false,
-            analysis = AnalysisUi(
-                first, last, word, text.lines().joinToString("\n") { "\"$it\"" }, prefs.musicContext.first(), rules = rows,
-                inCards = reader.inCards(bases), examples = reader.examplesWith(bases),
-                yours = if (word == null && first == last) lines.firstOrNull { it.position == first }?.userTranslation else null,
-            ),
+        val analysis = AnalysisUi(
+            first, last, word, text.lines().joinToString("\n") { "\"$it\"" }, prefs.musicContext.first(), rules = rows,
+            inCards = reader.inCards(bases), examples = reader.examplesWith(bases),
+            yours = if (word == null && first == last) lines.firstOrNull { it.position == first }?.userTranslation else null,
         )
+        _state.update { it.copy(selection = null, tooMany = false, analysis = analysis) }
         request(MusicAction.Meaning)
     }
 
@@ -264,7 +266,8 @@ class MusicReaderViewModel @Inject constructor(
     /** Save Word: the base form from the rules (else the word) and the model's meaning, both to check (D12-7). */
     fun startSave(word: String, base: String?, meaning: String) = viewModelScope.launch {
         val korean = (base ?: word).replace(NOT_HANGUL, "").trim()
-        _state.value = _state.value.copy(saveWord = SaveWordUi(korean, meaning, songWords?.inCards(korean) == true))
+        val already = songWords?.inCards(korean) == true
+        _state.update { it.copy(saveWord = SaveWordUi(korean, meaning, already)) }
     }
 
     /** Korean: Hangul only. */
@@ -272,7 +275,10 @@ class MusicReaderViewModel @Inject constructor(
         val s = _state.value.saveWord ?: return
         val korean = t.replace(NOT_HANGUL, "").replace(Regex(" {2,}"), " ").trimStart()
         _state.value = _state.value.copy(saveWord = s.copy(korean = korean))
-        viewModelScope.launch { _state.value.saveWord?.let { now -> _state.value = _state.value.copy(saveWord = now.copy(already = songWords?.inCards(korean.trim()) == true)) } }
+        viewModelScope.launch {
+            val already = songWords?.inCards(korean.trim()) == true
+            _state.update { ui -> ui.copy(saveWord = ui.saveWord?.copy(already = already)) }
+        }
     }
 
     fun setSaveMeaning(t: String) { _state.value.saveWord?.let { _state.value = _state.value.copy(saveWord = it.copy(meaning = t)) } }
