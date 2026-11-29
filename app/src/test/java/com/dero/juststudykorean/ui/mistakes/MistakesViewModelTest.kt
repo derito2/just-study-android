@@ -2,6 +2,8 @@ package com.dero.juststudykorean.ui.mistakes
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.db.GrammarDrillAttemptsEntity
+import com.dero.juststudykorean.data.grammar.GrammarLabRepository
+import com.dero.juststudykorean.data.grammar.GrammarRepository
 import com.dero.juststudykorean.data.mistakes.MistakesRepository
 import com.dero.juststudykorean.korean.grammar.Ending
 import com.dero.juststudykorean.korean.mistakes.PatternKind
@@ -26,7 +28,7 @@ class MistakesViewModelTest {
     @After
     fun close() = app.close()
 
-    private fun vm(period: Int) = MistakesViewModel(MistakesRepository(app.db), app.quiz, app.flashcards, app.clock).also {
+    private fun vm(period: Int) = MistakesViewModel(MistakesRepository(app.db), app.quiz, app.flashcards, app.clock, GrammarLabRepository(app.db, GrammarRepository(app.db), app.notes, app.clock)).also {
         it.setPeriod(period)
         idleUntil { !it.state.value.loading }
     }
@@ -46,6 +48,18 @@ class MistakesViewModelTest {
         val p = m.state.value.patterns.single { it.kind == PatternKind.VowelHarmony }
         assertEquals(Practice.GrammarLab, practiceOf(p.kind))
         assertEquals("아서어서", m.pointOf(p))
+    }
+
+    /** Beta round B-09: an extra 으 opens Grammar Lab on an ending with -(으), not on the point it was made in (-아서/어서). */
+    @Test
+    fun anExtraEuOpensGrammarLabOnAnEuEnding() {
+        runBlocking { app.db.grammarDrillAttemptsDao().insert(GrammarDrillAttemptsEntity(1, "아서어서", "먹다", Ending.SoBecause.label, "Produce", "먹으어서", false, app.clock.now().toEpochMilli())) }
+        val m = vm(0)
+        val p = m.state.value.patterns.single { it.kind == PatternKind.ExtraEu }
+        assertEquals(Practice.GrammarLab, practiceOf(p.kind))
+        val eu = runBlocking { GrammarLabRepository(app.db, GrammarRepository(app.db), app.notes, app.clock).points() }.filter { "(으)" in it.ending.label }
+        assertTrue("the golden notes have a -(으) ending", eu.isNotEmpty())
+        assertTrue(m.pointOf(p) in eu.map { it.key })
     }
 
     @Test

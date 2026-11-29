@@ -30,6 +30,10 @@ class ReaderScreenshotTest {
         ReaderLine("1. 메뉴판 = Menu", false),
         ReaderLine("메뉴판 좀 주세요. = Can I have the menu, please?", false),
         ReaderLine("저는 학교에서 커피를 마셨어요.", false),
+        // Invented: a line the PDF cut in the middle of the sentence (B-16), shown as one.
+        ReaderLine("Order slowly and point at the menu: the waiter will understand you, and your", false),
+        ReaderLine("Korean will sound a little more fluent and, with time, more and more native-", false),
+        ReaderLine("like each time.", false),
     ))
     private val school = Gloss.Entry("학교", "School", "Vocab_cafe_y_comida.pdf", listOf("학교에 가요." to "I go to school."))
     private val none = SheetActions({}, {}, {}, {}, {}, {}, {})

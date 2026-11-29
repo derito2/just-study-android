@@ -110,7 +110,7 @@ fun activeCardMs(shownAt: Long, flippedAt: Long?, ratedAt: Long): Long {
     return minOf(flippedAt - shownAt, cap) + minOf(ratedAt - flippedAt, cap)
 }
 private const val GROUP_BASE = 1_000_000_000L
-private const val GRAMMAR_DIFFICULTY = 2L
+internal const val GRAMMAR_DIFFICULTY = 2L
 private const val NEW_CANDIDATES = 2000
 private const val DECK_NAME_CHARS = 120
 private const val MEANING_SEPARATOR = "; "

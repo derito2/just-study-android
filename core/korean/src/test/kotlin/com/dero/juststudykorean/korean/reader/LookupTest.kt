@@ -131,4 +131,54 @@ class LookupTest {
             }
         }
     }
+
+    /** Beta round B-16: lines the PDF cut are shown as one (the notes reader's rule); headings and ended lines stay. */
+    @Test
+    fun theReaderJoinsTheLinesThePdfCut() {
+        val full = "When you practise every day with short sentences, your speaking becomes native-" // ≥ 70 and not ended
+        val lines = listOf(
+            "Speaking practice" to true,
+            full to false, "like and natural." to false,
+            "A short line" to false, "stays alone." to false,
+            "This one is long enough to fill the width of the page, and it ends here." to false, "Next sentence." to false,
+        )
+        assertEquals(
+            listOf(
+                "Speaking practice" to true,
+                "When you practise every day with short sentences, your speaking becomes native-like and natural." to false,
+                "A short line" to false, "stays alone." to false,
+                "This one is long enough to fill the width of the page, and it ends here." to false, "Next sentence." to false,
+            ),
+            joinWrapped(lines),
+        )
+        // Only the line as the PDF gave it counts: a joined line is long but the short one after it stays apart.
+        assertEquals(
+            listOf(full.dropLast(1) + "-like" to false, "A short line" to false),
+            joinWrapped(listOf(full to false, "like" to false, "A short line" to false)),
+        )
+        // A list item is never the rest of the line before: "2. …" or "- …" starts a new one.
+        val item = "1. 저는 학교에 가요 = I go to school every morning with my friends and my sister" // ≥ 70, no period
+        assertEquals(listOf(item to false, "2. 집에 가요" to false, "- 밥" to false), joinWrapped(listOf(item to false, "2. 집에 가요" to false, "- 밥" to false)))
+        // A heading never takes the next line, nor goes into the line before.
+        assertEquals(listOf(full to false, "Heading" to true), joinWrapped(listOf(full to false, "Heading" to true)))
+    }
+
+    /** Beta round B-14: the points of a sentence, also one of two words (읽는 것을 is -는 것), for Explain this sentence. */
+    @Test
+    fun thePointsOfASentence() {
+        val mine = ReaderNotes(emptyMap(), emptySet(), listOf("-는 것" to "Turns a verb into a noun", "-거든(요)" to "Because"), emptyList())
+        assertEquals(listOf("-는 것" to "Turns a verb into a noun"), pointsIn("저는 책 읽는 것을 좋아해요.", mine))
+        assertEquals(listOf("-는 것" to "Turns a verb into a noun"), pointsIn("요리하는 것 재미있어요.", mine))
+        // A comparison point counts by each of its sides (as Teacher splits them).
+        val vs = ReaderNotes(emptyMap(), emptySet(), listOf("-는 것 vs -기" to "Two ways to make a noun"), emptyList())
+        assertEquals(listOf("-는 것 vs -기" to "Two ways to make a noun"), pointsIn("저는 책 읽는 것을 좋아해요.", vs))
+        val past = ReaderNotes(emptyMap(), emptySet(), listOf("-(으)ㄴ 것" to "What was done"), emptyList())
+        assertEquals(listOf("-(으)ㄴ 것" to "What was done"), pointsIn("어제 간 것을 기억해요.", past))
+        assertEquals(listOf("-(으)ㄴ 것" to "What was done"), pointsIn("먹은 것이 맛있었어요.", past))
+        // 것 alone, or a word that is only 는 before it, is not the point.
+        assertEquals(emptyList<Pair<String, String>>(), pointsIn("이것은 제 것이에요.", mine))
+        assertEquals(emptyList<Pair<String, String>>(), pointsIn("는 것", mine))
+        // A word's own point (Lookup) counts too.
+        assertEquals(listOf("-거든(요)" to "Because"), pointsIn("바쁘거든요.", ReaderNotes(emptyMap(), emptySet(), listOf("-거든(요)" to "Because"), emptyList(), mapOf("-거든(요)" to setOf("바쁘거든요")))))
+    }
 }

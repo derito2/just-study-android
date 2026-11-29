@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.dero.juststudykorean.data.audio.KoreanVoice
 import com.dero.juststudykorean.data.audio.KoreanVoices
 import com.dero.juststudykorean.data.audio.VoiceState
+import com.dero.juststudykorean.data.listening.HandsFreeCards
 import com.dero.juststudykorean.data.listening.ListeningRepository
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.speech.KoreanSpeech
@@ -54,8 +55,10 @@ data class ListeningUi(
     val index: Int = 0,
     val typed: String = "",
     val result: DictationResult? = null,
-    /** Hands-free: "{n} cards due · not rated here". */
-    val dueCount: Int = 0,
+    /** Hands-free: nothing was due, so [items] are your hard words. */
+    val hard: Boolean = false,
+    /** Hands-free went through all of [items] once and stopped. */
+    val done: Boolean = false,
     /** Why the mode can't be used now (no voice, no sentences, no cards); null if it can. */
     val reason: String? = null,
     /** Hands-free is going on by itself. */
@@ -127,15 +130,16 @@ class ListeningViewModel @Inject constructor(
             availability = speech?.let { runCatchingCancellable { it.availability() }.getOrNull() } ?: SpeechAvailability.Unsupported
             val mode = _state.value.mode
             val sentences = runCatchingCancellable { repo.sentences() }.getOrDefault(emptyList())
-            val (cards, due) = if (mode == ListenMode.HandsFree) runCatchingCancellable { repo.cards() }.getOrDefault(emptyList<LabSentence>() to 0) else emptyList<LabSentence>() to 0
+            val none = HandsFreeCards(emptyList(), hard = false)
+            val hands = if (mode == ListenMode.HandsFree) runCatchingCancellable { repo.cards() }.getOrDefault(none) else none
             val items = when (mode) {
                 ListenMode.Dictation -> dictation(sentences).let { d -> keys?.let { withWords(d, it) } ?: d }.shuffled(Random(seed))
                 ListenMode.Shadowing -> shadowing(sentences).shuffled(Random(seed))
-                ListenMode.HandsFree -> cards
+                ListenMode.HandsFree -> hands.items
             }
-            val reason = unavailable(mode, sentences, cards.size, voice.state.value == VoiceState.Ready)
+            val reason = unavailable(mode, sentences, hands.items.size, voice.state.value == VoiceState.Ready)
                 ?: NO_SENTENCE_FOR_WORDS.takeIf { mode == ListenMode.Dictation && keys != null && items.isEmpty() }
-            _state.value = _state.value.copy(loading = false, items = items, index = 0, typed = "", result = null, dueCount = due, reason = reason, showMeaning = false, begun = false)
+            _state.value = _state.value.copy(loading = false, items = items, index = 0, typed = "", result = null, hard = hands.hard, done = false, reason = reason, showMeaning = false, begun = false)
             if (reason == null) enter()
         }
     }
@@ -181,7 +185,7 @@ class ListeningViewModel @Inject constructor(
     fun play() {
         val item = _state.value.current ?: return
         if (_state.value.mode != ListenMode.HandsFree) { say(item.korean, if (_state.value.mode == ListenMode.Dictation) _state.value.rate else 1f); return }
-        if (_state.value.running) return
+        if (_state.value.running || _state.value.done) return
         _state.value = _state.value.copy(running = true, begun = true)
         loop = viewModelScope.launch {
             while (true) {
@@ -192,12 +196,14 @@ class ListeningViewModel @Inject constructor(
                 _state.value = _state.value.copy(showMeaning = true)
                 delay(2 * handsFreePauseMs)
                 val s = _state.value
-                _state.value = s.copy(index = (s.index + 1) % s.items.size)
+                if (s.index == s.items.lastIndex) { _state.value = s.copy(running = false, done = true); break } // once through, then Done
+                _state.value = s.copy(index = s.index + 1)
             }
         }
     }
 
-    fun replay() { _state.value.current?.let { say(it.korean, _state.value.rate) } }
+    /** Dictation at its speed; Shadowing (no speed choice) at 1×. */
+    fun replay() { _state.value.current?.let { say(it.korean, if (_state.value.mode == ListenMode.Dictation) _state.value.rate else 1f) } }
 
     fun slower() { _state.value.current?.let { say(it.korean, SLOWER) } }
 
@@ -228,6 +234,7 @@ class ListeningViewModel @Inject constructor(
         if (s.items.isEmpty()) return
         val running = s.running
         pause()
+        if (s.mode == ListenMode.HandsFree && s.index == s.items.lastIndex) { _state.value = _state.value.copy(done = true); return }
         machine?.close()
         _state.value = s.copy(index = (s.index + 1) % s.items.size, typed = "", result = null, showMeaning = false, running = false)
         if (running) play() else enter()
