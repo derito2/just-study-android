@@ -39,4 +39,25 @@ class ReaderPromptsTest {
         assertNull(validSentenceExplain("Okay.", sentence))
         assertNull(validSentenceExplain("This sentence is about eating. ".repeat(2) + "x".repeat(600), sentence))
     }
+
+    /** Beta round B-14: what the rules find (your points, the endings) goes in as facts the model must mention. */
+    @Test
+    fun theRulesFactsGoInAndTheModelMayQuoteThem() {
+        val line = "저는 책 읽는 것을 좋아해요."
+        val notes = com.dero.juststudykorean.korean.reader.ReaderNotes(emptyMap(), emptySet(), listOf("-는 것" to "Turns a verb into a noun"), emptyList())
+        val facts = sentenceFacts(line, notes)
+        assertTrue(facts.toString(), facts.any { "-는 것" in it && "Turns a verb into a noun" in it })
+        assertTrue(facts.toString(), facts.any { it.startsWith("좋아해요: ending -아요/어요") })
+        val p = sentenceExplainPrompt(line, null, emptyList(), facts)
+        assertEquals("reader.sentence.v2", SENTENCE_EXPLAIN_VERSION)
+        assertTrue(p, "mention each" in p && facts.all { it in p })
+        val out = "Here 읽는 것을 uses -는 것 to turn the verb into a noun, so it means \"reading\". 좋아해요 is the polite verb at the end."
+        assertEquals(out, validSentenceExplain(out, line, facts))
+    }
+
+    @Test
+    fun aMeaningThatIsAQuestionIsNotAFact() { // B-12: some notes write the point's meaning as a question
+        val notes = com.dero.juststudykorean.korean.reader.ReaderNotes(emptyMap(), emptySet(), listOf("-는 것" to "What turns a verb into a noun?"), emptyList())
+        assertTrue(sentenceFacts("책 읽는 것을 좋아해요.", notes).any { it == "grammar point of the learner's notes: -는 것" })
+    }
 }

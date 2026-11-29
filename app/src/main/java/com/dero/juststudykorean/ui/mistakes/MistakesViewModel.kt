@@ -3,6 +3,7 @@ package com.dero.juststudykorean.ui.mistakes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
+import com.dero.juststudykorean.data.grammar.GrammarLabRepository
 import com.dero.juststudykorean.data.mistakes.MistakesRepository
 import com.dero.juststudykorean.data.quiz.QuizRepository
 import com.dero.juststudykorean.data.quiz.QuizRequest
@@ -32,7 +33,7 @@ val PERIOD_DAYS = listOf(7L, 30L, null)
 enum class Practice { GrammarLab, Dictation, Words }
 
 fun practiceOf(kind: PatternKind): Practice = when (kind) {
-    PatternKind.ParticleBatchim, PatternKind.VowelHarmony, PatternKind.Contraction, PatternKind.Irregular, PatternKind.Tense -> Practice.GrammarLab
+    PatternKind.ParticleBatchim, PatternKind.VowelHarmony, PatternKind.Contraction, PatternKind.ExtraEu, PatternKind.Irregular, PatternKind.Tense -> Practice.GrammarLab
     PatternKind.Batchim, PatternKind.Vowel -> Practice.Dictation
     PatternKind.Spacing, PatternKind.WrongWord, PatternKind.Meaning -> Practice.Words
 }
@@ -54,22 +55,32 @@ class MistakesViewModel @Inject constructor(
     private val quiz: QuizRepository,
     private val cards: FlashcardRepository,
     private val clock: AppClock,
+    private val grammar: GrammarLabRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MistakesUi())
     val state = _state.asStateFlow()
     private var all: List<Mistake> = emptyList()
+    /** Your Grammar Lab points with a -(으) ending: where an extra 으 is practised. */
+    private var euPoints: List<String> = emptyList()
 
     fun setPeriod(i: Int) = viewModelScope.launch {
         val since = PERIOD_DAYS[i]?.let { clock.now().minus(Duration.ofDays(it)).toEpochMilli() } ?: 0L
         all = repo.mistakes(since)
+        if (euPoints.isEmpty() && all.any { classify(it) == PatternKind.ExtraEu }) {
+            euPoints = runCatchingCancellable { grammar.points() }.getOrDefault(emptyList()).filter { "(으)" in it.ending.label }.map { it.key }
+        }
         _state.value = MistakesUi(loading = false, period = i, patterns = patterns(all, since), dictation = all.filter { it.source == LISTENING }.map(::classify).toSet())
     }
 
     /** Your words of that pattern in the period (word_state's keys), at most 10. */
     private fun words(p: Pattern) = all.filter { classify(it) == p.kind }.mapNotNull { it.wordKey }.distinct().take(10)
 
-    /** Grammar Lab opens with the point of the newest example that has one. */
-    fun pointOf(p: Pattern): String? = all.filter { classify(it) == p.kind }.sortedByDescending { it.at }.firstNotNullOfOrNull { it.pointKey }
+    /** Grammar Lab opens with the point of the newest example that has one; an extra 으, on a -(으) ending (yours first). */
+    fun pointOf(p: Pattern): String? {
+        val keys = all.filter { classify(it) == p.kind }.sortedByDescending { it.at }.mapNotNull { it.pointKey }
+        if (p.kind == PatternKind.ExtraEu) return keys.firstOrNull { it in euPoints } ?: euPoints.firstOrNull() ?: keys.firstOrNull()
+        return keys.firstOrNull()
+    }
 
     /** The dictation of Listening Lab with your words of that pattern, and the sentences of its failed dictations. */
     fun dictationWords(p: Pattern): List<String> =

@@ -14,8 +14,8 @@ import javax.inject.Singleton
 class ReaderAi @Inject constructor(private val gate: NanoGate) {
     fun ready() = gate.ready()
 
-    suspend fun explain(sentence: String, translation: String?, glosses: List<String>): String? =
-        gate.ask(AiRequest(AiUse.SentenceExplain, SENTENCE_EXPLAIN_VERSION, sentenceExplainPrompt(sentence, translation, glosses), sentence, 200, cache = true)) {
-            validSentenceExplain(it, sentence)
+    suspend fun explain(sentence: String, translation: String?, glosses: List<String>, facts: List<String> = emptyList()): String? =
+        gate.ask(AiRequest(AiUse.SentenceExplain, SENTENCE_EXPLAIN_VERSION, sentenceExplainPrompt(sentence, translation, glosses, facts), (listOf(sentence) + facts).joinToString("\n"), 200, cache = true)) {
+            validSentenceExplain(it, sentence, facts)
         }
 }

@@ -33,7 +33,7 @@ class ListeningScreenshotTest {
     private fun Lab(ui: ListeningUi) = ListeningContent(ui, SpeakingUi(), systemKeyboard = false, voiceReady = true, permissionNeeded = true)
 
     private val result = base.copy(typed = "학교에 가여", result = DictationResult("학교에 가여", false, compareAnswer("학교에 가여", "학교에 가요.", korean = true)))
-    private val hands = base.copy(mode = ListenMode.HandsFree, items = listOf(LabSentence("w:근처", "근처", "near, nearby")), dueCount = 12, running = true, showMeaning = true)
+    private val hands = base.copy(mode = ListenMode.HandsFree, items = listOf(LabSentence("w:근처", "근처", "near, nearby")), running = true, showMeaning = true)
 
     @Test fun dictation() = snap("listening_dictation", false) { Lab(base.copy(typed = "학교에")) }
     @Test fun dictationDark() = snap("listening_dictation_dark", true) { Lab(base.copy(typed = "학교에")) }

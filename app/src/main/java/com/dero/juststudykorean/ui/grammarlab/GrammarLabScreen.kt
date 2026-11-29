@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.data.grammar.LabPoint
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.grammar.Drill
 import com.dero.juststudykorean.korean.hangul.HangulIme
@@ -127,7 +128,10 @@ fun GrammarLabContent(
                 val typing = drill != null && drill !is Drill.Choose && ui.result == null
                 // Produce and FillExample type with HangulKeys by default: one IME per drill.
                 val ime = remember(ui.index, ui.drills) { HangulIme() }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                val scroll = rememberScrollState()
+                // The result (and the AI's text when it comes) is at the end: bring it above Next.
+                LaunchedEffect(ui.result) { if (ui.result != null) scroll.animateScrollTo(scroll.maxValue) }
+                Column(Modifier.weight(1f).verticalScroll(scroll).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                     Card {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp).border(Tokens.Border, colors.line, MaterialTheme.shapes.medium)
@@ -175,7 +179,7 @@ fun GrammarLabContent(
     }
     if (picking) {
         JsSheet(onDismiss = { picking = false }, title = "Grammar point", ko = "문법") {
-            (listOf(null to "All grammar") + ui.points.map { it.key to "${it.pattern} · ${it.meaning}" }).forEach { (key, label) ->
+            (listOf(null to "All grammar") + ui.points.map { it.key to pickerLabel(it) }).forEach { (key, label) ->
                 Text(
                     label,
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { picking = false; onPoint(key) }.padding(horizontal = Tokens.Space6, vertical = Tokens.Space3),
@@ -194,7 +198,7 @@ private fun Exercise(ui: GrammarLabUi, drill: Drill, systemKeyboard: Boolean, ai
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             val meaning = ui.verbs[drill.verb]?.meaning?.lowercase()
             Text(drill.verb + (meaning?.let { " · $it" } ?: ""), Modifier.weight(1f, fill = false), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-            Pill(drill.ending.label, PillTone.Info)
+            Pill(ui.patternOf(drill.pointKey, drill.ending), PillTone.Info)
         }
         if (drill is Drill.FillExample) {
             Text(drill.before + "____" + drill.after, style = JustStudyTheme.korean.koTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
@@ -218,7 +222,7 @@ private fun Exercise(ui: GrammarLabUi, drill: Drill, systemKeyboard: Boolean, ai
     }
     if (result != null) {
         ResultBanner(if (result.correct) BannerTone.Correct else BannerTone.Wrong, if (result.correct) "Correct!" else "Not quite", ko = if (result.correct) "정답" else "오답")
-        if (drill !is Drill.Choose) TypedResult(result.given, compareAnswer(result.given, drill.right(), korean = true))
+        if (drill !is Drill.Choose) TypedResult(result.given, compareAnswer(result.given, drill.right(), korean = true), verdict = false)
         result.explanation?.let { Text(it, Modifier.fillMaxWidth().softBox().padding(Tokens.Space3), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) }
         if (result.ai != null) {
             Column(Modifier.fillMaxWidth().softBox().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
@@ -236,9 +240,9 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
     val right = ui.answers.count { it.second }
     Card {
         StatStrip(listOf(Stat("Done", "${ui.answers.size}"), Stat("Correct", "$right"), Stat("Missed", "${ui.answers.size - right}")))
-        ui.answers.groupBy { it.first.ending }.forEach { (ending, list) ->
+        ui.answers.groupBy { ui.patternOf(it.first.pointKey, it.first.ending) }.forEach { (pattern, list) ->
             Row {
-                Text(ending.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(pattern, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("${list.count { it.second }}/${list.size}", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -246,4 +250,15 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
         if (right < ui.answers.size) StickerButton("Practice the ones I missed", onPracticeMissed, Modifier.fillMaxWidth(), color = StickerColor.Action)
         StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Gray)
     }
+}
+
+private val QUESTION_START = Regex("^(what|which|how|when|why|who|where|is|are|does|do)\\b", RegexOption.IGNORE_CASE)
+
+/**
+ * "-어서/아서 · so, because"; a meaning that is a question is left out (beta round B-12): it ends in "?" or, as most
+ * of the notes write them, starts like one ("What is the ending to…").
+ */
+internal fun pickerLabel(p: LabPoint): String {
+    val m = p.meaning.trim()
+    return if (m.endsWith("?") || QUESTION_START.containsMatchIn(m)) p.pattern else "${p.pattern} · ${p.meaning}"
 }

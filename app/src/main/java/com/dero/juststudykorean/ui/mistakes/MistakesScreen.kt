@@ -92,8 +92,8 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
         }
         p.examples.forEach { Example(it) }
         if (practiceOf(p.kind) == Practice.Words) Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            StickerButton("Quiz me", { onPractice(p) })
-            StickerButton("Make a deck", { onDeck(p) })
+            StickerButton("Quiz me", { onPractice(p) }, ko = "퀴즈 하기")
+            StickerButton("Make a deck", { onDeck(p) }, ko = "덱 만들기")
         }
         if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기")
         if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기")
@@ -104,7 +104,8 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
 private fun Example(m: Mistake) {
     val muted = JustStudyTheme.colors.muted
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        m.given?.let { TypedResult(it, compareAnswer(it, m.expected, korean = HANGUL.containsMatchIn(m.expected))) }
+        val korean = HANGUL.containsMatchIn(m.expected)
+        m.given?.let { TypedResult(it, compareAnswer(it, m.expected, korean = korean), summary = korean) }
         Text("Expected: ${m.expected}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(m.source, style = MaterialTheme.typography.bodySmall, color = muted)
     }

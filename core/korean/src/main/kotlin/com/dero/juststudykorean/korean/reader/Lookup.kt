@@ -3,6 +3,7 @@ package com.dero.juststudykorean.korean.reader
 import com.dero.juststudykorean.korean.grammar.WordKind
 import com.dero.juststudykorean.korean.grammar.conjugate
 import com.dero.juststudykorean.korean.grammar.endingOf
+import com.dero.juststudykorean.korean.hangul.decompose
 import com.dero.juststudykorean.korean.hasForm
 import com.dero.juststudykorean.korean.lemmas
 import com.dero.juststudykorean.korean.teacher.MAX_EXAMPLES
@@ -17,6 +18,37 @@ private val HANGUL_WORDS = Regex("[가-힣]+")
 
 /** The Hangul words of [line] (as Teacher splits them). */
 fun tokens(line: String): List<Token> = HANGUL_WORDS.findAll(line).map { Token(it.value, it.range.first, it.range.last + 1) }.toList()
+
+/** As the notes reader (Reference.kt): a line this long filled the page width; if it didn't end, the next one continues it. */
+private const val WRAPPED_LINE = 70
+private val ENDED = Regex("[.!?:)\\]\"”]$")
+
+/**
+ * The Reader shows the lines the PDF cut as one (beta round B-16): (text, heading) pairs, display only. A heading
+ * never joins, nor a list item ("2. …"); "native-" + "like" is "native-like".
+ */
+fun joinWrapped(lines: List<Pair<String, Boolean>>): List<Pair<String, Boolean>> {
+    val out = mutableListOf<Pair<String, Boolean>>()
+    var previous: Pair<String, Boolean>? = null // the line as the PDF gave it: a joined one is long, but that says nothing
+    for (line in lines) {
+        val p = previous
+        if (p != null && !p.second && !line.second && !LIST_MARK.containsMatchIn(line.first) && p.first.codePointCount(0, p.first.length) >= WRAPPED_LINE && !ENDED.containsMatchIn(p.first)) {
+            val last = out.last().first
+            out[out.lastIndex] = (if (last.endsWith("-")) last + line.first else "$last ${line.first}") to false
+        } else out += line
+        previous = line
+    }
+    return out
+}
+
+private val LIST_MARK = Regex("^\\s*(\\d{1,3}[.)]|[-•*])\\s+")
+
+/** What Hear sentence says: the line without its list mark and, in "Korean = English", only the Korean. */
+fun spokenPart(line: String): String {
+    val bare = line.replace(LIST_MARK, "")
+    val before = bare.substringBefore("=").trim()
+    return if ('=' in bare && HANGUL_WORDS.containsMatchIn(before)) before else bare.trim()
+}
 
 sealed interface Gloss {
     data class Entry(val korean: String, val english: String, val source: String, val examples: List<Pair<String, String>>) : Gloss
@@ -75,7 +107,35 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
             surface.endsWith(f) || (hasForm(surface, f) && surface.endsWith(f.drop(1))) ||
                 (f.endsWith("다") && lemmas(surface, setOf(f)).isNotEmpty())
         }
-        if (ends && fitsStem(surface, point.first, notes)) return Gloss.Grammar(point.first, point.second)
+        // A word that is one of the point's whole forms (거예요 after 읽는) needs no stem.
+        if (ends && (surface in patternForms(point.first) || fitsStem(surface, point.first, notes))) return Gloss.Grammar(point.first, point.second)
     }
     return Gloss.NotFound(surface, notes.sentences.filter { surface in it }.take(MAX_EXAMPLES))
+}
+
+/** A point's items: "-거야, -거예요", "-는 것 vs -기" (as Teacher's patternForms splits them). */
+private val POINT_ITEMS = Regex(",|\\s+vs\\.?\\s+")
+
+/**
+ * The points of your notes in a sentence, for Explain this sentence (beta round B-14): each word's own point (Lookup) and
+ * a point of two words (-는 것: 읽는 것을) when a word with a stem ends in its first piece and the next word is its second,
+ * alone or with a particle. Order of the sentence, each point once.
+ */
+fun pointsIn(sentence: String, notes: ReaderNotes): List<Pair<String, String>> {
+    val words = tokens(sentence).map { it.text }
+    val found = linkedSetOf<Pair<String, String>>()
+    for ((i, w) in words.withIndex()) {
+        (lookup(w, notes) as? Gloss.Grammar)?.let { found += it.pattern to it.meaning }
+        val next = words.getOrNull(i + 1) ?: continue
+        for (point in notes.grammar) for (item in point.first.split(POINT_ITEMS)) {
+            val pieces = item.trim().split(Regex("\\s+"))
+            if (pieces.size != 2) continue
+            for (first in patternForms(pieces[0])) for (second in patternForms(pieces[1])) {
+            if (first.isEmpty() || second.isEmpty()) continue
+            val ends = (w.endsWith(first) && w.length > first.length) || (first.length == 1 && decompose(w.last())?.tail == first) // ㄴ 것: the ㄴ of 간
+            if (ends && (next == second || (next.startsWith(second) && next.drop(second.length) in PARTICLES))) found += point
+            }
+        }
+    }
+    return found.toList()
 }

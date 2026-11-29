@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +23,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
@@ -36,11 +39,14 @@ import com.dero.juststudykorean.ui.theme.Tokens
 @Composable
 fun JsSheet(onDismiss: () -> Unit, title: String? = null, ko: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(topStart = Tokens.RadiusLg, topEnd = Tokens.RadiusLg)
+    // A long list made the sheet as tall as the window, its title under the clock: stop below the status bar.
+    val density = LocalDensity.current
+    val maxHeight = with(density) { (LocalWindowInfo.current.containerSize.height - WindowInsets.statusBars.getTop(density)).toDp() }
     ModalBottomSheet(
         onDismissRequest = onDismiss, shape = shape, containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = MaterialTheme.colorScheme.scrim, dragHandle = null, contentWindowInsets = { WindowInsets(0) },
     ) {
-        Column(Modifier.border(Tokens.Border, JustStudyTheme.colors.line, shape).navigationBarsPadding().padding(bottom = Tokens.Space4)) {
+        Column(Modifier.heightIn(max = maxHeight).border(Tokens.Border, JustStudyTheme.colors.line, shape).navigationBarsPadding().padding(bottom = Tokens.Space4)) {
             SheetHeader(title, ko)
             Column(Modifier.verticalScroll(rememberScrollState())) { content() }
         }
