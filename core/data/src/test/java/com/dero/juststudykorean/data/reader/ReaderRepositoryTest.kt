@@ -91,4 +91,20 @@ class ReaderRepositoryTest : GoldenDb() {
         assertNotNull(ai(Fake { "The subject 저는 comes first, then the place 학교에서, and the verb 공부해요 ends the sentence." }).explain(sentence, null, listOf("학교 = School")))
         assertNull(ai(Fake { "It is like 집에서 쉬어요, where the place comes before the verb at the end." }).explain(sentence, null, emptyList()))
     }
+
+    /** Phase 12 (design/music.md 5): Explain's examples come from your notes, with their document; and which words you have as cards. */
+    @Test
+    fun examplesFromYourNotesAndWordsInYourCards() = runBlocking {
+        // notes_fts is rebuilt on the phone, not in the backup: one indexed line of notes (invented) for Teacher's index.
+        val doc = db.documentsDao().all().first { it.status == "ready" }
+        db.notesFtsDao().insertAll(listOf(com.dero.juststudykorean.data.db.NotesFtsEntity(documentId = doc.id, chromaId = "${doc.id}:1:0", page = 1, section = null,
+            topic = "General", contentType = "general", textHash = "h", text = "우산을 가지고 가요 = I take an umbrella")))
+        val word = "우산"
+        val found = repo.examplesWith(listOf(word))
+        assertTrue(found.isNotEmpty() && found.size <= 2)
+        assertTrue(found.all { (sentence, doc) -> word in sentence && doc.isNotEmpty() })
+        assertTrue(repo.examplesWith(listOf("없는단어")).isEmpty())
+        val card = db.flashcardsDao().all().first().koreanWord
+        assertEquals(setOf(card), repo.inCards(listOf(card, "없는단어")))
+    }
 }

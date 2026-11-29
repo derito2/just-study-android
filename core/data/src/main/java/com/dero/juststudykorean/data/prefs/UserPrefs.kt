@@ -100,6 +100,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     /** design/music.md 4: the song reader's font size (16, 18, 20 or 22 sp). */
     val musicFontSize: Flow<Int> = store.data.map { it[MUSIC_FONT_SIZE] ?: 16 }
     suspend fun setMusicFontSize(sp: Int) { store.edit { it[MUSIC_FONT_SIZE] = sp } }
+    /** design/music.md 5: Include Nearby Lines (off by default). */
+    val musicContext: Flow<Boolean> = store.data.map { it[MUSIC_CONTEXT] ?: false }
+    suspend fun setMusicContext(on: Boolean) { store.edit { it[MUSIC_CONTEXT] = on } }
     val listeningMode: Flow<String> = store.data.map { it[LISTENING_MODE] ?: "Dictation" }
     val listeningRate: Flow<Float> = store.data.map { it[LISTENING_RATE] ?: 1f }
     suspend fun setListeningMode(mode: String) { store.edit { it[LISTENING_MODE] = mode } }
@@ -136,6 +139,7 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val LISTENING_MODE = stringPreferencesKey("listening_mode")
         val MUSIC_FILTER = stringPreferencesKey("music_filter")
         val MUSIC_FONT_SIZE = intPreferencesKey("music_font_size")
+        val MUSIC_CONTEXT = booleanPreferencesKey("music_context")
         val LISTENING_RATE = floatPreferencesKey("listening_rate")
         val WORD_STATE_BUILT_V6 = booleanPreferencesKey("wordStateBuiltV6")
         val CHART_UNIT = stringPreferencesKey("chart_unit")

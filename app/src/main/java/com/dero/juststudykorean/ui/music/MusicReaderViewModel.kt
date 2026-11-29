@@ -6,10 +6,17 @@ import com.dero.juststudykorean.data.audio.KoreanVoice
 import com.dero.juststudykorean.data.audio.KoreanVoices
 import com.dero.juststudykorean.data.db.SongLinesEntity
 import com.dero.juststudykorean.data.flashcards.Deck
+import com.dero.juststudykorean.data.music.Analysis
+import com.dero.juststudykorean.data.music.MusicAi
 import com.dero.juststudykorean.data.music.SongProgress
 import com.dero.juststudykorean.data.music.SongRepository
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.reader.ReaderRepository
+import com.dero.juststudykorean.korean.ai.MusicAction
+import com.dero.juststudykorean.korean.ai.MusicSelection
+import com.dero.juststudykorean.korean.ai.RuleRow
+import com.dero.juststudykorean.korean.ai.musicFacts
+import com.dero.juststudykorean.korean.ai.ruleRows
 import com.dero.juststudykorean.korean.music.fontStep
 import com.dero.juststudykorean.korean.music.longPress as selectOne
 import com.dero.juststudykorean.korean.music.tapLine as tapSelection
@@ -20,6 +27,7 @@ import com.dero.juststudykorean.ui.components.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +50,34 @@ data class MusicReaderUi(
     val gloss: Gloss? = null,
     val decks: List<Deck>? = null,
     val added: String? = null,
+    /** The analysis sheet (design/music.md 5), or null. */
+    val analysis: AnalysisUi? = null,
+)
+
+/** One tab's state (design/music.md 5). */
+sealed interface TabState {
+    data object Loading : TabState
+    data class Ok(val text: String) : TabState
+    data object NoNano : TabState
+    data object Busy : TabState
+    data object Failed : TabState
+    data object Cancelled : TabState
+}
+
+/** [first]..[last]: the lines' positions; [word]: a word's analysis; [rules]: the rules' rows (no model). */
+data class AnalysisUi(
+    val first: Int,
+    val last: Int,
+    val word: String?,
+    val quote: String,
+    val withContext: Boolean,
+    val tab: MusicAction = MusicAction.Meaning,
+    val tabs: Map<MusicAction, TabState> = emptyMap(),
+    val rules: List<RuleRow> = emptyList(),
+    val inCards: Set<String> = emptySet(),
+    val examples: List<Pair<String, String>> = emptyList(),
+    /** Your translation of the line (only with one line chosen). */
+    val yours: String? = null,
 )
 
 /** design/music.md 4: a song line by line. Not study time (D11-2); the lyrics are never logged (D12-8). */
@@ -51,6 +87,7 @@ class MusicReaderViewModel @Inject constructor(
     private val reader: ReaderRepository,
     private val prefs: UserPrefs,
     voices: KoreanVoices,
+    private val ai: MusicAi? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MusicReaderUi())
     val state = _state.asStateFlow()
@@ -58,6 +95,7 @@ class MusicReaderViewModel @Inject constructor(
     private lateinit var notes: Deferred<ReaderNotes>
     private var songId = 0L
     private var tapped = ""
+    private var job: Job? = null
 
     fun open(id: Long) {
         if (songId == id) return
@@ -119,6 +157,97 @@ class MusicReaderViewModel @Inject constructor(
             "Added to ${reader.decks().firstOrNull { it.id == id }?.name ?: "your deck"}."
         }.getOrElse { it.message ?: "Couldn't add it." }
         _state.value = _state.value.copy(decks = null, added = text)
+    }
+
+    fun analyze() { _state.value.selection?.let { openAnalysis(it.first, it.last, null) } }
+
+    /** Analyze this Word (design/music.md 4): its line, for context. */
+    fun analyzeWord(word: String, line: Int) { closeSheet(); openAnalysis(line, line, word) }
+
+    private fun openAnalysis(first: Int, last: Int, word: String?) = viewModelScope.launch {
+        val lines = _state.value.lines
+        val text = word ?: lines.filter { it.position in first..last }.joinToString("\n") { it.text }
+        val rows = withContext(Dispatchers.Default) { ruleRows(text, notes.await()) }
+        val bases = rows.map { it.base ?: it.surface }
+        _state.value = _state.value.copy(
+            selection = null, tooMany = false,
+            analysis = AnalysisUi(
+                first, last, word, text.lines().joinToString("\n") { "\"$it\"" }, prefs.musicContext.first(), rules = rows,
+                inCards = reader.inCards(bases), examples = reader.examplesWith(bases),
+                yours = if (word == null && first == last) lines.firstOrNull { it.position == first }?.userTranslation else null,
+            ),
+        )
+        request(MusicAction.Meaning)
+    }
+
+    fun setTab(a: MusicAction) {
+        val an = _state.value.analysis ?: return
+        _state.value = _state.value.copy(analysis = an.copy(tab = a))
+        if (an.tabs[a] == null) request(a)
+    }
+
+    /** Include Nearby Lines: remembered; another context is another analysis. */
+    fun setContext(on: Boolean) {
+        val an = _state.value.analysis ?: return
+        job?.cancel()
+        _state.value = _state.value.copy(analysis = an.copy(withContext = on, tabs = emptyMap()))
+        viewModelScope.launch { prefs.setMusicContext(on) }
+        request(an.tab)
+    }
+
+    fun retry() { _state.value.analysis?.let { request(it.tab) } }
+
+    /** Cancel cuts the call (NanoGate drops a late answer). */
+    fun cancel() {
+        job?.cancel()
+        val an = _state.value.analysis ?: return
+        _state.value = _state.value.copy(analysis = an.copy(tabs = an.tabs + (an.tab to TabState.Cancelled)))
+    }
+
+    fun closeAnalysis() {
+        job?.cancel()
+        _state.value = _state.value.copy(analysis = null)
+        viewModelScope.launch { reload() }
+    }
+
+    private fun request(a: MusicAction) {
+        var an = _state.value.analysis ?: return
+        // Another tab still loading is cut, and asks again when it is opened again.
+        if (job?.isActive == true) an = an.copy(tabs = an.tabs.filterValues { it != TabState.Loading })
+        job?.cancel()
+        _state.value = _state.value.copy(analysis = an)
+        setTab(a, TabState.Loading)
+        job = viewModelScope.launch {
+            val lines = _state.value.lines
+            val text = an.word ?: lines.filter { it.position in an.first..an.last }.joinToString("\n") { it.text }
+            fun at(p: Int) = lines.firstOrNull { it.position == p }?.text
+            val (before, after) = when {
+                !an.withContext -> null to null
+                an.word != null -> at(an.first) to null // a word's context is its line
+                else -> at(an.first - 1) to at(an.last + 1)
+            }
+            val sel = MusicSelection(text, before, after, withContext(Dispatchers.Default) { musicFacts(text, notes.await()) })
+            val result = ai?.analyze(songId, an.first, an.last, an.word, a, an.withContext, sel, lines.map { it.text }) ?: Analysis.NoNano
+            reload() // the review checks first, so they show with the answer
+            setTab(a, when (result) {
+                is Analysis.Ok -> TabState.Ok(result.text)
+                Analysis.NoNano -> TabState.NoNano
+                Analysis.Busy -> TabState.Busy
+                Analysis.Failed -> TabState.Failed
+            })
+        }
+    }
+
+    private fun setTab(a: MusicAction, s: TabState) {
+        val an = _state.value.analysis ?: return
+        _state.value = _state.value.copy(analysis = an.copy(tabs = an.tabs + (a to s)))
+    }
+
+    /** Your Translation from the Translation tab (one line chosen): yours, without AiMark. */
+    fun saveYours(text: String) {
+        val an = _state.value.analysis ?: return
+        _state.value = _state.value.copy(analysis = an.copy(yours = text.trim().ifEmpty { null }))
+        saveTranslation(an.first, text)
     }
 
     override fun onCleared() = voice.release()
