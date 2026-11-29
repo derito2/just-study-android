@@ -39,10 +39,11 @@ fun typedSummary(typed: String, c: Comparison): String? {
 
 /**
  * Type the answer, on the back (design/flashcards.md C): the verdict, your answer letter by letter, and a summary.
- * [verdict] false under a ResultBanner, which already says it (beta round: "Not quite" twice, or "Not quite" then "Almost").
+ * [verdict] false under a ResultBanner, which already says it (beta round: "Not quite" twice, or "Not quite" then "Almost");
+ * [summary] false where counting letters means nothing (My Mistakes, an English answer: B-17).
  */
 @Composable
-fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiAccepted: Boolean = false, verdict: Boolean = true) {
+fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiAccepted: Boolean = false, verdict: Boolean = true, summary: Boolean = true) {
     val colors = JustStudyTheme.colors
     val (text, color, icon) = when (c.verdict) {
         Verdict.Exact -> Triple("Exactly right", colors.correctInk, Lucide.Check)
@@ -73,7 +74,7 @@ fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiA
             Text(word, Modifier.semantics { if (spoken.isNotEmpty()) contentDescription = "Your answer: ${c.letters.joinToString("") { it.char }}. $spoken" },
                 style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
         }
-        typedSummary(typed, c)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center) }
+        if (summary) typedSummary(typed, c)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center) }
         // Use 3 (design/quiz.md A.2): the meaning judge approved what the rules didn't.
         if (aiAccepted) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             Text("accepted: same meaning", fontSize = 12.sp, color = colors.correctInk)

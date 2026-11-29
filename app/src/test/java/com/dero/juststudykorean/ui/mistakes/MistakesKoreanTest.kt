@@ -28,4 +28,13 @@ class MistakesKoreanTest {
         compose.onAllNodesWithText("퀴즈 하기").assertCountEquals(1)
         compose.onAllNodesWithText("덱 만들기").assertCountEquals(1)
     }
+
+    /** Beta round 2, B-17: "30 wrong letters" means nothing between English answers; only Korean ones count letters. */
+    @Test
+    fun anEnglishAnswerHasNoWrongLettersLine() {
+        val p = Pattern(PatternKind.Meaning, PatternKind.Meaning.label, listOf(Mistake("Quiz", "Shoe", "no idea", null, null, 0)), 1, 0)
+        compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}, {}) } }
+        compose.onAllNodesWithText("wrong letter", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Expected: Shoe").assertCountEquals(1)
+    }
 }
