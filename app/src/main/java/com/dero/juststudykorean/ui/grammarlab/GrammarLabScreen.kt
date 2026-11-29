@@ -127,7 +127,10 @@ fun GrammarLabContent(
                 val typing = drill != null && drill !is Drill.Choose && ui.result == null
                 // Produce and FillExample type with HangulKeys by default: one IME per drill.
                 val ime = remember(ui.index, ui.drills) { HangulIme() }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                val scroll = rememberScrollState()
+                // The result (and the AI's text when it comes) is at the end: bring it above Next.
+                LaunchedEffect(ui.result) { if (ui.result != null) scroll.animateScrollTo(scroll.maxValue) }
+                Column(Modifier.weight(1f).verticalScroll(scroll).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                     Card {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp).border(Tokens.Border, colors.line, MaterialTheme.shapes.medium)
