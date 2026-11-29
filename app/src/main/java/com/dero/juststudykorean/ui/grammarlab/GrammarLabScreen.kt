@@ -197,7 +197,7 @@ private fun Exercise(ui: GrammarLabUi, drill: Drill, systemKeyboard: Boolean, ai
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             val meaning = ui.verbs[drill.verb]?.meaning?.lowercase()
             Text(drill.verb + (meaning?.let { " · $it" } ?: ""), Modifier.weight(1f, fill = false), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-            Pill(drill.ending.label, PillTone.Info)
+            Pill(ui.patternOf(drill.pointKey, drill.ending), PillTone.Info)
         }
         if (drill is Drill.FillExample) {
             Text(drill.before + "____" + drill.after, style = JustStudyTheme.korean.koTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
@@ -239,9 +239,9 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
     val right = ui.answers.count { it.second }
     Card {
         StatStrip(listOf(Stat("Done", "${ui.answers.size}"), Stat("Correct", "$right"), Stat("Missed", "${ui.answers.size - right}")))
-        ui.answers.groupBy { it.first.ending }.forEach { (ending, list) ->
+        ui.answers.groupBy { ui.patternOf(it.first.pointKey, it.first.ending) }.forEach { (pattern, list) ->
             Row {
-                Text(ending.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(pattern, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("${list.count { it.second }}/${list.size}", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
             }
         }

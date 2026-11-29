@@ -8,6 +8,7 @@ import com.dero.juststudykorean.data.grammar.LabPoint
 import com.dero.juststudykorean.data.grammar.isRight
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.korean.grammar.Drill
+import com.dero.juststudykorean.korean.grammar.Ending
 import com.dero.juststudykorean.korean.grammar.LabVerb
 import com.dero.juststudykorean.korean.grammar.explain
 import com.dero.juststudykorean.ui.components.runCatchingCancellable
@@ -38,6 +39,8 @@ data class GrammarLabUi(
     val answers: List<Pair<Drill, Boolean>> = emptyList(),
 ) {
     val drill: Drill? get() = drills.getOrNull(index)
+    /** The pattern as your notes write it (-어서/아서), not the app's label of the ending (beta round B-13). */
+    fun patternOf(pointKey: String, ending: Ending): String = points.firstOrNull { it.key == pointKey }?.pattern ?: ending.label
     val done: Boolean get() = !loading && drills.isNotEmpty() && index >= drills.size
     val empty: Boolean get() = !loading && drills.isEmpty()
 }
