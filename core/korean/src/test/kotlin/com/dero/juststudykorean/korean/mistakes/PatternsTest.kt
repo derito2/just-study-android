@@ -22,6 +22,7 @@ class PatternsTest {
     @Test fun vowelHarmony() = check(VowelHarmony, "먹어서" to "먹아서", "좋아요" to "좋어요", "살았어요" to "살었어요")
     @Test fun contraction() = check(Contraction, "가서" to "가아서", "서요" to "서어요")
     @Test fun irregularDoneAsRegular() = check(Irregular, "들어요" to "듣어요", "도와요" to "돕아요", "지어요" to "짓어요", "걸으면" to "걷으면")
+    @Test fun extraEu() = check(ExtraEu, "고치거든요" to "고치으거든요", "가면" to "가으면") // beta round B-09
     @Test fun tense() = check(Tense, "먹었어요" to "먹어요", "가요" to "갔어요")
     @Test fun batchim() = check(Batchim, "밤" to "밥", "산" to "상")
     @Test fun vowel() = check(Vowel, "섬" to "솜", "개" to "게")

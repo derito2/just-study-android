@@ -10,6 +10,7 @@ enum class PatternKind(val label: String) {
     ParticleBatchim("Particles after the 받침"),
     VowelHarmony("아 or 어 after the stem"),
     Contraction("Contracting 아/어 (가아서 → 가서)"),
+    ExtraEu("Extra 으 (가으면 → 가면)"),
     Irregular("Irregular verbs done as regular"),
     Tense("Present and past mixed up"),
     Batchim("Final consonants (받침)"),
@@ -56,6 +57,7 @@ fun classify(m: Mistake): PatternKind {
     if (particleSwap(e, g) != null) return PatternKind.ParticleBatchim
     val (e0, g0) = decompose(e[0]) to g.firstOrNull()?.let(::decompose)
     if (pasts(e) != pasts(g) && e0 != null && g0 != null && e0.lead == g0.lead && e0.vowel == g0.vowel) return PatternKind.Tense
+    if (g.length == e.length + 1 && g.indices.any { g[it] == '으' && g.removeRange(it, it + 1) == e }) return PatternKind.ExtraEu
     if (g.length == e.length + 1 && g.indices.any { g[it] in "아어여" && g.removeRange(it, it + 1) == e }) return PatternKind.Contraction
     if ("르아" in g || "르어" in g) return PatternKind.Irregular
     val i = e.indices.firstOrNull { it >= g.length || e[it] != g[it] }
