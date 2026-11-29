@@ -18,6 +18,28 @@ private val HANGUL_WORDS = Regex("[가-힣]+")
 /** The Hangul words of [line] (as Teacher splits them). */
 fun tokens(line: String): List<Token> = HANGUL_WORDS.findAll(line).map { Token(it.value, it.range.first, it.range.last + 1) }.toList()
 
+/** As the notes reader (Reference.kt): a line this long filled the page width; if it didn't end, the next one continues it. */
+private const val WRAPPED_LINE = 70
+private val ENDED = Regex("[.!?:)\\]\"”]$")
+
+/**
+ * The Reader shows the lines the PDF cut as one (beta round B-16): (text, heading) pairs, display only. A heading
+ * never joins, nor a list item ("2. …"); "native-" + "like" is "native-like".
+ */
+fun joinWrapped(lines: List<Pair<String, Boolean>>): List<Pair<String, Boolean>> {
+    val out = mutableListOf<Pair<String, Boolean>>()
+    var previous: Pair<String, Boolean>? = null // the line as the PDF gave it: a joined one is long, but that says nothing
+    for (line in lines) {
+        val p = previous
+        if (p != null && !p.second && !line.second && !LIST_MARK.containsMatchIn(line.first) && p.first.codePointCount(0, p.first.length) >= WRAPPED_LINE && !ENDED.containsMatchIn(p.first)) {
+            val last = out.last().first
+            out[out.lastIndex] = (if (last.endsWith("-")) last + line.first else "$last ${line.first}") to false
+        } else out += line
+        previous = line
+    }
+    return out
+}
+
 private val LIST_MARK = Regex("^\\s*(\\d{1,3}[.)]|[-•*])\\s+")
 
 /** What Hear sentence says: the line without its list mark and, in "Korean = English", only the Korean. */

@@ -49,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.reader.ReaderLine
+import com.dero.juststudykorean.korean.reader.joinWrapped
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.tokens
 import com.dero.juststudykorean.ui.components.AiMark
@@ -115,7 +116,9 @@ fun ReaderContent(
                     Column(Modifier.padding(bottom = Tokens.Space4)) {
                         Text("Page ${page.page}", style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
                         Box(Modifier.padding(top = Tokens.Space1, bottom = Tokens.Space2).fillMaxWidth().height(2.dp).background(JustStudyTheme.colors.line))
-                        page.lines.forEach { Line(it, onTap, onLongPress) }
+                        // Lines the PDF cut are shown as one (B-16); the extracted text stays as it is.
+                        val lines = remember(page) { joinWrapped(page.lines.map { it.text to it.heading }).map { (text, heading) -> ReaderLine(text, heading) } }
+                        lines.forEach { Line(it, onTap, onLongPress) }
                     }
                 }
             }

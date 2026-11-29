@@ -131,4 +131,35 @@ class LookupTest {
             }
         }
     }
+
+    /** Beta round B-16: lines the PDF cut are shown as one (the notes reader's rule); headings and ended lines stay. */
+    @Test
+    fun theReaderJoinsTheLinesThePdfCut() {
+        val full = "When you practise every day with short sentences, your speaking becomes native-" // ≥ 70 and not ended
+        val lines = listOf(
+            "Speaking practice" to true,
+            full to false, "like and natural." to false,
+            "A short line" to false, "stays alone." to false,
+            "This one is long enough to fill the width of the page, and it ends here." to false, "Next sentence." to false,
+        )
+        assertEquals(
+            listOf(
+                "Speaking practice" to true,
+                "When you practise every day with short sentences, your speaking becomes native-like and natural." to false,
+                "A short line" to false, "stays alone." to false,
+                "This one is long enough to fill the width of the page, and it ends here." to false, "Next sentence." to false,
+            ),
+            joinWrapped(lines),
+        )
+        // Only the line as the PDF gave it counts: a joined line is long but the short one after it stays apart.
+        assertEquals(
+            listOf(full.dropLast(1) + "-like" to false, "A short line" to false),
+            joinWrapped(listOf(full to false, "like" to false, "A short line" to false)),
+        )
+        // A list item is never the rest of the line before: "2. …" or "- …" starts a new one.
+        val item = "1. 저는 학교에 가요 = I go to school every morning with my friends and my sister" // ≥ 70, no period
+        assertEquals(listOf(item to false, "2. 집에 가요" to false, "- 밥" to false), joinWrapped(listOf(item to false, "2. 집에 가요" to false, "- 밥" to false)))
+        // A heading never takes the next line, nor goes into the line before.
+        assertEquals(listOf(full to false, "Heading" to true), joinWrapped(listOf(full to false, "Heading" to true)))
+    }
 }
