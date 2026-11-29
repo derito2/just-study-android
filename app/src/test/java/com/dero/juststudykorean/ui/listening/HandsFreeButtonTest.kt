@@ -23,7 +23,7 @@ class HandsFreeButtonTest {
     @get:Rule(order = 0) val activity = RegisterComponentActivity()
     @get:Rule(order = 1) val compose = createComposeRule()
 
-    private val hands = ListeningUi(loading = false, mode = ListenMode.HandsFree, items = listOf(LabSentence("w:근처", "근처", "near")), dueCount = 1)
+    private val hands = ListeningUi(loading = false, mode = ListenMode.HandsFree, items = listOf(LabSentence("w:근처", "근처", "near")))
 
     private fun label(ui: ListeningUi): String {
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { ListeningContent(ui, SpeakingUi(), false, voiceReady = true, permissionNeeded = false) } } }
@@ -33,6 +33,16 @@ class HandsFreeButtonTest {
     @Test fun beforeItStartsItSaysStart() = check("Start", label(hands))
     @Test fun runningItSaysPause() = check("Pause", label(hands.copy(running = true, begun = true)))
     @Test fun pausedItSaysResume() = check("Resume", label(hands.copy(begun = true)))
+
+    /** Beta round B-10: the number on top is the list it goes through; once through, Done. */
+    private fun shows(ui: ListeningUi, text: String) {
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { ListeningContent(ui, SpeakingUi(), false, voiceReady = true, permissionNeeded = false) } } }
+        compose.onAllNodesWithText(text, ignoreCase = true).assertCountEquals(1)
+    }
+
+    @Test fun theNumberIsTheList() = shows(hands.copy(items = hands.items + LabSentence("w:가다", "가다", "to go")), "2 cards due · not rated here")
+    @Test fun hardWordsSaySo() = shows(hands.copy(hard = true), "1 hard word · not rated here")
+    @Test fun onceThroughItSaysDone() = shows(hands.copy(begun = true, done = true), "Done")
 
     private fun check(expected: String, actual: String) = org.junit.Assert.assertEquals(expected, actual)
 }

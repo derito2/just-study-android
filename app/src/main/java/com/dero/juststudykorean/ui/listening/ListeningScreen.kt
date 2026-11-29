@@ -203,7 +203,8 @@ fun ListeningContent(
                     }
                 }
                 else -> {
-                    Text("${ui.dueCount} cards due · not rated here", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                    val n = ui.items.size
+                    Text(if (ui.hard) "$n hard ${if (n == 1) "word" else "words"} · not rated here" else "$n ${if (n == 1) "card" else "cards"} due · not rated here", style = MaterialTheme.typography.bodySmall, color = colors.muted)
                     Card {
                         Text(item.korean, style = JustStudyTheme.korean.koTitle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold), color = ink)
                         Text(if (ui.showMeaning) item.meaning else " ", fontSize = 18.sp, color = colors.muted)
@@ -220,6 +221,7 @@ fun ListeningContent(
             }
             Column(Modifier.fillMaxWidth().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                 when {
+                    ui.mode == ListenMode.HandsFree && ui.done -> StickerButton("Done", onBack, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Action, size = StickerSize.Large)
                     ui.mode == ListenMode.HandsFree -> {
                         StickerButton(if (ui.running) "Pause" else if (ui.begun) "Resume" else "Start", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large)
                         StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Gray, size = StickerSize.Large)
