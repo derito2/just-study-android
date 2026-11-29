@@ -252,5 +252,13 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
     }
 }
 
-/** "-어서/아서 · so, because"; a meaning that is a question ("What is the ending to…?") is left out (beta round B-12). */
-internal fun pickerLabel(p: LabPoint): String = if (p.meaning.trim().endsWith("?")) p.pattern else "${p.pattern} · ${p.meaning}"
+private val QUESTION_START = Regex("^(what|which|how|when|why|who|where|is|are|does|do)\\b", RegexOption.IGNORE_CASE)
+
+/**
+ * "-어서/아서 · so, because"; a meaning that is a question is left out (beta round B-12): it ends in "?" or, as most
+ * of the notes write them, starts like one ("What is the ending to…").
+ */
+internal fun pickerLabel(p: LabPoint): String {
+    val m = p.meaning.trim()
+    return if (m.endsWith("?") || QUESTION_START.containsMatchIn(m)) p.pattern else "${p.pattern} · ${p.meaning}"
+}

@@ -104,7 +104,8 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
 private fun Example(m: Mistake) {
     val muted = JustStudyTheme.colors.muted
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        m.given?.let { TypedResult(it, compareAnswer(it, m.expected, korean = HANGUL.containsMatchIn(m.expected))) }
+        val korean = HANGUL.containsMatchIn(m.expected)
+        m.given?.let { TypedResult(it, compareAnswer(it, m.expected, korean = korean), summary = korean) }
         Text("Expected: ${m.expected}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(m.source, style = MaterialTheme.typography.bodySmall, color = muted)
     }

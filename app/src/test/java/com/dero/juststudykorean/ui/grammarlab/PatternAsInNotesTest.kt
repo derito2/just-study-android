@@ -13,6 +13,7 @@ import com.dero.juststudykorean.korean.grammar.Ending
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,5 +56,16 @@ class PatternAsInNotesTest {
         compose.onAllNodesWithText("-어서/아서 · so, because").assertCountEquals(1)
         compose.onAllNodesWithText("-거든요").assertCountEquals(1)
         compose.onAllNodesWithText("Which ending", substring = true).assertCountEquals(0)
+    }
+
+    /** Beta round 2, B-12: the notes' questions rarely end in "?"; one that starts like a question is left out too. */
+    @Test
+    fun aMeaningThatStartsLikeAQuestionIsLeftOut() {
+        fun label(meaning: String) = pickerLabel(LabPoint("k", "-구나", meaning, Ending.Realize, emptyList()))
+        listOf("What is the ending when you realize a fact.", "which ending", "HOW do you say it", "When to use it", "Why it is used", "Who says it",
+            "Where it goes", "Is it polite", "are they the same", "Does it need a stem", "Do you know it").forEach { assertEquals(it, "-구나", label(it)) }
+        // A meaning is kept: "Whatever" or "Island" only start with those letters.
+        assertEquals("-구나 · Whatever you realize", label("Whatever you realize"))
+        assertEquals("-구나 · Island of facts", label("Island of facts"))
     }
 }
