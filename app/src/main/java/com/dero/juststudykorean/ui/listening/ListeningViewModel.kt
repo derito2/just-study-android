@@ -60,6 +60,8 @@ data class ListeningUi(
     val reason: String? = null,
     /** Hands-free is going on by itself. */
     val running: Boolean = false,
+    /** Hands-free has started once in this mode: the button says Resume, not Start. */
+    val begun: Boolean = false,
     /** Hands-free: the meaning shows after the Korean has sounded. */
     val showMeaning: Boolean = false,
 ) {
@@ -133,7 +135,7 @@ class ListeningViewModel @Inject constructor(
             }
             val reason = unavailable(mode, sentences, cards.size, voice.state.value == VoiceState.Ready)
                 ?: NO_SENTENCE_FOR_WORDS.takeIf { mode == ListenMode.Dictation && keys != null && items.isEmpty() }
-            _state.value = _state.value.copy(loading = false, items = items, index = 0, typed = "", result = null, dueCount = due, reason = reason, showMeaning = false)
+            _state.value = _state.value.copy(loading = false, items = items, index = 0, typed = "", result = null, dueCount = due, reason = reason, showMeaning = false, begun = false)
             if (reason == null) enter()
         }
     }
@@ -180,7 +182,7 @@ class ListeningViewModel @Inject constructor(
         val item = _state.value.current ?: return
         if (_state.value.mode != ListenMode.HandsFree) { say(item.korean, if (_state.value.mode == ListenMode.Dictation) _state.value.rate else 1f); return }
         if (_state.value.running) return
-        _state.value = _state.value.copy(running = true)
+        _state.value = _state.value.copy(running = true, begun = true)
         loop = viewModelScope.launch {
             while (true) {
                 val now = _state.value.current ?: break
