@@ -85,6 +85,17 @@ class ListeningViewModelTest {
     }
 
     @Test
+    fun shadowingReplayIsAlwaysOneTimes() { // Shadowing has no speed choice
+        val vm = lab(ListenMode.Shadowing)
+        vm.setRate(0.7f)
+        idleUntil { vm.state.value.rate == 0.7f }
+        voice.said.clear()
+        vm.replay()
+        idleUntil { voice.said.size == 1 }
+        assertEquals(1f, voice.said.single().second)
+    }
+
+    @Test
     fun aRightDictationIsSavedAndTheSentenceSoundsAgain() {
         val vm = lab(ListenMode.Dictation)
         val sentence = vm.state.value.current!!

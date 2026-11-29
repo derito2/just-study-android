@@ -197,7 +197,8 @@ class ListeningViewModel @Inject constructor(
         }
     }
 
-    fun replay() { _state.value.current?.let { say(it.korean, _state.value.rate) } }
+    /** Dictation at its speed; Shadowing (no speed choice) at 1×. */
+    fun replay() { _state.value.current?.let { say(it.korean, if (_state.value.mode == ListenMode.Dictation) _state.value.rate else 1f) } }
 
     fun slower() { _state.value.current?.let { say(it.korean, SLOWER) } }
 

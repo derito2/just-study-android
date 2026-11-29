@@ -69,6 +69,7 @@ import com.dero.juststudykorean.ui.components.softBox
 import com.dero.juststudykorean.ui.components.speech.Comparison
 import com.dero.juststudykorean.ui.components.speech.SpeakActions
 import com.dero.juststudykorean.ui.components.speech.SpeakingBlock
+import com.dero.juststudykorean.ui.components.speech.SpeakPhase
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
 import com.dero.juststudykorean.ui.components.speech.findActivity
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
@@ -192,6 +193,8 @@ fun ListeningContent(
                     Card {
                         Text(item.korean, style = JustStudyTheme.korean.koTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = ink)
                         Text(item.meaning, fontSize = 14.sp, color = colors.muted)
+                        // Not while the microphone listens: it would hear the phone's voice.
+                        StickerButton("Replay", onReplay, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.RotateCcw, enabled = speaking.phase != SpeakPhase.Listening)
                         SpeakingBlock(speaking, speakActions, permissionNeeded)
                     }
                     speaking.comparison?.let { c ->
