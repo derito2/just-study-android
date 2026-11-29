@@ -84,7 +84,8 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
             surface.endsWith(f) || (hasForm(surface, f) && surface.endsWith(f.drop(1))) ||
                 (f.endsWith("다") && lemmas(surface, setOf(f)).isNotEmpty())
         }
-        if (ends && fitsStem(surface, point.first, notes)) return Gloss.Grammar(point.first, point.second)
+        // A word that is one of the point's whole forms (거예요 after 읽는) needs no stem.
+        if (ends && (surface in patternForms(point.first) || fitsStem(surface, point.first, notes))) return Gloss.Grammar(point.first, point.second)
     }
     return Gloss.NotFound(surface, notes.sentences.filter { surface in it }.take(MAX_EXAMPLES))
 }

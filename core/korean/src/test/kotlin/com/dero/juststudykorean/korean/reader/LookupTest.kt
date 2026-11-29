@@ -21,6 +21,16 @@ class LookupTest {
     )
 
     @Test
+    fun aWordThatIsAPointsOwnFormIsThatPoint() {
+        // Beta round (2026-11-29): 거예요 of "책 읽는 거예요" said Not in your notes with -거야, -거예요 in them.
+        val mine = ReaderNotes(emptyMap(), emptySet(), listOf("-거야, -거예요" to "It is (casual, polite)", "-기로 하다" to "To decide to"), emptyList())
+        assertEquals(Gloss.Grammar("-거야, -거예요", "It is (casual, polite)"), lookup("거예요", mine))
+        assertEquals(Gloss.Grammar("-거야, -거예요", "It is (casual, polite)"), lookup("거야", mine))
+        // Only the point's whole forms: 하다 alone is not -기로 하다.
+        assertTrue(lookup("하다", mine) is Gloss.NotFound)
+    }
+
+    @Test
     fun hearSentenceSaysOnlyTheKoreanOfALine() {
         // Beta round (2026-11-29): the voice read the list number and the English after "=".
         assertEquals("저는 학교에 가요", spokenPart("2. 저는 학교에 가요 = I go to school"))
