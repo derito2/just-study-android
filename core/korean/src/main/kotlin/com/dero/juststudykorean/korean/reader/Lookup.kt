@@ -18,6 +18,15 @@ private val HANGUL_WORDS = Regex("[가-힣]+")
 /** The Hangul words of [line] (as Teacher splits them). */
 fun tokens(line: String): List<Token> = HANGUL_WORDS.findAll(line).map { Token(it.value, it.range.first, it.range.last + 1) }.toList()
 
+private val LIST_MARK = Regex("^\\s*(\\d{1,3}[.)]|[-•*])\\s+")
+
+/** What Hear sentence says: the line without its list mark and, in "Korean = English", only the Korean. */
+fun spokenPart(line: String): String {
+    val bare = line.replace(LIST_MARK, "")
+    val before = bare.substringBefore("=").trim()
+    return if ('=' in bare && HANGUL_WORDS.containsMatchIn(before)) before else bare.trim()
+}
+
 sealed interface Gloss {
     data class Entry(val korean: String, val english: String, val source: String, val examples: List<Pair<String, String>>) : Gloss
     /** 학교에서 → 학교 + 에서; 먹었어요 → 먹다. [entry]: the base form's entry, if your notes have one. */
@@ -75,7 +84,8 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
             surface.endsWith(f) || (hasForm(surface, f) && surface.endsWith(f.drop(1))) ||
                 (f.endsWith("다") && lemmas(surface, setOf(f)).isNotEmpty())
         }
-        if (ends && fitsStem(surface, point.first, notes)) return Gloss.Grammar(point.first, point.second)
+        // A word that is one of the point's whole forms (거예요 after 읽는) needs no stem.
+        if (ends && (surface in patternForms(point.first) || fitsStem(surface, point.first, notes))) return Gloss.Grammar(point.first, point.second)
     }
     return Gloss.NotFound(surface, notes.sentences.filter { surface in it }.take(MAX_EXAMPLES))
 }

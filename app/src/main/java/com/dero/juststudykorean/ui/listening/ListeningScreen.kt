@@ -184,7 +184,7 @@ fun ListeningContent(
                     }
                     ui.result?.let { r ->
                         ResultBanner(if (r.correct) BannerTone.Correct else BannerTone.Wrong, if (r.correct) "Correct!" else "Not quite", ko = if (r.correct) "정답" else "오답")
-                        TypedResult(r.typed, r.comparison)
+                        TypedResult(r.typed, r.comparison, verdict = false)
                         Text(item.meaning, style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                     }
                 }
@@ -218,7 +218,7 @@ fun ListeningContent(
             Column(Modifier.fillMaxWidth().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                 when {
                     ui.mode == ListenMode.HandsFree -> {
-                        StickerButton(if (ui.running) "Pause" else "Resume", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large)
+                        StickerButton(if (ui.running) "Pause" else if (ui.begun) "Resume" else "Start", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large)
                         StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Gray, size = StickerSize.Large)
                     }
                     typing && systemKeyboard -> StickerButton("Check", onCheck, Modifier.fillMaxWidth(), ko = "확인", color = StickerColor.Go, size = StickerSize.Large, enabled = ui.typed.isNotBlank())

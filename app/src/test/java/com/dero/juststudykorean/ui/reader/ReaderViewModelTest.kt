@@ -7,6 +7,7 @@ import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.reader.ReaderRepository
 import com.dero.juststudykorean.data.teacher.TeacherService
 import com.dero.juststudykorean.korean.reader.Gloss
+import com.dero.juststudykorean.korean.reader.spokenPart
 import com.dero.juststudykorean.korean.reader.tokens
 import com.dero.juststudykorean.ui.testing.FakeKoreanVoices
 import com.dero.juststudykorean.ui.testing.GoldenApp
@@ -102,6 +103,6 @@ class ReaderViewModelTest {
         assertEquals(tokens(line).map { it.text }.distinct(), vm.state.value.sentence!!.glosses!!.map { it.first })
         vm.hearSentence()
         idleUntil { voice.said.isNotEmpty() }
-        assertNotNull(voice.said.single { it == line })
+        assertNotNull(voice.said.single { it == spokenPart(line) })
     }
 }
