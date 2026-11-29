@@ -2,6 +2,7 @@ package com.dero.juststudykorean.macrobenchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
 
@@ -13,10 +14,17 @@ private fun anyDesc(text: String) = By.desc(Pattern.compile("(?i)" + Pattern.quo
 
 /** By its text, or by its description (the bottom bar's tabs have only a description since phase 10). */
 fun MacrobenchmarkScope.tap(text: String, timeoutMs: Long = 5_000): Boolean {
-    val node = device.wait(Until.findObject(any(text)), timeoutMs) ?: device.findObject(anyDesc(text)) ?: return false
-    node.click()
-    device.waitForIdle()
-    return true
+    repeat(2) {
+        val node = device.wait(Until.findObject(any(text)), timeoutMs) ?: device.findObject(anyDesc(text)) ?: return false
+        try {
+            node.click()
+            device.waitForIdle()
+            return true
+        } catch (_: StaleObjectException) {
+            // Recomposed between find and click (seen on the OPPO, phase 12): find it again once.
+        }
+    }
+    return false
 }
 
 /** Flashcards: the first deck with cards due, then show and rate 10 cards (Good). */
