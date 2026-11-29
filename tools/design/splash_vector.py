@@ -423,7 +423,361 @@ def flash1():
     return s
 
 
-PUBLIC = [flash1]
+def rot(cx, cy, a, x, y):
+    c, s = math.cos(a), math.sin(a)
+    return cx + x * c - y * s, cy + x * s + y * c
+
+
+def petal(cx, cy, a, length, width):
+    """A cherry petal: a teardrop from the flower centre with a small notch at its tip, pointing along angle a."""
+    p = lambda x, y: rot(cx, cy, a, x, y)
+    pts = [p(0, 0), p(length * 0.35, -width * 0.62), p(length * 0.92, -width * 0.5), p(length, -width * 0.12), p(length * 0.9, 0),
+           p(length, width * 0.12), p(length * 0.92, width * 0.5), p(length * 0.35, width * 0.62)]
+    d = f"M{f(pts[0][0])} {f(pts[0][1])}"
+    d += f"Q{f(pts[1][0])} {f(pts[1][1])} {f((pts[1][0] + pts[2][0]) / 2)} {f((pts[1][1] + pts[2][1]) / 2)}"
+    d += f"Q{f(pts[2][0])} {f(pts[2][1])} {f(pts[3][0])} {f(pts[3][1])}"
+    d += f"L{f(pts[4][0])} {f(pts[4][1])}L{f(pts[5][0])} {f(pts[5][1])}"
+    d += f"Q{f(pts[6][0])} {f(pts[6][1])} {f((pts[6][0] + pts[7][0]) / 2)} {f((pts[6][1] + pts[7][1]) / 2)}"
+    d += f"Q{f(pts[7][0])} {f(pts[7][1])} {f(pts[0][0])} {f(pts[0][1])}Z"
+    return d
+
+
+def loose_petal(cx, cy, a, r):
+    """A single falling petal: an asymmetric oval."""
+    p = lambda x, y: rot(cx, cy, a, x, y)
+    a0, a1, a2, a3 = p(-r, 0), p(0, -r * 0.55), p(r, 0), p(0, r * 0.4)
+    return (f"M{f(a0[0])} {f(a0[1])}Q{f(p(-r, -r * 0.5)[0])} {f(p(-r, -r * 0.5)[1])} {f(a1[0])} {f(a1[1])}"
+            f"Q{f(p(r, -r * 0.6)[0])} {f(p(r, -r * 0.6)[1])} {f(a2[0])} {f(a2[1])}"
+            f"Q{f(p(r * 0.6, r * 0.5)[0])} {f(p(r * 0.6, r * 0.5)[1])} {f(a3[0])} {f(a3[1])}"
+            f"Q{f(p(-r * 0.7, r * 0.45)[0])} {f(p(-r * 0.7, r * 0.45)[1])} {f(a0[0])} {f(a0[1])}Z")
+
+
+def blossom(layer, scene, rnd, cx, cy, r, open_=1.0):
+    """A five-petal cherry flower lit from the upper left: petals with a white heart, a darker rim, a few stamens."""
+    a0 = rnd.uniform(0, math.tau)
+    for k in range(5):
+        a = a0 + k * math.tau / 5
+        d = petal(cx, cy, a, r * open_, r * 0.62)
+        tip = rot(cx, cy, a, r, 0)
+        layer.path(d, scene.lin(cx, cy, tip[0], tip[1], [(0, WHITE), (0.35, B6), (0.7, PINK), (1, PINK)]))
+    layer.path(circle(cx, cy, r * 0.2), PINK, 0.9)
+    for k in range(7):
+        a = a0 + k * math.tau / 7 + 0.2
+        x, y = rot(cx, cy, a, r * 0.34, 0)
+        layer.path(f"M{f(cx)} {f(cy)}L{f(x)} {f(y)}", stroke=PINK, sw=1.6, so=0.9, cap="round")
+        layer.path(circle(x, y, 2.2), WHITE, 0.95)
+
+
+def bud(layer, scene, cx, cy, a, r):
+    d = petal(cx, cy, a, r, r * 0.7)
+    tip = rot(cx, cy, a, r, 0)
+    layer.path(d, scene.lin(cx, cy, tip[0], tip[1], [(0, PINK), (1, B6)]))
+
+
+def branch_path(pts, w0, w1):
+    """A tapering twig: a filled shape around the smooth line through pts, from width w0 to w1."""
+    s = sample(pts, 14)
+    left, right = [], []
+    for i, (x, y) in enumerate(s):
+        a = s[min(i + 1, len(s) - 1)]
+        b = s[max(i - 1, 0)]
+        dx, dy = a[0] - b[0], a[1] - b[1]
+        n = math.hypot(dx, dy) or 1
+        w = (w0 + (w1 - w0) * i / (len(s) - 1)) / 2
+        left.append((x - dy / n * w, y + dx / n * w))
+        right.append((x + dy / n * w, y - dx / n * w))
+    return poly(left + list(reversed(right)))
+
+
+def flash2():
+    """N Seoul Tower at night on its wooded hill, a cherry bough in the foreground and petals falling."""
+    s, rnd = Scene("flash2", 0.56, accents=(RED, PINK)), random.Random(22)
+    cx, summit = 548, 880
+
+    sky = s.layer("sky", 0.0)
+    sky.path(rect(0, 0, W, H), s.vert(0, 1500, [(0, NIGHT), (0.22, B1), (0.48, B2), (0.72, ACTION), (1, B3)]))
+    glow = s.layer("glow", 0.0)
+    glow.path(rect(0, 0, W, H), s.rad(cx, summit + 40, 900, [(0, B5, 0.55), (0.35, B4, 0.28), (1, B3, 0)]))
+    glow.path(rect(0, 0, W, H), s.rad(cx, 520, 420, [(0, B6, 0.22), (1, B6, 0)]))
+
+    st = s.layer("stars", 0.05, twinkle=True)
+    stars(st, rnd, 90, 820, big=7)
+
+    clouds = s.layer("clouds", 0.12, drift=(-26, 0))
+    for x, y, w, h, o in ((180, 560, 460, 36, 0.20), (890, 700, 420, 30, 0.18), (420, 760, 520, 24, 0.14), (980, 470, 300, 22, 0.14)):
+        clouds.path(rect(x - w / 2, y - h / 2, w, h, h / 2), s.lin(x - w / 2, 0, x + w / 2, 0, [(0, B5, 0), (0.3, B5, o), (0.7, B5, o), (1, B5, 0)]))
+
+    # distant ranges either side of the hill
+    far = s.layer("far", 0.20)
+    r1 = [(-40, 1110), (90, 1060), (200, 1020), (300, 1050), (380, 1090), (470, 1110)]
+    r2 = [(640, 1110), (740, 1070), (840, 1030), (950, 1050), (1040, 1010), (1120, 1040)]
+    for r in (r1, r2):
+        far.path(treeline(r, 1400, rnd, 3, 8, 14), s.vert(1000, 1300, [(0, B3), (0.6, ACTION), (1, B2)]))
+        far.path(smooth(r), stroke=B4, sw=2, so=0.35)
+    m1 = s.layer("mist1", 0.25, drift=(30, 0))
+    mist(m1, s, 1120, 120, B5, 0.30)
+
+    # ---- the tower (light from the upper left) ----
+    sub = s.layer("subject", 0.55)
+    base = summit - 6
+    # base building
+    sub.path(rect(cx - 62, base - 34, 124, 40, 6), s.vert(base - 34, base + 6, [(0, B6), (1, B4)]))
+    sub.path(rect(cx + 8, base - 34, 54, 40, 6), B4, 0.55)
+    for k in range(6):
+        sub.path(rect(cx - 52 + k * 18, base - 24, 9, 12, 2), B6, 0.9)
+    sub.path(rect(cx - 70, base - 40, 140, 8, 4), WHITE, 0.9)
+    # shaft: slightly tapering, lit on the left
+    shaft_top, shaft_bot = 600, base - 40
+    sub.path(poly([(cx - 22, shaft_top), (cx + 22, shaft_top), (cx + 30, shaft_bot), (cx - 30, shaft_bot)]), s.lin(cx - 30, 0, cx + 30, 0, [(0, WHITE), (0.45, B6), (0.7, B5), (1, B4)]))
+    for k in range(1, 9):
+        y = shaft_top + (shaft_bot - shaft_top) * k / 9
+        sub.path(rect(cx - 26, y, 52, 2.5), B4, 0.35)
+    sub.path(poly([(cx - 22, shaft_top), (cx - 14, shaft_top), (cx - 20, shaft_bot), (cx - 30, shaft_bot)]), WHITE, 0.55)
+    # observation pod: stacked rings
+    for y, hw, h, col in ((598, 46, 14, B5), (582, 58, 18, B6), (562, 64, 22, WHITE), (540, 60, 22, B6), (522, 50, 18, B5), (508, 38, 14, B6)):
+        sub.path(rect(cx - hw, y - h, hw * 2, h, h / 2), s.lin(cx - hw, 0, cx + hw, 0, [(0, WHITE), (0.5, col), (1, B4)]))
+    for k in range(9):  # lit windows round the restaurant ring
+        x = cx - 56 + k * 14
+        sub.path(rect(x, 546, 8, 9, 2), B6, 0.95)
+        sub.path(rect(x, 546, 8, 9, 2), WHITE, 0.6)
+    sub.path(rect(cx - 64, 562, 128, 3), B4, 0.6)
+    # antenna mast
+    sub.path(rect(cx - 10, 420, 20, 90, 4), s.lin(cx - 10, 0, cx + 10, 0, [(0, WHITE), (1, B4)]))
+    sub.path(rect(cx - 6, 330, 12, 96, 3), s.lin(cx - 6, 0, cx + 6, 0, [(0, WHITE), (1, B4)]))
+    sub.path(rect(cx - 3, 250, 6, 84, 3), B6)
+    for y in (440, 470, 360, 390):
+        sub.path(rect(cx - 12, y, 24, 4, 2), B5)
+    sub.path(circle(cx, 248, 4), RED)
+    sub.path(circle(cx, 248, 12), RED, 0.25)
+    sub.path(circle(cx, 248, 26), RED, 0.10)
+    # halo of the floodlights around the pod
+    sub.path(circle(cx, 560, 120), s.rad(cx, 560, 140, [(0, WHITE, 0.25), (1, WHITE, 0)]))
+    # the red-and-white lattice mast to the right
+    mx, mtop = 742, 680
+    mbot = summit + 66
+    sub.path(poly([(mx - 4, mtop), (mx + 4, mtop), (mx + 14, mbot), (mx - 14, mbot)]), B1)
+    for k in range(9):
+        y0 = mtop + (mbot - mtop) * k / 9
+        y1 = mtop + (mbot - mtop) * (k + 1) / 9
+        w0 = 4 + 10 * k / 9
+        w1 = 4 + 10 * (k + 1) / 9
+        sub.path(poly([(mx - w0, y0), (mx + w0, y0), (mx + w1, y1), (mx - w1, y1)]), RED if k % 2 == 0 else B6, 0.9)
+        sub.path(f"M{f(mx - w0)} {f(y0)}L{f(mx + w1)} {f(y1)}M{f(mx + w0)} {f(y0)}L{f(mx - w1)} {f(y1)}", stroke=B1, sw=1.6, so=0.7)
+    sub.path(circle(mx, mtop - 6, 3.5), RED)
+    sub.path(circle(mx, mtop - 6, 14), RED, 0.2)
+
+    # ---- the wooded hill (Namsan) ----
+    hill = s.layer("mid", 0.40)
+    hl = [(-40, 1210), (90, 1150), (220, 1060), (340, 980), (440, 916), (548, summit), (660, 912), (780, 980), (900, 1060), (1010, 1130), (1120, 1180)]
+    hill.path(treeline(hl, H, rnd, 5, 13, 16), s.vert(summit, 1500, [(0, B2), (0.4, B1), (1, NIGHT)]))
+    hill.path(treeline(hl, H, rnd, 5, 13, 16), s.rad(380, 960, 520, [(0, B3, 0.55), (1, B3, 0)]))  # glow on the side facing the light
+    hill.path(smooth(hl), stroke=B4, sw=3, so=0.5)
+    for row in range(7):  # forest texture: rows of small crowns following the slope, fading downhill (one path per row)
+        dark, lit = [], []
+        for _ in range(26):
+            x = rnd.uniform(-20, W + 20)
+            k = min(range(len(hl) - 1), key=lambda j: abs((hl[j][0] + hl[j + 1][0]) / 2 - x))
+            (x0, y0), (x1, y1) = hl[k], hl[k + 1]
+            u = (x - x0) / ((x1 - x0) or 1)
+            y = y0 + (y1 - y0) * max(0, min(1, u)) + 30 + row * 48 + rnd.uniform(-10, 10)
+            rr = rnd.uniform(7, 14)
+            dark.append(circle(x, y, rr))
+            lit.append(circle(x - rr * 0.3, y - rr * 0.35, rr * 0.45))
+        hill.path("".join(dark), B2, 0.22 * (1 - row / 7))
+        hill.path("".join(lit), B3, 0.18 * (1 - row / 7))
+    for x in (cx - 170, cx - 110, cx + 120, cx + 190):  # path lamps up the hill
+        y = summit + 40 + abs(x - cx) * 0.55
+        hill.path(circle(x, y, 2.6), B6, 0.9)
+        hill.path(circle(x, y, 10), B6, 0.18)
+
+    m2 = s.layer("mist2", 0.45, drift=(-34, 0))
+    mist(m2, s, 1240, 160, B4, 0.18)
+    low = [(-40, 1720), (120, 1690), (260, 1660), (400, 1690), (540, 1730), (690, 1700), (830, 1660), (980, 1690), (1120, 1720)]
+    m2.path(treeline(low, H, rnd, 4, 10, 15), s.vert(1650, 1900, [(0, B1, 0.9), (1, NIGHT, 0.9)]))
+    m2.path(smooth(low), stroke=B3, sw=2, so=0.35)
+    mist(m2, s, 1790, 140, B4, 0.16)
+
+    # ---- low ranges at the bottom ----
+    near = s.layer("near", 0.75)
+    n1 = [(-40, 1990), (110, 1930), (260, 1880), (380, 1920), (480, 1960), (600, 1900), (720, 1860), (840, 1900), (960, 1950), (1120, 1910)]
+    n2 = [(-40, 2120), (90, 2080), (210, 2040), (330, 2070), (460, 2110), (580, 2080), (700, 2040), (820, 2060), (950, 2100), (1120, 2070)]
+    near.path(ridge(n1, H), s.vert(1860, 2200, [(0, ACTION), (0.5, B2), (1, B1)]))
+    near.path(ridge(n1, H), s.rad(300, 1900, 420, [(0, B3, 0.45), (1, B3, 0)]))
+    near.path(smooth(n1), stroke=B4, sw=2.5, so=0.45)
+    mist(near, s, 2000, 120, B5, 0.20)
+    near.path(treeline(n2, H, rnd, 5, 12, 15), s.vert(2040, 2400, [(0, B1), (1, NIGHT)]))
+
+    # ---- cherry bough, top right ----
+    bough = s.layer("bough", 0.9, drift=(-6, 6))
+    main = [(1150, 20), (1060, 70), (960, 130), (880, 205), (800, 290), (740, 340)]
+    bough.path(branch_path(main, 46, 10), s.lin(1150, 20, 740, 340, [(0, DEEP), (1, NIGHT)]))
+    twigs = (([(1000, 100), (940, 60), (870, 30)], 16, 4), ([(910, 175), (870, 240), (850, 330)], 14, 4),
+             ([(1070, 66), (1090, 160), (1060, 250)], 16, 4), ([(830, 250), (765, 240), (700, 210)], 12, 3),
+             ([(780, 310), (760, 360), (730, 400)], 9, 3))
+    for pts, w0, w1 in twigs:
+        bough.path(branch_path(pts, w0, w1), DEEP)
+    for pts, w in [(main, 3)] + [(t[0], 1.6) for t in twigs]:  # moonlit upper edge only
+        lit = [(x - 2, y - 4) for x, y in sample(pts, 14)]
+        bough.path(smooth(lit[::3] + [lit[-1]]), stroke=B3, sw=w, so=0.55, cap="round")
+    for x, y in ((1000, 100), (910, 175), (830, 250), (1070, 66)):  # knots where twigs leave the bough
+        bough.path(circle(x, y, 9), DEEP)
+    for x, y, r in ((1020, 70, 46), (930, 120, 40), (870, 200, 44), (1080, 200, 40), (800, 280, 34), (960, 40, 30),
+                    (850, 330, 30), (730, 230, 28), (1040, 270, 32), (880, 60, 24)):
+        blossom(bough, s, rnd, x, y, r)
+    for x, y, a, r in ((760, 300, 2.6, 18), (990, 230, 1.9, 16), (840, 30, 3.6, 14), (690, 210, 3.0, 14), (1100, 120, 0.4, 16)):
+        bud(bough, s, x, y, a, r)
+
+    bloom = s.layer("bloom", 1.0, blur=9, drift=(-20, 30))
+    for x, y, r in ((1050, 380, 70), (960, 0, 64), (1100, 300, 58)):
+        blossom(bloom, s, rnd, x, y, r)
+
+    motes = s.layer("motes", 0.9, drift=(-60, 170), twinkle=True)
+    for _ in range(26):
+        x, y = rnd.uniform(80, W - 40), rnd.uniform(320, 1900)
+        motes.path(loose_petal(x, y, rnd.uniform(0, math.tau), rnd.uniform(7, 13)), PINK, rnd.uniform(0.55, 0.9))
+
+    shade = s.layer("shade", 0.0)
+    shade.path(rect(0, 1120, W, 520), s.vert(1120, 1640, [(0, NIGHT, 0), (0.5, NIGHT, 0.22), (1, NIGHT, 0)]))  # calm band behind the title
+    shade.path(rect(0, 2160, W, 240), s.vert(2160, H, [(0, NIGHT, 0), (1, NIGHT, 0.9)]))
+    vignette(shade, s, 0.34)
+    return s
+
+
+def flash3():
+    """The taegeuk rising over a palace hall at dusk, with ranges either side."""
+    s, rnd = Scene("flash3", 0.56, accents=(RED, PINK, LAV)), random.Random(33)
+    tc, tr = (540, 640), 470
+
+    sky = s.layer("sky", 0.0)
+    sky.path(rect(0, 0, W, H), s.vert(0, H, [(0, NIGHT), (0.2, B1), (0.45, B2), (0.7, ACTION), (0.86, B2), (1, NIGHT)]))
+    glow = s.layer("glow", 0.0)
+    glow.path(rect(0, 0, W, H), s.rad(tc[0], tc[1], 900, [(0, LAV, 0.22), (0.4, B3, 0.18), (1, B3, 0)]))
+    glow.path(rect(0, 0, W, H), s.rad(540, 2050, 700, [(0, B4, 0.4), (1, B4, 0)]))
+
+    st = s.layer("stars", 0.05, twinkle=True)
+    stars(st, rnd, 70, 1400, big=5)
+
+    # ---- the taegeuk (a wide halo, then the two commas) ----
+    orb = s.layer("orb", 0.08)
+    for r, o in ((tr + 150, 0.06), (tr + 90, 0.09), (tr + 40, 0.14)):
+        orb.path(circle(tc[0], tc[1], r), B4, o)
+    x0, y0 = tc
+    r, h = tr, tr / 2
+    a = math.radians(-28)  # the dividing S tilted like the flag
+    p = lambda x, y: rot(x0, y0, a, x, y)
+    top_l, top_r = p(-r, 0), p(r, 0)
+    mid_l, mid_r = p(-h, 0), p(h, 0)
+    # upper comma (red): big half-circle on top, then the S through the centre
+    d_red = (f"M{f(top_l[0])} {f(top_l[1])}A{f(r)} {f(r)} 0 0 1 {f(top_r[0])} {f(top_r[1])}"
+             f"A{f(h)} {f(h)} 0 0 1 {f(x0)} {f(y0)}A{f(h)} {f(h)} 0 0 0 {f(top_l[0])} {f(top_l[1])}Z")
+    d_blue = (f"M{f(top_l[0])} {f(top_l[1])}A{f(r)} {f(r)} 0 0 0 {f(top_r[0])} {f(top_r[1])}"
+              f"A{f(h)} {f(h)} 0 0 1 {f(x0)} {f(y0)}A{f(h)} {f(h)} 0 0 0 {f(top_l[0])} {f(top_l[1])}Z")
+    up = p(0, -r)
+    dn = p(0, r)
+    ul, lr = p(-r, -r), p(r, r * 0.4)
+    orb.path(d_red, s.lin(ul[0], ul[1], lr[0], lr[1], [(0, RED), (0.35, RED), (0.65, PINK), (1, LAV)]))
+    orb.path(d_blue, s.lin(ul[0], ul[1], dn[0], dn[1], [(0, B3), (0.45, ACTION), (1, SHADE)]))
+    orb.path(circle(x0, y0, r), stroke=B6, sw=4, so=0.45)
+    orb.path(f"M{f(top_l[0])} {f(top_l[1])}A{f(r)} {f(r)} 0 0 1 {f(top_r[0])} {f(top_r[1])}", stroke=PINK, sw=6, so=0.5, cap="round")
+    # inner light on the red comma, a soft sheen
+    hl = p(-r * 0.35, -r * 0.55)
+    orb.path(circle(x0, y0, r), s.rad(hl[0], hl[1], r * 0.8, [(0, WHITE, 0.22), (1, WHITE, 0)]))
+    # the lower half sinks into the dusk
+    orb.path(circle(x0, y0, r), s.vert(y0 + r * 0.2, y0 + r, [(0, NIGHT, 0), (1, NIGHT, 0.5)]))
+
+    clouds = s.layer("clouds", 0.12, drift=(28, 0))
+    for x, y, w, hh, o in ((200, 1060, 560, 40, 0.20), (850, 1000, 520, 34, 0.18), (520, 1160, 700, 30, 0.16), (930, 380, 300, 26, 0.14)):
+        clouds.path(rect(x - w / 2, y - hh / 2, w, hh, hh / 2), s.lin(x - w / 2, 0, x + w / 2, 0, [(0, B5, 0), (0.3, B5, o), (0.7, B5, o), (1, B5, 0)]))
+
+    m0 = s.layer("mist1", 0.25, drift=(-30, 0))
+    mist(m0, s, tc[1] + tr * 0.75, 240, B5, 0.22)
+    mist(m0, s, 1250, 200, B4, 0.20)
+
+    far = s.layer("far", 0.20)
+    l1 = [(-40, 2020), (60, 1960), (160, 1920), (260, 1960), (340, 2010)]
+    l2 = [(740, 2010), (830, 1950), (930, 1910), (1030, 1950), (1120, 1930)]
+    for rr in (l1, l2):
+        far.path(ridge(rr, H), s.vert(1900, 2200, [(0, B3), (1, B1)]))
+        facets(far, s, rr, B4, 0.3, reach=160)
+        far.path(smooth(rr), stroke=B4, sw=2.5, so=0.4)
+    far.path(treeline([(-40, 2090), (100, 2070), (240, 2084), (360, 2100)], H, rnd, 5, 11, 14), B1)
+    far.path(treeline([(720, 2100), (850, 2080), (980, 2072), (1120, 2086)], H, rnd, 5, 11, 14), B1)
+
+    # ---- the palace hall (two roofs, lit arches) ----
+    sub = s.layer("subject", 0.55)
+    cx, ground = 540, 2120
+    sub.path(rect(cx - 330, ground - 20, 660, 26, 4), s.vert(ground - 20, ground + 6, [(0, B3), (1, B1)]))  # stone terrace
+    sub.path(rect(cx - 330, ground - 20, 660, 4, 2), B5, 0.6)
+    for k in range(9):  # steps
+        sub.path(rect(cx - 60 + k * 2, ground + 6 + k * 6, 120 - k * 4, 4), B2, 0.8)
+    body_top, body_h = ground - 150, 130
+    sub.path(rect(cx - 270, body_top, 540, body_h), s.vert(body_top, ground, [(0, B2), (1, B1)]))
+    arches = 7
+    gap = 540 / arches
+    for k in range(arches):  # lit arched doorways with a warm-cool glow
+        x = cx - 270 + gap * k + gap * 0.18
+        w = gap * 0.64
+        top = body_top + 34
+        dd = f"M{f(x)} {f(ground - 20)}L{f(x)} {f(top + w / 2)}A{f(w / 2)} {f(w / 2)} 0 0 1 {f(x + w)} {f(top + w / 2)}L{f(x + w)} {f(ground - 20)}Z"
+        sub.path(dd, s.vert(top, ground - 20, [(0, B6), (0.5, B5), (1, B4)]), 0.92)
+        sub.path(circle(x + w / 2, top + 40, w), s.rad(x + w / 2, top + 40, w * 1.2, [(0, B6, 0.35), (1, B6, 0)]))
+    for k in range(arches + 1):  # columns
+        sub.path(rect(cx - 270 + gap * k - 5, body_top, 10, body_h - 20), B1)
+    # lower roof
+    y1 = body_top - 6
+    d1 = roof(cx, y1, 360, 70, 300, up=22, sag=12)
+    sub.path(d1, s.vert(y1 - 70, y1 + 16, [(0, B3), (0.6, B2), (1, B1)]))
+    for k in range(1, 20):
+        t = k / 20
+        xt, xb = cx - 300 + 600 * t, cx - 340 + 680 * t
+        sub.path(f"M{f(xt)} {f(y1 - 66)}L{f(xb)} {f(y1 - 2 - 14 * abs(2 * t - 1) ** 2.2)}", stroke=B4, sw=1.6, so=0.30)
+    sub.path(f"M{f(cx - 250)} {f(y1 - 36)}Q{f(cx - 330)} {f(y1 - 14)} {f(cx - 360)} {f(y1 - 22)}", stroke=B5, sw=3.5, so=0.8, cap="round")
+    # upper hall and roof
+    ub_top = y1 - 140
+    sub.path(rect(cx - 190, ub_top, 380, 76), s.vert(ub_top, y1 - 60, [(0, B2), (1, B1)]))
+    for k in range(9):
+        x = cx - 180 + k * 42
+        sub.path(rect(x + 6, ub_top + 18, 28, 36, 3), B5, 0.85)
+        sub.path(rect(x + 19, ub_top + 18, 2.5, 36), B1, 0.8)
+    y2 = ub_top - 4
+    d2 = roof(cx, y2, 270, 84, 150, up=24, sag=10)
+    sub.path(d2, s.vert(y2 - 84, y2 + 14, [(0, B3), (0.6, B2), (1, B1)]))
+    for k in range(1, 16):
+        t = k / 16
+        xt, xb = cx - 150 + 300 * t, cx - 254 + 508 * t
+        sub.path(f"M{f(xt)} {f(y2 - 80)}L{f(xb)} {f(y2 - 2 - 16 * abs(2 * t - 1) ** 2.2)}", stroke=B4, sw=1.6, so=0.30)
+    sub.path(f"M{f(cx - 150)} {f(y2 - 84)}L{f(cx + 150)} {f(y2 - 84)}", stroke=B5, sw=4, so=0.8, cap="round")
+    sub.path(f"M{f(cx - 150)} {f(y2 - 84)}Q{f(cx - 270 * 0.52)} {f(y2 - 10)} {f(cx - 270)} {f(y2 - 24)}", stroke=B5, sw=3.5, so=0.8, cap="round")
+    for xx in (cx - 150, cx + 150):  # ridge ornaments
+        sub.path(ellipse(xx, y2 - 92, 10, 14), B2)
+    sub.path(rect(cx - 330, ground - 22, 660, 3), B5, 0.5)
+    # a lone figure in the courtyard, faceless
+    fx = cx - 190
+    sub.path(circle(fx, ground + 40, 7), B1)
+    sub.path(f"M{f(fx - 9)} {f(ground + 48)}Q{f(fx)} {f(ground + 44)} {f(fx + 9)} {f(ground + 48)}L{f(fx + 13)} {f(ground + 86)}L{f(fx - 13)} {f(ground + 86)}Z", B1)
+
+    ground_l = s.layer("ground", 0.75)
+    ground_l.path(rect(0, ground + 6, W, H - ground), s.vert(ground, H, [(0, B2), (1, NIGHT)]))
+    for k in range(10):  # paving lines in perspective
+        y = ground + 30 + k * k * 3.2
+        ground_l.path(rect(0, y, W, 2), B3, 0.25 * (1 - k / 10))
+    for k in range(-6, 7):
+        ground_l.path(f"M{f(cx + k * 30)} {f(ground + 8)}L{f(cx + k * 170)} {f(H)}", stroke=B3, sw=1.5, so=0.18)
+    ground_l.path(rect(cx - 330, ground + 8, 660, 140), s.vert(ground + 8, ground + 148, [(0, B5, 0.18), (1, B5, 0)]))  # glow of the arches on the paving
+
+    motes = s.layer("motes", 0.9, drift=(12, -50), twinkle=True)
+    for _ in range(22):
+        x, y = rnd.uniform(60, W - 60), rnd.uniform(1500, 2100)
+        motes.path(circle(x, y, rnd.uniform(1.5, 3.2)), B6, rnd.uniform(0.3, 0.7))
+
+    shade = s.layer("shade", 0.0)
+    shade.path(rect(0, 1150, W, 560), s.vert(1150, 1710, [(0, NIGHT, 0), (0.5, NIGHT, 0.34), (1, NIGHT, 0)]))
+    shade.path(rect(0, 2260, W, 140), s.vert(2260, H, [(0, NIGHT, 0), (1, NIGHT, 0.85)]))
+    vignette(shade, s, 0.34)
+    return s
+
+
+PUBLIC = [flash1, flash2, flash3]
 
 
 def write(scenes, preview):

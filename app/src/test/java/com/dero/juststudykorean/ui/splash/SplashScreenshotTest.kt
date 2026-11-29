@@ -22,12 +22,14 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w411dp-h905dp-420dpi")
 class SplashScreenshotTest {
-    private val publicScenes = File("src/main/assets/splash").listFiles { f -> f.name.startsWith("flash") && f.name.endsWith(".svg") }!!.sortedBy { it.name }
+    private val allScenes = File("src/main/assets/splash").listFiles { f -> f.name.endsWith(".svg") }!!.sortedBy { it.name }
+    private val publicScenes = allScenes.filter { it.name.startsWith("flash") }
 
+    /** Every scene in the assets: the 3 public ones in CI; on the owner's Mac also the private ones (out of git). */
     @Test
-    fun thePublicScenesAreRead() {
-        assertTrue(publicScenes.isNotEmpty())
-        for (file in publicScenes) {
+    fun everySceneIsRead() {
+        assertEquals(listOf("flash1.svg", "flash2.svg", "flash3.svg"), publicScenes.map { it.name })
+        for (file in allScenes) {
             val scene = readScene(file.inputStream())
             assertNotNull(file.name, scene)
             assertTrue(file.name, scene!!.layers.size in 1..16)
@@ -48,8 +50,8 @@ class SplashScreenshotTest {
         compareOptions = RoborazziOptions.CompareOptions(imageComparator = ChannelToleranceComparator(maxSteps = 4), changeThreshold = 0.001f),
     )
 
-    private fun snap(name: String) {
-        val scene = readScene(publicScenes.first().inputStream())
+    private fun snap(name: String, file: String = "flash1.svg") {
+        val scene = readScene(File("src/main/assets/splash/$file").inputStream())
         assertEquals(true, scene != null)
         captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = gradientRounding) {
             CompositionLocalProvider(LocalFrozenMotion provides true) {
@@ -64,4 +66,16 @@ class SplashScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h905dp-491dpi")
     fun splashDense() = snap("splash_3_07")
+
+    @Test fun flash2() = snap("splash_flash2", "flash2.svg")
+
+    @Test
+    @Config(qualifiers = "w411dp-h905dp-491dpi")
+    fun flash2Dense() = snap("splash_flash2_3_07", "flash2.svg")
+
+    @Test fun flash3() = snap("splash_flash3", "flash3.svg")
+
+    @Test
+    @Config(qualifiers = "w411dp-h905dp-491dpi")
+    fun flash3Dense() = snap("splash_flash3_3_07", "flash3.svg")
 }
