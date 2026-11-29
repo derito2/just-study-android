@@ -218,7 +218,7 @@ private fun Exercise(ui: GrammarLabUi, drill: Drill, systemKeyboard: Boolean, ai
     }
     if (result != null) {
         ResultBanner(if (result.correct) BannerTone.Correct else BannerTone.Wrong, if (result.correct) "Correct!" else "Not quite", ko = if (result.correct) "정답" else "오답")
-        if (drill !is Drill.Choose) TypedResult(result.given, compareAnswer(result.given, drill.right(), korean = true))
+        if (drill !is Drill.Choose) TypedResult(result.given, compareAnswer(result.given, drill.right(), korean = true), verdict = false)
         result.explanation?.let { Text(it, Modifier.fillMaxWidth().softBox().padding(Tokens.Space3), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) }
         if (result.ai != null) {
             Column(Modifier.fillMaxWidth().softBox().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {

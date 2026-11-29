@@ -184,7 +184,7 @@ fun ListeningContent(
                     }
                     ui.result?.let { r ->
                         ResultBanner(if (r.correct) BannerTone.Correct else BannerTone.Wrong, if (r.correct) "Correct!" else "Not quite", ko = if (r.correct) "정답" else "오답")
-                        TypedResult(r.typed, r.comparison)
+                        TypedResult(r.typed, r.comparison, verdict = false)
                         Text(item.meaning, style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                     }
                 }

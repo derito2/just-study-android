@@ -37,9 +37,12 @@ fun typedSummary(typed: String, c: Comparison): String? {
     return "$n ${if (n == 1) "wrong letter" else "wrong letters"}: $from → $to"
 }
 
-/** Type the answer, on the back (design/flashcards.md C): the verdict, your answer letter by letter, and a summary. */
+/**
+ * Type the answer, on the back (design/flashcards.md C): the verdict, your answer letter by letter, and a summary.
+ * [verdict] false under a ResultBanner, which already says it (beta round: "Not quite" twice, or "Not quite" then "Almost").
+ */
 @Composable
-fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiAccepted: Boolean = false) {
+fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiAccepted: Boolean = false, verdict: Boolean = true) {
     val colors = JustStudyTheme.colors
     val (text, color, icon) = when (c.verdict) {
         Verdict.Exact -> Triple("Exactly right", colors.correctInk, Lucide.Check)
@@ -49,7 +52,7 @@ fun TypedResult(typed: String, c: Comparison, modifier: Modifier = Modifier, aiA
         Verdict.Empty -> Triple("You didn't type an answer", colors.muted, null)
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
+        if (verdict) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
             if (icon != null) LucideIcon(icon, contentDescription = null, size = 18.dp, tint = color)
             Text(text, style = MaterialTheme.typography.titleMedium, color = color)
         }
