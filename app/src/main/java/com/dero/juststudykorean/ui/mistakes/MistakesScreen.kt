@@ -92,8 +92,8 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
         }
         p.examples.forEach { Example(it) }
         if (practiceOf(p.kind) == Practice.Words) Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            StickerButton("Quiz me", { onPractice(p) })
-            StickerButton("Make a deck", { onDeck(p) })
+            StickerButton("Quiz me", { onPractice(p) }, ko = "퀴즈 하기")
+            StickerButton("Make a deck", { onDeck(p) }, ko = "덱 만들기")
         }
         if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기")
         if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기")
