@@ -120,7 +120,7 @@ private fun Result(an: AnalysisUi, text: String, onSaveWord: (String, String?, S
             Title("Natural"); Body(natural)
             note?.let { Title("Note"); Body(it) }
         }
-        MusicAction.Grammar -> { AiMark(); bullets(text).take(5).forEach { Body("• $it") } }
+        MusicAction.Grammar -> { AiMark(); bullets(text, except = an.quote).take(5).forEach { Body("• $it") } }
         MusicAction.Words -> {
             val known = an.rules.filter { it.meaning != null }.flatMap { listOfNotNull(it.surface, it.base) }.map(::norm).toSet()
             val rows = wordRows(text)
