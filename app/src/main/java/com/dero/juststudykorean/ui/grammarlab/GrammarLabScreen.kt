@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.data.grammar.LabPoint
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.grammar.Drill
 import com.dero.juststudykorean.korean.hangul.HangulIme
@@ -178,7 +179,7 @@ fun GrammarLabContent(
     }
     if (picking) {
         JsSheet(onDismiss = { picking = false }, title = "Grammar point", ko = "문법") {
-            (listOf(null to "All grammar") + ui.points.map { it.key to "${it.pattern} · ${it.meaning}" }).forEach { (key, label) ->
+            (listOf(null to "All grammar") + ui.points.map { it.key to pickerLabel(it) }).forEach { (key, label) ->
                 Text(
                     label,
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { picking = false; onPoint(key) }.padding(horizontal = Tokens.Space6, vertical = Tokens.Space3),
@@ -250,3 +251,6 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
         StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Gray)
     }
 }
+
+/** "-어서/아서 · so, because"; a meaning that is a question ("What is the ending to…?") is left out (beta round B-12). */
+internal fun pickerLabel(p: LabPoint): String = if (p.meaning.trim().endsWith("?")) p.pattern else "${p.pattern} · ${p.meaning}"

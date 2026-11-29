@@ -47,4 +47,13 @@ class PatternAsInNotesTest {
         compose.onAllNodesWithText("-어서/아서").assertCountEquals(1)
         compose.onAllNodesWithText("-아서/어서").assertCountEquals(0)
     }
+
+    @Test
+    fun aMeaningThatIsAQuestionIsLeftOut() {
+        show(ui)
+        compose.onNodeWithText("All grammar").performClick()
+        compose.onAllNodesWithText("-어서/아서 · so, because").assertCountEquals(1)
+        compose.onAllNodesWithText("-거든요").assertCountEquals(1)
+        compose.onAllNodesWithText("Which ending", substring = true).assertCountEquals(0)
+    }
 }
