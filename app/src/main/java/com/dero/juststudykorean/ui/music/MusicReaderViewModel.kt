@@ -10,6 +10,7 @@ import com.dero.juststudykorean.data.music.Analysis
 import com.dero.juststudykorean.data.music.MusicAi
 import com.dero.juststudykorean.data.music.SongProgress
 import com.dero.juststudykorean.data.music.SongRepository
+import com.dero.juststudykorean.data.music.SongWordsRepository
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.reader.ReaderRepository
 import com.dero.juststudykorean.korean.ai.MusicAction
@@ -32,6 +33,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -52,7 +54,16 @@ data class MusicReaderUi(
     val added: String? = null,
     /** The analysis sheet (design/music.md 5), or null. */
     val analysis: AnalysisUi? = null,
+    /** Save to Your Cards (design/music.md 6.1), or null. */
+    val saveWord: SaveWordUi? = null,
+    /** "Saved to Songs." for the snackbar. */
+    val saved: String? = null,
 )
+
+/** [already]: that word has a card: no Save. */
+data class SaveWordUi(val korean: String, val meaning: String, val already: Boolean)
+
+private val NOT_HANGUL = Regex("[^가-힣 ]")
 
 /** One tab's state (design/music.md 5). */
 sealed interface TabState {
@@ -88,6 +99,7 @@ class MusicReaderViewModel @Inject constructor(
     private val prefs: UserPrefs,
     voices: KoreanVoices,
     private val ai: MusicAi? = null,
+    private val songWords: SongWordsRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MusicReaderUi())
     val state = _state.asStateFlow()
@@ -104,15 +116,18 @@ class MusicReaderViewModel @Inject constructor(
         viewModelScope.launch {
             songs.open(id)
             val song = songs.song(id)
-            _state.value = _state.value.copy(
-                loading = false, title = song?.title.orEmpty(), artist = song?.artist, fontSize = prefs.musicFontSize.first(),
-                lines = songs.lines(id), progress = songs.progress(id),
-            )
+            val size = prefs.musicFontSize.first()
+            val lines = songs.lines(id)
+            val progress = songs.progress(id)
+            _state.update { it.copy(loading = false, title = song?.title.orEmpty(), artist = song?.artist, fontSize = size, lines = lines, progress = progress) }
         }
     }
 
+    // Read everything first, then update: a copy taken before a suspension would undo what changed meanwhile.
     private suspend fun reload() {
-        _state.value = _state.value.copy(lines = songs.lines(songId), progress = songs.progress(songId))
+        val lines = songs.lines(songId)
+        val progress = songs.progress(songId)
+        _state.update { it.copy(lines = lines, progress = progress) }
     }
 
     fun font(step: Int) {
@@ -147,7 +162,7 @@ class MusicReaderViewModel @Inject constructor(
 
     fun speakWord() = viewModelScope.launch { if (tapped.isNotEmpty()) { voice.stop(); runCatchingCancellable { voice.speak(tapped, 1f) } } }
 
-    fun chooseDeck() = viewModelScope.launch { _state.value = _state.value.copy(decks = reader.decks()) }
+    fun chooseDeck() = viewModelScope.launch { val decks = reader.decks(); _state.update { it.copy(decks = decks) } }
 
     /** Add to deck, only for a word of your notes (the Reader's rule: its entry's Korean). */
     fun addTo(deckId: Long?) = viewModelScope.launch {
@@ -169,14 +184,12 @@ class MusicReaderViewModel @Inject constructor(
         val text = word ?: lines.filter { it.position in first..last }.joinToString("\n") { it.text }
         val rows = withContext(Dispatchers.Default) { ruleRows(text, notes.await()) }
         val bases = rows.map { it.base ?: it.surface }
-        _state.value = _state.value.copy(
-            selection = null, tooMany = false,
-            analysis = AnalysisUi(
-                first, last, word, text.lines().joinToString("\n") { "\"$it\"" }, prefs.musicContext.first(), rules = rows,
-                inCards = reader.inCards(bases), examples = reader.examplesWith(bases),
-                yours = if (word == null && first == last) lines.firstOrNull { it.position == first }?.userTranslation else null,
-            ),
+        val analysis = AnalysisUi(
+            first, last, word, text.lines().joinToString("\n") { "\"$it\"" }, prefs.musicContext.first(), rules = rows,
+            inCards = reader.inCards(bases), examples = reader.examplesWith(bases),
+            yours = if (word == null && first == last) lines.firstOrNull { it.position == first }?.userTranslation else null,
         )
+        _state.update { it.copy(selection = null, tooMany = false, analysis = analysis) }
         request(MusicAction.Meaning)
     }
 
@@ -249,6 +262,39 @@ class MusicReaderViewModel @Inject constructor(
         _state.value = _state.value.copy(analysis = an.copy(yours = text.trim().ifEmpty { null }))
         saveTranslation(an.first, text)
     }
+
+    /** Save Word: the base form from the rules (else the word) and the model's meaning, both to check (D12-7). */
+    fun startSave(word: String, base: String?, meaning: String) = viewModelScope.launch {
+        val korean = (base ?: word).replace(NOT_HANGUL, "").trim()
+        val already = songWords?.inCards(korean) == true
+        _state.update { it.copy(saveWord = SaveWordUi(korean, meaning, already)) }
+    }
+
+    /** Korean: Hangul only. */
+    fun setSaveKorean(t: String) {
+        val s = _state.value.saveWord ?: return
+        val korean = t.replace(NOT_HANGUL, "").replace(Regex(" {2,}"), " ").trimStart()
+        _state.value = _state.value.copy(saveWord = s.copy(korean = korean))
+        viewModelScope.launch {
+            val already = songWords?.inCards(korean.trim()) == true
+            _state.update { ui -> ui.copy(saveWord = ui.saveWord?.copy(already = already)) }
+        }
+    }
+
+    fun setSaveMeaning(t: String) { _state.value.saveWord?.let { _state.value = _state.value.copy(saveWord = it.copy(meaning = t)) } }
+
+    fun cancelSave() { _state.value = _state.value.copy(saveWord = null) }
+
+    /** Only now the word becomes yours, with the meaning you left. */
+    fun confirmSave() = viewModelScope.launch {
+        val s = _state.value.saveWord ?: return@launch
+        if (s.korean.isBlank() || s.meaning.isBlank() || s.already) return@launch
+        val line = _state.value.analysis?.first ?: 0
+        val id = songWords?.save(songId, line, s.korean.trim(), s.meaning.trim())
+        _state.value = _state.value.copy(saveWord = if (id == null) s.copy(already = true) else null, saved = if (id != null) "Saved to Songs." else null)
+    }
+
+    fun savedShown() { _state.value = _state.value.copy(saved = null) }
 
     override fun onCleared() = voice.release()
 }

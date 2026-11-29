@@ -25,6 +25,7 @@ class MusicScreenshotTest {
             SongSummary(1, "작은 고양이", "테스트 가수", null, false, 48, 0),
         ),
         total = 3,
+        words = 5,
     )
 
     private fun snap(name: String, dark: Boolean, content: @Composable () -> Unit) =

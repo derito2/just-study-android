@@ -39,6 +39,7 @@ sealed interface Screen {
     data object MusicImport : Screen
     data class MusicEdit(val songId: Long?) : Screen
     data class MusicReader(val songId: Long) : Screen
+    data object MusicWords : Screen
 
     companion object {
         fun encode(s: Screen): String = when (s) {
@@ -56,6 +57,7 @@ sealed interface Screen {
             MusicImport -> "musicimport|"
             is MusicEdit -> "musicedit|${s.songId ?: ""}"
             is MusicReader -> "musicreader|${s.songId}"
+            MusicWords -> "musicwords|"
         }
         fun decode(text: String): Screen {
             val p = text.split("|", limit = 3)
@@ -73,6 +75,7 @@ sealed interface Screen {
                 "musicimport" -> MusicImport
                 "musicedit" -> MusicEdit(p[1].toLongOrNull())
                 "musicreader" -> MusicReader(p[1].toLong())
+                "musicwords" -> MusicWords
                 else -> Results(p.drop(1).joinToString("|"))
             }
         }

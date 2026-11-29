@@ -54,6 +54,9 @@ data class SongAnalysesEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
+/** A Song Words row (design/music.md 6.2). */
+data class SongWord(val cardId: Long, val korean: String, val meaning: String, val songId: Long, val songTitle: String?, val line: Int)
+
 /** Where a saved card came from (D12-7). Stays when the song is deleted: then it shows "(deleted song)". */
 @Entity(tableName = "song_words", indices = [Index("song_id")])
 data class SongWordsEntity(
@@ -116,7 +119,15 @@ interface SongAnalysesDao {
 @Dao
 interface SongWordsDao {
     @Insert suspend fun insert(row: SongWordsEntity)
-    @Query("SELECT * FROM song_words ORDER BY created_at DESC, flashcard_id") suspend fun all(): List<SongWordsEntity>
+    @Query("SELECT * FROM song_words ORDER BY created_at DESC, flashcard_id DESC") suspend fun all(): List<SongWordsEntity>
+    @Query("DELETE FROM song_words WHERE flashcard_id = :cardId") suspend fun delete(cardId: Long)
+    /** Song Words' rows: the card's Korean and meaning, and the song's title (null: the song was deleted). */
+    @Query(
+        "SELECT w.flashcard_id AS cardId, f.korean_word AS korean, f.translation AS meaning, w.song_id AS songId, s.title AS songTitle, w.line_position AS line " +
+            "FROM song_words w JOIN flashcards f ON f.id = w.flashcard_id LEFT JOIN songs s ON s.id = w.song_id ORDER BY w.created_at DESC, w.flashcard_id DESC",
+    )
+    suspend fun rows(): List<SongWord>
+    @Query("SELECT COUNT(*) FROM song_words w JOIN flashcards f ON f.id = w.flashcard_id") suspend fun count(): Int
 }
 
 /** v7 → v8 only creates Music Study's four tables and their indices, empty. */

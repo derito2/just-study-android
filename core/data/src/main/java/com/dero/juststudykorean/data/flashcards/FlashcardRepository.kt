@@ -508,6 +508,41 @@ class FlashcardRepository @Inject constructor(
         else copyInto(-deckId, missing).also { if (it == 0) throw FlashcardException("None of those words are in your notes.") }
     }.also { if (it > 0) this.words?.rebuildWordState() }
 
+    /**
+     * D12-7 (Music Study): a card for a word you confirmed, with the meaning you left, in your deck [deckName] (made the
+     * first time). Not from your notes, so no topic nor chunk; the backup's columns stay as they are. Null if that word
+     * already has a card (never a duplicate). Returns the card's id.
+     */
+    suspend fun addOwnWord(deckName: String, korean: String, meaning: String): Long? = db.withWriteTransaction {
+        val now = clock.now().toEpochMilli()
+        if (db.flashcardsDao().all().any { norm(it.koreanWord) == norm(korean) }) null else {
+            val deck = db.customDecksDao().all().firstOrNull { it.name == deckName }
+                ?: CustomDecksEntity(progress.nextId("custom_decks"), deckName, now).also { db.customDecksDao().insert(it) }
+            val card = FlashcardsEntity(
+                id = progress.nextId("flashcards"), vocabularyId = null, front = korean, back = meaning, koreanWord = korean.cut(120),
+                translation = meaning.cut(255), romanization = null, exampleSentence = null, topicId = null, difficulty = 1, ease = 2.5,
+                intervalHours = 0, repetitions = 0, dueAt = now, sourceChunkId = null, exampleTranslation = null, createdAt = now, customDeckId = deck.id,
+            )
+            db.flashcardsDao().insert(card)
+            card.id
+        }
+    }.also { if (it != null) this.words?.rebuildWordState() }
+
+    /** One card and its reviews out (Undo with [restoreCard]). */
+    suspend fun removeCard(id: Long): Pair<FlashcardsEntity, List<FlashcardReviewsEntity>>? = db.withWriteTransaction {
+        db.flashcardsDao().all().firstOrNull { it.id == id }?.let { card ->
+            val reviews = db.flashcardReviewsDao().all().filter { it.flashcardId == id }
+            reviews.forEach { db.flashcardReviewsDao().delete(it) }
+            db.flashcardsDao().delete(card)
+            card to reviews
+        }
+    }.also { if (it != null) this.words?.rebuildWordState() }
+
+    suspend fun restoreCard(card: FlashcardsEntity, reviews: List<FlashcardReviewsEntity>) = db.withWriteTransaction {
+        db.flashcardsDao().insert(card)
+        reviews.forEach { db.flashcardReviewsDao().insert(it) }
+    }.also { this.words?.rebuildWordState() }
+
     /** COPIES of the cards of [words] (from your notes, else from a card of yours) into custom deck [deckId]; how many. */
     private suspend fun copyInto(deckId: Long, words: List<String>): Int {
         val now = clock.now().toEpochMilli()
