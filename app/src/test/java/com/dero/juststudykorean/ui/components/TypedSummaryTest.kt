@@ -18,4 +18,9 @@ class TypedSummaryTest {
     fun oneLetterOffStaysOne() {
         assertEquals("1 wrong letter: 간 → 관", summary("도서간", "도서관"))
     }
+
+    @Test
+    fun anExtraLetterIsNamedAloneNotTheWholeWord() { // beta round 2, B-18
+        assertEquals("1 extra letter: 으", summary("강하으거든요", "강하거든요"))
+    }
 }

@@ -39,6 +39,10 @@ class MistakesScreenshotTest {
     ), since = 0))
     @Test fun meanings() = snap("mistakes_meanings", false) { Screen(meanings) }
     @Test fun meaningsDark() = snap("mistakes_meanings_dark", true) { Screen(meanings) }
+    // Beta round 2, B-18: an extra 으, named alone.
+    private val extra = MistakesUi(loading = false, period = 2, patterns = patterns(listOf(Mistake("Grammar Lab", "가면", "가으면", "가다", null, 1)), since = 0))
+    @Test fun extraEu() = snap("mistakes_extra_eu", false) { Screen(extra) }
+    @Test fun extraEuDark() = snap("mistakes_extra_eu_dark", true) { Screen(extra) }
     @Test fun empty() = snap("mistakes_empty", false) { Screen(MistakesUi(loading = false)) }
     @Test fun emptyDark() = snap("mistakes_empty_dark", true) { Screen(MistakesUi(loading = false)) }
 }

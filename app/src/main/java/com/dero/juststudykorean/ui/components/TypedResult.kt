@@ -25,11 +25,13 @@ import com.dero.juststudykorean.korean.Verdict
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
-/** "1 wrong letter: 간 → 관": the letters that differ when both have the same length, else the whole answers. */
+/** "1 wrong letter: 간 → 관": the letters that differ when both have the same length; "1 extra letter: 으"; else the whole answers. */
 fun typedSummary(typed: String, c: Comparison): String? {
     if (c.verdict != Verdict.Almost && c.verdict != Verdict.Wrong) return null
     val a = typed.trim().codePoints().toArray().map { String(Character.toChars(it)) }
     val b = c.closest.codePoints().toArray().map { String(Character.toChars(it)) }
+    // One letter too many (강하으거든요 for 강하거든요): only that letter, not both words again (B-18).
+    if (a.size == b.size + 1) a.indices.firstOrNull { a.filterIndexed { j, _ -> j != it } == b }?.let { return "1 extra letter: ${a[it]}" }
     val diff = if (a.size == b.size) a.indices.filter { a[it] != b[it] } else null
     val (from, to) = diff?.let { d -> d.joinToString("") { a[it] } to d.joinToString("") { b[it] } } ?: (typed.trim() to c.closest)
     // Not the red marks: a Wrong answer is all red (CompareAnswer) though only some letters differ.
