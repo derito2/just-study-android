@@ -70,4 +70,17 @@ class ListeningRepositoryTest : GoldenDb() {
         assertTrue(cards.hard)
         assertTrue(norm(card.koreanWord) in cards.items.map { norm(it.korean) })
     }
+
+    /** Beta round B-11: grammar cards (-어서/아서) are endings, not something to say aloud: never in hands-free. */
+    @Test
+    fun neverAGrammarCard() = runBlocking {
+        val now = clock.now().toEpochMilli()
+        val grammar = db.flashcardsDao().all().filter { it.difficulty == 2L }
+        assertTrue("the golden base has grammar cards", grammar.isNotEmpty())
+        var id = db.flashcardReviewsDao().all().maxOf { it.id }
+        grammar.forEach { db.flashcardsDao().update(it.copy(dueAt = now - 1)); db.flashcardReviewsDao().insert(FlashcardReviewsEntity(++id, it.id, "good", now - 2, 0, 24)) }
+        val said = repo.cards().items.map { norm(it.korean) }.toSet()
+        assertTrue(said.isNotEmpty())
+        assertTrue(grammar.none { norm(it.koreanWord) in said })
+    }
 }

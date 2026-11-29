@@ -3,6 +3,7 @@ package com.dero.juststudykorean.ui.listening
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.audio.KoreanVoice
 import com.dero.juststudykorean.data.audio.VoiceState
+import com.dero.juststudykorean.data.db.FlashcardReviewsEntity
 import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.games.GameContentProvider
 import com.dero.juststudykorean.data.listening.ListeningRepository
@@ -123,9 +124,17 @@ class ListeningViewModelTest {
 
     @Test
     fun handsFreeGoesOnByItselfNeverRatesAndAnInterruptionPauses() {
+        runBlocking { // three word cards due, so it has somewhere to go on to
+            val now = app.clock.now().toEpochMilli()
+            var id = app.db.flashcardReviewsDao().all().maxOf { it.id }
+            app.db.flashcardsDao().all().filter { it.difficulty != 2L }.take(3).forEach {
+                app.db.flashcardsDao().update(it.copy(dueAt = now - 1))
+                app.db.flashcardReviewsDao().insert(FlashcardReviewsEntity(++id, it.id, "good", now - 2, 0, 24))
+            }
+        }
         val reviews = runBlocking { app.db.flashcardReviewsDao().count() }
         val vm = lab(ListenMode.HandsFree)
-        assertTrue("needs two due cards to go on by itself", vm.state.value.items.size >= 2)
+        assertTrue(vm.state.value.items.size >= 2)
         vm.play()
         // The pauses are delays on the main looper: move its clock on.
         idleUntil { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); vm.state.value.index >= 1 }

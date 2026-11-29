@@ -4,6 +4,7 @@ import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.FlashcardsEntity
 import com.dero.juststudykorean.data.db.ListeningAttemptsEntity
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
+import com.dero.juststudykorean.data.flashcards.GRAMMAR_DIFFICULTY
 import com.dero.juststudykorean.data.games.GameContentProvider
 import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.data.time.AppClock
@@ -43,9 +44,9 @@ class ListeningRepository @Inject constructor(
         HandsFreeCards(lab(db.flashcardsDao().all().filter { norm(it.koreanWord) in hard }), hard = true)
     }
 
-    /** A word in several decks (a copy in a custom deck) sounds once. */
+    /** Words and phrases only: a grammar card (-어서/아서) is an ending, not something to say aloud (B-11). A word in several decks sounds once. */
     private fun lab(cards: List<FlashcardsEntity>) =
-        cards.distinctBy { norm(it.koreanWord) }.take(HANDS_FREE_CARDS).map { LabSentence("w:" + norm(it.koreanWord), it.koreanWord, it.translation) }
+        cards.filter { it.difficulty != GRAMMAR_DIFFICULTY }.distinctBy { norm(it.koreanWord) }.take(HANDS_FREE_CARDS).map { LabSentence("w:" + norm(it.koreanWord), it.koreanWord, it.translation) }
 
     suspend fun save(mode: ListenMode, key: String, correct: Boolean) = withContext(Dispatchers.IO) {
         db.listeningAttemptsDao().insert(ListeningAttemptsEntity(db.listeningAttemptsDao().maxId() + 1, mode.name.lowercase(), key, correct, clock.now().toEpochMilli()))
