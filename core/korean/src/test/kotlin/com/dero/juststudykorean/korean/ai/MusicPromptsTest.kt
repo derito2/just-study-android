@@ -76,7 +76,19 @@ class MusicPromptsTest {
         assertEquals(listOf("Meaning" to "It rains.", "Tone" to "Calm.", "Certainty" to "Sure."), meaningSections(out))
         assertEquals(Triple("on a rainy day, rain comes", "It is raining.", null as String?), translationParts("Literal: on a rainy day, rain comes\nNatural: It is raining."))
         assertEquals("In Korean, rain comes.", explanation("Explanation: In Korean, rain comes."))
-        assertEquals(listOf("비가: the subject.", "와요: polite."), bullets("- 비가: the subject.\n- 와요: polite.\nSomething else"))
+        assertEquals(listOf("비가: the subject.", "와요: polite."), bullets("- 비가: the subject.\n- 와요: polite."))
+    }
+
+    /** On the phone the gate's plainText takes the "- " marks off (QA, PR 6): the lines still come through. */
+    @Test
+    fun linesWithoutListMarks() {
+        val grammar = "\"비가 와요\"\nHere is the grammar:\n비가: the subject.\n\n와요: polite."
+        assertEquals(listOf("비가: the subject.", "와요: polite."), bullets(grammar))
+        val words = "\"on a rainy day 비가 와요\"\n\nUseful words or expressions:\n비 (비): rain — the subject\nrainy day: a day of rain — when\n\"비가\" means rain."
+        assertEquals(listOf("비 (비)" to "rain — the subject", "rainy day" to "a day of rain — when"), wordRows(words))
+        assertEquals("a dash instead of the colon", listOf("rain" to "water from the sky", "와요" to "comes"), wordRows("Useful words:\nrain - water from the sky\n와요 - comes"))
+        assertEquals("quotes inside a row", listOf("비가 와요" to "This means \"It rains.\""), wordRows("\"비가 와요\" - This means \"It rains.\""))
+        assertEquals("the song line itself is not a point", listOf("비가: the subject."), bullets("on a rainy day\n비가 와요\n비가: the subject.", except = one.text))
     }
 
     @Test

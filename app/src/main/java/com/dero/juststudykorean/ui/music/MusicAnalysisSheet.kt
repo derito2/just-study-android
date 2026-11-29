@@ -24,6 +24,7 @@ import com.dero.juststudykorean.korean.ai.bullets
 import com.dero.juststudykorean.korean.ai.explanation
 import com.dero.juststudykorean.korean.ai.meaningSections
 import com.dero.juststudykorean.korean.ai.translationParts
+import com.dero.juststudykorean.korean.ai.wordRows
 import com.dero.juststudykorean.korean.norm
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
@@ -119,10 +120,10 @@ private fun Result(an: AnalysisUi, text: String, onSaveWord: (String, String?, S
             Title("Natural"); Body(natural)
             note?.let { Title("Note"); Body(it) }
         }
-        MusicAction.Grammar -> { AiMark(); bullets(text).take(5).forEach { Body("• $it") } }
+        MusicAction.Grammar -> { AiMark(); bullets(text, except = an.quote).take(5).forEach { Body("• $it") } }
         MusicAction.Words -> {
             val known = an.rules.filter { it.meaning != null }.flatMap { listOfNotNull(it.surface, it.base) }.map(::norm).toSet()
-            val rows = bullets(text).map { it.substringBefore(":").trim() to it.substringAfter(":", "").trim() }
+            val rows = wordRows(text)
                 .filter { (w, _) -> norm(w.substringBefore(" (")) !in known }.take(5)
             if (rows.isNotEmpty()) AiMark()
             rows.forEach { (w, meaning) ->

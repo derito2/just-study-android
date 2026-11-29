@@ -146,5 +146,16 @@ fun translationParts(output: String): Triple<String, String, String?> {
 
 fun explanation(output: String): String = sections(output).toMap()["Explanation"] ?: output.trim()
 
-/** Lines starting with "- " (Grammar and Words), without the mark. */
-fun bullets(output: String): List<String> = output.lines().map { it.trim() }.filter { it.startsWith("- ") }.map { it.drop(2).trim() }
+/**
+ * Grammar's points: the answer's lines, without a "- " mark (on the phone NanoGate's plainText already took it off), a
+ * heading line ("…:"), a quoted song line or a line of [except] (the chosen song text) repeated.
+ */
+fun bullets(output: String, except: String = ""): List<String> = output.lines().map { it.trim().removePrefix("- ").trim() }
+    .filter { it.isNotEmpty() && !it.endsWith(":") && !(it.length > 1 && it.startsWith('"') && it.endsWith('"') && it.count { c -> c == '"' } == 2) && it !in except }
+
+/** Words' rows "word (base form): meaning — function" (or "word - meaning"), as word to the rest; other lines are left out. */
+fun wordRows(output: String): List<Pair<String, String>> = bullets(output).mapNotNull { l ->
+    val i = l.indexOf(':').takeIf { it > 0 } ?: l.indexOf(" - ")
+    val rest = if (i > 0) l.substring(i + 1).trim().removePrefix("- ").trim() else ""
+    if (i in 1..40 && rest.isNotEmpty()) l.substring(0, i).trim().trim('"') to rest else null
+}
