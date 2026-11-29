@@ -12,6 +12,7 @@ import com.dero.juststudykorean.data.reader.ReaderRepository
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.ReaderNotes
 import com.dero.juststudykorean.korean.reader.lookup
+import com.dero.juststudykorean.korean.reader.spokenPart
 import com.dero.juststudykorean.korean.reader.tokens
 import com.dero.juststudykorean.ui.components.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -127,7 +128,7 @@ class ReaderViewModel @Inject constructor(
 
     fun longPress(line: String) { _state.value = _state.value.copy(sentence = SentenceUi(line), gloss = null, decks = null, added = null) }
 
-    fun hearSentence() { _state.value.sentence?.let { say(it.line) } }
+    fun hearSentence() { _state.value.sentence?.let { say(spokenPart(it.line)) } }
 
     fun explain() = viewModelScope.launch {
         val line = _state.value.sentence?.line ?: return@launch

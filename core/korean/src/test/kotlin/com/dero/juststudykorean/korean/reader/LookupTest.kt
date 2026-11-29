@@ -21,6 +21,15 @@ class LookupTest {
     )
 
     @Test
+    fun hearSentenceSaysOnlyTheKoreanOfALine() {
+        // Beta round (2026-11-29): the voice read the list number and the English after "=".
+        assertEquals("저는 학교에 가요", spokenPart("2. 저는 학교에 가요 = I go to school"))
+        assertEquals("비가 와요.", spokenPart("- 비가 와요."))
+        assertEquals("학교에 가요. (I go)", spokenPart("학교에 가요. (I go)"))
+        assertEquals("Translation: = only English", spokenPart("Translation: = only English"))
+    }
+
+    @Test
     fun theTappableWordsOfALineAreItsHangulWords() {
         val line = "저는 학교에서 공부해요. (I study)"
         val tokens = tokens(line)
