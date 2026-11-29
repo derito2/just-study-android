@@ -2,6 +2,7 @@ package com.dero.juststudykorean.data.music
 
 import androidx.room3.withWriteTransaction
 import com.dero.juststudykorean.data.db.JustStudyDatabase
+import com.dero.juststudykorean.data.db.SongAnalysesEntity
 import com.dero.juststudykorean.data.db.SongLinesEntity
 import com.dero.juststudykorean.data.db.SongSummary
 import com.dero.juststudykorean.data.db.SongsEntity
@@ -64,6 +65,17 @@ class SongRepository @Inject constructor(private val db: JustStudyDatabase, priv
     suspend fun progress(songId: Long): SongProgress = withContext(Dispatchers.IO) {
         SongProgress(db.songLinesDao().reviewed(songId), db.songLinesDao().count(songId))
     }
+
+    /** A saved analysis for that cache key, or null (FASE_12_PLAN PR 1: song + range + word + action + context + version). */
+    suspend fun cachedAnalysis(songId: Long, first: Int, last: Int, word: String?, action: String, withContext: Boolean, version: String): String? =
+        withContext(Dispatchers.IO) { db.songAnalysesDao().cached(songId, first, last, word, action, withContext, version)?.result }
+
+    suspend fun saveAnalysis(songId: Long, first: Int, last: Int, word: String?, action: String, withContext: Boolean, version: String, result: String) =
+        withContext(Dispatchers.IO) {
+            db.withWriteTransaction {
+                db.songAnalysesDao().insert(SongAnalysesEntity(db.songAnalysesDao().maxId() + 1, songId, first, last, word, action, withContext, version, result, now()))
+            }
+        }
 
     /** The song, its lines and its analyses in one transaction; song_words and the cards stay. */
     suspend fun delete(id: Long) = withContext(Dispatchers.IO) {

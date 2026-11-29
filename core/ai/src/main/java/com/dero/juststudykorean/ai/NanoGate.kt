@@ -31,6 +31,8 @@ internal fun plainText(text: String): String = text.replace(MARKDOWN_EMPHASIS, "
 enum class AiUse(val timeoutMs: Long) {
     Judge(2_000), ExplainMistake(6_000), Questions(6_000), Teacher(6_000), Coach(5_000), MessyNotes(10_000), Grammar(6_000),
     SentenceExplain(6_000), // phase 11, the Reader (D11-3: the only new use)
+    // Phase 12, Music Study (FASE_12_PLAN PR 4): PoC 7's p90 was ≤ 4.6 s for every action (v3), plus a margin.
+    MusicMeaning(8_000), MusicTranslation(8_000), MusicGrammar(8_000), MusicWords(8_000), MusicExplain(8_000),
 }
 
 /**
