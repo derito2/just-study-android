@@ -4,6 +4,7 @@ import com.dero.juststudykorean.data.notes.ExistingNote
 import com.dero.juststudykorean.data.reader.NoteExample
 import com.dero.juststudykorean.korean.notes.NoteEntry
 import com.dero.juststudykorean.korean.notes.NoteKind
+import com.dero.juststudykorean.korean.notes.NoteTemplate
 import com.dero.juststudykorean.korean.notes.hasHangul
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,8 +37,15 @@ data class NoteItem(
 ) {
     val status: ItemStatus get() = when {
         existing != null && kind == NoteKind.Grammar -> ItemStatus.InGrammar
-        hasHangul(korean) && meaning.isNotBlank() -> ItemStatus.Ready
+        hasHangul(korean) && meaning.isNotBlank() && NoteTemplate.readsBack(entry()) -> ItemStatus.Ready
         else -> ItemStatus.NeedsYou
+    }
+
+    /** What it still needs, in words (null when Ready or when Korean or Meaning is missing: their fields say so). */
+    val needs: String? get() = when {
+        status != ItemStatus.NeedsYou || !hasHangul(korean) || meaning.isBlank() -> null
+        kind == NoteKind.Grammar -> "Add a structure, an explanation or an example."
+        else -> "Your notes can't read this as written. Check the Korean and the meaning."
     }
 
     /** What goes to the document (design/notes.md 4.2: each kind has its own fields). */

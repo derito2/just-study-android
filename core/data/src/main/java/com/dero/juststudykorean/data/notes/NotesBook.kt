@@ -148,6 +148,7 @@ class NotesBook @Inject constructor(
                 queue.runAll() // a reprocess of Notes from Library ends first
                 val doc = document()
                 val after = change(doc?.let { read(it) }.orEmpty())
+                if (!after.all(NoteTemplate::readsBack)) throw NotesException("A note can't be saved as written. Nothing changed.")
                 writer.write(after, pdf)
                 doc?.let { files.pdf(it.storedName).copyTo(before, overwrite = true) }
                 val id = doc?.id?.also { documents.replacePdf(it, pdf) } ?: create(pdf)

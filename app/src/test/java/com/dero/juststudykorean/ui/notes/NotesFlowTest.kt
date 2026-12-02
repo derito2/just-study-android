@@ -93,4 +93,12 @@ class NotesFlowTest {
         assertEquals(NoteEntry(NoteKind.Grammar, "-지만", "but", structure = listOf("A/V + 지만"), explanation = "It joins."), grammar.entry())
         assertEquals(grammar.entry(), NoteItem.of(grammar.entry()).entry())
     }
+
+    @Test
+    fun aGrammarPointWithOnlyAMeaningNeedsMore() {
+        val bare = NoteItem(NoteKind.Grammar, "-(으)ㄹ 뻔하다", "almost did")
+        assertEquals(ItemStatus.NeedsYou, bare.status)
+        assertEquals("Add a structure, an explanation or an example.", bare.needs)
+        assertEquals(ItemStatus.Ready, bare.copy(explanation = "Something nearly happened.").status)
+    }
 }

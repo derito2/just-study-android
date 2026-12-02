@@ -1,6 +1,8 @@
 package com.dero.juststudykorean.korean.notes
 
 import com.dero.juststudykorean.korean.Chunk
+import com.dero.juststudykorean.korean.ExtractedPage
+import com.dero.juststudykorean.korean.chunkDocument
 import com.dero.juststudykorean.korean.extractPairs
 import com.dero.juststudykorean.korean.referencePoints
 
@@ -75,5 +77,17 @@ object NoteTemplate {
         val notes = pair.notes.map { it.removePrefix(NOTE) }
         val (context, note) = notes.partition { it.startsWith(CONTEXT) }
         return NoteEntry(kind, pair.korean, pair.english, context.joinToString("\n") { it.removePrefix(CONTEXT) }, examples = pair.examples, note = note.joinToString("\n"))
+    }
+
+    /**
+     * The reader gives [e] back the same from its page's text. Not always: a grammar point needs a Structure, an
+     * Explanation or an example besides its Meaning (isGrammarEntry). A note that doesn't is never written: one
+     * unreadable page would make the whole Notes document unreadable.
+     */
+    fun readsBack(e: NoteEntry): Boolean {
+        val n = normalize(e).copy(created = 0)
+        val lines = render(n)
+        val page = ExtractedPage(2, lines[0], (listOf("## " + lines[0]) + lines.drop(1)).joinToString("\n"))
+        return read(chunkDocument(0, "Notes.pdf", listOf(page))) == n
     }
 }
