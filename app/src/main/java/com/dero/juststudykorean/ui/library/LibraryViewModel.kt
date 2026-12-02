@@ -14,6 +14,7 @@ import com.dero.juststudykorean.data.documents.Duplicate
 import com.dero.juststudykorean.data.documents.Extracted
 import com.dero.juststudykorean.data.documents.LibraryDocument
 import com.dero.juststudykorean.data.documents.VocabularyWord
+import com.dero.juststudykorean.data.notes.NOTES_PDF
 import com.dero.juststudykorean.data.processing.ProcessingQueue
 import com.dero.juststudykorean.data.processing.UploadResult
 import com.dero.juststudykorean.processing.ProcessingService
@@ -132,7 +133,7 @@ class LibraryViewModel @Inject constructor(
                         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                             if (c.moveToFirst()) c.getString(0) else null
                         }
-                    }
+                    }?.let { notesRenamed(it) }
                     val result = runCatchingCancellable {
                         withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)!!.use { queue.upload(it, name) } }
                     }.getOrElse { UploadResult.Rejected("Could not read that file.") }
@@ -240,3 +241,6 @@ class AllVocabularyViewModel @Inject constructor(private val repo: DocumentRepos
 }
 
 data class VocabularyState(val words: List<VocabularyWord>?, val query: String, val failed: Boolean = false)
+
+/** design/notes.md 5: only the app writes Notes.pdf; one you pick keeps its own name, "Notes (2).pdf". */
+internal fun notesRenamed(name: String): String = if (name.equals(NOTES_PDF, ignoreCase = true)) "Notes (2).pdf" else name
