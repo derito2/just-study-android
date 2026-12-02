@@ -91,6 +91,11 @@ fun AppScaffold(
                         )
                         screen is Screen.MusicWords -> com.dero.juststudykorean.ui.music.MusicWordsScreen(onBack = back, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it, com.dero.juststudykorean.data.music.SONGS_DECK)) })
                         screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back, onSettings = { nav.open(MoreDestination.Settings) })
+                        screen is Screen.Notes -> com.dero.juststudykorean.ui.notes.NotesScreen(
+                            onBack = back, onWrite = { nav.push(route.tab, Screen.NoteWrite) }, onEdit = { nav.push(route.tab, Screen.NoteSuggest) },
+                        )
+                        screen is Screen.NoteWrite -> com.dero.juststudykorean.ui.notes.NoteWriteScreen(onBack = back, onChecked = { nav.push(route.tab, Screen.NoteSuggest, replace = true) })
+                        screen is Screen.NoteSuggest -> com.dero.juststudykorean.ui.notes.NoteSuggestScreen(onBack = back, onOpen = { nav.push(route.tab, Screen.Reader(it)) })
                         screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
                         route == Route(TopLevel.Library) -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
                         route == Route(TopLevel.Quiz) -> QuizHomeScreen(
