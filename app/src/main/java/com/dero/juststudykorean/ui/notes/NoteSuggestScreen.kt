@@ -165,6 +165,7 @@ private fun NoteCard(item: NoteItem, heading: String?, i: Int, a: SuggestActions
         if (g) Field("Explanation", item.explanation, lines = 3) { v -> set { it.copy(explanation = v) } }
         if (item.kind != NoteKind.Sentence) Examples(item) { f -> set(f) }
         if (!g) Field("Note (optional)", item.note) { v -> set { it.copy(note = v) } }
+        item.needs?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.wrong) }
         Text(
             "See as notes", Modifier.clickable(role = Role.Button, onClick = onTemplate).padding(vertical = Tokens.Space2),
             style = JustStudyTheme.korean.bodyBold, color = c.go,
