@@ -40,6 +40,10 @@ sealed interface Screen {
     data class MusicEdit(val songId: Long?) : Screen
     data class MusicReader(val songId: Long) : Screen
     data object MusicWords : Screen
+    /** Phase 14 (design/notes.md): My Notes, Write a Note and Where It Goes (the notes being checked, or one to edit). */
+    data object Notes : Screen
+    data object NoteWrite : Screen
+    data object NoteSuggest : Screen
 
     companion object {
         fun encode(s: Screen): String = when (s) {
@@ -58,6 +62,9 @@ sealed interface Screen {
             is MusicEdit -> "musicedit|${s.songId ?: ""}"
             is MusicReader -> "musicreader|${s.songId}"
             MusicWords -> "musicwords|"
+            Notes -> "notes|"
+            NoteWrite -> "notewrite|"
+            NoteSuggest -> "notesuggest|"
         }
         fun decode(text: String): Screen {
             val p = text.split("|", limit = 3)
@@ -76,6 +83,9 @@ sealed interface Screen {
                 "musicedit" -> MusicEdit(p[1].toLongOrNull())
                 "musicreader" -> MusicReader(p[1].toLong())
                 "musicwords" -> MusicWords
+                "notes" -> Notes
+                "notewrite" -> NoteWrite
+                "notesuggest" -> NoteSuggest
                 else -> Results(p.drop(1).joinToString("|"))
             }
         }
