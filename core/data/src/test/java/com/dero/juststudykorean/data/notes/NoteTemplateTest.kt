@@ -47,4 +47,12 @@ class NoteTemplateTest {
         val diffs = entries.zip(back).filter { (e, b) -> e != b }.map { (e, b) -> "$e\n  → $b" }
         assertEquals(diffs.joinToString("\n"), 0, diffs.size)
     }
+
+    @Test
+    fun aGrammarPointWithOnlyItsMeaningDoesNotReadBack() {
+        assertEquals(true, NOTES_30.all(NoteTemplate::readsBack))
+        val bare = NoteEntry(NoteKind.Grammar, "-(으)ㄹ 뻔하다", "almost did")
+        assertEquals("the reader needs a structure, an explanation or an example", false, NoteTemplate.readsBack(bare))
+        assertEquals(true, NoteTemplate.readsBack(bare.copy(explanation = "Something nearly happened.")))
+    }
 }

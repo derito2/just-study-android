@@ -2,6 +2,8 @@ package com.dero.juststudykorean.data.notes
 
 import android.content.Context
 import com.dero.juststudykorean.data.db.DocumentsEntity
+import com.dero.juststudykorean.data.db.FlashcardReviewsEntity
+import com.dero.juststudykorean.data.db.FlashcardsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.documents.DocumentRepository
@@ -17,10 +19,15 @@ import com.dero.juststudykorean.korean.notes.NoteEntry
 import com.dero.juststudykorean.korean.notes.NoteKind
 import com.dero.juststudykorean.korean.notes.NoteTemplate
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -32,6 +39,9 @@ import javax.inject.Singleton
 const val NOTES_PDF = "Notes.pdf"
 
 class NotesException(message: String) : Exception(message)
+
+/** What Delete took, for Undo (design/notes.md 2): the note, its place and its cards with their reviews. */
+data class DeletedNote(val index: Int, val entry: NoteEntry, val cards: List<Pair<FlashcardsEntity, List<FlashcardReviewsEntity>>>)
 
 /** Where a note you are writing already is (design/notes.md 4.1): a document and its page. */
 data class ExistingNote(val documentId: Long, val filename: String, val page: Int)
@@ -58,6 +68,24 @@ class NotesBook @Inject constructor(
     private val _busy = MutableStateFlow(false)
     /** design/notes.md 2: "Updating your notes…" while it is written and processed. */
     val busy = _busy.asStateFlow()
+
+    // Saving goes on after you leave the screen ("It shows up … in a moment"); its failure comes back as a message.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val messages = _messages.asSharedFlow()
+
+    /** Runs [block] beyond the screen that asked; a failure (never the notes' text) goes to [messages]. */
+    fun background(block: suspend NotesBook.() -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (e: NotesException) {
+                _messages.emit(e.message ?: "Couldn't save your notes.")
+            } catch (e: Exception) {
+                _messages.emit("Couldn't save your notes.")
+            }
+        }
+    }
 
     /** By its id; after a backup import (new ids), by its name. */
     suspend fun document(): DocumentsEntity? {
@@ -90,15 +118,24 @@ class NotesBook @Inject constructor(
     }
 
     /** [withCard]: also that note's cards in the Notes deck (only those, with their reviews). */
-    suspend fun delete(index: Int, withCard: Boolean) {
+    suspend fun delete(index: Int, withCard: Boolean): DeletedNote {
+        var deleted: DeletedNote? = null
         write { list ->
-            if (withCard) {
+            val removed = if (!withCard) emptyList() else {
                 val id = document()?.id
                 val key = norm(list[index].korean)
-                db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }.forEach { cards.removeCard(it.id) }
+                db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }.mapNotNull { cards.removeCard(it.id) }
             }
+            deleted = DeletedNote(index, list[index], removed)
             list.filterIndexed { i, _ -> i != index }
         }
+        return deleted!!
+    }
+
+    /** Undo: the note back in its place and its cards with their history. */
+    suspend fun undo(d: DeletedNote) {
+        write { list -> list.toMutableList().apply { add(d.index.coerceAtMost(size), d.entry) } }
+        d.cards.forEach { (card, reviews) -> cards.restoreCard(card, reviews) }
     }
 
     /** Writes the PDF with [change] applied and processes it; if processing fails, the PDF before is put back. */
@@ -111,6 +148,7 @@ class NotesBook @Inject constructor(
                 queue.runAll() // a reprocess of Notes from Library ends first
                 val doc = document()
                 val after = change(doc?.let { read(it) }.orEmpty())
+                if (!after.all(NoteTemplate::readsBack)) throw NotesException("A note can't be saved as written. Nothing changed.")
                 writer.write(after, pdf)
                 doc?.let { files.pdf(it.storedName).copyTo(before, overwrite = true) }
                 val id = doc?.id?.also { documents.replacePdf(it, pdf) } ?: create(pdf)
