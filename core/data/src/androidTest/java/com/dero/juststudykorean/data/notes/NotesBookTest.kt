@@ -126,4 +126,16 @@ class NotesBookTest {
         )
         assertEquals(id, fresh.document()?.id)
     }
+
+    @Test
+    fun deletingADuplicateKeepsTheCardTheOtherNoteUses() = runBlocking {
+        book.add(listOf(samples[0]))
+        book.add(listOf(samples[0].copy(note = "seen twice")))
+        val id = book.document()!!.id
+        assertEquals(1, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
+        book.delete(1, withCard = true)
+        assertEquals("found in the QA round of PR 5", 1, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
+        book.delete(0, withCard = true)
+        assertEquals(0, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
+    }
 }
