@@ -76,4 +76,16 @@ class MusicViewModelTest {
         idleUntil { m.state.value.songs.none { it.id == fresh } }
         assertEquals(2, runBlocking { songs.songs() }.size)
     }
+
+    @Test
+    fun theImportBannerShowsOnceAndStaysThroughFilters() {
+        seed()
+        val draft = MusicDraft().apply { banner = "Added 3 songs." }
+        val vm = MusicViewModel(songs, app.prefs, null, draft).also { it.load(); idleUntil { !it.state.value.loading } }
+        assertEquals("Added 3 songs.", vm.state.value.banner)
+        assertEquals(null, draft.banner)
+        vm.setFilter(SongFilter.Done)
+        idleUntil { vm.state.value.filter == SongFilter.Done }
+        assertEquals("Added 3 songs.", vm.state.value.banner)
+    }
 }
