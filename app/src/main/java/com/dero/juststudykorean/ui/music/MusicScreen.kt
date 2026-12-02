@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.SongSummary
+import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.DeckName
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.FilterPill
@@ -52,6 +53,7 @@ import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.ProgressBar
+import com.dero.juststudykorean.ui.components.ResultBanner
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -95,6 +97,10 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                 action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
             )
             else -> {
+                ui.banner?.let { b ->
+                    val tone = if ("couldn't be read" in b) BannerTone.Warn else BannerTone.Correct
+                    ResultBanner(tone, b, pad.fillMaxWidth().padding(bottom = Tokens.Space3).testTag("music-import-banner"))
+                }
                 Row(pad, verticalAlignment = Alignment.CenterVertically) {
                     StickerButton("Add a Song", a.onAdd, Modifier.testTag("music-add"), ko = "노래 추가") // no `plus`: with an icon, StickerButton shows only the icon
                     Spacer(Modifier.weight(1f))

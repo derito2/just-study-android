@@ -50,8 +50,9 @@ data class ImportActions(
 fun MusicImportScreen(onBack: () -> Unit, onReady: () -> Unit, vm: MusicImportViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(ui.ready) { if (ui.ready) { vm.consumed(); onReady() } }
-    val txt = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(vm::txt) }
-    val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(vm::pdf) }
+    LaunchedEffect(ui.done) { if (ui.done) { vm.consumed(); onBack() } } // several files: back to My Songs and its banner
+    val txt = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> -> vm.txt(uris) }
+    val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> -> vm.pdf(uris) }
     MusicImportContent(
         ui,
         ImportActions(onBack, vm::startPaste, { txt.launch(arrayOf("text/plain")) }, { pdf.launch(arrayOf("application/pdf")) }, vm::setText, { vm.paste(ui.text) }, vm::tryAgain),
@@ -69,11 +70,11 @@ fun MusicImportContent(ui: ImportUi, a: ImportActions) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
-            val error = ui.error
+            val error = if (ui.tooMany) "Pick up to $MAX_PICK files." else ui.error?.message()
             when {
-                ui.busy -> LoadingState("Reading…")
+                ui.busy -> ui.progress?.let { (i, n) -> LoadingState("Reading $i of $n…", Modifier, delayMs = 0, progress = (i - 1f) / n) } ?: LoadingState("Reading…")
                 error != null -> ResultBanner(
-                    BannerTone.Wrong, error.message(), Modifier.fillMaxWidth(),
+                    BannerTone.Wrong, error, Modifier.fillMaxWidth(),
                     action = { StickerButton("Try again", a.onTryAgain, size = StickerSize.Small, color = StickerColor.Gray) },
                 )
                 ui.pasting -> {

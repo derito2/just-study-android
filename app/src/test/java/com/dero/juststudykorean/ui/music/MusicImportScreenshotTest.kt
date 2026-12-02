@@ -30,4 +30,6 @@ class MusicImportScreenshotTest {
     @Test fun pastingDark() = snap("music_import_paste_dark", true) { Screen(paste) }
     @Test fun pdfWithoutText() = snap("music_import_no_text", false) { Screen(noText) }
     @Test fun pdfWithoutTextDark() = snap("music_import_no_text_dark", true) { Screen(noText) }
+    @Test fun several() = snap("music_import_several", false) { Screen(ImportUi(busy = true, progress = 2 to 5)) }
+    @Test fun tooMany() = snap("music_import_too_many_dark", true) { Screen(ImportUi(tooMany = true)) }
 }
