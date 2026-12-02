@@ -2,6 +2,19 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-01 — Fase 14: Notes en BETA y varias canciones a la vez (D14-1…D14-9)
+**Origen:** plan en `docs/FASE_14_PLAN.md`; diseño en `design/notes.md` (pantallas) y la sección 5 del plan (Music Study). Mandan sobre las demás fichas donde las contradigan. Va **antes** de la fase 13, que no cambia: Notes es un documento más.
+**Decisiones del dueño (2026-12-01):**
+- **D14-1:** **Notes va en BETA.** Una nota aceptada es **tuya**: se escribe en un único documento **Notes** de Library, con el formato de la plantilla y **una nota por página**. Desde ahí llega a Flashcards (mazo **Notes**), Games, Grammar, Grammar Lab, Teacher y Quiz por el camino de siempre.
+- **D14-2:** **primero las reglas:** deciden el tipo (Word / Sentence / Grammar) y si ya lo tienes. Nano solo propone, **en inglés**: Meaning o Translation, Context y Explanation. Si las reglas no deciden el tipo, Nano elige entre los tres (enum validado). Tú siempre puedes cambiarlo.
+- **D14-3:** **nada de Nano se guarda sin que tú lo aceptes (Keep) o lo edites, campo a campo.** Una vez aceptado es tuyo y no lleva AiMark, como en D12-7.
+- **D14-4:** **Nano no escribe coreano.** Los ejemplos salen de tus notas (los marcas tú) o los escribes tú. La fase 13 podrá añadir ejemplos verificados, con la marca *AI (Claude)*.
+- **D14-5:** **el respaldo `.jsbackup.zip` v1 no cambia y no hay migración.** Las notas viajan en el respaldo como un documento normal (fila + PDF + extraído). Sin tablas nuevas.
+- **D14-6:** **Music Study acepta varios archivos a la vez** (.txt y PDF, hasta 20). Library ya lo hacía.
+- **D14-7:** sin `INTERNET`, sin permisos nuevos y sin dependencias nuevas. El PDF se escribe con `android.graphics.pdf.PdfDocument`, del sistema.
+- **D14-8:** **el texto de las notas nunca va a git, a los logs ni a las pruebas.** Las pruebas usan palabras y reglas comunes que inventa Code, nunca de las notas del dueño.
+- **D14-9:** **hasta 10 notas por vez**, separadas por una línea en blanco. Cada nota se revisa por separado. **Add** guarda las que están listas con **una sola** escritura del PDF y **un solo** reprocesado.
+
 ## 2026-11-28 — Fase 12: Music Study en BETA (D12-1…D12-8)
 **Origen:** PoC 7 (`docs/poc/7-music.md`). Plan en `docs/FASE_12_PLAN.md`; diseño en `design/music.md` (manda sobre las demás fichas donde las contradiga).
 **Decisiones del dueño (2026-11-27/28):**
