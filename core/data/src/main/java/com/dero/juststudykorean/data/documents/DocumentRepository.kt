@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -165,6 +166,23 @@ class DocumentRepository @Inject constructor(
         if (db.processingJobsDao().get(documentId) != null) throw DocumentException("The document is already being processed.")
         db.documentsDao().update(doc.copy(status = "uploaded", errorMessage = null))
         db.processingJobsDao().upsert(ProcessingJobsEntity(documentId, STAGE_PENDING, clock.now().toEpochMilli()))
+    }
+
+    /**
+     * FASE_14_PLAN PR 2 task 6: [pdf] becomes the document's PDF (same id, stored name, cards and reviews) and it is
+     * processed again like Reprocess, which keeps the pairs you accepted and refreshes its cards.
+     */
+    suspend fun replacePdf(documentId: Long, pdf: File) {
+        val doc = document(documentId)
+        if (db.processingJobsDao().get(documentId) != null) throw DocumentException("The document is already being processed.")
+        val (tmp, sha) = pdf.inputStream().use(files::receive)
+        try {
+            files.keepPdf(tmp, doc.storedName, sha)
+        } finally {
+            tmp.delete()
+        }
+        db.withWriteTransaction { db.documentsDao().update(document(documentId).copy(sha256 = sha)) }
+        reprocess(documentId)
     }
 
     /** Deletes the document, its PDF, its text and its index; [withCards]: also its deck and the deck's history. */
