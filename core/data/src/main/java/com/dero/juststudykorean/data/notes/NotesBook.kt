@@ -1,0 +1,154 @@
+package com.dero.juststudykorean.data.notes
+
+import android.content.Context
+import com.dero.juststudykorean.data.db.DocumentsEntity
+import com.dero.juststudykorean.data.db.JustStudyDatabase
+import com.dero.juststudykorean.data.documents.DocumentFiles
+import com.dero.juststudykorean.data.documents.DocumentRepository
+import com.dero.juststudykorean.data.flashcards.FlashcardRepository
+import com.dero.juststudykorean.data.flashcards.deckOf
+import com.dero.juststudykorean.data.prefs.UserPrefs
+import com.dero.juststudykorean.data.processing.ProcessingQueue
+import com.dero.juststudykorean.data.processing.UploadResult
+import com.dero.juststudykorean.data.time.AppClock
+import com.dero.juststudykorean.korean.extractPairs
+import com.dero.juststudykorean.korean.norm
+import com.dero.juststudykorean.korean.notes.NoteEntry
+import com.dero.juststudykorean.korean.notes.NoteKind
+import com.dero.juststudykorean.korean.notes.NoteTemplate
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** The Notes document's name: Library shows it as "Notes", and so does its deck (design/notes.md 5). */
+const val NOTES_PDF = "Notes.pdf"
+
+class NotesException(message: String) : Exception(message)
+
+/** Where a note you are writing already is (design/notes.md 4.1): a document and its page. */
+data class ExistingNote(val documentId: Long, val filename: String, val page: Int)
+
+/**
+ * Your notes (D14-1): one Notes document in Library, one note per page, read back by the reader (no table of its own,
+ * D14-5). Every change writes the whole PDF once and processes it once, through the pipeline every PDF takes
+ * (FASE_14_PLAN §1); calls wait for each other, so Notes is never processed twice at once. The text is never logged.
+ */
+@Singleton
+class NotesBook @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val db: JustStudyDatabase,
+    private val clock: AppClock,
+    private val notes: NotesSource,
+    private val files: DocumentFiles,
+    private val documents: DocumentRepository,
+    private val queue: ProcessingQueue,
+    private val cards: FlashcardRepository,
+    private val prefs: UserPrefs,
+    private val writer: NotesPdfWriter,
+) {
+    private val lock = Mutex()
+    private val _busy = MutableStateFlow(false)
+    /** design/notes.md 2: "Updating your notes…" while it is written and processed. */
+    val busy = _busy.asStateFlow()
+
+    /** By its id; after a backup import (new ids), by its name. */
+    suspend fun document(): DocumentsEntity? {
+        val all = db.documentsDao().all()
+        val id = prefs.notesDocumentId.first()
+        return all.firstOrNull { it.id == id } ?: all.filter { it.originalName == NOTES_PDF }.minByOrNull { it.id }?.also { prefs.setNotesDocumentId(it.id) }
+    }
+
+    /** Your notes in page order (the newest last). */
+    suspend fun entries(): List<NoteEntry> = withContext(Dispatchers.Default) { document()?.let { read(it) }.orEmpty() }
+
+    private suspend fun read(doc: DocumentsEntity): List<NoteEntry> {
+        val pages = notes.chunks(doc).groupBy { it.pageNumber }
+        val created = prefs.notesCreated.first()
+        // Page 1 is NOTES_COVER. A page that doesn't read back stops here: writing the PDF again would lose it.
+        return (2..doc.pageCount.toInt()).mapIndexed { i, n ->
+            NoteTemplate.read(pages[n].orEmpty())?.copy(created = created.getOrElse(i) { doc.createdAt }) ?: throw NotesException("Page $n of Notes can't be read.")
+        }
+    }
+
+    /** Adds one or several (D14-9: one write, one processing), then their cards in the Notes deck. */
+    suspend fun add(entries: List<NoteEntry>) {
+        val now = clock.now().toEpochMilli()
+        val id = write { it + entries.map { e -> NoteTemplate.normalize(e).copy(created = now) } }
+        cards.createCards(listOf(id))
+    }
+
+    suspend fun replace(index: Int, entry: NoteEntry) {
+        write { list -> list.toMutableList().apply { this[index] = NoteTemplate.normalize(entry).copy(created = this[index].created) } }
+    }
+
+    /** [withCard]: also that note's cards in the Notes deck (only those, with their reviews). */
+    suspend fun delete(index: Int, withCard: Boolean) {
+        write { list ->
+            if (withCard) {
+                val id = document()?.id
+                val key = norm(list[index].korean)
+                db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }.forEach { cards.removeCard(it.id) }
+            }
+            list.filterIndexed { i, _ -> i != index }
+        }
+    }
+
+    /** Writes the PDF with [change] applied and processes it; if processing fails, the PDF before is put back. */
+    private suspend fun write(change: suspend (List<NoteEntry>) -> List<NoteEntry>): Long = lock.withLock {
+        withContext(Dispatchers.IO) {
+            _busy.value = true
+            val pdf = File(context.cacheDir, "notes-write.pdf")
+            val before = File(context.cacheDir, "notes-before.pdf")
+            try {
+                queue.runAll() // a reprocess of Notes from Library ends first
+                val doc = document()
+                val after = change(doc?.let { read(it) }.orEmpty())
+                writer.write(after, pdf)
+                doc?.let { files.pdf(it.storedName).copyTo(before, overwrite = true) }
+                val id = doc?.id?.also { documents.replacePdf(it, pdf) } ?: create(pdf)
+                queue.runAll()
+                if (db.documentsDao().all().firstOrNull { it.id == id }?.status != "ready") {
+                    if (doc == null) documents.delete(id, withCards = true) else { documents.replacePdf(id, before); queue.runAll() }
+                    throw NotesException("Couldn't save your notes. Nothing changed.")
+                }
+                prefs.setNotesCreated(after.map { it.created })
+                id
+            } finally {
+                pdf.delete()
+                before.delete()
+                _busy.value = false
+            }
+        }
+    }
+
+    private suspend fun create(pdf: File): Long = when (val r = pdf.inputStream().use { queue.upload(it, NOTES_PDF) }) {
+        is UploadResult.Queued -> r.documentId.also { prefs.setNotesDocumentId(it) }
+        is UploadResult.Rejected -> throw NotesException(r.message)
+    }
+
+    /**
+     * FASE_14_PLAN PR 2 task 8, by rules: a grammar point already in Grammar (the first stays there), or a word or
+     * sentence already in your documents (Notes too). Null when it is new.
+     */
+    suspend fun findExisting(kind: NoteKind, korean: String): ExistingNote? = withContext(Dispatchers.Default) {
+        val key = norm(korean)
+        val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
+        if (kind == NoteKind.Grammar) {
+            val point = db.grammarPointsDao().all().sortedBy { it.documentId }.firstOrNull { norm(it.pattern) == key } ?: return@withContext null
+            val doc = ready.firstOrNull { it.id == point.documentId } ?: return@withContext null
+            return@withContext ExistingNote(doc.id, doc.originalName, point.pageNumber.toInt())
+        }
+        for (doc in ready) for (chunk in notes.chunks(doc)) {
+            if (extractPairs(chunk).any { p -> p.korean.split(" / ").any { norm(it) == key } }) return@withContext ExistingNote(doc.id, doc.originalName, chunk.pageNumber)
+        }
+        null
+    }
+}

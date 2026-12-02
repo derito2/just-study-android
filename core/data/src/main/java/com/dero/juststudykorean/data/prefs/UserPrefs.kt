@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.dero.juststudykorean.data.progress.TimelineUnit
@@ -107,6 +108,12 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     val listeningRate: Flow<Float> = store.data.map { it[LISTENING_RATE] ?: 1f }
     suspend fun setListeningMode(mode: String) { store.edit { it[LISTENING_MODE] = mode } }
     suspend fun setListeningRate(rate: Float) { store.edit { it[LISTENING_RATE] = rate } }
+    /** FASE_14_PLAN PR 2: the Notes document's id (after a backup import it is found again by its name). */
+    val notesDocumentId: Flow<Long?> = store.data.map { it[NOTES_DOCUMENT] }
+    suspend fun setNotesDocumentId(id: Long) { store.edit { it[NOTES_DOCUMENT] = id } }
+    /** When each note was added, in page order ("t1,t2,…", epoch ms): the PDF has no place for it. */
+    val notesCreated: Flow<List<Long>> = store.data.map { p -> p[NOTES_CREATED].orEmpty().split(',').mapNotNull { it.toLongOrNull() } }
+    suspend fun setNotesCreated(times: List<Long>) { store.edit { it[NOTES_CREATED] = times.joinToString(",") } }
     /** Phase 11 (H-03 B): word_state was written from the sources on v6; until then WordProgress computes on the fly. */
     val wordStateBuiltV6: Flow<Boolean> = store.data.map { it[WORD_STATE_BUILT_V6] ?: false }
     suspend fun setWordStateBuiltV6(built: Boolean) { store.edit { it[WORD_STATE_BUILT_V6] = built } }
@@ -138,6 +145,8 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val LAB_SYSTEM_KEYBOARD = booleanPreferencesKey("lab_system_keyboard")
         val LISTENING_MODE = stringPreferencesKey("listening_mode")
         val MUSIC_FILTER = stringPreferencesKey("music_filter")
+        val NOTES_DOCUMENT = longPreferencesKey("notes_document_id")
+        val NOTES_CREATED = stringPreferencesKey("notes_created")
         val MUSIC_FONT_SIZE = intPreferencesKey("music_font_size")
         val MUSIC_CONTEXT = booleanPreferencesKey("music_context")
         val LISTENING_RATE = floatPreferencesKey("listening_rate")
