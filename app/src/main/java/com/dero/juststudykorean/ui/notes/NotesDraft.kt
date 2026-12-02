@@ -9,6 +9,9 @@ import com.dero.juststudykorean.korean.notes.hasHangul
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** design/notes.md 4.2: the fields Nano may propose (in English only, D14-4). */
+enum class AiField { Meaning, Context, Explanation }
+
 /** design/notes.md 4: Ready (Go), Needs you (muted), Already in Grammar (wrong: it won't be added). */
 enum class ItemStatus(val label: String) { Ready("Ready"), NeedsYou("Needs you"), InGrammar("Already in Grammar") }
 
@@ -34,16 +37,26 @@ data class NoteItem(
     val own: String = "",
     val existing: ExistingNote? = null,
     val created: Long = 0,
+    /** Which card this is in its batch (Nano fills them in order and finds them by it). */
+    val key: Int = 0,
+    /** False when the rules didn't decide the kind: Nano chooses (D14-2), and you can still change it. */
+    val kindByRules: Boolean = true,
+    /** Nano's proposals you haven't kept, edited or cleared yet (D14-3: Add waits for them). */
+    val ai: Set<AiField> = emptySet(),
+    val thinking: Boolean = false,
+    /** Nano couldn't help (not ready, busy, or nothing passed its check). */
+    val aiOff: Boolean = false,
 ) {
     val status: ItemStatus get() = when {
         existing != null && kind == NoteKind.Grammar -> ItemStatus.InGrammar
+        ai.isNotEmpty() || thinking -> ItemStatus.NeedsYou
         hasHangul(korean) && meaning.isNotBlank() && NoteTemplate.readsBack(entry()) -> ItemStatus.Ready
         else -> ItemStatus.NeedsYou
     }
 
     /** What it still needs, in words (null when Ready or when Korean or Meaning is missing: their fields say so). */
     val needs: String? get() = when {
-        status != ItemStatus.NeedsYou || !hasHangul(korean) || meaning.isBlank() -> null
+        status != ItemStatus.NeedsYou || !hasHangul(korean) || meaning.isBlank() || ai.isNotEmpty() || thinking -> null
         kind == NoteKind.Grammar -> "Add a structure, an explanation or an example."
         else -> "Your notes can't read this as written. Check the Korean and the meaning."
     }

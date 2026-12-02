@@ -1,6 +1,15 @@
 package com.dero.juststudykorean.ui.notes
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.emptyFlow
+import com.dero.juststudykorean.data.ai.NotesAi
+import com.dero.juststudykorean.ai.NanoStatus
+import com.dero.juststudykorean.ai.NanoState
+import com.dero.juststudykorean.ai.NanoModel
+import com.dero.juststudykorean.ai.NanoGate
+import com.dero.juststudykorean.ai.AppForeground
 import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.documents.DocumentIndexer
 import com.dero.juststudykorean.data.documents.DocumentRepository
@@ -42,6 +51,26 @@ class NotesFlowTest {
     private val reader = ReaderRepository(app.db, files, app.flashcards, TeacherService(app.db))
     private val draft = NotesDraft()
 
+    /** Nano on the JVM: [reply] for each prompt (invented answers); Unavailable when [status] says so. */
+    private class Fake(val status: NanoStatus = NanoStatus.Available, val reply: (String) -> String = { "" }) : NanoModel {
+        val asked = mutableListOf<String>()
+        override suspend fun status() = status
+        override fun download() = emptyFlow<NanoStatus>()
+        override suspend fun generate(system: String, prompt: String, maxTokens: Int, temperature: Float?) = reply(prompt).also { asked += prompt }
+    }
+
+    private fun ai(model: Fake): NotesAi {
+        AppForeground.visible = true
+        val state = NanoState(model).also { it.refresh() }
+        runTest { state.status.first { it == model.status } }
+        return NotesAi(NanoGate(model, state) { false })
+    }
+
+    private val off = ai(Fake(NanoStatus.Unavailable))
+
+    /** The gate's 2 s between calls is a delay on the main looper: Robolectric's clock moves only when told. */
+    private fun advance() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(250))
+
     @After
     fun close() = app.close()
 
@@ -73,7 +102,7 @@ class NotesFlowTest {
     @Test
     fun addTakesOnlyTheReadyOnesAndTheRestStay() {
         draft.items = listOf(NoteItem(NoteKind.Word, "기린", "giraffe"), NoteItem(NoteKind.Word, "하마"), NoteItem(NoteKind.Grammar, "-지만", "but", existing = ExistingNote(1, "a.pdf", 2)))
-        val vm = NoteSuggestViewModel(book, draft)
+        val vm = NoteSuggestViewModel(book, draft, off)
         vm.add()
         assertEquals(listOf("하마", "-지만"), vm.state.value.items.map { it.korean })
         assertFalse(vm.state.value.done)
@@ -100,5 +129,40 @@ class NotesFlowTest {
         assertEquals(ItemStatus.NeedsYou, bare.status)
         assertEquals("Add a structure, an explanation or an example.", bare.needs)
         assertEquals(ItemStatus.Ready, bare.copy(explanation = "Something nearly happened.").status)
+    }
+
+    @Test
+    fun nanoFillsOnlyWhatIsMissingInOrderAndAddWaitsForYou() {
+        val model = Fake { p ->
+            if ("\"기린\"" in p) "{\"context\": \"At the zoo.\"}"
+            else "{\"kind\": \"sentence\", \"meaning\": \"It is raining\", \"context\": \"Said when you look outside.\"}"
+        }
+        draft.items = listOf(NoteItem(NoteKind.Word, "기린", "giraffe", key = 0), NoteItem(NoteKind.Word, "비가 와요", key = 1, kindByRules = false))
+        val vm = NoteSuggestViewModel(book, draft, ai(model))
+        idleUntil(20_000) { advance(); vm.state.value.items.all { !it.thinking } && vm.state.value.items[1].ai.isNotEmpty() }
+        val (giraffe, rain) = vm.state.value.items
+        assertEquals("your meaning stays yours", "giraffe", giraffe.meaning)
+        assertEquals(setOf(AiField.Context), giraffe.ai)
+        assertEquals(NoteKind.Sentence, rain.kind)
+        assertEquals("It is raining" to setOf(AiField.Meaning, AiField.Context), rain.meaning to rain.ai)
+        assertTrue("in order", model.asked[0].contains("기린") && model.asked[1].contains("비가 와요"))
+        assertEquals("Add waits for your decision (D14-3)", listOf(ItemStatus.NeedsYou, ItemStatus.NeedsYou), vm.state.value.items.map { it.status })
+
+        vm.decide(0, AiField.Context, clear = false)
+        vm.decide(1, AiField.Meaning, clear = false)
+        vm.decide(1, AiField.Context, clear = true)
+        val (kept, cleared) = vm.state.value.items
+        assertEquals("At the zoo." to ItemStatus.Ready, kept.context to kept.status)
+        assertEquals("" to ItemStatus.Ready, cleared.context to cleared.status)
+    }
+
+    @Test
+    fun whenNanoCantHelpTheFieldsStayYours() {
+        draft.items = listOf(NoteItem(NoteKind.Word, "기린", key = 0))
+        val unavailable = NoteSuggestViewModel(book, draft, off)
+        idleUntil { unavailable.state.value.items[0].aiOff }
+        val korean = NoteSuggestViewModel(book, draft, ai(Fake { "{\"meaning\": \"기린\", \"context\": \"기린\"}" }))
+        idleUntil(20_000) { advance(); korean.state.value.items[0].aiOff }
+        assertEquals("nothing with Hangul passes", "" to emptySet<AiField>(), korean.state.value.items[0].meaning to korean.state.value.items[0].ai)
     }
 }

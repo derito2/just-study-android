@@ -56,4 +56,16 @@ class NotesScreenshotTest {
     @Test fun alreadyInGrammar() = suggest("note_suggest_in_grammar", SuggestUi(listOf(inGrammar)))
     @Test fun alreadyAWord() = suggest("note_suggest_word_had", SuggestUi(listOf(wordHad)))
     @Test fun batchOfFour() = suggest("note_suggest_batch", batch)
+    @Test fun nanoProposes() = suggest(
+        "note_suggest_nano",
+        SuggestUi(listOf(NoteItem(NoteKind.Sentence, "비가 와요", "It is raining", "Said when you look outside.", ai = setOf(AiField.Meaning, AiField.Context)))),
+    )
+    @Test fun nanoGrammar() = suggest(
+        "note_suggest_nano_grammar",
+        SuggestUi(listOf(grammar.copy(explanation = "It joins two ideas that contrast.", ai = setOf(AiField.Explanation)))),
+    )
+    @Test fun nanoThinkingAndOff() = suggest(
+        "note_suggest_nano_states",
+        SuggestUi(listOf(NoteItem(NoteKind.Word, "기린", "giraffe", thinking = true), NoteItem(NoteKind.Word, "하마", aiOff = true))),
+    )
 }

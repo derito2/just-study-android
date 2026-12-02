@@ -40,11 +40,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.notes.NoteKind
 import com.dero.juststudykorean.korean.notes.NoteTemplate
 import com.dero.juststudykorean.korean.notes.hasHangul
+import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.Pill
@@ -63,6 +65,8 @@ data class SuggestActions(
     val onKind: (Int, NoteKind) -> Unit = { _, _ -> },
     val onChange: (Int, (NoteItem) -> NoteItem) -> Unit = { _, _ -> },
     val onRemove: (Int) -> Unit = {},
+    /** Keep or Edit (clear = false) and ✕ (clear = true) on one of Nano's fields. */
+    val onDecide: (Int, AiField, Boolean) -> Unit = { _, _, _ -> },
     val onOpen: (Long) -> Unit = {},
     val onAdd: () -> Unit = {},
     val onDiscard: () -> Unit = {},
@@ -72,7 +76,7 @@ data class SuggestActions(
 fun NoteSuggestScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, vm: NoteSuggestViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(ui.done) { if (ui.done) onBack() }
-    NoteSuggestContent(ui, SuggestActions(onBack, { i, k -> vm.setKind(i, k) }, vm::update, vm::remove, onOpen, vm::add, vm::discard))
+    NoteSuggestContent(ui, SuggestActions(onBack, { i, k -> vm.setKind(i, k) }, vm::update, vm::remove, vm::decide, onOpen, vm::add, vm::discard))
 }
 
 /** design/notes.md 4.1: where each kind shows up. */
@@ -160,10 +164,16 @@ private fun NoteCard(item: NoteItem, heading: String?, i: Int, a: SuggestActions
         val g = item.kind == NoteKind.Grammar
         Field(if (g) "Pattern" else "Korean", item.korean, korean = true) { v -> set { it.copy(korean = v) } }
         if (!hasHangul(item.korean)) Text("Write the Korean you found.", style = MaterialTheme.typography.bodyMedium, color = c.wrong)
-        Field(if (item.kind == NoteKind.Sentence) "Translation" else "Meaning", item.meaning) { v -> set { it.copy(meaning = v) } }
-        if (!g) Field("Context (optional)", item.context) { v -> set { it.copy(context = v) } }
+        if (item.thinking) LoadingState("Thinking…")
+        if (item.aiOff) Text("AI help isn't available right now. Fill in the meaning yourself.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
+        val meaning = if (item.kind == NoteKind.Sentence) "Translation" else "Meaning"
+        if (AiField.Meaning in item.ai) Proposed(meaning, item.meaning, { a.onDecide(i, AiField.Meaning, false) }, { a.onDecide(i, AiField.Meaning, true) })
+        else Field(meaning, item.meaning) { v -> set { it.copy(meaning = v) } }
+        if (!g && AiField.Context in item.ai) Proposed("Context (optional)", item.context, { a.onDecide(i, AiField.Context, false) }, { a.onDecide(i, AiField.Context, true) })
+        else if (!g) Field("Context (optional)", item.context) { v -> set { it.copy(context = v) } }
         if (g) Field("Structure (optional)", item.structure, lines = 3, placeholder = "- A/V + 아서") { v -> set { it.copy(structure = v) } }
-        if (g) Field("Explanation", item.explanation, lines = 3) { v -> set { it.copy(explanation = v) } }
+        if (g && AiField.Explanation in item.ai) Proposed("Explanation", item.explanation, { a.onDecide(i, AiField.Explanation, false) }, { a.onDecide(i, AiField.Explanation, true) })
+        else if (g) Field("Explanation", item.explanation, lines = 3) { v -> set { it.copy(explanation = v) } }
         if (item.kind != NoteKind.Sentence) Examples(item) { f -> set(f) }
         if (!g) Field("Note (optional)", item.note) { v -> set { it.copy(note = v) } }
         item.needs?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.wrong) }
@@ -171,6 +181,30 @@ private fun NoteCard(item: NoteItem, heading: String?, i: Int, a: SuggestActions
             "See as notes", Modifier.clickable(role = Role.Button, onClick = onTemplate).padding(vertical = Tokens.Space2),
             style = JustStudyTheme.korean.bodyBold, color = c.go,
         )
+    }
+}
+
+/**
+ * design/notes.md 4.2: Nano's proposal, with AiMark, Keep (✓), Edit (pencil) and ✕. Keep and Edit make it yours: the
+ * field then shows as a normal one (Edit leaves it there to change).
+ */
+@Composable
+private fun Proposed(label: String, value: String, onKeep: () -> Unit, onClear: () -> Unit) {
+    val c = JustStudyTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+            Text(label, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+            AiMark()
+        }
+        Text(
+            value, Modifier.fillMaxWidth().border(Tokens.Border, c.line, MaterialTheme.shapes.medium).padding(Tokens.Space3),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+            StickerButton("Keep", onKeep, size = StickerSize.Small, color = StickerColor.Go, icon = Lucide.Check)
+            StickerButton("Edit", onKeep, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.SquarePen)
+            StickerButton("Clear", onClear, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.X)
+        }
     }
 }
 
