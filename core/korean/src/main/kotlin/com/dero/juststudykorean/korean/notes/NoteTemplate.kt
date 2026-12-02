@@ -37,7 +37,9 @@ object NoteTemplate {
         val notes = e.note.lines().filter { it.isNotBlank() }.map { NOTE + it.trim() }
         return listOf(e.kind.title) + when (e.kind) {
             NoteKind.Word, NoteKind.Sentence ->
-                listOf("1. ${e.korean} = ${e.meaning}") + examples + listOfNotNull(e.context.takeIf { it.isNotBlank() }?.let { NOTE + CONTEXT + it }) + notes
+                // "1)" (the reader takes it like "1."): a "1. " counted as a sentence end, and a page with two of them and a long
+                // English context was read as an explanation, which drops a sentence's pair (QA round, PR 5).
+                listOf("1) ${e.korean} = ${e.meaning}") + examples + listOfNotNull(e.context.takeIf { it.isNotBlank() }?.let { NOTE + CONTEXT + it }) + notes
             NoteKind.Grammar -> buildList {
                 add("1. ${e.korean}")
                 add("Meaning: ${e.meaning}")
@@ -57,7 +59,13 @@ object NoteTemplate {
     fun normalize(e: NoteEntry): NoteEntry {
         fun en(t: String) = t.trim().removeSuffix(".").trim()
         val meaning = if (e.kind == NoteKind.Sentence) en(e.meaning) else e.meaning.trim()
-        return e.copy(korean = e.korean.trim(), meaning = meaning, examples = e.examples.map { (ko, t) -> ko.trim() to en(t) })
+        // A word's or sentence's context and note go without their final period too: with it, a long one gave the page a
+        // second sentence end, the reader took it for an explanation and dropped a sentence's pair (QA round, PR 5).
+        fun lines(t: String) = if (e.kind == NoteKind.Grammar) t else t.lines().joinToString("\n") { en(it) }.trim()
+        return e.copy(
+            korean = e.korean.trim(), meaning = meaning, context = lines(e.context), note = lines(e.note),
+            examples = e.examples.map { (ko, t) -> ko.trim() to en(t) },
+        )
     }
 
     /**

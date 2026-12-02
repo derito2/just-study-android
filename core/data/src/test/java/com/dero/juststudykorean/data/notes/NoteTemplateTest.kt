@@ -26,7 +26,7 @@ class NoteTemplateTest {
     @Test
     fun theTemplatesText() {
         val word = NoteEntry(NoteKind.Word, "사과", "apple", "a fruit at the market", examples = listOf("사과를 샀어요." to "I bought apples."), note = "sweet in autumn")
-        assertEquals(listOf("Words", "1. 사과 = apple", "사과를 샀어요. = I bought apples.", "Note: Context: a fruit at the market", "Note: sweet in autumn"), NoteTemplate.render(word))
+        assertEquals(listOf("Words", "1) 사과 = apple", "사과를 샀어요. = I bought apples.", "Note: Context: a fruit at the market", "Note: sweet in autumn"), NoteTemplate.render(word))
         val grammar = NoteEntry(
             NoteKind.Grammar, "-아서/어서", "so, because", "a friend's message", listOf("A/V + 아서", "A/V + 어서"), "It joins a reason.",
             listOf("비가 와서 집에 있어요." to "It rains, so I stay home."),
@@ -54,5 +54,15 @@ class NoteTemplateTest {
         val bare = NoteEntry(NoteKind.Grammar, "-(으)ㄹ 뻔하다", "almost did")
         assertEquals("the reader needs a structure, an explanation or an example", false, NoteTemplate.readsBack(bare))
         assertEquals(true, NoteTemplate.readsBack(bare.copy(explanation = "Something nearly happened.")))
+    }
+
+    @Test
+    fun aSentenceWithALongContextReadsBack() {
+        val e = NoteEntry(
+            NoteKind.Sentence, "오늘 날씨가 좋네요.", "The weather is nice today.",
+            "This phrase is commonly used when commenting on the current weather, often in casual conversation.", note = "heard on the bus.",
+        )
+        assertEquals("found in the QA round of PR 5", true, NoteTemplate.readsBack(e))
+        assertEquals("heard on the bus", NoteTemplate.normalize(e).note)
     }
 }
