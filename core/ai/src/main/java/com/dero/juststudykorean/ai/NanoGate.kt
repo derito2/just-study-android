@@ -33,6 +33,7 @@ enum class AiUse(val timeoutMs: Long) {
     SentenceExplain(6_000), // phase 11, the Reader (D11-3: the only new use)
     // Phase 12, Music Study (FASE_12_PLAN PR 4): PoC 7's p90 was ≤ 4.6 s for every action (v3), plus a margin.
     MusicMeaning(8_000), MusicTranslation(8_000), MusicGrammar(8_000), MusicWords(8_000), MusicExplain(8_000),
+    Notes(8_000), // phase 14 (FASE_14_PLAN PR 4): the goal is p90 ≤ 5 s; the deadline leaves a margin
 }
 
 /**

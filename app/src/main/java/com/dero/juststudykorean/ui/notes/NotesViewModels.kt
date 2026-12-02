@@ -2,6 +2,8 @@ package com.dero.juststudykorean.ui.notes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dero.juststudykorean.data.ai.NotesAi
+import com.dero.juststudykorean.data.ai.NotesSuggestion
 import com.dero.juststudykorean.data.notes.DeletedNote
 import com.dero.juststudykorean.data.notes.NotesBook
 import com.dero.juststudykorean.data.reader.ReaderRepository
@@ -81,9 +83,9 @@ class NoteWriteViewModel @Inject constructor(private val book: NotesBook, privat
     fun check() = viewModelScope.launch {
         if (!_state.value.canCheck) return@launch
         _state.update { it.copy(busy = true) }
-        draft.items = splitNotes(_state.value.text).map { piece ->
+        draft.items = splitNotes(_state.value.text).mapIndexed { i, piece ->
             val d = draftOf(piece)
-            itemFor(d.kind ?: NoteKind.Word, d.korean, d.meaning)
+            itemFor(d.kind ?: NoteKind.Word, d.korean, d.meaning).copy(key = i, kindByRules = d.kind != null)
         }
         draft.editing = null
         _state.update { it.copy(busy = false, checked = true) }
@@ -99,20 +101,68 @@ class NoteWriteViewModel @Inject constructor(private val book: NotesBook, privat
 
 data class SuggestUi(val items: List<NoteItem> = emptyList(), val editing: Boolean = false, val dirty: Boolean = false, val done: Boolean = false)
 
-/** design/notes.md 4: Where It Goes. Only rules here (FASE_14_PLAN PR 3): every field is yours to write. */
+/**
+ * design/notes.md 4: Where It Goes. The rules first; then Nano (FASE_14_PLAN PR 4), one card at a time, in order,
+ * proposes in English what's still missing. Leaving the screen cancels what's left (the viewModelScope).
+ */
 @HiltViewModel
-class NoteSuggestViewModel @Inject constructor(private val book: NotesBook, private val draft: NotesDraft) : ViewModel() {
+class NoteSuggestViewModel @Inject constructor(private val book: NotesBook, private val draft: NotesDraft, private val ai: NotesAi) : ViewModel() {
     private val _state = MutableStateFlow(SuggestUi(draft.items, draft.editing != null))
     val state = _state.asStateFlow()
 
+    init {
+        if (draft.editing == null) viewModelScope.launch { suggestAll() }
+    }
+
+    private fun byKey(key: Int, f: (NoteItem) -> NoteItem) = _state.update { s -> s.copy(items = s.items.map { if (it.key == key) f(it) else it }) }
+
+    private suspend fun suggestAll() {
+        for (key in _state.value.items.map { it.key }) {
+            val item = _state.value.items.firstOrNull { it.key == key } ?: continue // removed from the batch meanwhile
+            if (!hasHangul(item.korean)) continue
+            if (!ai.ready()) return _state.update { s -> s.copy(items = s.items.map { it.copy(aiOff = true) }) }
+            byKey(key) { it.copy(thinking = true) }
+            val s = ai.suggest(item.korean.trim(), if (item.kindByRules) item.kind else null, item.meaning)
+            byKey(key) { it.copy(thinking = false) }
+            val now = _state.value.items.firstOrNull { it.key == key } ?: continue
+            if (s == null) { byKey(key) { it.copy(aiOff = true) }; continue }
+            val kind = s.kind?.takeIf { !now.kindByRules && it != now.kind }
+            byKey(key) { it.proposed(s, kind ?: it.kind) }
+            if (kind != null) refreshExisting(key, kind)
+        }
+    }
+
+    /** Only into empty fields (yours always win), each marked until you decide. */
+    private fun NoteItem.proposed(s: NotesSuggestion, kind: NoteKind): NoteItem {
+        var out = copy(kind = kind)
+        s.meaning?.let { if (out.meaning.isBlank()) out = out.copy(meaning = it, ai = out.ai + AiField.Meaning) }
+        s.context?.let { if (kind != NoteKind.Grammar && out.context.isBlank()) out = out.copy(context = it, ai = out.ai + AiField.Context) }
+        s.explanation?.let { if (kind == NoteKind.Grammar && out.explanation.isBlank()) out = out.copy(explanation = it, ai = out.ai + AiField.Explanation) }
+        return out
+    }
+
     fun update(i: Int, f: (NoteItem) -> NoteItem) = _state.update { s -> s.copy(items = s.items.toMutableList().apply { this[i] = f(this[i]) }, dirty = true) }
+
+    /** Keep and Edit: the field becomes yours (no AiMark); ✕ empties it. */
+    fun decide(i: Int, field: AiField, clear: Boolean) = update(i) { item ->
+        val decided = item.copy(ai = item.ai - field)
+        if (!clear) decided else when (field) {
+            AiField.Meaning -> decided.copy(meaning = "")
+            AiField.Context -> decided.copy(context = "")
+            AiField.Explanation -> decided.copy(explanation = "")
+        }
+    }
 
     /** Another kind may already be in your notes (or not): the rules look again. */
     fun setKind(i: Int, kind: NoteKind) = viewModelScope.launch {
-        update(i) { it.copy(kind = kind) }
-        val item = _state.value.items.getOrNull(i) ?: return@launch
+        update(i) { it.copy(kind = kind, kindByRules = true) } // your choice: Nano no longer picks the kind
+        _state.value.items.getOrNull(i)?.let { refreshExisting(it.key, kind) }
+    }
+
+    private suspend fun refreshExisting(key: Int, kind: NoteKind) {
+        val item = _state.value.items.firstOrNull { it.key == key } ?: return
         val existing = if (hasHangul(item.korean)) book.findExisting(kind, item.korean) else null
-        if (_state.value.items.getOrNull(i)?.kind == kind) _state.update { s -> s.copy(items = s.items.toMutableList().apply { this[i] = this[i].copy(existing = existing) }) }
+        byKey(key) { if (it.kind == kind) it.copy(existing = existing) else it }
     }
 
     fun remove(i: Int) = _state.update { s -> s.copy(items = s.items.filterIndexed { j, _ -> j != i }, dirty = true, done = s.items.size == 1) }
