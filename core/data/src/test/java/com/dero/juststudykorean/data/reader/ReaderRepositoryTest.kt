@@ -104,6 +104,11 @@ class ReaderRepositoryTest : GoldenDb() {
         assertTrue(found.isNotEmpty() && found.size <= 2)
         assertTrue(found.all { (sentence, doc) -> word in sentence && doc.isNotEmpty() })
         assertTrue(repo.examplesWith(listOf("없는단어")).isEmpty())
+        // design/notes.md 4.2: with their page, up to 3; a grammar pattern by its endings.
+        assertEquals(listOf(NoteExample("우산을 가지고 가요 = I take an umbrella", doc.originalName, 1)), repo.examplesFromNotes(listOf(word)))
+        db.notesFtsDao().insertAll(listOf(com.dero.juststudykorean.data.db.NotesFtsEntity(documentId = doc.id, chromaId = "${doc.id}:2:0", page = 2, section = null,
+            topic = "General", contentType = "general", textHash = "h2", text = "작지만 좋아요 = It is small but good")))
+        assertEquals(listOf(NoteExample("작지만 좋아요 = It is small but good", doc.originalName, 2)), repo.examplesFromNotes(listOf("-지만")))
         val card = db.flashcardsDao().all().first().koreanWord
         assertEquals(setOf(card), repo.inCards(listOf(card, "없는단어")))
     }

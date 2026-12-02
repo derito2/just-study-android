@@ -50,6 +50,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.documents.LibraryDocument
+import com.dero.juststudykorean.data.notes.NOTES_PDF
 import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
@@ -177,7 +178,9 @@ fun LibraryContent(
     deleting?.let { d ->
         var withCards by rememberSaveable { mutableStateOf(false) }
         JsDialog(
-            null, null, "Delete this document and its extracted text?", { deleting = null },
+            null, null,
+            "Delete this document and its extracted text?" + if (d.document.originalName == NOTES_PDF) " This deletes every note you wrote in Notes." else "", // design/notes.md 5
+            { deleting = null },
             confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, ko = "삭제", color = StickerColor.Danger) },
             dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
         ) {

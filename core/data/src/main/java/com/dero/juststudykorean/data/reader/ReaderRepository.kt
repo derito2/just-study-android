@@ -29,6 +29,9 @@ data class ReaderLine(val text: String, val heading: Boolean)
 
 data class ReaderPage(val page: Int, val lines: List<ReaderLine>)
 
+/** A sentence of your notes ("Korean = English" as written) and where it is. */
+data class NoteExample(val sentence: String, val filename: String, val page: Int)
+
 /** A deck's name for "New deck" from the Reader (FlashcardRepository dates it when taken: "Reader · 24 Nov"). */
 const val READER_DECK = "Reader"
 
@@ -75,10 +78,17 @@ class ReaderRepository @Inject constructor(
     }
 
     /** Up to [limit] sentences of your notes (Teacher's index) with a form of one of [words], and their document (design/music.md 5, Explain). */
-    suspend fun examplesWith(words: List<String>, limit: Int = 2): List<Pair<String, String>> = withContext(Dispatchers.Default) {
+    suspend fun examplesWith(words: List<String>, limit: Int = 2): List<Pair<String, String>> =
+        examplesFromNotes(words, limit).map { it.sentence to it.filename }
+
+    /**
+     * The same with their page (design/notes.md 4.2, From your notes: "doc · p. N"). A word by its forms (stem, base),
+     * a grammar pattern by its endings (patternForms).
+     */
+    suspend fun examplesFromNotes(words: List<String>, limit: Int = 3): List<NoteExample> = withContext(Dispatchers.Default) {
         val forms = words.flatMap { w -> patternForms(w).filter { it.length >= 2 } + w }.toSet()
         teacher.index().sentences.filter { (line, _) -> forms.any { hasForm(line.substringBefore("="), it) } }
-            .take(limit).map { (line, hit) -> line to hit.chunk.filename }
+            .take(limit).map { (line, hit) -> NoteExample(line, hit.chunk.filename, hit.chunk.pageNumber) }
     }
 
     /** Which of [words] you already have as a card (by their Korean, normalized). */
