@@ -38,7 +38,8 @@ enum class BetaFeature(val title: String, val ko: String, val line: String, val 
     Grammar("Grammar Lab", "문법 연습", "Conjugate your verbs with your grammar points.", Lucide.Dumbbell, "grammar", Screen.GrammarLab(null)),
     Mistakes("My Mistakes", "내 실수", "Your mistakes grouped into patterns, ready to practice.", Lucide.NotebookPen, "mistakes", Screen.Mistakes),
     Reader("Reader", "읽기", "Read your PDFs and tap a word to see your notes.", Lucide.BookOpen, "reader", Screen.Reader(null)),
-    Music("Music Study", "음악 공부", "Read your songs line by line and understand what they mean.", Lucide.Music, "music", Screen.Music); // design/music.md 1
+    Music("Music Study", "음악 공부", "Read your songs line by line and understand what they mean.", Lucide.Music, "music", Screen.Music), // design/music.md 1
+    Notes("Notes", "노트", "Write what you found. The app files it where it belongs.", Lucide.StickyNote, "notes", Screen.Notes); // design/notes.md 1
 
     companion object {
         fun of(screen: Screen): BetaFeature = entries.first { it.screen::class == screen::class }
