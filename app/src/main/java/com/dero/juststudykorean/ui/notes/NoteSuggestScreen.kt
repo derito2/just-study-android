@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -94,7 +93,9 @@ fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
     BackHandler(onBack = leave)
     val ready = ui.items.count { it.status == ItemStatus.Ready }
     val several = ui.items.size > 1
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
+    // No nestedScroll here: with this two-line title the collapsing bar took every drag and the cards never scrolled
+    // (found on the phone; NoteSuggestScrollTest). The bar stays open.
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding()) {
         JsTopBar("Where It Goes", "어디에 넣을까요", null, null, scroll, onMore = null, onBack = leave)
         LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
