@@ -62,8 +62,7 @@ fun GameRound(spec: RoundSpec, paused: Boolean, stage: StageScope, timer: Boolea
 
 /** The instruction of the round (some games change it by level or phase). */
 fun instructionOf(spec: RoundSpec, text: GameText): Pair<String, String> = when {
-    spec is RoundSpec.HangulTyping && spec.mode == RoundSpec.TypingMode.FROM_MEANING -> "Type it in Korean." to "한국어로 쓰세요."
-    spec is RoundSpec.HangulTyping && spec.mode == RoundSpec.TypingMode.FROM_MEMORY -> "Type what you saw." to "본 것을 쓰세요."
+    spec is RoundSpec.HangulTyping -> "Type it in Korean." to "한국어로 쓰세요."
     spec is RoundSpec.SoundDetective.CameTwice -> "Which word did you hear twice?" to "두 번 들린 단어는 뭐예요?"
     spec is RoundSpec.SoundDetective.WhatOrder -> "Put them in the order you heard." to "들은 순서대로 놓으세요."
     else -> text.instruction to text.instructionKo

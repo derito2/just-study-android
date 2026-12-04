@@ -72,9 +72,8 @@ sealed class RoundSpec {
         override val targets get() = sequence.map { it.key }
     }
 
-    enum class TypingMode { COPY, FROM_MEANING, FROM_MEMORY }
-
-    data class HangulTyping(override val level: Int, val item: GameItem, val mode: TypingMode) : RoundSpec() {
+    /** GA-13: always from the meaning (English) to the Korean. */
+    data class HangulTyping(override val level: Int, val item: GameItem) : RoundSpec() {
         override val game get() = GameType.HangulTyping
         override val targets get() = listOf(item.key)
     }

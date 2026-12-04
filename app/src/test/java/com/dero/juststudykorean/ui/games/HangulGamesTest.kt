@@ -21,8 +21,11 @@ import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -104,11 +107,33 @@ class HangulGamesTest {
 
     @Test
     fun hangulTypingWithTheOwnKeyboard() {
-        val spec = RoundSpec.HangulTyping(1, GameFixtures.water, RoundSpec.TypingMode.COPY)
+        val spec = RoundSpec.HangulTyping(1, GameFixtures.water)
         show { HangulTypingGame(spec, false, true, it, StageScope()) }
         for (name in listOf("미음", "우", "리을")) compose.onNodeWithContentDescription(name).performClick()
         compose.onNodeWithText("Check", ignoreCase = true).performClick()
         assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    /** GA-13: level 1 shows the English, you type the Korean, and there is no clock. */
+    @Test
+    fun hangulTypingLevelOneFromTheMeaningWithoutClock() {
+        val stage = StageScope()
+        show { HangulTypingGame(RoundSpec.HangulTyping(1, GameFixtures.water), false, true, it, stage) }
+        compose.onNodeWithText(GameFixtures.water.meaning).assertExists()
+        compose.onNodeWithText(GameFixtures.water.korean).assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(null, stage.timer)
+    }
+
+    /** GA-13: level 2 shows the English too, with the clock. */
+    @Test
+    fun hangulTypingLevelTwoFromTheMeaningWithClock() {
+        val stage = StageScope()
+        compose.mainClock.autoAdvance = false // idling would run the clock out
+        show { HangulTypingGame(RoundSpec.HangulTyping(2, GameFixtures.water), false, true, it, stage) }
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText(GameFixtures.water.meaning).assertExists()
+        assertNotNull(stage.timer)
     }
 
     @Test

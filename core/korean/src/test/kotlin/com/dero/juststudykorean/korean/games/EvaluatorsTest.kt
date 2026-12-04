@@ -34,7 +34,7 @@ class EvaluatorsTest {
         assertTrue(Evaluators.memoryPair(spec, 0, 1))
         assertFalse(Evaluators.memoryPair(spec, 0, 0))
         val most = BANK.words.single { it.korean == "가장 / 제일" }
-        val typing = RoundSpec.HangulTyping(1, most, RoundSpec.TypingMode.COPY)
+        val typing = RoundSpec.HangulTyping(1, most)
         assertTrue(Evaluators.typing(typing, "제일") && Evaluators.typing(typing, " 가 장 "))
         assertFalse(Evaluators.typing(typing, ""))
     }

@@ -109,7 +109,7 @@ class GamesScreenshotTest {
         Games(SessionState.Playing(REF, RoundSpec.HangulBuilder(1, GameFixtures.school, 1, listOf('ㄱ', 'ㅛ'), listOf('ㅛ', 'ㅋ', 'ㄱ', 'ㅠ', 'ㄲ', 'ㅕ'))))
     }
     @Test fun hangulTyping() = snap("games_hangul_typing") {
-        Games(SessionState.Playing(REF, RoundSpec.HangulTyping(1, GameFixtures.water, RoundSpec.TypingMode.COPY)))
+        Games(SessionState.Playing(REF, RoundSpec.HangulTyping(1, GameFixtures.water)))
     }
 
     // Task 8: the board games (drag or taps).
