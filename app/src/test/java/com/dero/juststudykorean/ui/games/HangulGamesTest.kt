@@ -23,6 +23,7 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.unit.dp
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.io.File
@@ -71,6 +72,18 @@ class HangulGamesTest {
         compose.onAllNodesWithText("ㄱ").onLast().performClick()
         compose.onAllNodesWithText("ㅛ").onLast().performClick()
         assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    /** GA-12: every cell of Hangul Builder's frame is a 40 dp square (here 읽: initial, vowel and a two-cell final). */
+    @Test
+    fun hangulBuilderCellsAreEqualSquares() {
+        val word = GameFixtures.word("읽다", "To read")
+        val spec = RoundSpec.HangulBuilder(1, word, 0, listOf('ㅇ', 'ㅣ', 'ㄹ', 'ㄱ'), listOf('ㅇ', 'ㅣ', 'ㄹ', 'ㄱ', 'ㅏ', 'ㅁ'))
+        show { HangulBuilderGame(spec, false, it, StageScope()) }
+        val cells = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("empty", substring = true)).fetchSemanticsNodes()
+        assertEquals(4, cells.size)
+        val px = with(androidx.compose.ui.unit.Density(compose.density.density)) { 40.dp.toPx() }
+        for (cell in cells) { assertEquals(px, cell.size.width.toFloat(), 1f); assertEquals(px, cell.size.height.toFloat(), 1f) }
     }
 
     /** GA-03: the third wrong try lists each wrong piece of it. */
