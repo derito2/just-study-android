@@ -90,7 +90,7 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
             }
             ReplayButton(speaker.speaking, replays, 1, onClick = {
                 if (replays > 0) { replays--; scope.launch { speaker.play(texts, spec.rate, spec.pauseMs) } }
-            }, enabled = !paused && outcome == null && sounded)
+            }, enabled = !paused && outcome == null && sounded, bigDots = true)
         }
     }
 }

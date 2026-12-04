@@ -11,6 +11,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,7 +122,7 @@ private fun InfiniteTransition.wave(period: Int, offset: Int) = animateFloat(
 
 /** ReplayButton (56 dp, action, volume-2): rings while it sounds; dots below, one per replay left. */
 @Composable
-fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, enabled: Boolean = true) {
+fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, enabled: Boolean = true, bigDots: Boolean = false) {
     val c = JustStudyTheme.colors
     val frozen = LocalFrozenMotion.current || reduceMotion()
     val can = enabled && left > 0 && !speaking
@@ -137,7 +138,10 @@ fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, 
                 ReplayFace(can, speaking, onClick, left, Modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value })
             } else ReplayFace(can, speaking, onClick, left, Modifier)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // GA-06 (Sound Detective): a dot per replay left, 8 dp brand, 6 dp apart; a spent one, a 1.5 dp muted ring.
+        if (bigDots) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(total) { Box(Modifier.size(8.dp).then(if (it < left) Modifier.background(c.brand, CircleShape) else Modifier.border(1.5.dp, c.muted, CircleShape))) }
+        } else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(total) { Box(Modifier.size(6.dp).background(if (it < left) c.brand else c.field, CircleShape)) }
         }
     }
