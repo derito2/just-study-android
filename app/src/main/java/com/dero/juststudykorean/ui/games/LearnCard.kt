@@ -57,17 +57,6 @@ fun learnOf(round: RoundSpec, result: RoundResult, progress: Map<String, ItemSta
 /** The listening games (6 and 13): when you win you already heard the word, so it is not said again; when you lose, it is. */
 fun isListening(round: RoundSpec) = round is RoundSpec.ListenGuess || round is RoundSpec.SoundDetective
 
-/**
- * How long the card stays. Won: 900 ms, or 300 ms after the voice ends (at most 2500). Lost or time's up: 2200 ms, or 600 ms after the voice
- * (at most 4000). [voiceEndMs]: when the voice finished, from the moment the card appeared; null when it did not sound.
- */
-fun cardMs(won: Boolean, voiceEndMs: Long?): Long {
-    val base = if (won) 900L else 2200L
-    val gap = if (won) 300L else 600L
-    val cap = if (won) 2500L else 4000L
-    return if (voiceEndMs == null) base else maxOf(base, voiceEndMs + gap).coerceAtMost(cap)
-}
-
 /** "Say the word after each round" (D10-3): the setting and its writer, provided by the screen; the default is on and does nothing. */
 class SpeakWordSetting(val on: Boolean, val set: (Boolean) -> Unit)
 

@@ -70,7 +70,8 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(600)
-        onResult(RoundResult(o, if (o == Outcome.LOST) 1 else 0, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList()))
+        val errors = if (o == Outcome.LOST) line.indices.map { spec.tiles[line[it]!!] to spec.answer[it] }.filter { it.first != it.second } else emptyList()
+        onResult(RoundResult(o, if (o == Outcome.LOST) 1 else 0, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = errors))
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {

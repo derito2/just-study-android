@@ -54,13 +54,14 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     var wrongTries by remember { mutableIntStateOf(0) }
     var shake by remember { mutableIntStateOf(0) }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
+    var last by remember { mutableStateOf(emptyList<String>()) } // the last try, as placed
 
     fun check() {
         val placed = slots.map { spec.tiles[it!!] }
         if (placed == spec.item.blocks) { outcome = Outcome.WON; return }
         wrongTries++
         shake++
-        if (wrongTries >= TRIES) { outcome = Outcome.LOST; return }
+        if (wrongTries >= TRIES) { last = placed; outcome = Outcome.LOST; return }
         for (i in 0 until n) if (placed[i] == spec.item.blocks[i]) locked += i else slots[i] = null
     }
 
@@ -79,7 +80,8 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(if (o == Outcome.WON) 400 else 600)
-        onResult(RoundResult(o, wrongTries, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList()))
+        val errors = last.indices.map { last[it] to spec.item.blocks[it] }.filter { it.first != it.second }
+        onResult(RoundResult(o, wrongTries, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = errors))
     }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -89,7 +91,8 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
                 val shown = if (outcome == Outcome.LOST) spec.item.blocks[i] else tile?.let { spec.tiles[it] }
                 if (shown == null) Slot(i, n) else BlockTile(
                     shown, { tapSlot(i) }, shake = if (i !in locked) shake else 0,
-                    state = when { outcome == Outcome.WON || i in locked -> TileState.Correct; outcome == Outcome.LOST -> TileState.Wrong; else -> TileState.Normal },
+                    // Lost: the answer shows; a block your last try put wrong keeps the wrong border (GA-03).
+                    state = when { outcome == Outcome.WON || i in locked -> TileState.Correct; outcome == Outcome.LOST -> if (last.getOrNull(i) == spec.item.blocks[i]) TileState.Correct else TileState.Wrong; else -> TileState.Normal },
                 )
             }
         }

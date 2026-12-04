@@ -54,18 +54,6 @@ class LearnCardTest {
         assertFalse(isListening(match))
     }
 
-    @Test
-    fun theCardStaysAsLongAsTheSheetSays() {
-        assertEquals(900L, cardMs(won = true, voiceEndMs = null)) // no voice: 900 ms
-        assertEquals(900L, cardMs(won = true, voiceEndMs = 400)) // the voice ends early: still 900
-        assertEquals(1500L, cardMs(won = true, voiceEndMs = 1200)) // 300 ms after the voice
-        assertEquals(2500L, cardMs(won = true, voiceEndMs = 5000)) // capped
-        assertEquals(2200L, cardMs(won = false, voiceEndMs = null))
-        assertEquals(2200L, cardMs(won = false, voiceEndMs = 1000))
-        assertEquals(3000L, cardMs(won = false, voiceEndMs = 2400)) // 600 ms after the voice
-        assertEquals(4000L, cardMs(won = false, voiceEndMs = 9000)) // capped
-    }
-
     private fun stats(correct: Long, streak: Long = 0) = ItemStats(correct, correct, 0, streak, 0, null)
 
     @Test

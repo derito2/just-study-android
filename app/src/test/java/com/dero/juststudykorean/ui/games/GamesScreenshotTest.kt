@@ -61,6 +61,17 @@ class GamesScreenshotTest {
         val hangman = RoundSpec.Hangman(1, GameFixtures.library, false, GameFixtures.library.blocks, listOf("도", "서", "관"))
         Games(SessionState.Feedback(REF, hangman, RoundResult(Outcome.LOST, 3, 9000, hangman.targets, hangman.targets)), COUNTS.copy(streak = 0))
     }
+    /** GA-03: every wrong piece, Yours → Answer, and Next on the right. */
+    @Test fun ribbonErrors() = snap("games_ribbon_errors") {
+        val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
+        val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
+        Games(SessionState.Feedback(REF, spec, RoundResult(Outcome.LOST, 1, 9000, spec.targets, spec.targets, errors = listOf("가요" to "저는", "저는" to "가요"))), COUNTS.copy(streak = 0))
+    }
+    @Test fun ribbonErrorsDark() = snap("games_ribbon_errors_dark", dark = true) {
+        val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
+        val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
+        Games(SessionState.Feedback(REF, spec, RoundResult(Outcome.LOST, 1, 9000, spec.targets, spec.targets, errors = listOf("가요" to "저는", "저는" to "가요"))), COUNTS.copy(streak = 0))
+    }
     @Test fun pause() = snap("games_pause") { Games(SessionState.Paused(REF, match)) }
     @Test fun pauseDark() = snap("games_pause_dark", dark = true) { Games(SessionState.Paused(REF, match)) }
     @Test fun summary() = snap("games_summary") { Games(SessionState.Ended(SessionSummary(9, 7, 5, 412))) }

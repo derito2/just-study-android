@@ -1,5 +1,11 @@
 package com.dero.juststudykorean.ui.games
 
+import androidx.compose.ui.unit.Dp
+
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.ui.text.style.TextDecoration
+
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.runtime.produceState
@@ -306,7 +312,8 @@ fun GamesContent(
                 Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry)
             }
             if (state is SessionState.Feedback) {
-                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
+                // GA-03: the ribbon grows up to 40 % of the board's height.
+                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, (maxH - top - BOARD_TOP_DP.dp) * 0.4f, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
             }
             if (state is SessionState.Paused) {
                 Box(Modifier.fillMaxSize().background(JustStudyTheme.colors.scrim).clickable(remember { MutableInteractionSource() }, null) { })
@@ -416,11 +423,11 @@ private fun rememberRoundClock(paused: Boolean): () -> Long {
 
 /**
  * 7.2 and games-characters.md 6 (LearnCard): the card over the board's bottom. It names the word of the round, and 200 ms after it
- * appears the Korean voice says it once (never a notice if it cannot). A tap moves on (not before 350 ms) and cuts the voice;
- * with TalkBack, Next.
+ * appears the Korean voice says it once (never a notice if it cannot). GA-03: it stays until Next (or a tap on the ribbon, not
+ * before 350 ms), which cuts the voice; a lost round lists every wrong piece ([RoundResult.errors]).
  */
 @Composable
-private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: SessionCounts, onDone: () -> Unit, modifier: Modifier = Modifier) {
+private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: SessionCounts, onDone: () -> Unit, maxHeight: Dp, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     val talkBack = talkBackOn()
     val shownAt = remember(result) { System.nanoTime() }
@@ -445,23 +452,17 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     // The voice does not sound if there is none offline, the media volume is 0, TalkBack reads the card, the setting is off, or (listening games) you just won.
     val canSpeak = learn != null && voice != null && speakSetting && !talkBack && voiceState == VoiceState.Ready && !voice.muted &&
         !(won && isListening(round)) && result.outcome != Outcome.NEUTRAL
+    // GA-03: it says the word once and stays until Next or a tap on the ribbon (never on its own).
     LaunchedEffect(result) {
-        if (talkBack) return@LaunchedEffect
-        var voiceEnd: Long? = null
-        if (canSpeak) {
-            delay(200)
-            val cap = if (won) 2500L else 4000L
-            speaking = true
-            runCatching { withTimeoutOrNull(cap - 200) { voice!!.speak(learn!!.korean) } }
-            speaking = false
-            voiceEnd = (System.nanoTime() - shownAt) / 1_000_000
-        }
-        val total = cardMs(won || result.outcome == Outcome.NEUTRAL, voiceEnd)
-        delay((total - (System.nanoTime() - shownAt) / 1_000_000).coerceAtLeast(0))
-        onDone()
+        if (talkBack || !canSpeak) return@LaunchedEffect
+        delay(200)
+        speaking = true
+        runCatching { withTimeoutOrNull(if (won) 2300L else 3800L) { voice!!.speak(learn!!.korean) } }
+        speaking = false
     }
     DisposableEffect(result) { onDispose { voice?.stop() } }
-    val tap = { if (System.nanoTime() - shownAt >= 350_000_000L) { voice?.stop(); onDone() } }
+    val next = { voice?.stop(); onDone() }
+    val tap = { if (System.nanoTime() - shownAt >= 350_000_000L) next() }
     val (tone, icon) = when {
         result.timedOut -> BannerTone.Wrong to Lucide.Clock
         won -> BannerTone.Correct to Lucide.Check
@@ -477,20 +478,28 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     }
     val answer = if (result.outcome == Outcome.WON) null else answerOf(round)
     // Neutral (Sentence Builder) shows the order of your notes under its text.
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = tap))
+    // A tap outside the ribbon does nothing (the board can be looked at calmly); it is not passed to the board either.
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
+    val replay = !talkBack && learn != null && voice != null && speakSetting && voiceState == VoiceState.Ready
+    // The voice icon takes the round's colour: correct when won, wrong when lost.
+    val voiceTint = when { won -> c.correct; result.outcome == Outcome.LOST -> c.wrong; else -> c.action }
     ResultBanner(
-        tone, title, modifier.heightIn(min = 64.dp).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
+        tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
         ko = ko, icon = icon, cornerRadius = 16.dp,
-        action = when {
-            talkBack -> ({ StickerButton("Next", onDone, color = StickerColor.Action, size = StickerSize.Small) })
-            canSpeak || (learn != null && voice != null && speakSetting && voiceState == VoiceState.Ready) -> ({
-                IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing
-                    LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = c.action)
+        action = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing
+                    LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
                 }
-            })
-            else -> null
+                StickerButton("Next", next, ko = "다음", color = StickerColor.Go, size = StickerSize.Small)
+            }
         },
-        body = when {
+        body = if (result.errors.isNotEmpty()) ({
+            // Every wrong piece, one row each; past 40 % of the board the list scrolls inside the ribbon.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                result.errors.forEach { (yours, answer) -> ErrorRow(yours, answer) }
+            }
+        }) else when {
             result.outcome == Outcome.NEUTRAL -> if (answer == null) null else ({
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("Answer: ", fontSize = 14.sp, color = c.fillMuted)
@@ -515,6 +524,19 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
             })
         },
     )
+}
+
+/** GA-03: one wrong piece in the ribbon: "Yours: …  →  Answer: …". */
+@Composable
+private fun ErrorRow(yours: String, answer: String) {
+    val c = JustStudyTheme.colors
+    FlowRow(verticalArrangement = Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
+        Text("Yours: ", fontSize = 14.sp, color = c.fillMuted)
+        Text(yours, style = JustStudyTheme.korean.koBody, color = c.fillInk, textDecoration = TextDecoration.LineThrough)
+        Text("  →  ", fontSize = 14.sp, color = c.fillMuted)
+        Text("Answer: ", fontSize = 14.sp, color = c.fillMuted)
+        Text(answer, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = c.fillInk)
+    }
 }
 
 /** A `lantern` sparkle at the corner of a word that has just been mastered: scale 0 → 1 → 0 in 500 ms. */

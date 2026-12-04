@@ -73,6 +73,22 @@ class HangulGamesTest {
         assertEquals(Outcome.WON, finished().outcome)
     }
 
+    /** GA-03: the third wrong try lists each wrong piece of it. */
+    @Test
+    fun hangulBuilderLostListsTheWrongPieces() {
+        val word = GameFixtures.school
+        val spec = RoundSpec.HangulBuilder(1, word, 1, listOf('ㄱ', 'ㅛ'), listOf('ㅛ', 'ㅋ', 'ㄱ', 'ㅠ', 'ㄲ', 'ㅕ'))
+        show { HangulBuilderGame(spec, false, it, StageScope()) }
+        repeat(3) {
+            compose.onAllNodesWithText("ㅋ").onLast().performClick()
+            compose.onAllNodesWithText("ㅠ").onLast().performClick()
+            compose.mainClock.advanceTimeBy(100)
+        }
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf("ㅋ" to "ㄱ", "ㅠ" to "ㅛ"), r.errors)
+    }
+
     @Test
     fun hangulTypingWithTheOwnKeyboard() {
         val spec = RoundSpec.HangulTyping(1, GameFixtures.water, RoundSpec.TypingMode.COPY)

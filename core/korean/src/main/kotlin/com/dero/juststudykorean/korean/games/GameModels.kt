@@ -89,6 +89,8 @@ data class RoundResult(
     val failedKeys: List<String> = emptyList(),
     /** Lost because the moon's clock ran out (the ribbon says "Time's up", games.md 7.2). */
     val timedOut: Boolean = false,
+    /** GA-03: each piece you got wrong, as (yours, the answer); the ribbon lists them, one row each. */
+    val errors: List<Pair<String, String>> = emptyList(),
 )
 
 /** Chooses [n] of [candidates] (ItemPicker weighs them by your results; the default: a uniform draw without repeats). */

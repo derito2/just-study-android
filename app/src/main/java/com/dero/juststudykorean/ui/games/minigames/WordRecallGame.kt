@@ -65,6 +65,7 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
     var wrongTile by remember { mutableStateOf<Int?>(null) }
     var start by remember { mutableIntStateOf(0) } // grows when a pause replays the start
     val failed = remember { mutableListOf<String>() }
+    val errors = remember { mutableListOf<Pair<String, String>>() } // GA-03: each wrong tap, (tapped, expected)
     val left = remember { Animatable(1f) } // the moon's clock while memorizing
 
     LaunchedEffect(paused) { if (paused && (phase == Phase.Show || phase == Phase.Memorize)) { phase = Phase.Show; shown = 0; start++ } }
@@ -85,7 +86,8 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
     LaunchedEffect(phase) {
         if (phase != Phase.Over) return@LaunchedEffect
         delay(600)
-        onResult(RoundResult(if (mistakes <= 1) Outcome.WON else Outcome.LOST, mistakes, 0, spec.targets, failed.distinct()))
+        val won = mistakes <= 1
+        onResult(RoundResult(if (won) Outcome.WON else Outcome.LOST, mistakes, 0, spec.targets, failed.distinct(), errors = if (won) emptyList() else errors.toList()))
     }
 
     fun tap(tile: Int) {
@@ -98,6 +100,7 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         } else {
             mistakes++
             failed += spec.sequence[next].key
+            errors += item.korean to spec.sequence[next].korean
             wrongTile = tile
             if (mistakes >= 2) phase = Phase.Over
         }
