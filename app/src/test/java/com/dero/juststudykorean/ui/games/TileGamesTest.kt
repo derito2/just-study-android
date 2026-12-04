@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -129,5 +130,25 @@ class TileGamesTest {
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
         assertEquals(listOf(GameFixtures.friend.korean to GameFixtures.school.korean, GameFixtures.water.korean to GameFixtures.school.korean), r.errors)
+    }
+    /** GA-08: the blocks dragged onto the slots; one dragged between slots swaps them. */
+    @Test
+    fun wordScrambleByDragging() {
+        val word = GameFixtures.library // 도 서 관
+        val spec = RoundSpec.WordScramble(1, word, listOf("관", "도", "서"), null)
+        show { WordScrambleGame(spec, false, it, StageScope()) }
+        fun slot(i: Int) = compose.onNodeWithContentDescription("Empty slot ${i + 1} of 3").fetchSemanticsNode().boundsInRoot.center
+        dragTo("서", slot(0)) // wrong on purpose
+        dragTo("도", slot(1))
+        dragTo("서", compose.onAllNodesWithText("도")[0].fetchSemanticsNode().boundsInRoot.center) // swap: 도 서 _
+        dragTo("관", slot(2))
+        assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    private fun dragTo(text: String, to: androidx.compose.ui.geometry.Offset) {
+        val node = compose.onAllNodesWithText(text)[0] // a placed block's slot comes before its spent tray tile
+        val from = node.fetchSemanticsNode().boundsInRoot
+        node.performTouchInput { down(center); val step = (to - (from.topLeft + center)) / 10f; repeat(10) { moveBy(step) }; up() }
+        compose.waitForIdle()
     }
 }

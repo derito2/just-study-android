@@ -130,8 +130,8 @@ fun Tile(
 
 /** A square syllable tile of 56 dp (48 with more than 6 in a row): ko-prompt. */
 @Composable
-fun BlockTile(block: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, state: TileState = TileState.Normal, size: Dp = 56.dp, pop: Int = 0, shake: Int = 0, description: String? = null) =
-    Tile(block, onClick, modifier, state = state, minWidth = size, minHeight = size, pop = pop, shake = shake, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1, description = description)
+fun BlockTile(block: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, state: TileState = TileState.Normal, size: Dp = 56.dp, pop: Int = 0, shake: Int = 0, description: String? = null, highlight: Boolean = false) =
+    Tile(block, onClick, modifier, state = state, minWidth = size, minHeight = size, pop = pop, shake = shake, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1, description = description, highlight = highlight)
 
 /** An empty slot: the size of the tile it waits for, a dashed 2 dp border (4 on, 4 off). [highlight]: a tile over it. */
 @Composable
