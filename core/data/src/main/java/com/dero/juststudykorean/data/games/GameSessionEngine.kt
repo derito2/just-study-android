@@ -80,7 +80,10 @@ class GameSessionEngine(
         try {
             _state.value = SessionState.Preparing
             val bank = content.bank()
-            val available = availableGames(bank, voice?.state?.value == VoiceState.Ready, mic()).filterKeys { it in games }
+            val voiceReady = voice?.state?.value == VoiceState.Ready
+            val micReady = mic()
+            // GA-01: about a second on the OPPO with a real bank (Word Sort's categories); on the main thread it froze the scene.
+            val available = withContext(work) { availableGames(bank, voiceReady, micReady) }.filterKeys { it in games }
             if (bank.words.size < MIN_BANK_WORDS || available.isEmpty()) { _state.value = SessionState.Empty; return@withLock }
             val old = resume?.let { repository.session(it.sessionId) }
             val now = clock.now().toEpochMilli()
