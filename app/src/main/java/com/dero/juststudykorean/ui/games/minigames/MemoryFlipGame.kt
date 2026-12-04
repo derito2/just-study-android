@@ -1,5 +1,15 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import kotlin.math.roundToInt
+import com.dero.juststudykorean.R
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -117,7 +127,7 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     }
 }
 
-/** A card: the back (action, 한) or a face (Korean: tint, 한; meaning: canvas, EN); the turn is a rotation in Y. */
+/** A card: the back (action, the app's logo: GA-10) or a face (Korean: tint, 한; meaning: canvas, EN); the turn is a rotation in Y. */
 @Composable
 private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boolean, matched: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = JustStudyTheme.colors
@@ -126,6 +136,9 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
     LaunchedEffect(faceUp) { val target = if (faceUp) 180f else 0f; if (still) turn.snapTo(target) else turn.animateTo(target, tween(Motion.Slow, easing = Motion.EaseInOut)) }
     val shape = RoundedCornerShape(12.dp)
     val density = LocalDensity.current.density
+    // GA-10: the launcher icon's art as the launcher shows it (its tile, without the adaptive bleed around it), never redrawn or recoloured.
+    val art = ImageBitmap.imageResource(R.mipmap.ic_launcher_art)
+    val logo = remember(art) { val m = (art.width * 0.13f).roundToInt(); BitmapPainter(art, IntOffset(m, m), IntSize(art.width - 2 * m, art.height - 2 * m)) }
     val label = when { matched -> "$text, matched"; faceUp -> if (meaning) "$text, English" else "$text, Korean"; else -> "Card ${index + 1}, face down" }
     Box(
         modifier
@@ -137,7 +150,7 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
         // Both sides exist; the draw phase shows the back before 90° and the face after (nothing recomposes per frame).
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (turn.value <= 90f) 1f else 0f }.background(c.action, shape), contentAlignment = Alignment.Center) {
             Box(Modifier.fillMaxSize().padding(6.dp).border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(8.dp)))
-            Text("한", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White.copy(alpha = 0.25f))
+            Image(logo, contentDescription = null, Modifier.fillMaxWidth(0.6f).aspectRatio(1f).clip(RoundedCornerShape(14)))
         }
         Box(
             Modifier.fillMaxSize().graphicsLayer { rotationY = 180f; alpha = if (turn.value > 90f) 1f else 0f }
