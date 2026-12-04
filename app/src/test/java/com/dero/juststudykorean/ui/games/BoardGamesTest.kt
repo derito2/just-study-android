@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.GameBank
@@ -59,17 +60,34 @@ class BoardGamesTest {
         for (item in listOf(apple, cat, milk)) compose.onAllNodesWithText(item.meaning).assertCountEquals(0)
     }
 
+    /** GA-17: no notice on a drop (a wrong word stays where you put it); the last one checks everything; one wrong loses. */
     @Test
-    fun wordSortByTaps() {
+    fun wordSortChecksEverythingAtTheEnd() {
         show { WordSortGame(sort, false, it, StageScope()) }
-        compose.onNodeWithText("사과").performClick(); bin("animals").performClick() // one mistake
-        compose.onNodeWithText("사과").performClick(); bin("food").performClick()
+        compose.onNodeWithText("사과").performClick(); bin("animals").performClick() // wrong, and nothing says so yet
+        bin("animals").assertContentDescriptionContains("1 of", substring = true)
+        compose.onNodeWithText("고양이").performClick(); bin("animals").performClick()
+        assertEquals(null, result)
+        compose.onNodeWithText("우유").performClick(); bin("food").performClick()
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(1, r.mistakes)
+        assertEquals(listOf(apple.key), r.failedKeys)
+        assertEquals(listOf("사과 · animals" to "사과 · food"), r.errors)
+        compose.onAllNodesWithText("food").assertCountEquals(1) // under the wrong word: its right bin (the bins' titles are upper case)
+    }
+
+    /** GA-17: until the last word is placed, a placed one can go to another bin. */
+    @Test
+    fun wordSortAPlacedWordCanMove() {
+        show { WordSortGame(sort, false, it, StageScope()) }
+        compose.onNodeWithText("사과").performClick(); bin("animals").performClick()
+        compose.onNodeWithText("사과").performClick(); bin("food").performClick() // the placed word, to the other bin
         compose.onNodeWithText("고양이").performClick(); bin("animals").performClick()
         compose.onNodeWithText("우유").performClick(); bin("food").performClick()
         val r = finished()
         assertEquals(Outcome.WON, r.outcome)
-        assertEquals(1, r.mistakes)
-        assertEquals(listOf(apple.key), r.failedKeys)
+        assertEquals(0, r.mistakes)
     }
 
     /** GA-04: dropped outside a bin, the tile flies back to the tray and nothing is placed. */
