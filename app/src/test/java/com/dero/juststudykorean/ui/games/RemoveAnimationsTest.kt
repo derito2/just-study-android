@@ -41,7 +41,7 @@ class RemoveAnimationsTest {
             RoundSpec.WordMatch(1, WORDS.take(4), listOf(2, 0, 3, 1), listOf(1, 3, 0, 2)),
             RoundSpec.Hangman(1, GameFixtures.library, false, GameFixtures.library.blocks, listOf("도", "서", "관", "고", "사")),
             RoundSpec.ListenGuess(1, WORDS.take(6), WORDS.take(3), showKorean = false),
-            RoundSpec.HangulTyping(2, GameFixtures.water, RoundSpec.TypingMode.FROM_MEANING),
+            RoundSpec.HangulTyping(2, GameFixtures.water),
         )
         var round by androidx.compose.runtime.mutableStateOf(rounds.first())
         compose.setContent {

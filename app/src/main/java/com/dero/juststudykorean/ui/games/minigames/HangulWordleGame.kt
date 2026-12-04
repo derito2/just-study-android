@@ -93,11 +93,14 @@ fun HangulWordleGame(spec: RoundSpec.HangulWordle, paused: Boolean, onResult: (R
             }
         }
         if (outcome == Outcome.LOST) Text(spec.item.korean, style = JustStudyTheme.korean.koPrompt, color = JustStudyTheme.colors.correctInk)
-        HangulKeyboard(
-            // A full row takes no more jamo: the tap does nothing (no vibration).
-            onJamo = { j -> key { ime.input(j); if (jamoCount(ime.text) > n) ime.delete() } }, onSpace = {}, onDelete = { key { ime.delete() } },
-            onCheck = { if (!paused) check() }, checkEnabled = wordleJamo(text, n) != null && outcome == null, enabled = !paused && outcome == null,
-        )
+        com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+            HangulKeyboard(
+                // A full row takes no more jamo: the tap does nothing (no vibration).
+                onJamo = { j -> key { ime.input(j); if (jamoCount(ime.text) > n) ime.delete() } }, onSpace = {}, onDelete = { key { ime.delete() } },
+                onCheck = { if (!paused) check() }, checkEnabled = wordleJamo(text, n) != null && outcome == null, enabled = !paused && outcome == null,
+                docked = true,
+            )
+        }
     }
 }
 

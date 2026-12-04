@@ -182,7 +182,8 @@ fun GamesScreen(onBack: () -> Unit, onLibrary: () -> Unit, vm: GamesViewModel = 
     }
     BackHandler { if (state is SessionState.Ended || state is SessionState.Empty || state is SessionState.Failed) onBack() else vm.pause() }
     val speakWord by vm.speakWord.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalGameBank provides bank, LocalKoreanVoice provides vm.voice, com.dero.juststudykorean.ui.games.minigames.LocalGamesSpeech provides remember(vm) { com.dero.juststudykorean.ui.games.minigames.GamesSpeech(vm.speech, { vm.micDenied() }, { vm.micGranted() }) }, LocalSpeakWord provides SpeakWordSetting(speakWord, vm::setSpeakWord), LocalItemProgress provides vm::itemProgress) {
+    val songLines by vm.songLines.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalGameBank provides bank, LocalSongLines provides songLines, LocalKoreanVoice provides vm.voice, com.dero.juststudykorean.ui.games.minigames.LocalGamesSpeech provides remember(vm) { com.dero.juststudykorean.ui.games.minigames.GamesSpeech(vm.speech, { vm.micDenied() }, { vm.micGranted() }) }, LocalSpeakWord provides SpeakWordSetting(speakWord, vm::setSpeakWord), LocalItemProgress provides vm::itemProgress) {
         GamesContent(
             state, counts, typingTimer,
             onResult = vm::submit, onFeedbackDone = { vm.feedbackDone() }, onPause = vm::pause, onResume = vm::resume,
@@ -273,6 +274,7 @@ fun GamesContent(
         snapshotFlow { stage.lanterns?.second }.collect { now -> val before = last; if (before != null && now != null && now < before) stage.send(StageEvent.LifeLost); last = now }
     }
     CompositionLocalProvider(com.dero.juststudykorean.ui.components.LocalKoBelow provides true) { // GA-02
+    val keyboard = remember { KeyboardSlot() }
     BoxWithConstraints(Modifier.fillMaxSize().background(Tokens.Night)) {
         val maxH = maxHeight
         val stageH = top + STAGE_DP.dp
@@ -307,9 +309,14 @@ fun GamesContent(
                             }
                         }
                     }
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottom),
             ) {
-                Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry)
+                // GA-15: a game's keyboard (DockedKeyboard) sits on the screen's bottom edge, right above the gesture inset,
+                // across the whole width with 4 dp at the sides; the board takes the space above it.
+                val keys = keyboard.content
+                Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (keys == null) 16.dp + bottom else 12.dp)) {
+                    CompositionLocalProvider(LocalKeyboardSlot provides keyboard) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
+                }
+                if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom)) { keys() }
             }
             if (state is SessionState.Feedback) {
                 // GA-03: the ribbon grows up to 40 % of the board's height.
@@ -408,6 +415,23 @@ private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionS
                 }
             }
         }
+    }
+}
+
+/** GA-15: where a game's keyboard goes; GamesContent draws it under the board (see [DockedKeyboard]). */
+internal class KeyboardSlot { var content by mutableStateOf<(@Composable () -> Unit)?>(null) }
+
+internal val LocalKeyboardSlot = androidx.compose.runtime.staticCompositionLocalOf<KeyboardSlot?> { null }
+
+/** A game's keyboard: drawn by GamesContent on the screen's bottom edge; a game shown alone (tests) draws it in place. */
+@Composable
+fun DockedKeyboard(content: @Composable () -> Unit) {
+    val slot = LocalKeyboardSlot.current ?: return content()
+    val latest by androidx.compose.runtime.rememberUpdatedState(content)
+    DisposableEffect(slot) {
+        val mine: @Composable () -> Unit = { latest() }
+        slot.content = mine
+        onDispose { if (slot.content === mine) slot.content = null }
     }
 }
 

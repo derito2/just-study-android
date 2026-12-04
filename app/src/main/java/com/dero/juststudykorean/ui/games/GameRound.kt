@@ -60,10 +60,12 @@ fun GameRound(spec: RoundSpec, paused: Boolean, stage: StageScope, timer: Boolea
     }
 }
 
+/** GA-16: the lines of your Music Study songs, for Hangul Typing's Example in a phrase (empty in tests and without songs). */
+val LocalSongLines = staticCompositionLocalOf<List<String>> { emptyList() }
+
 /** The instruction of the round (some games change it by level or phase). */
 fun instructionOf(spec: RoundSpec, text: GameText): Pair<String, String> = when {
-    spec is RoundSpec.HangulTyping && spec.mode == RoundSpec.TypingMode.FROM_MEANING -> "Type it in Korean." to "한국어로 쓰세요."
-    spec is RoundSpec.HangulTyping && spec.mode == RoundSpec.TypingMode.FROM_MEMORY -> "Type what you saw." to "본 것을 쓰세요."
+    spec is RoundSpec.HangulTyping -> "Type it in Korean." to "한국어로 쓰세요."
     spec is RoundSpec.SoundDetective.CameTwice -> "Which word did you hear twice?" to "두 번 들린 단어는 뭐예요?"
     spec is RoundSpec.SoundDetective.WhatOrder -> "Put them in the order you heard." to "들은 순서대로 놓으세요."
     else -> text.instruction to text.instructionKo
@@ -71,7 +73,8 @@ fun instructionOf(spec: RoundSpec, text: GameText): Pair<String, String> = when 
 
 /**
  * The round's tip (owner, PR 10): hidden behind the lightbulb until asked; null where the level gives none (then no
- * button). Hangman, Word Scramble, Hangul Builder and Word Path: the meaning; Hangul Wordle: its first syllable (level 1).
+ * button). Hangman, Word Scramble, Hangul Builder and Word Path: the meaning; Hangul Wordle: its first syllable (level 1);
+ * Hangul Typing: how it starts (GA-14).
  */
 fun tipOf(spec: RoundSpec): String? = when (spec) {
     is RoundSpec.Hangman -> spec.item.meaning
@@ -79,6 +82,7 @@ fun tipOf(spec: RoundSpec): String? = when (spec) {
     is RoundSpec.HangulBuilder -> spec.item.meaning
     is RoundSpec.WordPath -> spec.item.meaning
     is RoundSpec.HangulWordle -> spec.firstSyllable?.let { "Starts with $it" }
+    is RoundSpec.HangulTyping -> "Starts with ${com.dero.juststudykorean.korean.games.typingStart(spec.item)}…" // GA-14, every level
     else -> null
 }
 

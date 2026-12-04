@@ -1,5 +1,9 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.components.StickerSize
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.components.StickerButton
+import com.dero.juststudykorean.korean.games.exampleFor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -36,7 +40,6 @@ import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
-import com.dero.juststudykorean.korean.games.RoundSpec.TypingMode
 import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.games.stage.StageScope
@@ -45,9 +48,9 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
 
 /**
- * Hangul Typing (games-minigames.md 11): type with the games' own keyboard and Check. Level 1 copies; 2 from the
- * meaning; 3 from memory (the word shows 1500 ms) or a short sentence from its meaning. The moon's clock (6 s + 3 s
- * per block) on levels 2 and 3 when [timer] is on; when it runs out, what was typed is checked ("Time's up").
+ * Hangul Typing (games-minigames.md 11, GA-13): the meaning in English, and you type the Korean with the games' own
+ * keyboard and Check, at every level (3 also short sentences). The moon's clock (6 s + 3 s per block) on levels 2 and 3
+ * when [timer] is on; when it runs out, what was typed is checked ("Time's up").
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,9 +60,8 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
     var text by remember { mutableStateOf("") }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
     var timedOut by remember { mutableStateOf(false) }
-    var hidden by remember { mutableStateOf(false) }
     val expected = spec.item.blocks.size
-    val clocked = timer && spec.mode != TypingMode.COPY && !talkBackOn()
+    val clocked = timer && spec.level >= 2 && !talkBackOn() // GA-13: no clock on level 1
     val left = remember { Animatable(1f) }
 
     fun check(byClock: Boolean = false) {
@@ -69,12 +71,9 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
         stage.timer = null
     }
 
-    LaunchedEffect(spec) {
-        stage.clear()
-        if (spec.mode == TypingMode.FROM_MEMORY) { delay(1500); hidden = true }
-    }
-    LaunchedEffect(paused, hidden) {
-        if (!clocked || paused || outcome != null || (spec.mode == TypingMode.FROM_MEMORY && !hidden)) return@LaunchedEffect
+    LaunchedEffect(spec) { stage.clear() }
+    LaunchedEffect(paused) {
+        if (!clocked || paused || outcome != null) return@LaunchedEffect
         stage.timer = { left.value }
         val total = (6_000 + 3_000 * expected).toLong()
         left.animateTo(0f, tween(((left.value) * total).toInt(), easing = LinearEasing))
@@ -89,14 +88,19 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
     fun key(action: () -> Unit) { if (paused || outcome != null) return; action(); text = ime.text }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        when {
-            spec.mode == TypingMode.COPY || (spec.mode == TypingMode.FROM_MEMORY && !hidden) ->
-                Text(spec.item.korean, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = JustStudyTheme.korean.koHero, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-            spec.mode == TypingMode.FROM_MEMORY -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("?", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = c.brand)
-                Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted)
+        // GA-13: always the meaning (20 sp, 700); you type it in Korean.
+        Text(spec.item.meaning, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        // GA-16: Example in a phrase, from your notes or else a song (rules only); no example, no button. It never counts.
+        val notes = com.dero.juststudykorean.ui.games.LocalGameBank.current.sentences
+        val songs = com.dero.juststudykorean.ui.games.LocalSongLines.current
+        val example = remember(spec, notes, songs) { exampleFor(spec.item, notes.map { it.korean }, songs, kotlin.random.Random.Default) }
+        var showExample by remember { mutableStateOf(false) }
+        if (example != null) {
+            StickerButton("Example in a phrase", { showExample = !showExample }, Modifier.width(240.dp), ko = "예문", color = StickerColor.Gray, size = StickerSize.Small)
+            if (showExample) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(example.masked, style = JustStudyTheme.korean.koBody, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                Text(if (example.fromSong) "From a song" else "From your notes", fontSize = 11.sp, color = c.muted)
             }
-            else -> Text(spec.item.meaning, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         }
         // The writing line: a 44 dp gap per expected block, underlined; one block more than expected shows in wrong.
         val typed = text.filter { it != ' ' }
@@ -116,10 +120,13 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
             }
         }
         if (outcome == Outcome.LOST) Text(spec.item.korean, style = JustStudyTheme.korean.koPrompt, color = c.correctInk)
-        HangulKeyboard(
-            onJamo = { j -> key { ime.input(j) } }, onSpace = { key { ime.space() } }, onDelete = { key { ime.delete() } },
-            onCheck = { if (!paused) check() }, checkEnabled = text.isNotBlank() && outcome == null, enabled = !paused && outcome == null,
-        )
+        com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+            HangulKeyboard(
+                onJamo = { j -> key { ime.input(j) } }, onSpace = { key { ime.space() } }, onDelete = { key { ime.delete() } },
+                onCheck = { if (!paused) check() }, checkEnabled = text.isNotBlank() && outcome == null, enabled = !paused && outcome == null,
+                docked = true,
+            )
+        }
         Box(Modifier.width(1.dp))
     }
 }

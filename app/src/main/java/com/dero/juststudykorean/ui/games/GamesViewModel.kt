@@ -74,6 +74,8 @@ class GamesViewModel @Inject constructor(
     /** Speak It (PR 11): the recognizer, and the context only to read whether the microphone is granted. */
     val speech: KoreanSpeech? = null,
     @ApplicationContext private val context: Context? = null,
+    /** GA-16: Music Study's lines, where Example in a phrase looks after your notes. */
+    private val songs: com.dero.juststudykorean.data.music.SongRepository? = null,
 ) : ViewModel() {
     private val source: BankSource = content
     /** 4.11: made when Games opens, released when it closes; a call or another app taking the audio pauses. */
@@ -84,6 +86,8 @@ class GamesViewModel @Inject constructor(
     private val _counts = MutableStateFlow(SessionCounts())
     val counts: StateFlow<SessionCounts> = _counts.asStateFlow()
     val typingTimer: StateFlow<Boolean> = prefs.typingTimer.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    private val _songLines = MutableStateFlow(emptyList<String>())
+    val songLines: StateFlow<List<String>> = _songLines.asStateFlow()
     private val _bank = MutableStateFlow(GameBank(emptyList(), emptyList()))
     val bank: StateFlow<GameBank> = _bank.asStateFlow()
     private var pausedAt: Long? = null
@@ -105,6 +109,7 @@ class GamesViewModel @Inject constructor(
             runCatchingCancellable { content.bank() }.onSuccess { _bank.value = it } // cached by the provider
             remember()
         }
+        songs?.let { s -> viewModelScope.launch { runCatchingCancellable { s.songs().flatMap { s.lines(it.id) }.map { it.text } }.onSuccess { _songLines.value = it } } }
     }
 
     private fun remember() {

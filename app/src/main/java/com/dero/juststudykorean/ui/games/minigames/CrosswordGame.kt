@@ -173,10 +173,13 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
                 StickerButton("Done", { close() }, color = StickerColor.Gray, size = StickerSize.Small)
                 StickerButton("Check", { if (!paused && outcome == null) place() }, color = StickerColor.Go, size = StickerSize.Small, enabled = text.any { it in '가'..'힣' })
             }
-            HangulKeyboard(
-                onJamo = { j -> key { ime.input(j) } }, onSpace = {}, onDelete = { key { ime.delete() } },
-                onCheck = { place() }, checkEnabled = false, enabled = true, bottomRow = false,
-            )
+            com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+                HangulKeyboard(
+                    onJamo = { j -> key { ime.input(j) } }, onSpace = {}, onDelete = { key { ime.delete() } },
+                    onCheck = { place() }, checkEnabled = false, enabled = true, bottomRow = false,
+                    docked = true,
+                )
+            }
         } else {
             // Closed: every clue, Across | Down side by side; tapping one opens the keys on its word.
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

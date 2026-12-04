@@ -26,3 +26,16 @@ internal fun sentenceTiles(korean: String): Pair<List<String>, String> {
     val sign = END_SIGN.find(text)?.value.orEmpty()
     return text.removeSuffix(sign).trim().split(Regex("\\s+")).filter { it.isNotEmpty() } to sign
 }
+
+/**
+ * GA-14, Hangul Typing's tip: the first 30 % of [item]'s blocks, rounded up, at least one and never all of them (as
+ * written, spaces included); a single block gives only its initial consonant.
+ */
+fun typingStart(item: GameItem): String {
+    val blocks = item.blocks.size
+    if (blocks <= 1) return item.korean.firstOrNull { it in '가'..'힣' }?.let { com.dero.juststudykorean.korean.hangul.decompose(it)?.lead?.toString() } ?: ""
+    val n = ((blocks * 3 + 9) / 10).coerceIn(1, blocks - 1) // 30 %, rounded up, in whole numbers (10 × 0.3 is not 3 in floating point)
+    var seen = 0
+    val end = item.korean.indexOfFirst { if (it in '가'..'힣') seen++; seen == n }
+    return item.korean.substring(0, end + 1)
+}
