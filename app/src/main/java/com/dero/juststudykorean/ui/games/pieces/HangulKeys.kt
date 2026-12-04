@@ -59,40 +59,49 @@ private val KEY_SHAPE = RoundedCornerShape(8.dp)
 
 /**
  * The games' own 두벌식 keyboard (games-minigames.md 0): no game opens the system keyboard. ⇧ turns ㅂㅈㄷㄱㅅ and ㅐㅔ
- * into their doubles for one press. Keys 34 × 46 dp; the last row: space and Check.
+ * into their doubles for one press. Keys 34 × 46 dp; the last row: space and Check. [docked] (GA-15, the games): the keys
+ * share the whole width (the first row fills it; ⇧ and ⌫ widen to fill the third) and are 52 dp tall; rows and order
+ * do not change. Listening keeps the 34 × 46 dp keys.
  */
 @Composable
 fun HangulKeyboard(
     onJamo: (Char) -> Unit, onSpace: () -> Unit, onDelete: () -> Unit, onCheck: () -> Unit, checkEnabled: Boolean, enabled: Boolean, modifier: Modifier = Modifier,
     /** Crossword (PR 10): no space and Check row; the game puts its own Check where it fits. */
     bottomRow: Boolean = true,
+    docked: Boolean = false,
 ) {
     var shift by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        ROWS.forEachIndexed { r, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (r == 2) KeyCap("⇧", "Shift", enabled, selected = shift, width = 44.dp) { shift = !shift }
-                row.forEach { base ->
-                    val jamo = if (shift) SHIFTED[base] ?: base else base
-                    KeyCap(jamo.toString(), JAMO_NAMES[jamo] ?: jamo.toString(), enabled) { onJamo(jamo); shift = false }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val gap = 4.dp
+        val unit = if (docked) (maxWidth - gap * 9) / 10 else 34.dp
+        val wide = if (docked) (maxWidth - unit * 7 - gap * 8) / 2 else 44.dp
+        val height = if (docked) 52.dp else 46.dp
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ROWS.forEachIndexed { r, row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                    if (r == 2) KeyCap("⇧", "Shift", enabled, selected = shift, width = wide, height = height) { shift = !shift }
+                    row.forEach { base ->
+                        val jamo = if (shift) SHIFTED[base] ?: base else base
+                        KeyCap(jamo.toString(), JAMO_NAMES[jamo] ?: jamo.toString(), enabled, width = unit, height = height) { onJamo(jamo); shift = false }
+                    }
+                    if (r == 2) KeyCap(null, "Delete", enabled, width = wide, height = height, onClick = onDelete)
                 }
-                if (r == 2) KeyCap(null, "Delete", enabled, width = 44.dp, onClick = onDelete)
             }
-        }
-        if (bottomRow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            KeyCap("space", "Space", enabled, width = 0.dp, modifier = Modifier.weight(1f), onClick = onSpace)
-            StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
+            if (bottomRow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                KeyCap("space", "Space", enabled, width = 0.dp, height = height, modifier = Modifier.weight(1f), onClick = onSpace)
+                StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
+            }
         }
     }
 }
 
 @Composable
-private fun KeyCap(text: String?, description: String, enabled: Boolean, selected: Boolean = false, width: Dp = 34.dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun KeyCap(text: String?, description: String, enabled: Boolean, selected: Boolean = false, width: Dp = 34.dp, height: Dp = 46.dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = JustStudyTheme.colors
     Box(
         modifier
             .then(if (width > 0.dp) Modifier.width(width) else Modifier)
-            .height(46.dp)
+            .height(height)
             .drawBehind { drawRoundRect(c.field, topLeft = androidx.compose.ui.geometry.Offset(0f, 2.dp.toPx()), size = size, cornerRadius = CornerRadius(8.dp.toPx())) }
             .background(if (selected) c.tint else c.canvas, KEY_SHAPE)
             .border(if (selected) 2.dp else 0.dp, if (selected) c.brand else c.canvas, KEY_SHAPE)

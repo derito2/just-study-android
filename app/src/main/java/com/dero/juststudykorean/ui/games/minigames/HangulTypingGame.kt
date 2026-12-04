@@ -104,10 +104,13 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
             }
         }
         if (outcome == Outcome.LOST) Text(spec.item.korean, style = JustStudyTheme.korean.koPrompt, color = c.correctInk)
-        HangulKeyboard(
-            onJamo = { j -> key { ime.input(j) } }, onSpace = { key { ime.space() } }, onDelete = { key { ime.delete() } },
-            onCheck = { if (!paused) check() }, checkEnabled = text.isNotBlank() && outcome == null, enabled = !paused && outcome == null,
-        )
+        com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+            HangulKeyboard(
+                onJamo = { j -> key { ime.input(j) } }, onSpace = { key { ime.space() } }, onDelete = { key { ime.delete() } },
+                onCheck = { if (!paused) check() }, checkEnabled = text.isNotBlank() && outcome == null, enabled = !paused && outcome == null,
+                docked = true,
+            )
+        }
         Box(Modifier.width(1.dp))
     }
 }
