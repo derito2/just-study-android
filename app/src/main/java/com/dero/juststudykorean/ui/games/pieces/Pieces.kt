@@ -79,6 +79,8 @@ fun Tile(
     maxLines: Int = 2,
     textStyle: androidx.compose.ui.text.TextStyle? = null,
     description: String? = null,
+    /** GA-04: a dragged piece is over this one's place: the border turns brand. */
+    highlight: Boolean = false,
 ) {
     val c = JustStudyTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -96,7 +98,7 @@ fun Tile(
         TileState.Correct -> c.correctFill to c.correctDeco
         TileState.Wrong -> c.wrongFill to c.wrongBorder
         else -> c.canvas to c.line
-    }
+    }.let { if (highlight) it.first to c.brand else it }
     val stateText = when (state) { TileState.Selected -> ", selected"; TileState.Correct -> ", matched"; TileState.Wrong -> ", wrong"; else -> "" }
     Box(
         modifier
@@ -128,8 +130,8 @@ fun Tile(
 
 /** A square syllable tile of 56 dp (48 with more than 6 in a row): ko-prompt. */
 @Composable
-fun BlockTile(block: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, state: TileState = TileState.Normal, size: Dp = 56.dp, pop: Int = 0, shake: Int = 0, description: String? = null) =
-    Tile(block, onClick, modifier, state = state, minWidth = size, minHeight = size, pop = pop, shake = shake, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1, description = description)
+fun BlockTile(block: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, state: TileState = TileState.Normal, size: Dp = 56.dp, pop: Int = 0, shake: Int = 0, description: String? = null, highlight: Boolean = false) =
+    Tile(block, onClick, modifier, state = state, minWidth = size, minHeight = size, pop = pop, shake = shake, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1, description = description, highlight = highlight)
 
 /** An empty slot: the size of the tile it waits for, a dashed 2 dp border (4 on, 4 off). [highlight]: a tile over it. */
 @Composable

@@ -48,6 +48,11 @@ import com.dero.juststudykorean.ui.games.pieces.VolumeUpPill
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.key
+import com.dero.juststudykorean.ui.games.pieces.DragBoard
+import com.dero.juststudykorean.ui.games.pieces.draggablePiece
+import com.dero.juststudykorean.ui.games.pieces.dropTarget
+import com.dero.juststudykorean.ui.games.pieces.rememberDragBoard
 import kotlinx.coroutines.launch
 
 /**
@@ -67,6 +72,7 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
         var sounded by remember { mutableStateOf(false) }
         var replays by remember { mutableIntStateOf(1) }
         var outcome by remember { mutableStateOf<Outcome?>(null) }
+        var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03
         LaunchedEffect(paused) {
             if (paused || sounded) return@LaunchedEffect
             delay(400); sounded = true
@@ -75,10 +81,10 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
         LaunchedEffect(outcome) {
             val o = outcome ?: return@LaunchedEffect
             delay(1600)
-            onResult(RoundResult(o, if (o == Outcome.WON) 0 else 1, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList()))
+            onResult(RoundResult(o, if (o == Outcome.WON) 0 else 1, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = if (o == Outcome.LOST) errors else emptyList()))
         }
         val canAnswer = !paused && outcome == null && sounded && !speaker.speaking
-        fun answer(won: Boolean) { if (canAnswer) outcome = if (won) Outcome.WON else Outcome.LOST }
+        fun answer(won: Boolean, wrong: List<Pair<String, String>>) { if (canAnswer) { errors = wrong; outcome = if (won) Outcome.WON else Outcome.LOST } }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("This trains your ear. It doesn't grade how you speak.", fontSize = 12.sp, color = JustStudyTheme.colors.muted, textAlign = TextAlign.Center)
@@ -90,13 +96,13 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
             }
             ReplayButton(speaker.speaking, replays, 1, onClick = {
                 if (replays > 0) { replays--; scope.launch { speaker.play(texts, spec.rate, spec.pauseMs) } }
-            }, enabled = !paused && outcome == null && sounded)
+            }, enabled = !paused && outcome == null && sounded, bigDots = true)
         }
     }
 }
 
 @Composable
-private fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speaker, answered: Boolean, canAnswer: Boolean, answer: (Boolean) -> Unit) {
+private fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speaker, answered: Boolean, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
     val c = JustStudyTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
         listOf(spec.first, spec.second).forEachIndexed { i, w ->
@@ -119,12 +125,12 @@ private fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speak
     }
     if (answered) Text(if (spec.same) "Same word." else "Different: only ${spec.explanation ?: "one sound"} changes.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
     else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Tile("Same\n같아요", { answer(Evaluators.sameOrDifferent(spec, true)) }, Modifier.width(160.dp), minHeight = 64.dp, maxLines = 2, description = "Same")
-        Tile("Different\n달라요", { answer(Evaluators.sameOrDifferent(spec, false)) }, Modifier.width(160.dp), minHeight = 64.dp, maxLines = 2, description = "Different")
+        Tile("Same\n같아요", { answer(Evaluators.sameOrDifferent(spec, true), emptyList()) }, Modifier.width(160.dp), minHeight = 64.dp, maxLines = 2, description = "Same")
+        Tile("Different\n달라요", { answer(Evaluators.sameOrDifferent(spec, false), emptyList()) }, Modifier.width(160.dp), minHeight = 64.dp, maxLines = 2, description = "Different")
     }
 }
 
-/** Four (or more) dots, one per audio: the one sounding lights up; after answering, each shows its word. */
+/** Four (or more) dots of 56 dp, one per audio: the one sounding lights up, everything that moves inside its circle (GA-05); after answering, each shows its word. */
 @Composable
 private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
     val c = JustStudyTheme.colors
@@ -133,11 +139,11 @@ private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
             val on = speaker.current == i
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.size(40.dp).graphicsLayer { if (on) { scaleX = 1.15f; scaleY = 1.15f } }
+                    Modifier.size(56.dp).graphicsLayer { if (on) { scaleX = 1.06f; scaleY = 1.06f } }
                         .background(if (on) c.brand else c.canvas, CircleShape).border(2.dp, c.line, CircleShape)
                         .semantics { contentDescription = "Sound ${i + 1}" },
                     contentAlignment = Alignment.Center,
-                ) { if (on) VoiceBars(true, Color.White, Modifier.size(20.dp)) else Text("${i + 1}", fontSize = 12.sp, color = c.muted) }
+                ) { if (on) VoiceBars(true, Color.White, Modifier.size(56.dp * 0.6f)) else Text("${i + 1}", fontSize = 12.sp, color = c.muted) }
                 words?.getOrNull(i)?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1) }
             }
         }
@@ -146,40 +152,60 @@ private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CameTwice(spec: SoundDetective.CameTwice, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean) -> Unit) {
+private fun CameTwice(spec: SoundDetective.CameTwice, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
     var picked by remember { mutableStateOf<Int?>(null) }
     SoundDots(spec.played.size, speaker, if (outcome != null) spec.played.map { spec.words[it].korean } else null)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         spec.words.forEachIndexed { i, w ->
             val state = when { outcome == null -> TileState.Normal; i == spec.twice -> TileState.Correct; i == picked -> TileState.Wrong; else -> TileState.Normal }
-            Tile("${w.korean}\n${w.meaning}", { if (canAnswer) { picked = i; answer(Evaluators.cameTwice(spec, i)) } }, korean = true, state = state, minHeight = 64.dp, maxLines = 2, description = w.korean)
+            Tile("${w.korean}\n${w.meaning}", { if (canAnswer) { picked = i; val won = Evaluators.cameTwice(spec, i); answer(won, if (won) emptyList() else listOf(w.korean to spec.words[spec.twice].korean)) } }, korean = true, state = state, minHeight = 64.dp, maxLines = 2, description = w.korean)
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WhatOrder(spec: SoundDetective.WhatOrder, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean) -> Unit) {
-    val placed = remember { mutableStateListOf<Int>() } // tile indices in slot order
-    SoundDots(spec.order.size, speaker, if (outcome != null) spec.order.map { it.korean } else null)
+private fun WhatOrder(spec: SoundDetective.WhatOrder, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
+    val n = spec.order.size
+    val slots = remember { mutableStateListOf<Int?>().apply { repeat(n) { add(null) } } } // the tile in each numbered slot
+    val drag = rememberDragBoard()
+    // GA-04: onto a slot (the word there goes back to the tray), from slot to slot (they swap), onto the tray (back).
+    fun put(tile: Int, target: Int) {
+        if (!canAnswer) return
+        val from = slots.indexOf(tile)
+        if (target == DragBoard.TRAY) { if (from >= 0) slots[from] = null; return }
+        if (from >= 0) slots[from] = slots[target]
+        slots[target] = tile
+        if (slots.none { it == null }) {
+            val placed = slots.map { spec.tiles[it!!] }
+            answer(Evaluators.order(spec, placed), placed.indices.filter { placed[it].key != spec.order[it].key }.map { placed[it].korean to spec.order[it].korean })
+        }
+    }
+    SoundDots(n, speaker, if (outcome != null) spec.order.map { it.korean } else null)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(spec.order.size) { s ->
-            val t = placed.getOrNull(s)
-            if (t == null) Slot(s, spec.order.size, width = 76.dp)
-            else {
-                val right = spec.tiles[t].key == spec.order[s].key
-                Tile(spec.tiles[t].korean, { if (outcome == null) placed.removeAt(s) }, korean = true, minWidth = 76.dp, state = if (outcome == null) TileState.Normal else if (right) TileState.Correct else TileState.Wrong, maxLines = 1)
+        repeat(n) { s ->
+            val t = slots[s]
+            Box(Modifier.dropTarget(drag, s)) {
+                if (t == null) Slot(s, n, width = 76.dp, highlight = drag.over == s)
+                else key(t) {
+                    val right = spec.tiles[t].key == spec.order[s].key
+                    Tile(
+                        spec.tiles[t].korean, { if (outcome == null) slots[s] = null }, Modifier.draggablePiece(drag, canAnswer) { put(t, it) }, korean = true, minWidth = 76.dp,
+                        state = if (outcome == null) TileState.Normal else if (right) TileState.Correct else TileState.Wrong, maxLines = 1, highlight = drag.over == s,
+                    )
+                }
             }
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.dropTarget(drag, DragBoard.TRAY), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         spec.tiles.forEachIndexed { i, w ->
-            Tile(w.korean, {
-                if (canAnswer && i !in placed) {
-                    placed += i
-                    if (placed.size == spec.order.size) answer(Evaluators.order(spec, placed.map { spec.tiles[it] }))
-                }
-            }, korean = true, state = if (i in placed) TileState.Used else TileState.Normal, maxLines = 1)
+            val used = i in slots
+            key(i) {
+                Tile(
+                    w.korean, { if (!used) slots.indexOfFirst { it == null }.takeIf { it >= 0 }?.let { put(i, it) } },
+                    if (used) Modifier else Modifier.draggablePiece(drag, canAnswer) { put(i, it) }, korean = true, state = if (used) TileState.Used else TileState.Normal, maxLines = 1,
+                )
+            }
         }
     }
 }

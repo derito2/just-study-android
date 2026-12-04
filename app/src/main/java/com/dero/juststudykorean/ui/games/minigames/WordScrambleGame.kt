@@ -36,6 +36,11 @@ import com.dero.juststudykorean.ui.games.pieces.TileState
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.key
+import com.dero.juststudykorean.ui.games.pieces.DragBoard
+import com.dero.juststudykorean.ui.games.pieces.draggablePiece
+import com.dero.juststudykorean.ui.games.pieces.dropTarget
+import com.dero.juststudykorean.ui.games.pieces.rememberDragBoard
 
 private const val TRIES = 3
 
@@ -65,11 +70,21 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
         for (i in 0 until n) if (placed[i] == spec.item.blocks[i]) locked += i else slots[i] = null
     }
 
+    // GA-04 (GA-08): onto a slot (the block there goes back), between slots (they swap), onto the tray (back); a slot
+    // a try already got right stays as it is.
+    fun put(tile: Int, target: Int) {
+        if (paused || outcome != null || target in locked) return
+        val from = slots.indexOf(tile)
+        if (from in locked) return
+        if (target == DragBoard.TRAY) { if (from >= 0) slots[from] = null; return }
+        if (from >= 0) slots[from] = slots[target]
+        slots[target] = tile
+        if (slots.none { it == null }) check()
+    }
+
     fun tapTray(tile: Int) {
         if (paused || outcome != null || tile in slots) return
-        val free = slots.indexOfFirst { it == null }.takeIf { it >= 0 } ?: return
-        slots[free] = tile
-        if (slots.none { it == null }) check()
+        slots.indexOfFirst { it == null }.takeIf { it >= 0 }?.let { put(tile, it) }
     }
 
     fun tapSlot(slot: Int) {
@@ -84,28 +99,32 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
         onResult(RoundResult(o, wrongTries, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = errors))
     }
 
+    val drag = rememberDragBoard()
+    val canMove = !paused && outcome == null
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until n) {
                 val tile = slots[i]
                 val shown = if (outcome == Outcome.LOST) spec.item.blocks[i] else tile?.let { spec.tiles[it] }
-                if (shown == null) Slot(i, n) else BlockTile(
-                    shown, { tapSlot(i) }, shake = if (i !in locked) shake else 0,
+                val over = drag.over == i && i !in locked
+                Box(Modifier.dropTarget(drag, i)) { if (shown == null) Slot(i, n, highlight = over) else key(tile) { BlockTile(
+                    shown, { tapSlot(i) }, if (tile != null && i !in locked) Modifier.draggablePiece(drag, canMove) { put(tile, it) } else Modifier, shake = if (i !in locked) shake else 0, highlight = over,
                     // Lost: the answer shows; a block your last try put wrong keeps the wrong border (GA-03).
                     state = when { outcome == Outcome.WON || i in locked -> TileState.Correct; outcome == Outcome.LOST -> if (last.getOrNull(i) == spec.item.blocks[i]) TileState.Correct else TileState.Wrong; else -> TileState.Normal },
-                )
+                ) } }
             }
         }
-        // Three dots: the tries left (6 dp, field; spent: wrong-border).
+        // Three dots: the tries left (6 dp, field; spent: wrong-border), 16 dp under the slots and centred (GA-09).
+        Spacer(Modifier.height(16.dp))
         Row(Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(TRIES - wrongTries, "try", "tries")} left" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(TRIES) { Box(Modifier.size(6.dp).background(if (it < wrongTries) c.wrongBorder else c.field, CircleShape)) }
         }
         if (outcome == Outcome.WON) Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted)
         Spacer(Modifier.height(32.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.dropTarget(drag, DragBoard.TRAY), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.tiles.forEachIndexed { t, block ->
                 val used = t in slots || (outcome == Outcome.WON && block == spec.extra)
-                BlockTile(block, { tapTray(t) }, state = if (used) TileState.Used else TileState.Normal)
+                key(t) { BlockTile(block, { tapTray(t) }, if (used) Modifier else Modifier.draggablePiece(drag, canMove) { put(t, it) }, state = if (used) TileState.Used else TileState.Normal) }
             }
         }
     }

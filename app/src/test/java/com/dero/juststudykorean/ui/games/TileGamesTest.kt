@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -74,8 +75,9 @@ class TileGamesTest {
         val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
         val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
         show { SentenceBuilderGame(spec, false, it, StageScope()) }
+        compose.onNodeWithText("Check", ignoreCase = true).assertDoesNotExist() // GA-22: checked when the last slot fills
+        compose.onNodeWithText(".").assertDoesNotExist() // and no full stop after the slots
         for (w in spec.answer) compose.onAllNodesWithText(w).onLast().performClick()
-        compose.onNodeWithText("Check", ignoreCase = true).performClick()
         assertEquals(Outcome.WON, finished().outcome)
     }
 
@@ -97,7 +99,6 @@ class TileGamesTest {
         val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
         show { SentenceBuilderGame(spec, false, it, StageScope()) }
         for (w in listOf("가요", "학교에", "저는")) compose.onAllNodesWithText(w).onLast().performClick()
-        compose.onNodeWithText("Check", ignoreCase = true).performClick()
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
         assertEquals(listOf("가요" to "저는", "저는" to "가요"), r.errors)
@@ -129,5 +130,38 @@ class TileGamesTest {
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
         assertEquals(listOf(GameFixtures.friend.korean to GameFixtures.school.korean, GameFixtures.water.korean to GameFixtures.school.korean), r.errors)
+    }
+    /** GA-08: the blocks dragged onto the slots; one dragged between slots swaps them. */
+    @Test
+    fun wordScrambleByDragging() {
+        val word = GameFixtures.library // 도 서 관
+        val spec = RoundSpec.WordScramble(1, word, listOf("관", "도", "서"), null)
+        show { WordScrambleGame(spec, false, it, StageScope()) }
+        fun slot(i: Int) = compose.onNodeWithContentDescription("Empty slot ${i + 1} of 3").fetchSemanticsNode().boundsInRoot.center
+        dragTo("서", slot(0)) // wrong on purpose
+        dragTo("도", slot(1))
+        dragTo("서", compose.onAllNodesWithText("도")[0].fetchSemanticsNode().boundsInRoot.center) // swap: 도 서 _
+        dragTo("관", slot(2))
+        assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    /** GA-22: the words dragged onto the slots, in any order of filling; checked when the last one fills. */
+    @Test
+    fun sentenceBuilderByDragging() {
+        val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
+        val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
+        show { SentenceBuilderGame(spec, false, it, StageScope()) }
+        fun slot(i: Int) = compose.onNodeWithContentDescription("Empty slot ${i + 1} of 3").fetchSemanticsNode().boundsInRoot.center
+        dragTo("가요", slot(2))
+        dragTo("저는", slot(0))
+        dragTo("학교에", slot(1))
+        assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    private fun dragTo(text: String, to: androidx.compose.ui.geometry.Offset) {
+        val node = compose.onAllNodesWithText(text)[0] // a placed block's slot comes before its spent tray tile
+        val from = node.fetchSemanticsNode().boundsInRoot
+        node.performTouchInput { down(center); val step = (to - (from.topLeft + center)) / 10f; repeat(10) { moveBy(step) }; up() }
+        compose.waitForIdle()
     }
 }

@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -120,5 +122,45 @@ class ListeningGamesTest {
         sounds()
         for (w in listOf("고양이", "물", "사과")) compose.onNodeWithText(w).performClick()
         assertEquals(Outcome.WON, finished().outcome)
+    }
+    /** GA-03: a wrong order names each wrong slot, (yours, the answer). */
+    @Test
+    fun whatOrderLostListsEveryWrongSlot() {
+        val spec = SoundDetective.WhatOrder(1, listOf(cat, water, apple), listOf(apple, cat, water), 0.85f, 700)
+        show { SoundDetectiveGame(spec, false, it, StageScope()) }
+        sounds()
+        for (w in listOf("물", "고양이", "사과")) compose.onNodeWithText(w).performClick()
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf("물" to "고양이", "고양이" to "물"), r.errors)
+    }
+
+    /** GA-07: words dragged onto the numbered slots; one dragged from a slot onto another swaps them. */
+    @Test
+    fun whatOrderByDragging() {
+        val spec = SoundDetective.WhatOrder(1, listOf(cat, water, apple), listOf(apple, cat, water), 0.85f, 700)
+        show { SoundDetectiveGame(spec, false, it, StageScope()) }
+        sounds()
+        fun drag(word: String, slot: Int) {
+            val to = compose.onNodeWithContentDescription("Empty slot ${slot + 1} of 3").fetchSemanticsNode().boundsInRoot.center
+            dragTo(word, to)
+        }
+        drag("물", 0) // wrong on purpose
+        drag("고양이", 1)
+        dragTo("물", compose.onAllNodesWithText("고양이")[0].fetchSemanticsNode().boundsInRoot.center) // slot to slot swaps: 고양이 1st, 물 2nd
+        drag("사과", 2)
+        assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    private fun dragTo(word: String, to: androidx.compose.ui.geometry.Offset) {
+        val node = compose.onAllNodesWithText(word)[0] // a placed word's slot comes before its spent tray tile
+        val from = node.fetchSemanticsNode().boundsInRoot
+        node.performTouchInput {
+            down(center)
+            val step = (to - (from.topLeft + center)) / 10f
+            repeat(10) { moveBy(step) }
+            up()
+        }
+        compose.waitForIdle()
     }
 }

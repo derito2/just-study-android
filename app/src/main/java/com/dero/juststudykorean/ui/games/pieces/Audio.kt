@@ -11,6 +11,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,7 +122,7 @@ private fun InfiniteTransition.wave(period: Int, offset: Int) = animateFloat(
 
 /** ReplayButton (56 dp, action, volume-2): rings while it sounds; dots below, one per replay left. */
 @Composable
-fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, enabled: Boolean = true) {
+fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, enabled: Boolean = true, bigDots: Boolean = false) {
     val c = JustStudyTheme.colors
     val frozen = LocalFrozenMotion.current || reduceMotion()
     val can = enabled && left > 0 && !speaking
@@ -137,7 +138,10 @@ fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, 
                 ReplayFace(can, speaking, onClick, left, Modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value })
             } else ReplayFace(can, speaking, onClick, left, Modifier)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // GA-06 (Sound Detective): a dot per replay left, 8 dp brand, 6 dp apart; a spent one, a 1.5 dp muted ring.
+        if (bigDots) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(total) { Box(Modifier.size(8.dp).then(if (it < left) Modifier.background(c.brand, CircleShape) else Modifier.border(1.5.dp, c.muted, CircleShape))) }
+        } else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(total) { Box(Modifier.size(6.dp).background(if (it < left) c.brand else c.field, CircleShape)) }
         }
     }
@@ -164,10 +168,13 @@ fun VoiceBars(active: Boolean, color: Color = JustStudyTheme.colors.brand, modif
         val t = rememberInfiniteTransition(label = "bars")
         listOf(310, 370, 430, 290, 350).map { t.animateFloat(6f, 28f, infiniteRepeatable(tween(it, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bar") }
     } else List(5) { remember { mutableStateOf(6f) } }
+    // A box smaller than 36 × 28 dp shrinks the bars to fit inside it (GA-05); a larger one draws them as always.
     Box(modifier.width(36.dp).size(36.dp, 28.dp).drawBehind {
+        val u = minOf(1.dp.toPx(), size.width / 36f)
+        val k = minOf(1f, size.height / 28.dp.toPx())
         heights.forEachIndexed { i, h ->
-            val height = h.value.dp.toPx()
-            drawRoundRect(color, Offset(i * 8.dp.toPx(), (size.height - height) / 2), Size(4.dp.toPx(), height), CornerRadius(2.dp.toPx()))
+            val height = h.value.dp.toPx() * k
+            drawRoundRect(color, Offset(i * 8 * u, (size.height - height) / 2), Size(4 * u, height), CornerRadius(2 * u))
         }
     })
 }
