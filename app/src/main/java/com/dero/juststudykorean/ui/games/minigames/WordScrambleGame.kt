@@ -114,7 +114,8 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
                 ) } }
             }
         }
-        // Three dots: the tries left (6 dp, field; spent: wrong-border).
+        // Three dots: the tries left (6 dp, field; spent: wrong-border), 16 dp under the slots and centred (GA-09).
+        Spacer(Modifier.height(16.dp))
         Row(Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(TRIES - wrongTries, "try", "tries")} left" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(TRIES) { Box(Modifier.size(6.dp).background(if (it < wrongTries) c.wrongBorder else c.field, CircleShape)) }
         }
