@@ -121,9 +121,11 @@ class NotesBook @Inject constructor(
     suspend fun delete(index: Int, withCard: Boolean): DeletedNote {
         var deleted: DeletedNote? = null
         write { list ->
-            val removed = if (!withCard) emptyList() else {
+            val key = norm(list[index].korean)
+            // A card is one per word in the deck: if another note has the same Korean, it keeps the card (QA round, PR 5).
+            val shared = list.filterIndexed { i, _ -> i != index }.any { norm(it.korean) == key }
+            val removed = if (!withCard || shared) emptyList() else {
                 val id = document()?.id
-                val key = norm(list[index].korean)
                 db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }.mapNotNull { cards.removeCard(it.id) }
             }
             deleted = DeletedNote(index, list[index], removed)

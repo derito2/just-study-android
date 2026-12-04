@@ -58,7 +58,7 @@ data class NoteItem(
     val needs: String? get() = when {
         status != ItemStatus.NeedsYou || !hasHangul(korean) || meaning.isBlank() || ai.isNotEmpty() || thinking -> null
         kind == NoteKind.Grammar -> "Add a structure, an explanation or an example."
-        else -> "Your notes can't read this as written. Check the Korean and the meaning."
+        else -> "Your notes can't read this as written. Try a shorter context or note."
     }
 
     /** What goes to the document (design/notes.md 4.2: each kind has its own fields). */
