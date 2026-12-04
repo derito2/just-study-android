@@ -8,6 +8,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
@@ -81,12 +84,28 @@ class GamesBehaviourTest {
         until { vm.state.value is SessionState.Feedback }
     }
 
+    /** GA-03: the ribbon never moves on by itself; a tap outside it does nothing; Next does. */
     @Test
-    fun theFeedbackMovesOnByItself() {
+    fun theFeedbackWaitsForNext() {
         show()
         val first = playing()
         win(first)
-        compose.mainClock.advanceTimeBy(1200)
+        compose.mainClock.advanceTimeBy(6000)
+        compose.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(centerX, height * 0.35f)) } // on the board, not the ribbon
+        compose.mainClock.advanceTimeBy(1000)
+        assertTrue(vm.state.value is SessionState.Feedback)
+        compose.onNodeWithText("Next", ignoreCase = true).performClick()
+        until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
+    }
+
+    /** GA-03: a tap on the ribbon itself moves on too. */
+    @Test
+    fun aTapOnTheRibbonMovesOn() {
+        show()
+        val first = playing()
+        win(first)
+        Thread.sleep(400) // the ribbon ignores taps in its first 350 ms (real time), against a double tap from the board
+        compose.onNodeWithText("정답!").performClick()
         until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
     }
 
@@ -103,7 +122,7 @@ class GamesBehaviourTest {
     fun endSessionSavesAndShowsTheSummary() {
         show()
         win(playing())
-        compose.mainClock.advanceTimeBy(1200)
+        compose.onNodeWithText("Next", ignoreCase = true).performClick()
         playing()
         vm.pause()
         until { vm.counts.value.rounds == 1 } // task 10: the pause's figures are the saved session's

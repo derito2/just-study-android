@@ -191,8 +191,7 @@ fun Hint(meaning: String, modifier: Modifier = Modifier) {
 /** The game's name on the scene's bar: white, with its Korean in sky-light. */
 @Composable
 fun GameName(name: String, ko: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.Bottom) {
-        Text(name, Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
-        KoSide(ko, MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = com.dero.juststudykorean.ui.theme.Tokens.SkyLight)
+    com.dero.juststudykorean.ui.components.TitleKo(ko, MaterialTheme.typography.titleMedium.fontSize, com.dero.juststudykorean.ui.theme.Tokens.SkyLight, modifier) {
+        Text(name, it, style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
     }
 }

@@ -51,6 +51,7 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
     var wrongTries by remember { mutableIntStateOf(0) }
     var shake by remember { mutableIntStateOf(0) }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
+    var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03: the last try's wrong pieces
 
     fun isVowelCell(i: Int) = i in 1..vowelCells
 
@@ -58,7 +59,7 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
         val placed = cells.map { spec.tray[it!!] }
         if (Evaluators.builder(spec, placed)) { outcome = Outcome.WON; return }
         wrongTries++; shake++
-        if (wrongTries >= TRIES) { outcome = Outcome.LOST; return }
+        if (wrongTries >= TRIES) { errors = placed.indices.filter { placed[it] != spec.pieces[it] }.map { placed[it].toString() to spec.pieces[it].toString() }; outcome = Outcome.LOST; return }
         for (i in cells.indices) if (placed[i] != spec.pieces[i]) cells[i] = null
     }
 
@@ -73,7 +74,7 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(600)
-        onResult(RoundResult(o, wrongTries, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList()))
+        onResult(RoundResult(o, wrongTries, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = errors))
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

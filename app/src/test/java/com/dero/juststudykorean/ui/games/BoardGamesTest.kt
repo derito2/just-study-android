@@ -72,6 +72,18 @@ class BoardGamesTest {
         assertEquals(listOf(apple.key), r.failedKeys)
     }
 
+    /** GA-04: dropped outside a bin, the tile flies back to the tray and nothing is placed. */
+    @Test
+    fun wordSortADropOutsideABinGoesBack() {
+        show { WordSortGame(sort.copy(tiles = listOf(cat to 1)), false, it, StageScope()) }
+        val home = compose.onNodeWithText("고양이").fetchSemanticsNode().boundsInRoot.center
+        compose.onNodeWithText("고양이").performTouchInput { down(center); repeat(10) { moveBy(androidx.compose.ui.geometry.Offset(30f, 0f)) }; up() }
+        compose.mainClock.advanceTimeBy(1500)
+        compose.onNodeWithText("고양이").assertExists()
+        assertEquals(null, result)
+        assertEquals(home, compose.onNodeWithText("고양이").fetchSemanticsNode().boundsInRoot.center)
+    }
+
     @Test
     fun wordSortByDragging() {
         show { WordSortGame(sort.copy(tiles = listOf(cat to 1)), false, it, StageScope()) }

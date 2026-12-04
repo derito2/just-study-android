@@ -90,4 +90,44 @@ class TileGamesTest {
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(0, r.mistakes)
     }
+    /** GA-03: a lost round names every wrong piece, (yours, the answer). */
+    @Test
+    fun sentenceBuilderLostListsEveryWrongWord() {
+        val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
+        val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
+        show { SentenceBuilderGame(spec, false, it, StageScope()) }
+        for (w in listOf("가요", "학교에", "저는")) compose.onAllNodesWithText(w).onLast().performClick()
+        compose.onNodeWithText("Check", ignoreCase = true).performClick()
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf("가요" to "저는", "저는" to "가요"), r.errors)
+    }
+
+    @Test
+    fun wordScrambleLostListsTheLastTrysWrongBlocks() {
+        val word = GameFixtures.library // 도 서 관
+        val spec = RoundSpec.WordScramble(1, word, listOf("관", "도", "서"), null)
+        show { WordScrambleGame(spec, false, it, StageScope()) }
+        repeat(3) { // 서 관 도 each time: every block in the wrong place
+            for (b in listOf("서", "관", "도")) compose.onAllNodesWithText(b).onLast().performClick()
+            compose.mainClock.advanceTimeBy(100)
+        }
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf("서" to "도", "관" to "서", "도" to "관"), r.errors)
+    }
+
+    @Test
+    fun wordRecallListsEachWrongTap() {
+        val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
+        val spec = RoundSpec.WordRecall(1, sequence, sequence.reversed())
+        show { WordRecallGame(spec, false, it, StageScope()) }
+        compose.mainClock.advanceTimeBy(3 * 700L + 3 * 900L + 500)
+        compose.onAllNodesWithText(GameFixtures.friend.korean).onLast().performClick()
+        compose.mainClock.advanceTimeBy(600)
+        compose.onAllNodesWithText(GameFixtures.water.korean).onLast().performClick()
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf(GameFixtures.friend.korean to GameFixtures.school.korean, GameFixtures.water.korean to GameFixtures.school.korean), r.errors)
+    }
 }
