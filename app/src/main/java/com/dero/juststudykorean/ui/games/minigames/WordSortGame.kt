@@ -106,7 +106,8 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
                         .padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // GA-18: the bin's name and its Korean, centred at the top (the Korean below, GA-02).
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = c.muted, maxLines = 1)
                         Text(BIN_KO[label] ?: "", fontSize = 11.sp, color = c.muted, maxLines = 1)
                     }
