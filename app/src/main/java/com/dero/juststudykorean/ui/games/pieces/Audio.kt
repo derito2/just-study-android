@@ -164,10 +164,13 @@ fun VoiceBars(active: Boolean, color: Color = JustStudyTheme.colors.brand, modif
         val t = rememberInfiniteTransition(label = "bars")
         listOf(310, 370, 430, 290, 350).map { t.animateFloat(6f, 28f, infiniteRepeatable(tween(it, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bar") }
     } else List(5) { remember { mutableStateOf(6f) } }
+    // A box smaller than 36 × 28 dp shrinks the bars to fit inside it (GA-05); a larger one draws them as always.
     Box(modifier.width(36.dp).size(36.dp, 28.dp).drawBehind {
+        val u = minOf(1.dp.toPx(), size.width / 36f)
+        val k = minOf(1f, size.height / 28.dp.toPx())
         heights.forEachIndexed { i, h ->
-            val height = h.value.dp.toPx()
-            drawRoundRect(color, Offset(i * 8.dp.toPx(), (size.height - height) / 2), Size(4.dp.toPx(), height), CornerRadius(2.dp.toPx()))
+            val height = h.value.dp.toPx() * k
+            drawRoundRect(color, Offset(i * 8 * u, (size.height - height) / 2), Size(4 * u, height), CornerRadius(2 * u))
         }
     })
 }

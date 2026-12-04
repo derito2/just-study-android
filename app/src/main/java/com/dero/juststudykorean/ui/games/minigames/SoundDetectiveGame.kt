@@ -124,7 +124,7 @@ private fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speak
     }
 }
 
-/** Four (or more) dots, one per audio: the one sounding lights up; after answering, each shows its word. */
+/** Four (or more) dots of 56 dp, one per audio: the one sounding lights up, everything that moves inside its circle (GA-05); after answering, each shows its word. */
 @Composable
 private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
     val c = JustStudyTheme.colors
@@ -133,11 +133,11 @@ private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
             val on = speaker.current == i
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.size(40.dp).graphicsLayer { if (on) { scaleX = 1.15f; scaleY = 1.15f } }
+                    Modifier.size(56.dp).graphicsLayer { if (on) { scaleX = 1.06f; scaleY = 1.06f } }
                         .background(if (on) c.brand else c.canvas, CircleShape).border(2.dp, c.line, CircleShape)
                         .semantics { contentDescription = "Sound ${i + 1}" },
                     contentAlignment = Alignment.Center,
-                ) { if (on) VoiceBars(true, Color.White, Modifier.size(20.dp)) else Text("${i + 1}", fontSize = 12.sp, color = c.muted) }
+                ) { if (on) VoiceBars(true, Color.White, Modifier.size(56.dp * 0.6f)) else Text("${i + 1}", fontSize = 12.sp, color = c.muted) }
                 words?.getOrNull(i)?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1) }
             }
         }
