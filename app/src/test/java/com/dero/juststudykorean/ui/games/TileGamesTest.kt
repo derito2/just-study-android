@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.Outcome
@@ -59,6 +60,8 @@ class TileGamesTest {
         val r = finished()
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(0, r.mistakes)
+        compose.onAllNodesWithText("EN").assertCountEquals(0) // GA-11: no language label on a face
+        compose.onAllNodesWithText("한").assertCountEquals(0) // nor the old 한 on the backs (GA-10: the logo)
     }
 
     @Test

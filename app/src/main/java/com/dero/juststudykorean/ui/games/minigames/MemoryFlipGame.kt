@@ -127,7 +127,7 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     }
 }
 
-/** A card: the back (action, the app's logo: GA-10) or a face (Korean: tint, 한; meaning: canvas, EN); the turn is a rotation in Y. */
+/** A card: the back (action, the app's logo: GA-10) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y. */
 @Composable
 private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boolean, matched: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = JustStudyTheme.colors
@@ -159,7 +159,6 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
                 .padding(6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (meaning) "EN" else "한", Modifier.align(Alignment.TopStart), fontSize = 10.sp, color = if (meaning) c.muted else c.brandText)
             if (matched) LucideIcon(Lucide.Check, contentDescription = null, size = 14.dp, tint = c.correctInk, modifier = Modifier.align(Alignment.TopEnd))
             Text(
                 text, style = if (meaning) JustStudyTheme.korean.bodyBold.copy(fontSize = 13.sp) else JustStudyTheme.korean.koTitle,
