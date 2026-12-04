@@ -18,6 +18,7 @@ import com.dero.juststudykorean.korean.norm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -158,5 +159,24 @@ class GameSessionEngineTest {
         val e = GameSessionEngine({ GameBank(bank.words.take(5), emptyList()) }, GameRepository(db(), clock), clock, null, scope)
         e.start()
         assertEquals(SessionState.Empty, e.state.value)
+    }
+    /** GA-01: counting the games a bank allows (the regex categories of Word Sort) runs in [work], never on the caller's (main) thread. */
+    @Test
+    fun theGamesAreCountedOffTheCallersThread() = runBlocking {
+        val readers = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        val words = object : AbstractList<GameItem>() {
+            override val size get() = bank.words.size
+            override fun get(index: Int) = bank.words[index]
+            override fun iterator(): Iterator<GameItem> = bank.words.iterator().also { readers += Thread.currentThread().name.substringBefore(" @") }
+        }
+        val counted = GameBank(words, bank.sentences)
+        readers.clear() // the bank's own fields are built here, in the test
+        val work = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "games-work") }
+        try {
+            val e = GameSessionEngine({ counted }, GameRepository(db(), clock), clock, FakeKoreanVoice(true), scope, work.asCoroutineDispatcher(), newSeed = { 42 })
+            e.start()
+            assertTrue(e.state.value is SessionState.Playing)
+            assertEquals(setOf("games-work"), readers.toSet())
+        } finally { work.shutdown() }
     }
 }
