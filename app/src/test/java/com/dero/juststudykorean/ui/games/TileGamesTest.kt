@@ -75,8 +75,9 @@ class TileGamesTest {
         val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
         val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
         show { SentenceBuilderGame(spec, false, it, StageScope()) }
+        compose.onNodeWithText("Check", ignoreCase = true).assertDoesNotExist() // GA-22: checked when the last slot fills
+        compose.onNodeWithText(".").assertDoesNotExist() // and no full stop after the slots
         for (w in spec.answer) compose.onAllNodesWithText(w).onLast().performClick()
-        compose.onNodeWithText("Check", ignoreCase = true).performClick()
         assertEquals(Outcome.WON, finished().outcome)
     }
 
@@ -98,7 +99,6 @@ class TileGamesTest {
         val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
         show { SentenceBuilderGame(spec, false, it, StageScope()) }
         for (w in listOf("가요", "학교에", "저는")) compose.onAllNodesWithText(w).onLast().performClick()
-        compose.onNodeWithText("Check", ignoreCase = true).performClick()
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
         assertEquals(listOf("가요" to "저는", "저는" to "가요"), r.errors)
@@ -142,6 +142,19 @@ class TileGamesTest {
         dragTo("도", slot(1))
         dragTo("서", compose.onAllNodesWithText("도")[0].fetchSemanticsNode().boundsInRoot.center) // swap: 도 서 _
         dragTo("관", slot(2))
+        assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    /** GA-22: the words dragged onto the slots, in any order of filling; checked when the last one fills. */
+    @Test
+    fun sentenceBuilderByDragging() {
+        val item = GameFixtures.sentence("저는 학교에 가요.", "I go to school")
+        val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
+        show { SentenceBuilderGame(spec, false, it, StageScope()) }
+        fun slot(i: Int) = compose.onNodeWithContentDescription("Empty slot ${i + 1} of 3").fetchSemanticsNode().boundsInRoot.center
+        dragTo("가요", slot(2))
+        dragTo("저는", slot(0))
+        dragTo("학교에", slot(1))
         assertEquals(Outcome.WON, finished().outcome)
     }
 
