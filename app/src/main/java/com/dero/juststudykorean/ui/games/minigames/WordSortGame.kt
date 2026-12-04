@@ -1,7 +1,6 @@
 package com.dero.juststudykorean.ui.games.minigames
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,25 +25,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
 import com.dero.juststudykorean.ui.games.pieces.Tile
+import com.dero.juststudykorean.ui.games.pieces.draggablePiece
+import com.dero.juststudykorean.ui.games.pieces.dropTarget
+import androidx.compose.runtime.key
 import com.dero.juststudykorean.ui.games.pieces.TileState
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -72,7 +67,7 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
     var wrong by remember { mutableStateOf<Int?>(null) }
     var wrongBin by remember { mutableStateOf<Int?>(null) }
     var shake by remember { mutableIntStateOf(0) }
-    val bins = remember { mutableStateMapOf<Int, Rect>() }
+    val drag = com.dero.juststudykorean.ui.games.pieces.rememberDragBoard()
     val done = placed.size == spec.tiles.size
 
     fun drop(tile: Int, bin: Int) {
@@ -98,15 +93,15 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
             spec.bins.forEachIndexed { b, label ->
                 val inside = placed.filterValues { it == b }.keys.sorted()
                 val total = spec.tiles.count { it.second == b }
-                val border = when { b == wrongBin -> c.wrongBorder; done -> c.correctDeco; selected != null -> c.brand; else -> c.line }
+                val border = when { b == wrongBin -> c.wrongBorder; done -> c.correctDeco; selected != null || drag.over == b -> c.brand; else -> c.line }
                 Column(
                     Modifier.weight(1f).height(binsHeight)
                         .background(c.canvas, RoundedCornerShape(16.dp))
                         .drawBehind {
-                            val dash = if (done || selected != null) null else PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+                            val dash = if (done || selected != null || drag.over == b) null else PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
                             drawRoundRect(border, cornerRadius = CornerRadius(16.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = dash))
                         }
-                        .onGloballyPositioned { bins[b] = it.boundsInRoot() }
+                        .dropTarget(drag, b)
                         .selectable(false, enabled = selected != null && !paused, role = Role.Button) { selected?.let { drop(it, b) } }
                         .semantics { contentDescription = "$label, ${inside.size} of $total" }
                         .padding(8.dp),
@@ -132,29 +127,15 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             spec.tiles.forEachIndexed { t, (item, _) ->
                 if (t in placed) return@forEachIndexed
-                var drag by remember { mutableStateOf(Offset.Zero) }
-                var home by remember { mutableStateOf(Rect.Zero) }
+                // GA-04: dragged onto a bin it is dropped there; anywhere else it flies back.
+                key(t) {
                 Column(
-                    Modifier
-                        .zIndex(if (drag != Offset.Zero) 1f else 0f)
-                        .onGloballyPositioned { home = it.boundsInRoot() }
-                        .graphicsLayer { translationX = drag.x; translationY = drag.y; if (drag != Offset.Zero) { scaleX = 1.06f; scaleY = 1.06f } }
-                        .pointerInput(t, paused) {
-                            if (paused) return@pointerInput
-                            detectDragGestures(
-                                onDrag = { change, amount -> change.consume(); drag += amount },
-                                onDragEnd = {
-                                    val at = home.center + drag
-                                    bins.entries.firstOrNull { it.value.contains(at) }?.let { drop(t, it.key) }
-                                    drag = Offset.Zero
-                                },
-                                onDragCancel = { drag = Offset.Zero },
-                            )
-                        },
+                    Modifier.draggablePiece(drag, !paused && !done) { target -> if (target >= 0) drop(t, target) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val state = when { t == wrong -> TileState.Wrong; t == selected -> TileState.Selected; else -> TileState.Normal }
                     Tile(item.korean, { if (!paused) selected = if (selected == t) null else t }, state = state, shake = if (t == wrong) shake else 0, textStyle = JustStudyTheme.korean.koTitle, maxLines = 1, description = item.korean)
+                }
                 }
             }
         }
