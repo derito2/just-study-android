@@ -51,6 +51,8 @@ class GamesScreenshotTest {
     @Test fun wordMatch() = snap("games_word_match") { Games(SessionState.Playing(REF, match)) }
     @Test fun wordMatchDark() = snap("games_word_match_dark", dark = true) { Games(SessionState.Playing(REF, match)) }
     @Test fun wordMatch130() = snap("games_word_match_130", fontScale = 1.3f) { Games(SessionState.Playing(REF, match.copy(items = WORDS.take(4), koreanOrder = listOf(2, 0, 3, 1), meaningOrder = listOf(1, 3, 0, 2)))) }
+    /** GA-21: six rows with 20 dp between them still fit the OPPO's board (411 × 905 dp) without scrolling. */
+    @Test fun wordMatchSixRows() = snap("games_word_match_6") { Games(SessionState.Playing(REF, RoundSpec.WordMatch(3, WORDS.take(6), listOf(2, 0, 4, 1, 5, 3), listOf(1, 3, 5, 0, 4, 2)))) }
     @Test fun correct() = snap("games_ribbon_correct") { Games(SessionState.Feedback(REF, match, RoundResult(Outcome.WON, 0, 9000, match.targets))) }
     @Test fun correctDark() = snap("games_ribbon_correct_dark", dark = true) { Games(SessionState.Feedback(REF, match, RoundResult(Outcome.WON, 0, 9000, match.targets))) }
     @Test fun notQuite() = snap("games_ribbon_not_quite") {
