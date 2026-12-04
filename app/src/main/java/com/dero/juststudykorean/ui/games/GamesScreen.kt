@@ -182,7 +182,8 @@ fun GamesScreen(onBack: () -> Unit, onLibrary: () -> Unit, vm: GamesViewModel = 
     }
     BackHandler { if (state is SessionState.Ended || state is SessionState.Empty || state is SessionState.Failed) onBack() else vm.pause() }
     val speakWord by vm.speakWord.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalGameBank provides bank, LocalKoreanVoice provides vm.voice, com.dero.juststudykorean.ui.games.minigames.LocalGamesSpeech provides remember(vm) { com.dero.juststudykorean.ui.games.minigames.GamesSpeech(vm.speech, { vm.micDenied() }, { vm.micGranted() }) }, LocalSpeakWord provides SpeakWordSetting(speakWord, vm::setSpeakWord), LocalItemProgress provides vm::itemProgress) {
+    val songLines by vm.songLines.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalGameBank provides bank, LocalSongLines provides songLines, LocalKoreanVoice provides vm.voice, com.dero.juststudykorean.ui.games.minigames.LocalGamesSpeech provides remember(vm) { com.dero.juststudykorean.ui.games.minigames.GamesSpeech(vm.speech, { vm.micDenied() }, { vm.micGranted() }) }, LocalSpeakWord provides SpeakWordSetting(speakWord, vm::setSpeakWord), LocalItemProgress provides vm::itemProgress) {
         GamesContent(
             state, counts, typingTimer,
             onResult = vm::submit, onFeedbackDone = { vm.feedbackDone() }, onPause = vm::pause, onResume = vm::resume,

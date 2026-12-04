@@ -1,5 +1,9 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.components.StickerSize
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.components.StickerButton
+import com.dero.juststudykorean.korean.games.exampleFor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -86,6 +90,18 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // GA-13: always the meaning (20 sp, 700); you type it in Korean.
         Text(spec.item.meaning, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        // GA-16: Example in a phrase, from your notes or else a song (rules only); no example, no button. It never counts.
+        val notes = com.dero.juststudykorean.ui.games.LocalGameBank.current.sentences
+        val songs = com.dero.juststudykorean.ui.games.LocalSongLines.current
+        val example = remember(spec, notes, songs) { exampleFor(spec.item, notes.map { it.korean }, songs, kotlin.random.Random.Default) }
+        var showExample by remember { mutableStateOf(false) }
+        if (example != null) {
+            StickerButton("Example in a phrase", { showExample = !showExample }, Modifier.width(240.dp), ko = "예문", color = StickerColor.Gray, size = StickerSize.Small)
+            if (showExample) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(example.masked, style = JustStudyTheme.korean.koBody, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                Text(if (example.fromSong) "From a song" else "From your notes", fontSize = 11.sp, color = c.muted)
+            }
+        }
         // The writing line: a 44 dp gap per expected block, underlined; one block more than expected shows in wrong.
         val typed = text.filter { it != ' ' }
         FlowRow(

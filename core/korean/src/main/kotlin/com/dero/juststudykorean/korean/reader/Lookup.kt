@@ -78,7 +78,7 @@ class ReaderNotes(
     }
 }
 
-private val PARTICLES = listOf("에서", "에게", "한테", "까지", "부터", "처럼", "으로", "이랑", "은", "는", "이", "가", "을", "를", "에", "의", "도", "만", "와", "과", "로", "랑")
+internal val PARTICLES = listOf("에서", "에게", "한테", "까지", "부터", "처럼", "으로", "이랑", "은", "는", "이", "가", "을", "를", "에", "의", "도", "만", "와", "과", "로", "랑")
 
 /**
  * The point's letters ending a word are not enough (PoC 7: 간달까 is not -(으)ㄹ까 봐, 해 is not -기로 하다): a verb of your

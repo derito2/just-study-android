@@ -60,6 +60,9 @@ fun GameRound(spec: RoundSpec, paused: Boolean, stage: StageScope, timer: Boolea
     }
 }
 
+/** GA-16: the lines of your Music Study songs, for Hangul Typing's Example in a phrase (empty in tests and without songs). */
+val LocalSongLines = staticCompositionLocalOf<List<String>> { emptyList() }
+
 /** The instruction of the round (some games change it by level or phase). */
 fun instructionOf(spec: RoundSpec, text: GameText): Pair<String, String> = when {
     spec is RoundSpec.HangulTyping -> "Type it in Korean." to "한국어로 쓰세요."

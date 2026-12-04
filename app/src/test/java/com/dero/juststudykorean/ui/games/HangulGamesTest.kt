@@ -143,6 +143,25 @@ class HangulGamesTest {
         assertEquals("Starts with 도…", com.dero.juststudykorean.ui.games.tipOf(RoundSpec.HangulTyping(1, GameFixtures.library)))
     }
 
+    /** GA-16: Example in a phrase, from your notes; the word hidden; another tap hides it; no example, no button. */
+    @Test
+    fun hangulTypingExampleInAPhrase() {
+        val bank = com.dero.juststudykorean.korean.games.GameBank(emptyList(), listOf(GameFixtures.sentence("물을 마셔요.", "I drink water")))
+        show { androidx.compose.runtime.CompositionLocalProvider(com.dero.juststudykorean.ui.games.LocalGameBank provides bank) { HangulTypingGame(RoundSpec.HangulTyping(1, GameFixtures.water), false, true, it, StageScope()) } }
+        compose.onNodeWithText("From your notes").assertDoesNotExist()
+        compose.onNodeWithText("Example in a phrase", ignoreCase = true).performClick()
+        compose.onNodeWithText("＿을 마셔요.").assertExists()
+        compose.onNodeWithText("From your notes").assertExists()
+        compose.onNodeWithText("Example in a phrase", ignoreCase = true).performClick()
+        compose.onNodeWithText("From your notes").assertDoesNotExist()
+    }
+
+    @Test
+    fun hangulTypingWithoutAnExampleHasNoButton() {
+        show { HangulTypingGame(RoundSpec.HangulTyping(1, GameFixtures.water), false, true, it, StageScope()) }
+        compose.onNodeWithText("Example in a phrase", ignoreCase = true).assertDoesNotExist()
+    }
+
     @Test
     fun noGameOpensTheSystemKeyboard() {
         val offenders = File("src/main/java/com/dero/juststudykorean/ui/games").walkTopDown()
