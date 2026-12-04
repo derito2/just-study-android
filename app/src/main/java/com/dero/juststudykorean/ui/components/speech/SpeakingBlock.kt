@@ -108,7 +108,11 @@ fun SpeakingBlock(s: SpeakingUi, actions: SpeakActions, permissionNeeded: Boolea
             Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
-            if (line.isNotEmpty()) Row(verticalAlignment = Alignment.Bottom) {
+            // In Games the Korean goes under the line (GA-19, through LocalKoBelow); elsewhere beside it, as always.
+            if (line.isNotEmpty() && ko != null && com.dero.juststudykorean.ui.components.LocalKoBelow.current) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(line, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, textAlign = TextAlign.Center)
+                KoSide(ko, 12.sp, color = color, below = true)
+            } else if (line.isNotEmpty()) Row(verticalAlignment = Alignment.Bottom) {
                 Text(line, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, textAlign = TextAlign.Center)
                 ko?.let { KoSide(it, 12.sp, color = color) }
             }
