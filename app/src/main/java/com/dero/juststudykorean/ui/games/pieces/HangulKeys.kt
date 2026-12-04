@@ -1,5 +1,7 @@
 package com.dero.juststudykorean.ui.games.pieces
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -107,12 +109,18 @@ private fun KeyCap(text: String?, description: String, enabled: Boolean, selecte
  * SyllableFrame (games-minigames.md 0): a square with the cells of a block by its shape — vertical vowel: initial left,
  * vowel right; horizontal: initial above, vowel below; mixed: initial top left, vowel around; a final below (two cells
  * if compound). [cells]: what each cell holds (null: empty, dashed). When all cells are full, the real glyph shows.
+ * [cell] (GA-12, Hangul Builder): every cell is a square of that side, 4 dp apart, placed the same way, and the frame
+ * grows to fit them (at least [size]); without it the cells share the [size] square as before (Hangman).
  */
 @Composable
-fun SyllableFrame(vowel: Char, vowelCells: Int, tailCells: Int, cells: List<Char?>, size: Dp, modifier: Modifier = Modifier, onCell: ((Int) -> Unit)? = null) {
+fun SyllableFrame(vowel: Char, vowelCells: Int, tailCells: Int, cells: List<Char?>, size: Dp, modifier: Modifier = Modifier, onCell: ((Int) -> Unit)? = null, cell: Dp? = null) {
     val c = JustStudyTheme.colors
     val full = cells.all { it != null }
     val glyph = if (full) composeCells(cells, vowelCells) else null
+    if (cell != null) {
+        EqualCellsFrame(vowel, vowelCells, tailCells, cells, size, cell, glyph, modifier, onCell)
+        return
+    }
     Box(modifier.size(size).border(2.dp, c.line, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         if (glyph != null) {
             Text(glyph.toString(), fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -146,6 +154,38 @@ fun SyllableFrame(vowel: Char, vowelCells: Int, tailCells: Int, cells: List<Char
             if (tailCells > 0) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 repeat(tailCells) { cell(1 + vowelCells + it, (inner - gap * (tailCells - 1)) / tailCells, tailH) }
             }
+        }
+    }
+}
+
+/** GA-12: [SyllableFrame] with every cell a [side] square, 4 dp apart; the frame (6 dp inside its border) grows to fit them. */
+@Composable
+private fun EqualCellsFrame(vowel: Char, vowelCells: Int, tailCells: Int, cells: List<Char?>, size: Dp, side: Dp, glyph: Char?, modifier: Modifier, onCell: ((Int) -> Unit)?) {
+    val gap = 4.dp
+    Box(modifier.defaultMinSize(size, size).border(2.dp, JustStudyTheme.colors.line, RoundedCornerShape(12.dp)).padding(6.dp), contentAlignment = Alignment.Center) {
+        if (glyph != null) {
+            Text(glyph.toString(), fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            return@Box
+        }
+        @Composable
+        fun cell(i: Int) = Cell(cells.getOrNull(i), side, side, if (onCell != null) ({ onCell(i) }) else null, i, cells.size)
+        Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+            when (shapeOf(vowel)) {
+                // Vertical vowel: initial | vowel; horizontal: initial above the vowel; mixed: initial above its first part, the second beside.
+                VowelShape.Vertical -> Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                    cell(0)
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) { repeat(vowelCells) { cell(1 + it) } }
+                }
+                VowelShape.Horizontal -> Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+                    cell(0)
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) { repeat(vowelCells) { cell(1 + it) } }
+                }
+                VowelShape.Mixed -> Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) { cell(0); cell(1) }
+                    if (vowelCells == 2) cell(2)
+                }
+            }
+            if (tailCells > 0) Row(horizontalArrangement = Arrangement.spacedBy(gap)) { repeat(tailCells) { cell(1 + vowelCells + it) } }
         }
     }
 }

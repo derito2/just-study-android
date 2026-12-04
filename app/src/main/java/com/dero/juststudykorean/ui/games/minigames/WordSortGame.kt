@@ -1,5 +1,7 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import androidx.compose.foundation.border
+import com.dero.juststudykorean.ui.games.pieces.DragBoard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +33,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
@@ -53,8 +53,10 @@ private val BIN_KO = mapOf(
 )
 
 /**
- * Word Sort (games-minigames.md 8): drag each word to its bin, or tap the word and then the bin. Ends when all are
- * placed: won with 2 mistakes or fewer. A wrong drop goes back to the tray and counts against that word.
+ * Word Sort (games-minigames.md 8, GA-17): drag each word to a bin, or tap the word and then the bin. Nothing is said on a
+ * drop: the word stays where you put it and, until the last one is placed, can go to another bin or back to the tray.
+ * The last one checks them all: right ones get correct-deco, wrong ones wrong-border with their right bin under them.
+ * No mistake wins; one or more loses, and the ribbon lists them (GA-03).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,26 +64,23 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
     val placed = remember { mutableStateMapOf<Int, Int>() } // tile → bin
-    val missed = remember { mutableStateMapOf<Int, Int>() } // tile → misses
     var selected by remember { mutableStateOf<Int?>(null) }
-    var wrong by remember { mutableStateOf<Int?>(null) }
-    var wrongBin by remember { mutableStateOf<Int?>(null) }
-    var shake by remember { mutableIntStateOf(0) }
     val drag = com.dero.juststudykorean.ui.games.pieces.rememberDragBoard()
     val done = placed.size == spec.tiles.size
+    val canMove = !paused && !done
 
-    fun drop(tile: Int, bin: Int) {
-        if (paused || done || tile in placed) return
+    // A word onto a bin (from the tray or another bin), or back to the tray.
+    fun put(tile: Int, target: Int) {
+        if (!canMove) return
         selected = null
-        if (Evaluators.sort(spec, tile, bin)) placed[tile] = bin
-        else { missed[tile] = (missed[tile] ?: 0) + 1; wrong = tile; wrongBin = bin; shake++ }
+        if (target == DragBoard.TRAY) placed.remove(tile) else placed[tile] = target
     }
-    LaunchedEffect(shake) { if (shake > 0) { delay(600); wrong = null; wrongBin = null } }
     LaunchedEffect(done) {
         if (!done) return@LaunchedEffect
         delay(700)
-        val mistakes = missed.values.sum()
-        onResult(RoundResult(if (mistakes <= 2) Outcome.WON else Outcome.LOST, mistakes, 0, spec.targets, missed.keys.map { spec.tiles[it].first.key }))
+        val wrong = spec.tiles.indices.filter { placed[it] != spec.tiles[it].second }
+        val errors = wrong.map { t -> spec.tiles[t].first.korean.let { k -> "$k · ${spec.bins[placed.getValue(t)]}" to "$k · ${spec.bins[spec.tiles[t].second]}" } }
+        onResult(RoundResult(if (wrong.isEmpty()) Outcome.WON else Outcome.LOST, wrong.size, 0, spec.targets, wrong.map { spec.tiles[it].first.key }, errors = errors))
     }
 
     // G-2: the bins take the height that is free (at least 140 dp) and the tray of 56 dp tiles stays at the bottom.
@@ -93,7 +92,7 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
             spec.bins.forEachIndexed { b, label ->
                 val inside = placed.filterValues { it == b }.keys.sorted()
                 val total = spec.tiles.count { it.second == b }
-                val border = when { b == wrongBin -> c.wrongBorder; done -> c.correctDeco; selected != null || drag.over == b -> c.brand; else -> c.line }
+                val border = when { done -> c.line; selected != null || drag.over == b -> c.brand; else -> c.line }
                 Column(
                     Modifier.weight(1f).height(binsHeight)
                         .background(c.canvas, RoundedCornerShape(16.dp))
@@ -102,40 +101,48 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
                             drawRoundRect(border, cornerRadius = CornerRadius(16.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = dash))
                         }
                         .dropTarget(drag, b)
-                        .selectable(false, enabled = selected != null && !paused, role = Role.Button) { selected?.let { drop(it, b) } }
+                        .selectable(false, enabled = selected != null && canMove, role = Role.Button) { selected?.let { put(it, b) } }
                         .semantics { contentDescription = "$label, ${inside.size} of $total" }
                         .padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // GA-18: the bin's name and its Korean, centred at the top (the Korean below, GA-02).
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = c.muted, maxLines = 1)
                         Text(BIN_KO[label] ?: "", fontSize = 11.sp, color = c.muted, maxLines = 1)
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         inside.forEach { t ->
                             val item = spec.tiles[t].first
-                            Text(
-                                if (done) "${item.korean} · ${item.meaning}" else item.korean, fontSize = 12.sp, maxLines = 1,
-                                modifier = Modifier.background(c.tint, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            val right = spec.tiles[t].second == b
+                            key(t) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        if (done) "${item.korean} · ${item.meaning}" else item.korean, fontSize = 12.sp, maxLines = 1,
+                                        modifier = Modifier.draggablePiece(drag, canMove) { put(t, it) }
+                                            .background(c.tint, RoundedCornerShape(8.dp))
+                                            .then(if (done) Modifier.border(2.dp, if (right) c.correctDeco else c.wrongBorder, RoundedCornerShape(8.dp)) else if (selected == t) Modifier.border(2.dp, c.brand, RoundedCornerShape(8.dp)) else Modifier)
+                                            .selectable(selected == t, enabled = canMove, role = Role.Button) { selected = if (selected == t) null else t }
+                                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    // Its right bin, under a wrong word.
+                                    if (done && !right) Text(spec.bins[spec.tiles[t].second], fontSize = 11.sp, color = c.wrongInk, maxLines = 1)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(Modifier.fillMaxWidth().dropTarget(drag, DragBoard.TRAY), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             spec.tiles.forEachIndexed { t, (item, _) ->
                 if (t in placed) return@forEachIndexed
-                // GA-04: dragged onto a bin it is dropped there; anywhere else it flies back.
+                // GA-04: dragged onto a bin it stays there; anywhere else it flies back.
                 key(t) {
-                Column(
-                    Modifier.draggablePiece(drag, !paused && !done) { target -> if (target >= 0) drop(t, target) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val state = when { t == wrong -> TileState.Wrong; t == selected -> TileState.Selected; else -> TileState.Normal }
-                    Tile(item.korean, { if (!paused) selected = if (selected == t) null else t }, state = state, shake = if (t == wrong) shake else 0, textStyle = JustStudyTheme.korean.koTitle, maxLines = 1, description = item.korean)
-                }
+                    Column(Modifier.draggablePiece(drag, canMove) { target -> put(t, target) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Tile(item.korean, { if (!paused) selected = if (selected == t) null else t }, state = if (t == selected) TileState.Selected else TileState.Normal, textStyle = JustStudyTheme.korean.koTitle, maxLines = 1, description = item.korean)
+                    }
                 }
             }
         }

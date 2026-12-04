@@ -88,7 +88,7 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
             }
         }
         val shown = if (outcome == Outcome.LOST) spec.pieces else cells.map { it?.let(spec.tray::get) }
-        SyllableFrame(block.vowel, vowelCells, block.tail.length, shown, 96.dp, onCell = { i -> if (!paused && outcome == null) cells[i] = null })
+        SyllableFrame(block.vowel, vowelCells, block.tail.length, shown, 96.dp, onCell = { i -> if (!paused && outcome == null) cells[i] = null }, cell = 40.dp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.tray.forEachIndexed { t, jamo ->
                 BlockTile(jamo.toString(), { tapTray(t) }, state = if (t in cells) TileState.Used else TileState.Normal, shake = if (t !in cells) 0 else shake)

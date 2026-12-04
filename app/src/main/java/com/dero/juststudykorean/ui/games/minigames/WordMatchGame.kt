@@ -147,8 +147,9 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                 drag?.let { (a, b) -> curve(a, b, c.brand, 1f) }
             },
     ) {
+        // GA-21: 20 dp between the tiles of a column (6 rows still fit the OPPO's board without scrolling).
         Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
                 spec.koreanOrder.forEachIndexed { row, i ->
                     val state = when { i in matched -> TileState.Correct; wrong?.first == row -> TileState.Wrong; left == row -> TileState.Selected; else -> TileState.Normal }
                     val description = if (i in matched) "${items[i].korean}, matched with ${items[i].meaning}" else "${items[i].korean}, not matched"
@@ -161,7 +162,7 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                 }
             }
             Spacer(Modifier.width(35.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
                 spec.meaningOrder.forEachIndexed { row, i ->
                     val state = when { i in matched -> TileState.Correct; wrong?.second == row -> TileState.Wrong; right == row -> TileState.Selected; else -> TileState.Normal }
                     Tile(
@@ -175,3 +176,5 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
         }
     }
 }
+
+private val ROW_GAP = 20.dp

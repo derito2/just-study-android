@@ -108,7 +108,11 @@ fun SpeakingBlock(s: SpeakingUi, actions: SpeakActions, permissionNeeded: Boolea
             Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
-            if (line.isNotEmpty()) Row(verticalAlignment = Alignment.Bottom) {
+            // In Games the Korean goes under the line (GA-19, through LocalKoBelow); elsewhere beside it, as always.
+            if (line.isNotEmpty() && ko != null && com.dero.juststudykorean.ui.components.LocalKoBelow.current) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(line, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, textAlign = TextAlign.Center)
+                KoSide(ko, 12.sp, color = color, below = true)
+            } else if (line.isNotEmpty()) Row(verticalAlignment = Alignment.Bottom) {
                 Text(line, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, textAlign = TextAlign.Center)
                 ko?.let { KoSide(it, 12.sp, color = color) }
             }
@@ -195,7 +199,7 @@ private fun LevelWave(s: SpeakingUi, still: Boolean, mirrored: Boolean) {
 
 /** We heard / Your notes, the warn underlines, Matches your notes and Listen (design B). [onlyNotes]: Show answer. */
 @Composable
-internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voiceReady: Boolean, onListen: () -> Unit, showMatch: Boolean = true) {
+internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voiceReady: Boolean, onListen: () -> Unit, showMatch: Boolean = true, listenBeside: Boolean = false) {
     val c = JustStudyTheme.colors
     val still = LocalFrozenMotion.current || reduceMotion()
     val enter = remember(comparison) { Animatable(if (still) 1f else 0f) }
@@ -214,8 +218,14 @@ internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voice
                 Marked(comparison.heard, comparison.heardMarks, enter.value)
             }
             Text("Your notes", fontSize = 12.sp, color = c.muted)
-            Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value)
-            if (voiceReady) StickerButton("Listen", onListen, Modifier.padding(top = Tokens.Space1), ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            // [listenBeside] (Speak It, GA-20): Listen on the right of the word, in its row and centred on it.
+            if (listenBeside) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                Box(Modifier.weight(1f, fill = false)) { Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value) }
+                if (voiceReady) StickerButton("Listen", onListen, ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            } else {
+                Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value)
+                if (voiceReady) StickerButton("Listen", onListen, Modifier.padding(top = Tokens.Space1), ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            }
         }
     }
 }

@@ -109,11 +109,11 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
                 SpeakActions(onMic = { if (paused || done) Unit else if (granted) machine.tap() else ask.launch(Manifest.permission.RECORD_AUDIO) }, onCancel = { machine.close() }),
                 permissionNeeded = !granted,
             )
-            if (ui.phase == SpeakPhase.Compared && !matched) Comparison(ui.comparison, null, voice != null, onListen = { scope.launch { runCatching { voice?.speak(spec.item.korean) } } }, showMatch = false)
+            if (ui.phase == SpeakPhase.Compared && !matched) Comparison(ui.comparison, null, voice != null, onListen = { scope.launch { runCatching { voice?.speak(spec.item.korean) } } }, showMatch = false, listenBeside = true)
         }
         if (!matched) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui?.phase == SpeakPhase.Compared || ui?.phase == SpeakPhase.NoSpeech) StickerButton("Try again", { machine?.tryAgain() }, color = StickerColor.Gray, size = StickerSize.Small)
-            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Gray, size = StickerSize.Small, enabled = ui?.listening != true)
+            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Danger, size = StickerSize.Small, enabled = ui?.listening != true) // GA-20: the app's red
         }
     }
 }
