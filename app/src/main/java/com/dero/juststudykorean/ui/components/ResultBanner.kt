@@ -73,10 +73,7 @@ fun ResultBanner(
         LucideIcon(icon, contentDescription = null, Modifier.padding(top = if (body != null) 1.dp else 0.dp), size = 20.dp, tint = ink, animateKey = iconAnimateKey)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (title != null) Row(verticalAlignment = Alignment.Bottom) {
-                Text(title, Modifier.alignByBaseline(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
-                if (ko != null) KoSide(ko, 16.sp, Modifier.alignByBaseline(), color = ink)
-            }
+            if (title != null) TitleKo(ko, 16.sp, ink) { Text(title, it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink) }
             body?.invoke(this)
         }
         if (action != null) {

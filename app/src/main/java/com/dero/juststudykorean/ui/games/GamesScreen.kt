@@ -266,6 +266,7 @@ fun GamesContent(
         var last: Int? = null
         snapshotFlow { stage.lanterns?.second }.collect { now -> val before = last; if (before != null && now != null && now < before) stage.send(StageEvent.LifeLost); last = now }
     }
+    CompositionLocalProvider(com.dero.juststudykorean.ui.components.LocalKoBelow provides true) { // GA-02
     BoxWithConstraints(Modifier.fillMaxSize().background(Tokens.Night)) {
         val maxH = maxHeight
         val stageH = top + STAGE_DP.dp
@@ -321,6 +322,7 @@ fun GamesContent(
         } else {
             SessionSummaryCard((state as SessionState.Ended).summary, counts, onPlayAgain, onDone, Modifier.align(Alignment.Center).padding(16.dp))
         }
+    }
     }
 }
 
@@ -599,16 +601,18 @@ fun SessionSummaryCard(summary: SessionSummary, counts: SessionCounts, onPlayAga
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         val (title, ko) = if (summary.rounds == 0L) "See you next time" to "다음에 봐요" else "Nice session" to "수고했어요"
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(title, Modifier.alignByBaseline(), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-            KoSide(ko, 24.sp, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
+        com.dero.juststudykorean.ui.components.TitleKo(ko, 24.sp, MaterialTheme.colorScheme.onSurface) {
+            Text(title, it, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
         }
         val empty = summary.rounds == 0L
         if (empty) Text("No rounds this time.", fontSize = 14.sp, color = c.muted) // no figures, no "clean session": nothing was played
         else {
             Figures(summary.rounds, summary.won, summary.bestStreak, summary.durationSeconds)
             HorizontalDivider(thickness = Tokens.Border, color = c.line)
-            Text("WORDS TO REVIEW · 복습할 단어", style = MaterialTheme.typography.labelSmall, color = c.muted)
+            Column {
+                Text("WORDS TO REVIEW", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                Text("복습할 단어", style = JustStudyTheme.korean.koBelow, color = c.muted)
+            }
         }
         val review = if (empty) emptyList() else counts.failed.takeLast(5)
         if (!empty && review.isEmpty()) Text("Nothing to review. Clean session.", style = MaterialTheme.typography.bodyMedium, color = c.muted)

@@ -52,9 +52,8 @@ fun EmptyState(
     Column(modifier.card(), horizontalAlignment = Alignment.CenterHorizontally) {
         LucideIcon(icon, contentDescription = null, size = 40.dp, tint = JustStudyTheme.colors.control, animateKey = shown)
         Spacer(Modifier.height(Tokens.Space3))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(title, Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (ko != null) KoSide(ko, MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
+        TitleKo(ko, MaterialTheme.typography.titleMedium.fontSize, MaterialTheme.colorScheme.onSurface, align = Alignment.CenterHorizontally) {
+            Text(title, it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         if (message != null) {
             Spacer(Modifier.height(Tokens.Space1))

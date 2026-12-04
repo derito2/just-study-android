@@ -27,9 +27,8 @@ fun SheetHeader(title: String?, ko: String?, modifier: Modifier = Modifier) {
                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape),
         )
         if (title != null) {
-            Row(Modifier.padding(start = Tokens.Space6, end = Tokens.Space6, bottom = 12.dp).semantics { heading() }, verticalAlignment = Alignment.Bottom) {
-                Text(title, Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                if (ko != null) KoSide(ko, MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
+            TitleKo(ko, MaterialTheme.typography.titleMedium.fontSize, MaterialTheme.colorScheme.onSurface, Modifier.padding(start = Tokens.Space6, end = Tokens.Space6, bottom = 12.dp).semantics { heading() }) {
+                Text(title, it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
