@@ -79,6 +79,8 @@ fun Tile(
     maxLines: Int = 2,
     textStyle: androidx.compose.ui.text.TextStyle? = null,
     description: String? = null,
+    /** GA-04: a dragged piece is over this one's place: the border turns brand. */
+    highlight: Boolean = false,
 ) {
     val c = JustStudyTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -96,7 +98,7 @@ fun Tile(
         TileState.Correct -> c.correctFill to c.correctDeco
         TileState.Wrong -> c.wrongFill to c.wrongBorder
         else -> c.canvas to c.line
-    }
+    }.let { if (highlight) it.first to c.brand else it }
     val stateText = when (state) { TileState.Selected -> ", selected"; TileState.Correct -> ", matched"; TileState.Wrong -> ", wrong"; else -> "" }
     Box(
         modifier
