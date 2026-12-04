@@ -136,6 +136,13 @@ class HangulGamesTest {
         assertNotNull(stage.timer)
     }
 
+    /** GA-14: Hangul Typing has a tip at every level: how the word starts. */
+    @Test
+    fun hangulTypingTipAtEveryLevel() {
+        for (level in 1..3) assertEquals("Starts with ㅁ…", com.dero.juststudykorean.ui.games.tipOf(RoundSpec.HangulTyping(level, GameFixtures.water)))
+        assertEquals("Starts with 도…", com.dero.juststudykorean.ui.games.tipOf(RoundSpec.HangulTyping(1, GameFixtures.library)))
+    }
+
     @Test
     fun noGameOpensTheSystemKeyboard() {
         val offenders = File("src/main/java/com/dero/juststudykorean/ui/games").walkTopDown()
