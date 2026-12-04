@@ -199,7 +199,7 @@ private fun LevelWave(s: SpeakingUi, still: Boolean, mirrored: Boolean) {
 
 /** We heard / Your notes, the warn underlines, Matches your notes and Listen (design B). [onlyNotes]: Show answer. */
 @Composable
-internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voiceReady: Boolean, onListen: () -> Unit, showMatch: Boolean = true) {
+internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voiceReady: Boolean, onListen: () -> Unit, showMatch: Boolean = true, listenBeside: Boolean = false) {
     val c = JustStudyTheme.colors
     val still = LocalFrozenMotion.current || reduceMotion()
     val enter = remember(comparison) { Animatable(if (still) 1f else 0f) }
@@ -218,8 +218,14 @@ internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voice
                 Marked(comparison.heard, comparison.heardMarks, enter.value)
             }
             Text("Your notes", fontSize = 12.sp, color = c.muted)
-            Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value)
-            if (voiceReady) StickerButton("Listen", onListen, Modifier.padding(top = Tokens.Space1), ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            // [listenBeside] (Speak It, GA-20): Listen on the right of the word, in its row and centred on it.
+            if (listenBeside) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                Box(Modifier.weight(1f, fill = false)) { Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value) }
+                if (voiceReady) StickerButton("Listen", onListen, ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            } else {
+                Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value)
+                if (voiceReady) StickerButton("Listen", onListen, Modifier.padding(top = Tokens.Space1), ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+            }
         }
     }
 }
