@@ -107,7 +107,11 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (phase == Phase.Rebuild) Text("Tap them in the same order. · 같은 순서로 누르세요", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+        // GA-02: the Korean under the English, centred the same.
+        if (phase == Phase.Rebuild) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Tap them in the same order.", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+            Text("같은 순서로 누르세요", style = JustStudyTheme.korean.koBelow, color = JustStudyTheme.colors.muted)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.sequence.forEachIndexed { i, item ->
                 val faceUp = when (phase) { Phase.Show -> i < shown; Phase.Memorize -> true; Phase.Rebuild -> i < next; Phase.Over -> true }

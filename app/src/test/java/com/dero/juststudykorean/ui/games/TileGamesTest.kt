@@ -24,6 +24,7 @@ import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -159,6 +160,18 @@ class TileGamesTest {
         dragTo("저는", slot(0))
         dragTo("학교에", slot(1))
         assertEquals(Outcome.WON, finished().outcome)
+    }
+
+    /** GA-02 (ficha 10): Word Recall's instruction in two lines, the Korean under the English. */
+    @Test
+    fun wordRecallInstructionInTwoLines() {
+        val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
+        show { WordRecallGame(RoundSpec.WordRecall(1, sequence, sequence.reversed()), false, it, StageScope()) }
+        compose.mainClock.advanceTimeBy(3 * 700L + 3 * 900L + 500)
+        val en = compose.onNodeWithText("Tap them in the same order.").fetchSemanticsNode().boundsInRoot
+        val ko = compose.onNodeWithText("같은 순서로 누르세요").fetchSemanticsNode().boundsInRoot
+        assertTrue(ko.top >= en.bottom)
+        assertEquals(en.center.x, ko.center.x, 1f)
     }
 
     private fun dragTo(text: String, to: androidx.compose.ui.geometry.Offset) {
