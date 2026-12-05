@@ -119,7 +119,7 @@ import com.dero.juststudykorean.ui.components.ThemeSwitch
 import com.dero.juststudykorean.ui.games.pieces.LocalKoreanVoice
 import com.dero.juststudykorean.ui.games.pieces.GameName
 import com.dero.juststudykorean.ui.games.pieces.Instruction
-import com.dero.juststudykorean.ui.games.stage.BOARD_TOP_DP
+import com.dero.juststudykorean.ui.games.stage.boardTop
 import com.dero.juststudykorean.ui.games.stage.GameStage
 import com.dero.juststudykorean.ui.games.stage.STAGE_DP
 import com.dero.juststudykorean.ui.games.stage.StageScope
@@ -278,7 +278,7 @@ fun GamesContent(
     val keyboard = remember { KeyboardSlot() }
     BoxWithConstraints(Modifier.fillMaxSize().background(Tokens.Night)) {
         val maxH = maxHeight
-        val stageH = top + STAGE_DP.dp
+        val boardY = boardTop(top)
         GameStage(
             stage, parallaxKey = game, burst = counts.burst,
             modifier = Modifier.fillMaxWidth().height(maxH),
@@ -289,12 +289,12 @@ fun GamesContent(
         if (ended && !still) RisingLanterns(((state as SessionState.Ended).summary.won / 3).toInt().coerceAtMost(12), Modifier.fillMaxSize())
         if (!ended) {
             GameTopBar(game, counts, onPause, Modifier.padding(top = top).graphicsLayer { alpha = 1f - full.value })
-            // The board: from y = 144 dp under the status bar, rising from below during the opening.
+            // The board: from [boardTop] (GA-38), rising from below during the opening.
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(top = top + BOARD_TOP_DP.dp)
-                    .graphicsLayer { translationY = full.value * with(density) { (maxH - top - BOARD_TOP_DP.dp).toPx() } }
+                    .padding(top = boardY)
+                    .graphicsLayer { translationY = full.value * with(density) { (maxH - boardY).toPx() } }
                     .board()
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
@@ -321,7 +321,7 @@ fun GamesContent(
             }
             if (state is SessionState.Feedback) {
                 // GA-03: the ribbon grows up to 40 % of the board's height.
-                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, (maxH - top - BOARD_TOP_DP.dp) * 0.4f, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
+                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, (maxH - boardY) * 0.4f, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
             }
             if (state is SessionState.Paused) {
                 Box(Modifier.fillMaxSize().background(JustStudyTheme.colors.scrim).clickable(remember { MutableInteractionSource() }, null) { })
@@ -507,16 +507,14 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val replay = !talkBack && learn != null && voice != null && speakSetting && voiceState == VoiceState.Ready
     // The voice icon takes the round's colour: correct when won, wrong when lost.
     val voiceTint = when { won -> c.correct; result.outcome == Outcome.LOST -> c.wrong; else -> c.action }
+    Box(modifier) {
     ResultBanner(
-        tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
+        tone, title, Modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
         // GA-23: the title's Korean on its right (an exception to GA-02). Owner, after playing it: no ✓ / ✗ icon, and only the
         // arrow, without its circle, in the top-right corner.
         ko = ko, icon = null, cornerRadius = 16.dp, koBeside = 8.dp, actionOnTop = true,
         action = {
-            Row(verticalAlignment = Alignment.Top) {
-                if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing
-                    LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
-                }
+            run { // GA-37: the voice went to the bottom corner
                 // GA-24: the arrow (24 dp, 48 dp to touch) in the ribbon's tone, instead of the Next button; TalkBack: Next. It sits
                 // in the corner: 12 dp into the ribbon's padding, up and right.
                 val arrowTint = when (tone) { BannerTone.Correct -> c.correctDeco; BannerTone.Wrong -> c.wrongBorder; BannerTone.Neutral -> c.tintBorder; BannerTone.Warn -> c.warn }
@@ -566,6 +564,11 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
             })
         },
     )
+    // GA-37: the voice in the bottom-right corner, its 20 dp icon 8 dp from the edges (the 40 dp target 2 dp past them), in the round's colour.
+    if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.align(Alignment.BottomEnd).offset(2.dp, 2.dp).size(40.dp)) { // plays again, as often as you like; counts for nothing
+        LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
+    }
+    }
 }
 
 /** GA-03: one wrong piece in the ribbon: "Yours: …  →  Answer: …". */
