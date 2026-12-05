@@ -4,6 +4,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.games.SessionState
@@ -43,5 +49,34 @@ class KeyboardDockTest {
         assertEquals(dp(root.bottom), dp(space.bottom), 8f) // the last row on the bottom edge (no gesture inset in the test)
         val delete = compose.onNodeWithContentDescription("Delete").fetchSemanticsNode().boundsInRoot
         assertEquals(dp(root.right) - 4f, dp(delete.right), 6f) // the third row reaches across too
+    }
+
+    /**
+     * GA-26: Hangul Wordle took the keys but drew only whole syllables, so the first consonant of every guess (ㅎ alone)
+     * showed nothing and it looked as if it did not type. Each jamo now shows as soon as it is pressed.
+     */
+    @Test
+    fun wordleShowsEachJamoAsItIsTyped() {
+        val spec = RoundSpec.HangulWordle(2, GameFixtures.school, com.dero.juststudykorean.korean.games.wordleJamo("학교", 5)!!, 6, null)
+        show(spec)
+        fun key(name: String) = compose.onAllNodesWithContentDescription(name).onLast().performClick() // a cell is named like its key; the keys come last
+        fun named(name: String) = compose.onAllNodesWithContentDescription(name)
+        key("히읗")
+        named("히읗").assertCountEquals(2) // the key and the first cell
+        for (k in listOf("아", "기역", "기역")) key(k)
+        named("기역").assertCountEquals(3) // 학 + a loose ㄱ
+        key("요")
+        named("요").assertCountEquals(2)
+        key("Delete")
+        named("요").assertCountEquals(1)
+        named("기역").assertCountEquals(3)
+    }
+
+    @Test
+    fun typingTypesWithTheDockedKeyboard() {
+        show(RoundSpec.HangulTyping(1, GameFixtures.water))
+        compose.onAllNodesWithContentDescription("미음").onLast().performClick()
+        compose.onAllNodesWithContentDescription("우").onLast().performClick()
+        compose.onNodeWithContentDescription("Typed: 무").assertExists()
     }
 }
