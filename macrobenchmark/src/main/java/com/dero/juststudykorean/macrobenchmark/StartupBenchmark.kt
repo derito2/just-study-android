@@ -38,6 +38,12 @@ class StartupBenchmark {
 
     @Test fun readerFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { reader() }
 
+    /** GA-34: the Games scene with a streak of 15 (the biggest campfire) for 6 s; P90 ≤ 8.4 ms, P99 ≤ 13.5 ms (the reference). */
+    @Test fun campfireFrames() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity"))
+        Thread.sleep(6_000)
+    }
+
     /** Phase 12 (FASE_12_PLAN PR 3): scrolling a 400-line song; P90 ≤ 8.4 ms (the reference of 2026-11-27). */
     @Test fun musicFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { music() }
 }
