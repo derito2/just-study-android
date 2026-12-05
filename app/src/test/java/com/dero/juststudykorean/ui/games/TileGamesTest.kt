@@ -174,6 +174,27 @@ class TileGamesTest {
         assertEquals(en.center.x, ko.center.x, 1f)
     }
 
+    /** GA-35: a word that did not come is a mistake (shake, wrong for 500 ms, then normal); the second mistake loses. */
+    @Test
+    fun wordRecallAnExtraWordIsAMistake() {
+        val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
+        val extra = listOf(GameFixtures.cat, GameFixtures.book)
+        val spec = RoundSpec.WordRecall(1, sequence, listOf(GameFixtures.cat, GameFixtures.friend, GameFixtures.school, GameFixtures.book, GameFixtures.water))
+        show { WordRecallGame(spec, false, it, StageScope()) }
+        compose.mainClock.advanceTimeBy(3 * 700L + 3 * 900L + 500)
+        compose.mainClock.autoAdvance = false // to see the 500 ms
+        compose.onAllNodesWithText(extra[0].korean).onLast().performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithContentDescription("${extra[0].korean}, wrong").assertExists()
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithContentDescription(extra[0].korean).assertExists() // normal again
+        compose.onAllNodesWithText(extra[1].korean).onLast().performClick() // the second mistake
+        compose.mainClock.autoAdvance = true
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf(extra[0].korean to sequence[0].korean, extra[1].korean to sequence[0].korean), r.errors)
+    }
+
     private fun dragTo(text: String, to: androidx.compose.ui.geometry.Offset) {
         val node = compose.onAllNodesWithText(text)[0] // a placed block's slot comes before its spent tray tile
         val from = node.fetchSemanticsNode().boundsInRoot

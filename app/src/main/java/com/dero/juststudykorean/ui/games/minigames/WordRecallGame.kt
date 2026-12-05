@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -106,6 +107,8 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         }
     }
 
+    val still = com.dero.juststudykorean.ui.theme.LocalFrozenMotion.current || com.dero.juststudykorean.ui.theme.reduceMotion()
+    val extrasAlpha by androidx.compose.animation.core.animateFloatAsState(if (phase == Phase.Over) 0f else 1f, tween(if (still) 0 else com.dero.juststudykorean.ui.theme.Motion.Base), label = "extras")
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // GA-02: the Korean under the English, centred the same.
         if (phase == Phase.Rebuild) Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -133,8 +136,14 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         if (phase == Phase.Rebuild || phase == Phase.Over) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 spec.tiles.forEachIndexed { t, item ->
-                    val placed = spec.sequence.indexOfFirst { it.key == item.key } < next
-                    Tile(item.korean, { tap(t) }, state = when { placed -> TileState.Used; wrongTile == t -> TileState.Wrong; else -> TileState.Normal }, shake = if (wrongTile == t) mistakes else 0)
+                    val at = spec.sequence.indexOfFirst { it.key == item.key }
+                    val placed = at in 0 until next
+                    // GA-35: a word that did not come fades out when the round is over.
+                    val extra = at < 0
+                    Tile(
+                        item.korean, { tap(t) }, if (extra) Modifier.graphicsLayer { alpha = extrasAlpha } else Modifier,
+                        state = when { placed -> TileState.Used; wrongTile == t -> TileState.Wrong; else -> TileState.Normal }, shake = if (wrongTile == t) mistakes else 0,
+                    )
                 }
             }
         }
