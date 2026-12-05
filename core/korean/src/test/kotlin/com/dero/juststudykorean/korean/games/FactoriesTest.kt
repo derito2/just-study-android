@@ -175,7 +175,14 @@ class FactoriesTest {
         assertEquals(level + 2, spec.sequence.size)
         assertEquals(spec.sequence.size, spec.sequence.map { it.blocks.first() }.toSet().size)
         assertTrue(spec.sequence.all { it.blocks.size in 1..3 })
-        assertNotEquals(spec.sequence, spec.tiles)
+        assertNotEquals(spec.sequence, spec.tiles.filter { it in spec.sequence })
+        // GA-35: the tray brings words that did not come (level 1: 2; 2 and 3: 3), by the same rules.
+        val extra = spec.tiles.filter { it !in spec.sequence }
+        assertEquals(if (level == 1) 2 else 3, extra.size)
+        assertEquals(spec.sequence.toSet(), spec.tiles.filter { it in spec.sequence }.toSet())
+        assertTrue(extra.all { it.blocks.size in 1..3 })
+        assertEquals(spec.tiles.size, spec.tiles.map { it.blocks.first() }.toSet().size) // every first block differs
+        assertEquals(spec.tiles.size, spec.tiles.map { it.korean }.toSet().size)
     }
 
     @Test fun hangulTyping() = each(GameType.HangulTyping) { spec, level ->

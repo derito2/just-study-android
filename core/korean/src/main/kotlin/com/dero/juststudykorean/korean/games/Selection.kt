@@ -24,8 +24,9 @@ fun selectGame(available: Map<GameType, Int>, history: List<PlayedRound>, levels
     val recentSkills = history.takeLast(3).map { it.game.skill }.toSet()
     val struggling = lastTwoLost(history)
     val weights = candidates.map { game ->
+        // GA-36: the previous game can't come (left out above); two rounds ago × 0.5; three or more, or never, × 1.
         val last = history.indexOfLast { it.game == game }
-        var w = if (last < 0) 1.5 else minOf(1.0, (history.size - last) / 5.0)
+        var w = if (last >= 0 && history.size - last == 2) 0.5 else 1.0
         if (game.skill !in recentSkills) w *= 1.4
         w *= minOf(1.0, (available[game] ?: 0) / 20.0)
         val demanding = game.demanding || (game == GameType.Hangman && (levels[game] ?: 1) >= 2) // Hangman in jamo mode
