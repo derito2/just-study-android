@@ -76,6 +76,26 @@ class SpeakAndRunnerTest {
 
     private val apple = GameFixtures.word("사과", "Apple")
 
+    /** GA-27: the forms stay where they are and fade 1 → 0 in fallMs; at 0 the form is missed. */
+    @Test
+    fun theFormsStayStillAndFadeOut() {
+        var result: RoundResult? = null
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalFrozenMotion provides false) { JustStudyTheme { ConjugationRunnerGame(runner.copy(questions = runner.questions.take(1)), false, { result = it }, StageScope()) } }
+        }
+        compose.mainClock.advanceTimeBy(100)
+        val top0 = compose.onNodeWithText("R0", substring = true).fetchSemanticsNode().boundsInRoot.top
+        compose.mainClock.advanceTimeBy(3_000) // half the 6 s
+        val node = compose.onNodeWithText("R0", substring = true).fetchSemanticsNode()
+        assertEquals(top0, node.boundsInRoot.top, 0.5f) // no fall
+        compose.mainClock.advanceTimeBy(3_500) // past 6 s: gone, missed
+        compose.mainClock.advanceTimeBy(1_500)
+        assertEquals(Outcome.LOST, result?.outcome)
+        val text = com.dero.juststudykorean.ui.games.GAME_TEXTS.getValue(com.dero.juststudykorean.korean.games.GameType.ConjugationRunner)
+        assertEquals("Tap the right form before it disappears." to "사라지기 전에 맞는 형태를 누르세요.", text.instruction to text.instructionKo)
+    }
+
     private fun speak(speech: FakeKoreanSpeech, onResult: (RoundResult) -> Unit) {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(Manifest.permission.RECORD_AUDIO)
         compose.setContent {

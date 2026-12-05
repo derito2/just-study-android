@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -45,9 +44,9 @@ import kotlinx.coroutines.delay
 private const val STILL_SECONDS = 5
 
 /**
- * Conjugation Runner (design/beta.md 7, F7): the verb and the ending on top; 3 or 4 forms fall as wide QuizOptions and
- * you tap the right one before they reach the bottom. With "Remove animations" they don't fall: a 5 s counter. Below,
- * {n}/10. Won with 8 of 10. The fall is drawn in the layer (no recomposition per frame).
+ * Conjugation Runner (design/beta.md 7, F7, GA-27): the verb and the ending on top; 3 or 4 forms stay still as wide
+ * QuizOptions and fade from 1 to 0 in the level's fallMs; tap the right one before it disappears. With "Remove
+ * animations" they don't fade: a 5 s counter. Below, {n}/10. Won with 8 of 10. The fade is drawn in the layer.
  */
 @Composable
 fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
@@ -60,7 +59,6 @@ fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, on
     var missed by remember(spec) { mutableStateOf(false) }
     var left by remember(spec) { mutableIntStateOf(STILL_SECONDS) }
     val fall = remember(spec) { Animatable(0f) }
-    var travel by remember { mutableIntStateOf(0) }
     val started = remember(spec) { System.currentTimeMillis() }
     val q = spec.questions.getOrNull(index)
     val answered = chosen != null || missed
@@ -71,7 +69,7 @@ fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, on
         chosen = option
         if (option == q.answer) { right++; stage.send(StageEvent.PieceCorrect) } else failed += q.item.key
     }
-    // The fall (or the counter); it stops while paused and goes on from where it was.
+    // The fade (or the counter); it stops while paused and goes on from where it was.
     LaunchedEffect(index, paused, answered) {
         if (paused || answered || q == null) return@LaunchedEffect
         if (still) {
@@ -98,10 +96,10 @@ fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, on
             Text("${q.item.korean} · ${q.ending.label}", style = JustStudyTheme.korean.koPrompt, color = MaterialTheme.colorScheme.onSurface)
             Text(q.item.meaning, style = MaterialTheme.typography.bodySmall, color = c.muted)
         }
-        Box(Modifier.fillMaxWidth().height(if (still) 220.dp else 280.dp).clipToBounds().onSizeChanged { travel = it.height }) {
+        Box(Modifier.fillMaxWidth().height(if (still) 220.dp else 280.dp).clipToBounds()) {
             if (q != null) Column(
                 Modifier.fillMaxWidth()
-                    .graphicsLayer { translationY = if (still) 0f else fall.value * (travel - size.height).coerceAtLeast(0f) },
+                    .graphicsLayer { alpha = if (still || answered) 1f else 1f - fall.value }, // GA-27: in place, fading; shown whole once answered
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 q.options.forEachIndexed { i, o ->
