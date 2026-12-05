@@ -316,7 +316,7 @@ fun GamesContent(
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (keys == null) 16.dp + bottom else 12.dp)) {
                     CompositionLocalProvider(LocalKeyboardSlot provides keyboard) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
                 }
-                if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom)) { keys() }
+                if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom + 16.dp)) { keys() } // GA-25: 16 dp above the inset
             }
             if (state is SessionState.Feedback) {
                 // GA-03: the ribbon grows up to 40 % of the board's height.

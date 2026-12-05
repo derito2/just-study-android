@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games.pieces
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.background
@@ -87,7 +88,11 @@ fun HangulKeyboard(
                     if (r == 2) KeyCap(null, "Delete", enabled, width = wide, height = height, onClick = onDelete)
                 }
             }
-            if (bottomRow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // GA-25: docked (the games), no Space key; row 4 is always there with the same height, Check on the right (96 dp)
+            // or empty (Crossword, bottomRow = false), so no key moves from one game to another.
+            if (docked) Row(Modifier.fillMaxWidth().height(56.dp).testTag("keyboard-row4"), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                if (bottomRow) StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
+            } else if (bottomRow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 KeyCap("space", "Space", enabled, width = 0.dp, height = height, modifier = Modifier.weight(1f), onClick = onSpace)
                 StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
             }
