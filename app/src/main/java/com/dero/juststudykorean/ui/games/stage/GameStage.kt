@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.games.stage
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -50,10 +53,14 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** The scene's height under the status bar (design/games.md 4); the board covers it from [BOARD_TOP]. */
+/** The scene's height under the status bar (design/games.md 4); the board covers it from [boardTop]. */
 const val STAGE_DP = 196f
-const val BOARD_TOP_DP = 172f
+/** GA-38: 20 dp higher than before (172): the scene is drawn from the screen's top, so the status bar showed as ground. */
+const val BOARD_TOP_DP = 152f
 private const val W = 411f
+
+/** The board's top under a status bar [top]: [BOARD_TOP_DP] under the bar, never above y 172 (6 dp under Beom's feet, y 166, as before). */
+fun boardTop(top: Dp): Dp = maxOf(top + BOARD_TOP_DP.dp, 172.dp)
 
 /** Tests only: the scene's clock fixed at this many seconds (motion drawn at one instant); null in the app. */
 internal val LocalStageTime = androidx.compose.runtime.staticCompositionLocalOf<Float?> { null }

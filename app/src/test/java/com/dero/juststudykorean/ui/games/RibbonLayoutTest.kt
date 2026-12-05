@@ -13,6 +13,10 @@ import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
+import com.dero.juststudykorean.ui.testing.FakeKoreanVoice
+import com.dero.juststudykorean.ui.games.pieces.LocalKoreanVoice
+import com.dero.juststudykorean.ui.games.stage.boardTop
+import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import org.junit.Assert.assertEquals
@@ -51,6 +55,32 @@ class RibbonLayoutTest {
         assertEquals(48f, dp(next.height), 1f)
         assertEquals(4f, dp(ribbon.right - next.right), 1f) // the arrow's 48 dp target, 12 dp into the 16 dp padding
         assertEquals(4f, dp(next.top - ribbon.top), 1f)
+    }
+
+    /** GA-37: the voice icon in the bottom-right corner, 8 dp from the edges; the arrow stays at the top. */
+    @Test
+    fun theVoiceIconSitsInTheBottomRightCorner() {
+        val hangman = RoundSpec.Hangman(1, GameFixtures.library, false, GameFixtures.library.blocks, listOf("도", "서", "관"))
+        compose.setContent {
+            CompositionLocalProvider(LocalFrozenMotion provides true, LocalTalkBack provides false, LocalKoreanVoice provides FakeKoreanVoice()) {
+                JustStudyTheme { GamesContent(SessionState.Feedback(GamesScreenshotTest.REF, hangman, RoundResult(Outcome.LOST, 3, 900, hangman.targets, hangman.targets)), SessionCounts(), false, {}, {}, {}, {}, {}, {}, {}, {}, {}, openingAtStart = false) }
+            }
+        }
+        val ribbon = compose.onNodeWithText("Not quite").fetchSemanticsNode().boundsInRoot
+        val voice = compose.onNodeWithContentDescription("Say the word again").fetchSemanticsNode().boundsInRoot
+        // the 20 dp icon is centred in its 40 dp target: 8 dp to the edge is 18 dp to the centre
+        assertEquals(18f, dp(ribbon.right - voice.center.x), 1f)
+        assertEquals(18f, dp(ribbon.bottom - voice.center.y), 1f)
+        val next = compose.onNodeWithContentDescription("Next").fetchSemanticsNode().boundsInRoot
+        assertEquals(4f, dp(next.top - ribbon.top), 1f)
+        assertTrue("no overlap", next.bottom <= voice.top)
+    }
+
+    /** GA-38: the board starts 20 dp higher under the status bar, but never closer than 6 dp to Beom's feet (y 166). */
+    @Test
+    fun theBoardRisesTwentyDpWithoutCoveringBeom() {
+        assertEquals(192f, boardTop(40.dp).value, 0.01f)
+        assertEquals(172f, boardTop(0.dp).value, 0.01f)
     }
 
     private fun ribbon(result: RoundResult, spec: RoundSpec) = compose.setContent {
