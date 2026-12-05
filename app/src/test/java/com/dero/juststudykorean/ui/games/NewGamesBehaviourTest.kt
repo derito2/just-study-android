@@ -46,17 +46,49 @@ class NewGamesBehaviourTest {
         assertTrue("각나 was checked as a guess of 5 jamo ($marked marked)", marked == 5)
     }
 
+    private val cross2 = RoundSpec.Crossword(2, 2, 2, listOf(CrossEntry(GameFixtures.school, 0, 0, true, 1), CrossEntry(GameFixtures.word("교실", "Classroom"), 0, 1, false, 2)), emptySet())
+
+    /** GA-32: no Check or Done; every clue always there (number and text, no Across / Down) with the keys under them. */
     @Test
-    fun crosswordKeysOpenOnAWordAndCloseWithDone() {
-        val spec = RoundSpec.Crossword(2, 2, 2, listOf(CrossEntry(GameFixtures.school, 0, 0, true, 1), CrossEntry(GameFixtures.word("교실", "Classroom"), 0, 1, false, 2)), emptySet())
-        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(spec, false, {}, StageScope()) } } }
-        compose.onAllNodesWithContentDescription("Delete").assertCountEquals(0) // closed: the grid and every clue
-        compose.onAllNodesWithText("Across").assertCountEquals(1)
-        compose.onNodeWithText("1. School").performClick()
-        compose.onAllNodesWithContentDescription("Delete").assertCountEquals(1) // open: the keys
-        compose.onAllNodesWithText("Across").assertCountEquals(0) // only the chosen clue above them
-        compose.onNodeWithText("DONE", ignoreCase = true).performClick()
-        compose.onAllNodesWithContentDescription("Delete").assertCountEquals(0)
+    fun crosswordShowsEveryClueAndNoButtons() {
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, {}, StageScope()) } } }
+        compose.onNodeWithText("1. School").assertExists()
+        compose.onNodeWithText("2. Classroom").assertExists()
+        compose.onAllNodesWithText("Across").assertCountEquals(0)
+        compose.onAllNodesWithText("Down").assertCountEquals(0)
+        compose.onAllNodesWithText("DONE", ignoreCase = true).assertCountEquals(0)
+        compose.onAllNodesWithText("CHECK", ignoreCase = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Delete").assertCountEquals(1) // the keys, always
+    }
+
+    /** GA-32: a syllable goes into its cell as it is typed and the next one moves on; full grid, 1 s with no key: checked. */
+    @Test
+    fun crosswordWritesAsYouTypeAndChecksWhenFull() {
+        var result: com.dero.juststudykorean.korean.games.RoundResult? = null
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
+        listOf("히읗", "아", "기역", "기역", "요").forEach(::key) // 학교 across
+        compose.onNodeWithText("2. Classroom").performClick()
+        listOf("시옷", "이", "리을").forEach(::key) // 실: the grid is full
+        org.junit.Assert.assertEquals(null, result) // not before a second with no key
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(com.dero.juststudykorean.korean.games.Outcome.WON, result?.outcome)
+    }
+
+    /** GA-32: a wrong word in a full grid loses and the ribbon lists it with its answer. */
+    @Test
+    fun crosswordAWrongWordLoses() {
+        var result: com.dero.juststudykorean.korean.games.RoundResult? = null
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
+        listOf("히읗", "아", "기역", "기역", "요").forEach(::key)
+        compose.onNodeWithText("2. Classroom").performClick()
+        listOf("시옷", "아").forEach(::key) // 사, not 실
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(com.dero.juststudykorean.korean.games.Outcome.LOST, result?.outcome)
+        org.junit.Assert.assertEquals(listOf("교사" to "교실"), result?.errors)
     }
 
     /** Owner, PR 10, point 5: the tip hides behind the lightbulb ("Show tip") and stays once shown; no tip, no button. */
@@ -83,12 +115,11 @@ class NewGamesBehaviourTest {
         val spec = RoundSpec.Crossword(1, 2, 2, listOf(CrossEntry(GameFixtures.school, 0, 0, true, 1), CrossEntry(GameFixtures.word("교실", "Classroom"), 0, 1, false, 2)), setOf(0, 1))
         var result: com.dero.juststudykorean.korean.games.RoundResult? = null
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(spec, false, { result = it }, StageScope()) } } }
-        compose.onAllNodesWithText("Across").assertCountEquals(1)
-        compose.onNodeWithText("1. School ✓").assertExists() // all its syllables shown: solved from the start
+        compose.onNodeWithText("1. School").assertExists() // all its syllables shown: solved from the start (no ✓, GA-32)
         // The other word only lacks 실: writing it wins the round (the cursor never sits on a shown cell).
         compose.onNodeWithText("2. Classroom").performClick()
         listOf("시옷", "이", "리을").forEach(::key)
-        compose.onNodeWithText("CHECK", ignoreCase = true).performClick()
+        compose.mainClock.advanceTimeBy(1_200) // GA-32: no Check, a second with no key
         compose.mainClock.advanceTimeBy(2_000)
         compose.waitForIdle()
         org.junit.Assert.assertEquals(com.dero.juststudykorean.korean.games.Outcome.WON, result?.outcome)

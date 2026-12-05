@@ -74,6 +74,9 @@ class GamesScreenshotTest {
         val spec = RoundSpec.SentenceBuilder(1, item, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
         Games(SessionState.Feedback(REF, spec, RoundResult(Outcome.LOST, 1, 9000, spec.targets, spec.targets, errors = listOf("가요" to "저는", "저는" to "가요"))), COUNTS.copy(streak = 0))
     }
+    /** GA-31: Word Match lost, the yellow ribbon with every right pair (the missed ones marked). */
+    @Test fun ribbonMatchLost() = snap("games_ribbon_match_lost") { Games(SessionState.Feedback(REF, match, RoundResult(Outcome.LOST, 1, 9000, match.targets, listOf(WORDS[0].key, WORDS[2].key))), COUNTS.copy(streak = 0)) }
+    @Test fun ribbonMatchLostDark() = snap("games_ribbon_match_lost_dark", dark = true) { Games(SessionState.Feedback(REF, match, RoundResult(Outcome.LOST, 1, 9000, match.targets, listOf(WORDS[0].key, WORDS[2].key))), COUNTS.copy(streak = 0)) }
     @Test fun pause() = snap("games_pause") { Games(SessionState.Paused(REF, match)) }
     @Test fun pauseDark() = snap("games_pause_dark", dark = true) { Games(SessionState.Paused(REF, match)) }
     @Test fun summary() = snap("games_summary") { Games(SessionState.Ended(SessionSummary(9, 7, 5, 412))) }
