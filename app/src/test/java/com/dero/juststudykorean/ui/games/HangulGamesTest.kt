@@ -58,6 +58,13 @@ class HangulGamesTest {
         assertEquals(1, r.mistakes)
     }
 
+    /** GA-28: the shorter instruction. */
+    @Test
+    fun hangmanInstruction() {
+        val text = com.dero.juststudykorean.ui.games.GAME_TEXTS.getValue(com.dero.juststudykorean.korean.games.GameType.Hangman)
+        assertEquals("Find the word." to "단어를 찾으세요.", text.instruction to text.instructionKo)
+    }
+
     @Test
     fun hangmanInJamoRevealsEveryPlace() {
         val word = GameFixtures.water // 물: ㅁ ㅜ ㄹ

@@ -6,7 +6,7 @@ import com.dero.juststudykorean.korean.games.GameType
 data class GameText(val name: String, val ko: String, val instruction: String, val instructionKo: String)
 
 val GAME_TEXTS: Map<GameType, GameText> = mapOf(
-    GameType.Hangman to GameText("Hangul Hangman", "행맨", "Find the word before the lanterns go out.", "등불이 꺼지기 전에 단어를 찾으세요."),
+    GameType.Hangman to GameText("Hangul Hangman", "행맨", "Find the word.", "단어를 찾으세요."),
     GameType.WordMatch to GameText("Word Match", "짝 맞추기", "Match each word with its meaning.", "뜻과 짝을 맞추세요."),
     GameType.SentenceBuilder to GameText("Sentence Builder", "문장 만들기", "Build the sentence as in your notes.", "노트에 있는 대로 문장을 만드세요."),
     GameType.MemoryFlip to GameText("Memory Flip", "카드 뒤집기", "Find the pairs.", "짝을 찾으세요."),
