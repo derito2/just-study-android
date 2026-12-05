@@ -83,7 +83,9 @@ fun HangulWordleGame(spec: RoundSpec.HangulWordle, paused: Boolean, onResult: (R
         Text(spec.item.meaning, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
         // 4 dp between rows (was 6): on the OPPO the keys' last row was 4 dp under the edge; the cells stay 44 dp.
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = said }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val typing = text.filter { it in '가'..'힣' }.flatMap { jamoOf(it) }
+            // GA-26: a loose jamo (the first consonant of every guess) shows too; drawing only whole syllables made the
+            // first key look dead.
+            val typing = text.flatMap { if (it in '가'..'힣') jamoOf(it) else if (it in 'ㄱ'..'ㅣ') listOf(it) else emptyList() }
             for (r in 0 until spec.attempts) {
                 val guess = guesses.getOrNull(r)
                 val marks = guess?.let { Evaluators.wordle(spec.jamo, it) }

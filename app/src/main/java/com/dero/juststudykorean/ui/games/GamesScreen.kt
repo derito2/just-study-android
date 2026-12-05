@@ -316,7 +316,7 @@ fun GamesContent(
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (keys == null) 16.dp + bottom else 12.dp)) {
                     CompositionLocalProvider(LocalKeyboardSlot provides keyboard) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
                 }
-                if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom)) { keys() }
+                if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom + 16.dp)) { keys() } // GA-25: 16 dp above the inset
             }
             if (state is SessionState.Feedback) {
                 // GA-03: the ribbon grows up to 40 % of the board's height.
@@ -487,7 +487,7 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     DisposableEffect(result) { onDispose { voice?.stop() } }
     val next = { voice?.stop(); onDone() }
     val tap = { if (System.nanoTime() - shownAt >= 350_000_000L) next() }
-    val (tone, icon) = when {
+    val (tone, _) = when {
         result.timedOut -> BannerTone.Wrong to Lucide.Clock
         won -> BannerTone.Correct to Lucide.Check
         result.outcome == Outcome.NEUTRAL -> BannerTone.Neutral to Lucide.Lightbulb
@@ -509,13 +509,20 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val voiceTint = when { won -> c.correct; result.outcome == Outcome.LOST -> c.wrong; else -> c.action }
     ResultBanner(
         tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
-        ko = ko, icon = icon, cornerRadius = 16.dp,
+        // GA-23: the title's Korean on its right (an exception to GA-02). Owner, after playing it: no ✓ / ✗ icon, and only the
+        // arrow, without its circle, in the top-right corner.
+        ko = ko, icon = null, cornerRadius = 16.dp, koBeside = 8.dp, actionOnTop = true,
         action = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.Top) {
                 if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing
                     LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
                 }
-                StickerButton("Next", next, ko = "다음", color = StickerColor.Go, size = StickerSize.Small)
+                // GA-24: the arrow (24 dp, 48 dp to touch) in the ribbon's tone, instead of the Next button; TalkBack: Next. It sits
+                // in the corner: 12 dp into the ribbon's padding, up and right.
+                val arrowTint = when (tone) { BannerTone.Correct -> c.correctDeco; BannerTone.Wrong -> c.wrongBorder; BannerTone.Neutral -> c.tintBorder; BannerTone.Warn -> c.warn }
+                Box(Modifier.offset(12.dp, (-12).dp).size(48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = next).semantics { contentDescription = "Next" }, contentAlignment = Alignment.Center) {
+                    LucideIcon(Lucide.ArrowRight, contentDescription = null, size = 24.dp, tint = arrowTint)
+                }
             }
         },
         body = if (result.errors.isNotEmpty()) ({
