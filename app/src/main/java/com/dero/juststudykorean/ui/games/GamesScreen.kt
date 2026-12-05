@@ -515,7 +515,13 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                 if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing
                     LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
                 }
-                StickerButton("Next", next, ko = "다음", color = StickerColor.Go, size = StickerSize.Small)
+                // GA-24: a round arrow (40 dp, 48 dp to touch) in the ribbon's tone, instead of the Next button; TalkBack: Next.
+                val arrowFill = when (tone) { BannerTone.Correct -> c.correctDeco; BannerTone.Wrong -> c.wrongBorder; BannerTone.Neutral -> c.tintBorder; BannerTone.Warn -> c.warn }
+                Box(Modifier.size(48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = next).semantics { contentDescription = "Next" }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).background(arrowFill, CircleShape), contentAlignment = Alignment.Center) {
+                        LucideIcon(Lucide.ArrowRight, contentDescription = null, size = 24.dp, tint = Color.White)
+                    }
+                }
             }
         },
         body = if (result.errors.isNotEmpty()) ({

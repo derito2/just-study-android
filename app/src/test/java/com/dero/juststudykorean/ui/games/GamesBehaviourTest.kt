@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -94,7 +95,7 @@ class GamesBehaviourTest {
         compose.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(centerX, height * 0.35f)) } // on the board, not the ribbon
         compose.mainClock.advanceTimeBy(1000)
         assertTrue(vm.state.value is SessionState.Feedback)
-        compose.onNodeWithText("Next", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Next").performClick()
         until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
     }
 
@@ -122,7 +123,7 @@ class GamesBehaviourTest {
     fun endSessionSavesAndShowsTheSummary() {
         show()
         win(playing())
-        compose.onNodeWithText("Next", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Next").performClick()
         playing()
         vm.pause()
         until { vm.counts.value.rounds == 1 } // task 10: the pause's figures are the saved session's
@@ -142,7 +143,7 @@ class GamesBehaviourTest {
         win(first)
         compose.mainClock.advanceTimeBy(3000)
         assertTrue(vm.state.value is SessionState.Feedback)
-        compose.onNodeWithText("Next", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Next").performClick()
         until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
     }
 
