@@ -1,5 +1,9 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.theme.Motion
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,17 +72,30 @@ fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult
     var misses by remember { mutableIntStateOf(0) }
     var said by remember { mutableStateOf("") }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
+    // GA-29: a wrong key shakes with a wrong border for the Shake, then is normal again and can be pressed again.
+    val shakes = remember { mutableStateMapOf<String, Int>() }
+    val flashing = remember { mutableStateMapOf<String, Int>() }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(misses) { stage.timer = null; stage.lanterns = LIVES to (LIVES - misses) }
 
     fun press(key: String) {
-        if (paused || outcome != null || key in used) return
-        used += key
+        if (paused || outcome != null) return
         val at = Evaluators.hangmanReveals(spec, key)
         if (at.isEmpty()) {
-            misses++
-            said = "$key: no. ${com.dero.juststudykorean.ui.components.plural(LIVES - misses, "lantern")} left"
-            if (misses >= LIVES) outcome = Outcome.LOST
+            // Only the first press of a wrong key puts a lantern out: after it you knew it was not there.
+            if (key !in used) {
+                used += key
+                misses++
+                said = "$key: no. ${com.dero.juststudykorean.ui.components.plural(LIVES - misses, "lantern")} left"
+                if (misses >= LIVES) outcome = Outcome.LOST
+            } else said = "$key: no"
+            shakes[key] = (shakes[key] ?: 0) + 1
+            val n = shakes.getValue(key)
+            flashing[key] = n
+            scope.launch { delay(Motion.Shake.toLong()); if (flashing[key] == n) flashing.remove(key) }
         } else {
+            if (key in used) return
+            used += key
             revealed += at
             said = "$key: yes, ${com.dero.juststudykorean.ui.components.plural(at.size, "place")}"
             if (Evaluators.hangmanSolved(spec, revealed.toSet())) outcome = Outcome.WON
@@ -120,8 +137,9 @@ fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult
                 spec.keys.chunked(if (spec.keys.size > 10) 6 else 5).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { key ->
-                            val state = when { key !in used -> TileState.Normal; spec.answer.contains(key) -> TileState.Correct; else -> TileState.Wrong }
-                            Tile(key, { press(key) }, state = state, minWidth = if (spec.keys.size > 10) 56.dp else 64.dp, minHeight = 56.dp, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1)
+                            val state = if (key in used && spec.answer.contains(key)) TileState.Correct else TileState.Normal
+                            val flash = key in flashing
+                            Tile(key, { press(key) }, state = state, shake = shakes[key] ?: 0, outline = if (flash) c.wrongBorder else null, description = if (flash) "$key, wrong" else key, minWidth = if (spec.keys.size > 10) 56.dp else 64.dp, minHeight = 56.dp, textStyle = JustStudyTheme.korean.koPrompt, maxLines = 1)
                         }
                     }
                 }
@@ -134,8 +152,10 @@ fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult
                         row.forEach { j ->
                             if (j == null) { Spacer(Modifier.size(48.dp, 44.dp)); return@forEach }
                             val key = j.toString()
-                            val state = when { key !in used -> TileState.Normal; spec.answer.contains(key) -> TileState.Correct; else -> TileState.Wrong }
-                            Tile(key, { press(key) }, state = state, minWidth = 48.dp, minHeight = 44.dp, maxLines = 1, description = JAMO_NAMES[j] ?: key)
+                            val state = if (key in used && spec.answer.contains(key)) TileState.Correct else TileState.Normal
+                            val flash = key in flashing
+                            val name = JAMO_NAMES[j] ?: key
+                            Tile(key, { press(key) }, state = state, shake = shakes[key] ?: 0, outline = if (flash) c.wrongBorder else null, minWidth = 48.dp, minHeight = 44.dp, maxLines = 1, description = if (flash) "$name, wrong" else name)
                         }
                     }
                 }

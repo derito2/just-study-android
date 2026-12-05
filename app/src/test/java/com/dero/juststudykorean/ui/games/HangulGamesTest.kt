@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -56,6 +57,35 @@ class HangulGamesTest {
         val r = finished()
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(1, r.mistakes)
+    }
+
+    /** GA-29: a wrong key shakes with a wrong border for the Shake and comes back normal; pressing it again costs no lantern. */
+    @Test
+    fun hangmanAWrongKeyCostsOneLanternOnlyOnceAndComesBack() {
+        val word = GameFixtures.library
+        val spec = RoundSpec.Hangman(1, word, false, word.blocks, listOf("도", "서", "관", "고", "사"))
+        val stage = StageScope()
+        compose.mainClock.autoAdvance = false
+        show { HangmanGame(spec, false, it, stage) }
+        compose.mainClock.advanceTimeBy(50)
+        compose.onAllNodesWithText("고").onLast().performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithContentDescription("고, wrong").assertExists() // the border while it shakes
+        compose.mainClock.advanceTimeBy(400)
+        compose.onNodeWithContentDescription("고").assertIsEnabled() // back to normal: not red, not disabled
+        assertEquals(3 to 2, stage.lanterns)
+        compose.onAllNodesWithText("고").onLast().performClick() // again: it shakes, no lantern
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithContentDescription("고, wrong").assertExists()
+        compose.mainClock.advanceTimeBy(400)
+        assertEquals(3 to 2, stage.lanterns)
+    }
+
+    /** GA-28: the shorter instruction. */
+    @Test
+    fun hangmanInstruction() {
+        val text = com.dero.juststudykorean.ui.games.GAME_TEXTS.getValue(com.dero.juststudykorean.korean.games.GameType.Hangman)
+        assertEquals("Find the word." to "단어를 찾으세요.", text.instruction to text.instructionKo)
     }
 
     @Test

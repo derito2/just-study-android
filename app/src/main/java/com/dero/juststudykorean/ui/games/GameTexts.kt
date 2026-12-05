@@ -6,7 +6,7 @@ import com.dero.juststudykorean.korean.games.GameType
 data class GameText(val name: String, val ko: String, val instruction: String, val instructionKo: String)
 
 val GAME_TEXTS: Map<GameType, GameText> = mapOf(
-    GameType.Hangman to GameText("Hangul Hangman", "행맨", "Find the word before the lanterns go out.", "등불이 꺼지기 전에 단어를 찾으세요."),
+    GameType.Hangman to GameText("Hangul Hangman", "행맨", "Find the word.", "단어를 찾으세요."),
     GameType.WordMatch to GameText("Word Match", "짝 맞추기", "Match each word with its meaning.", "뜻과 짝을 맞추세요."),
     GameType.SentenceBuilder to GameText("Sentence Builder", "문장 만들기", "Build the sentence as in your notes.", "노트에 있는 대로 문장을 만드세요."),
     GameType.MemoryFlip to GameText("Memory Flip", "카드 뒤집기", "Find the pairs.", "짝을 찾으세요."),
@@ -21,6 +21,6 @@ val GAME_TEXTS: Map<GameType, GameText> = mapOf(
     GameType.SoundDetective to GameText("Sound Detective", "소리 탐정", "Same word or different?", "같은 단어예요, 다른 단어예요?"),
     GameType.HangulWordle to GameText("Hangul Wordle", "한글 워들", "Guess the word, jamo by jamo.", "자모로 단어를 맞히세요."),
     GameType.Crossword to GameText("Crossword", "십자말풀이", "Fill in your words from their meanings.", "뜻을 보고 단어를 채우세요."),
-    GameType.ConjugationRunner to GameText("Conjugation Runner", "활용 달리기", "Tap the right form before it falls.", "떨어지기 전에 맞는 형태를 누르세요."),
+    GameType.ConjugationRunner to GameText("Conjugation Runner", "활용 달리기", "Tap the right form before it disappears.", "사라지기 전에 맞는 형태를 누르세요."),
     GameType.SpeakIt to GameText("Speak It", "말해 보기", "Say it in Korean.", "한국어로 말해 보세요."),
 )
