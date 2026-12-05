@@ -96,6 +96,19 @@ class SpeakAndRunnerTest {
         assertEquals("Tap the right form before it disappears." to "사라지기 전에 맞는 형태를 누르세요.", text.instruction to text.instructionKo)
     }
 
+    /** GA-27: after a form runs out, the next one starts whole and gets its full fallMs. */
+    @Test
+    fun theNextFormStartsWholeAndGetsItsFullTime() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalFrozenMotion provides false) { JustStudyTheme { ConjugationRunnerGame(runner.copy(questions = runner.questions.take(3)), false, {}, StageScope()) } }
+        }
+        compose.mainClock.advanceTimeBy(6_100) // the first runs out
+        compose.mainClock.advanceTimeBy(1_000) // its 900 ms of feedback: the second comes
+        compose.mainClock.advanceTimeBy(3_000) // half of the second's 6 s
+        compose.onNodeWithContentDescription("2 of 3, 0 right").assertExists()
+    }
+
     private fun speak(speech: FakeKoreanSpeech, onResult: (RoundResult) -> Unit) {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(Manifest.permission.RECORD_AUDIO)
         compose.setContent {
