@@ -47,11 +47,14 @@ fun ResultBanner(
     title: String?,
     modifier: Modifier = Modifier,
     ko: String? = null,
-    icon: Lucide = tone.icon,
+    /** Null: no icon, the title starts at the padding (Games' ribbon). */
+    icon: Lucide? = tone.icon,
     cornerRadius: Dp = 12.dp,
     iconAnimateKey: Any? = null,
     /** GA-23 (Games' ribbon): the title's Korean on its right, this far from it, even under LocalKoBelow. */
     koBeside: Dp? = null,
+    /** The [action] at the top of the box instead of its middle (Games' ribbon: the arrow in the corner). */
+    actionOnTop: Boolean = false,
     action: (@Composable () -> Unit)? = null,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -72,8 +75,10 @@ fun ResultBanner(
         // With a body the icon stays beside the title; alone, the title is centred in the box.
         verticalAlignment = if (body != null) Alignment.Top else Alignment.CenterVertically,
     ) {
-        LucideIcon(icon, contentDescription = null, Modifier.padding(top = if (body != null) 1.dp else 0.dp), size = 20.dp, tint = ink, animateKey = iconAnimateKey)
-        Spacer(Modifier.width(12.dp))
+        if (icon != null) {
+            LucideIcon(icon, contentDescription = null, Modifier.padding(top = if (body != null) 1.dp else 0.dp), size = 20.dp, tint = ink, animateKey = iconAnimateKey)
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (title != null && koBeside != null) Row(verticalAlignment = Alignment.Bottom) {
                 Text(title, Modifier.alignByBaseline(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
@@ -83,7 +88,7 @@ fun ResultBanner(
         }
         if (action != null) {
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.align(Alignment.CenterVertically)) { action() }
+            Box(Modifier.align(if (actionOnTop) Alignment.Top else Alignment.CenterVertically)) { action() }
         }
     }
 }

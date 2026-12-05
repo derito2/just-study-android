@@ -29,7 +29,7 @@ class RibbonLayoutTest {
     private fun dp(v: Float) = v / compose.density.density
 
     @Test
-    fun titleKoreanBesideAndARoundArrow() {
+    fun titleKoreanBesideAndTheArrowInTheCorner() {
         val spec = RoundSpec.WordMatch(1, GameFixtures.WORDS.take(5), listOf(2, 0, 4, 1, 3), listOf(1, 3, 0, 4, 2))
         compose.setContent {
             CompositionLocalProvider(LocalFrozenMotion provides true) {
@@ -40,8 +40,13 @@ class RibbonLayoutTest {
         val ko = compose.onNodeWithText("정답!", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertEquals(8f, dp(ko.left - title.right), 1f)
         assertTrue("same line", ko.bottom <= title.bottom + 2 && ko.top >= title.top - 2)
+        // Owner, after playing it: no ✓ / ✗ icon (the title starts where it was) and only the arrow, no circle, in the top-right corner.
+        val ribbon = compose.onNodeWithText("Correct!").fetchSemanticsNode().boundsInRoot // the merged ribbon
+        assertEquals(16f, dp(title.left - ribbon.left), 1f) // the 16 dp padding only, no icon before it (the border takes no room)
         val next = compose.onNodeWithContentDescription("Next").fetchSemanticsNode().boundsInRoot
         assertEquals(48f, dp(next.width), 1f)
         assertEquals(48f, dp(next.height), 1f)
+        assertEquals(4f, dp(ribbon.right - next.right), 1f) // the arrow's 48 dp target, 12 dp into the 16 dp padding
+        assertEquals(4f, dp(next.top - ribbon.top), 1f)
     }
 }
