@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games.stage
 
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -68,6 +69,8 @@ class StageScope {
     var entering: Boolean by mutableStateOf(false)
     /** Deung's flame shows from a streak of 3. */
     var streak: Int by mutableIntStateOf(0)
+    /** GA-34: the campfire, the session's streak (a round's [clear] keeps it). */
+    var fire: Int by mutableIntStateOf(0)
     /** Dal's face when it is not the clock's: [DalFace.Sleepy] in the pause, [DalFace.Proud] in the summary. */
     var dal: DalFace? by mutableStateOf(null)
 
@@ -156,7 +159,8 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
         petals.animateTo(1f, tween(1300, easing = LinearEasing))
     }
     Box(
-        modifier.clearAndSetSemantics { }.drawWithCache {
+        // GA-33: the streak pill is gone; TalkBack hears the streak from the scene.
+        modifier.clearAndSetSemantics { if (scope.fire >= 2) contentDescription = "Streak ${scope.fire}" }.drawWithCache {
             val u = size.width / W // dp of the design → px
             val sy = verticalScale()
             fun y(v: Float) = v * u * sy

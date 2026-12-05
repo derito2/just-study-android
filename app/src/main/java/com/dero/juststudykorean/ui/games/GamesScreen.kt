@@ -253,6 +253,7 @@ fun GamesContent(
     LaunchedEffect(counts.streak) {
         val n = counts.streak
         stage.streak = n
+        stage.fire = n
         if (n > prevStreak && (n == 3 || n == 5 || (n >= 10 && n % 10 == 0))) stage.send(StageEvent.Streak(n))
         if (prevStreak >= 3 && n == 0) stage.send(StageEvent.StreakLost)
         prevStreak = n
@@ -359,11 +360,7 @@ private fun GameTopBar(game: GameType?, counts: SessionCounts, onPause: () -> Un
             val text = game?.let { GAME_TEXTS.getValue(it) }
             if (text != null) GameName(text.name, text.ko)
         }
-        Pill(Lucide.Check, counts.won.toString(), roundsWon(counts.won), Color.White)
-        if (counts.streak >= 2) {
-            Spacer(Modifier.width(8.dp))
-            Pill(Lucide.Flame, counts.streak.toString(), "Streak ${counts.streak}", Tokens.Lantern)
-        }
+        Pill(Lucide.Check, counts.won.toString(), roundsWon(counts.won), Color.White) // GA-33: no streak pill, the campfire says it
     }
 }
 
