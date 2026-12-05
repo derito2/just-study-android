@@ -78,4 +78,35 @@ class SelectionTest {
         assertEquals(ItemStats(1, 1, 0, 1, 5, null), p)
         assertEquals(ItemStats(2, 1, 1, 0, 9, 9), progressAfter(p, wrong = true, at = 9))
     }
+
+    // GA-36: the previous game can't come; two rounds ago weighs half; three or more (or never) as the others.
+    private fun draws(available: Map<GameType, Int>, history: List<PlayedRound>, n: Int = 10_000): Map<GameType, Int> {
+        val random = kotlin.random.Random(36)
+        return (1..n).mapNotNull { selectGame(available, history, emptyMap(), random) }.groupingBy { it }.eachCount()
+    }
+    private fun played(vararg games: GameType) = games.map { PlayedRound(it, Outcome.WON, emptyList()) }
+
+    @Test
+    fun thePreviousGameNeverComes() {
+        val counts = draws(mapOf(GameType.Hangman to 20, GameType.HangulWordle to 20, GameType.WordSort to 20), played(GameType.Hangman, GameType.WordSort))
+        assertEquals(0, counts[GameType.WordSort] ?: 0)
+    }
+
+    @Test
+    fun twoRoundsAgoComesAboutHalfAsOften() {
+        // Hangman and Hangul Wordle are alike in everything else (Keyboard, Writing); Hangman came two rounds ago.
+        val counts = draws(mapOf(GameType.Hangman to 20, GameType.HangulWordle to 20, GameType.WordSort to 20), played(GameType.Hangman, GameType.WordSort))
+        val ratio = (counts[GameType.Hangman] ?: 0).toDouble() / (counts[GameType.HangulWordle] ?: 1)
+        assertEquals(0.5, ratio, 0.05)
+    }
+
+    @Test
+    fun threeRoundsAgoComesAsOftenAsTheOthers() {
+        val counts = draws(
+            mapOf(GameType.Hangman to 20, GameType.HangulWordle to 20, GameType.WordSort to 20, GameType.WordMatch to 20),
+            played(GameType.Hangman, GameType.WordSort, GameType.WordMatch),
+        )
+        val ratio = (counts[GameType.Hangman] ?: 0).toDouble() / (counts[GameType.HangulWordle] ?: 1)
+        assertEquals(1.0, ratio, 0.08)
+    }
 }
