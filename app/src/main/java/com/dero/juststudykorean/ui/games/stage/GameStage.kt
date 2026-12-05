@@ -55,6 +55,9 @@ const val STAGE_DP = 196f
 const val BOARD_TOP_DP = 172f
 private const val W = 411f
 
+/** Tests only: the scene's clock fixed at this many seconds (motion drawn at one instant); null in the app. */
+internal val LocalStageTime = androidx.compose.runtime.staticCompositionLocalOf<Float?> { null }
+
 /** What a minigame draws on the scene (games.md 4.1, 4.2): the moon's clock and the lanterns. */
 @Stable
 class StageScope {
@@ -71,6 +74,7 @@ class StageScope {
     var streak: Int by mutableIntStateOf(0)
     /** GA-34: the campfire, the session's streak (a round's [clear] keeps it). */
     var fire: Int by mutableIntStateOf(0)
+    internal val campfire = CampfireMotion()
     /** Dal's face when it is not the clock's: [DalFace.Sleepy] in the pause, [DalFace.Proud] in the summary. */
     var dal: DalFace? by mutableStateOf(null)
 
@@ -130,16 +134,18 @@ private val PETALS = Random(11).let { r -> List(12) { Petal(it * 0.04f, 900f + r
  */
 @Composable
 fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifier = Modifier, verticalScale: () -> Float = { 1f }) {
-    val still = LocalFrozenMotion.current || reduceMotion()
-    val clock: State<Float> = if (still) remember { mutableStateOf(0f) } else
+    val fixedTime = LocalStageTime.current
+    val still = (LocalFrozenMotion.current || reduceMotion()) && fixedTime == null
+    val loopsOff = still || fixedTime != null // a fixed clock (screenshot tests) draws motion at one instant, with no loops
+    val clock: State<Float> = if (loopsOff) remember { mutableStateOf(0f) } else
         rememberInfiniteTransition(label = "stars").animateFloat(0f, 1f, infiniteRepeatable(tween(40_000, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    val pulse: State<Float> = if (still) remember { mutableStateOf(0f) } else
+    val pulse: State<Float> = if (loopsOff) remember { mutableStateOf(0f) } else
         rememberInfiniteTransition(label = "pulse").animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "p")
     // A0 and the fog read this in the draw phase only. It stops outside RESUMED (games-characters.md 8) and when motion is off.
-    val seconds = remember { mutableFloatStateOf(0f) }
+    val seconds = remember { mutableFloatStateOf(fixedTime ?: 0f) }
     val owner = LocalLifecycleOwner.current
-    LaunchedEffect(still) {
-        if (still) return@LaunchedEffect
+    LaunchedEffect(loopsOff) {
+        if (loopsOff) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val t0 = withFrameNanos { it } - (seconds.floatValue * 1e9f).toLong()
             while (true) withFrameNanos { seconds.floatValue = (it - t0) / 1e9f }
@@ -219,25 +225,41 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                     val lean = 6f * sin(2 * PI * (t / 3.2f + ph)).toFloat()
                     rotate(lean, Offset(gx * u, y(166f))) { drawLine(Tokens.NightShade, Offset(gx * u, y(166f)), Offset(gx * u, y(166f - gh)), 1.5f * u, StrokeCap.Round) }
                 }
-                // 13 Beom, 14 Deung
+                // 12b GA-34: the campfire, behind Beom
                 val nowMs = t * 1000f
+                val level = fireLevel(scope.fire)
+                scope.campfire.update(level, nowMs)
+                drawCampfire(u, ::y, scope.campfire, t, nowMs, still)
+                drawCampfireSmokeRing(u, ::y, scope.campfire, nowMs)
+                // 13 Beom, 14 Deung
                 val pose = if (still) when (scope.mood) { // one frame, no movement
-                    StageMood.Idle -> BeomPose.Rest
+                    StageMood.Idle -> if (level >= 2) campfireBeom(level, 0f, BeomPose.Rest, true) else BeomPose.Rest
                     StageMood.Won -> BeomPose.Happy
                     StageMood.Lost -> BeomPose.Sad
-                } else (scope.director.pose(nowMs) ?: beomIdle(t)).let { p -> if (scope.director.playing == "A1") p.copy(lookX = scope.director.lookX) else p }
+                } else (scope.director.pose(nowMs) ?: beomIdle(t).let { idle ->
+                    // The fire's gesture over A0, coming in over 150 ms when the state changes (tracks like A3 play over it).
+                    if (level >= 2) lerp(idle, campfireBeom(level, t, idle, false), scope.campfire.gesture(nowMs)) else idle
+                }).let { p -> if (scope.director.playing == "A1") p.copy(lookX = scope.director.lookX) else p }
+                    // The fire went out: Beom looks at it for 300 ms.
+                    .let { p -> if (!still && scope.campfire.outAt >= 0f && nowMs - scope.campfire.outAt in 0f..300f) p.copy(lookX = -3f) else p }
                 scope.director.dust(nowMs)?.let { x -> // A3's landing: two clouds of dust, 10 → 18 dp, fading
                     for (side in listOf(-20f, 20f)) drawOval(Tokens.SkyLight.copy(alpha = 0.4f * (1f - x)), Offset((150f + side - (10f + 8f * x)) * u, y(166f - 3f)), Size(2 * (10f + 8f * x) * u, 2 * 4f * u))
                 }
                 if (!scope.entering) {
                     drawBeom(u, 150f * u, y(166f), pose)
+                    // 12 and more: the fire tints Beom (lantern at 15 %).
+                    if (level >= 12) drawCircle(Brush.radialGradient(listOf(Tokens.Lantern.copy(alpha = 0.15f), Color.Transparent), Offset((150f + pose.x) * u, y(140f)), 40f * u), 40f * u, Offset((150f + pose.x) * u, y(140f)))
                     val float = if (still) 0f else 3f * sin(2 * PI * t / 2.4f).toFloat()
                     val lit = scope.streak >= 3
                     val glow = if (still) when (scope.mood) { StageMood.Won -> 1.3f; StageMood.Lost -> 0.7f; else -> if (lit) 1.3f else 1f }
                         else scope.director.deungGlow(nowMs) ?: ((if (lit) 1.3f else 1f) + 0.08f * sin(2 * PI * t / 2.4f).toFloat())
                     val ignite = if (still) null else scope.director.flameScale(nowMs)
                     val flicker = if (still) 1f else 1f + 0.1f * sin(2 * PI * t / 0.3f).toFloat() // 0.9–1.1, 300 ms
-                    drawDeung(u, 206f * u, y(112f + float), DeungPose(glow = glow, eyes = if (scope.mood == StageMood.Won) DeungEyes.Happy else DeungEyes.Open, flame = lit || ignite != null, flameScale = ignite ?: 1f, flameHeight = flicker))
+                    // GA-34: Deung's place and look follow the campfire's state (its streak flame does not change).
+                    val df = if (level >= 2) campfireDeung(level, t, still) else DeungFire()
+                    val deungAt = Offset((206f + df.dx) * u, y(112f + df.dy + float))
+                    drawDeung(u, deungAt.x, deungAt.y, DeungPose(tilt = df.tilt, glow = df.glow ?: glow, eyes = if (scope.mood == StageMood.Won) DeungEyes.Happy else df.eyes ?: DeungEyes.Open, flame = lit || ignite != null, flameScale = ignite ?: 1f, flameHeight = flicker))
+                    if (level >= 2) drawCampfireExtras(u, ::y, level, t, deungAt, 150f + pose.x, still)
                     scope.director.smoke(nowMs)?.let { x -> // the flame went out: a ring of smoke, 6 → 16 dp
                         drawCircle(Tokens.SkyLight.copy(alpha = 0.3f * (1f - x)), (6f + 10f * x) * u, Offset(206f * u, y(112f + float - 17f)), style = Stroke(1.5f * u))
                     }

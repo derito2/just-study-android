@@ -35,6 +35,8 @@ data class BeomPose(
     val blink: Float = 1f,
     /** Horizontal offset in dp from his spot (A8: he runs in from the left). */
     val x: Float = 0f,
+    /** GA-34: the nose up (negative, dp) while he sniffs; each foot lifted 0…1 (3 dp) while he runs in place. */
+    val noseY: Float = 0f, val stepL: Float = 0f, val stepR: Float = 0f,
 ) {
     companion object {
         val Rest = BeomPose()
@@ -85,8 +87,8 @@ fun DrawScope.drawBeom(u: Float, footX: Float, footY: Float, pose: BeomPose) {
                 drawCircle(Color.White, 3f, Offset(-34f, -38f))
             }
             // Feet and body.
-            drawRoundRect(sky, Offset(-18f, -8f), Size(14f, 8f), CornerRadius(4f))
-            drawRoundRect(sky, Offset(4f, -8f), Size(14f, 8f), CornerRadius(4f))
+            drawRoundRect(sky, Offset(-18f, -8f - 3f * pose.stepL), Size(14f, 8f), CornerRadius(4f))
+            drawRoundRect(sky, Offset(4f, -8f - 3f * pose.stepR), Size(14f, 8f), CornerRadius(4f))
             drawRoundRect(sky, Offset(-22f, -37f), Size(44f, 34f), CornerRadius(17f))
             drawOval(Color.White, Offset(-13f, -26f), Size(26f, 20f))
             // Arms: hang from the shoulder (±19, -30); 15° out at rest, 150° = up.
@@ -113,7 +115,7 @@ fun DrawScope.drawBeom(u: Float, footX: Float, footY: Float, pose: BeomPose) {
                     drawLine(stripe, Offset(side * 22f, -42f), Offset(side * 18f, -42f), 2.5f, StrokeCap.Round)
                 }
                 drawOval(Color.White, Offset(-9f, -48f), Size(18f, 12f)) // muzzle
-                drawPath(roundedTriangle(0f, -43f, 6f, 4f), Tokens.Petal) // nose
+                drawPath(roundedTriangle(0f, -43f + pose.noseY, 6f, 4f), Tokens.Petal) // nose
                 for (side in listOf(-1f, 1f)) drawCircle(Tokens.Petal.copy(alpha = 0.35f + 0.45f * pose.blush), 4f, Offset(side * 19f, -42f)) // blush
                 for (side in listOf(-1f, 1f)) drawEye(side * 11f + pose.lookX, -50f + pose.lookY, pose, ink)
                 drawMouth(pose.mouth, ink)
