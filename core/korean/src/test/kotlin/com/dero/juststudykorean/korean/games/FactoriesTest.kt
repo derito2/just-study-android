@@ -160,14 +160,14 @@ class FactoriesTest {
 
     @Test fun grammarFixer() = each(GameType.GrammarFixer) { spec, level ->
         spec as RoundSpec.GrammarFixer
-        assertEquals(if (level == 1) 2 else 3, spec.options.size)
+        assertEquals(if (level == 1) 3 else 4, spec.options.size) // GA-43
         assertTrue(spec.correct in spec.options && spec.words[spec.wrong].removePrefix(spec.noun) !in spec.options)
         assertTrue(spec.words.size in when (level) { 1 -> 2..4; 2 -> 4..6; else -> 2..8 })
         // Only the right particle is grammatical after the noun; the wrong one is in the sentence.
-        val pair = PARTICLE_PAIRS.single { spec.correct in listOf(it.vowel, it.consonant) }
+        val pair = FIXER_PAIRS.single { spec.correct in listOf(it.vowel, it.consonant) }
         assertEquals(spec.correct, pair.correctAfter(spec.noun))
         assertEquals(spec.noun + pair.wrongAfter(spec.noun), spec.words[spec.wrong])
-        assertTrue(spec.options.filter { it != spec.correct }.all { o -> PARTICLE_PAIRS.any { it != pair && it.wrongAfter(spec.noun) == o } })
+        assertTrue(spec.options.filter { it != spec.correct }.all { o -> FIXER_PAIRS.any { it != pair && it.wrongAfter(spec.noun) == o } })
     }
 
     @Test fun wordRecall() = each(GameType.WordRecall) { spec, level ->

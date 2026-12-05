@@ -29,6 +29,38 @@ class ParticlesAndPairsTest {
         assertEquals("으로", spot("집으로 가요").single().particle)
     }
 
+    /** GA-43: the new pairs, each checkable by the 받침 alone (로서 / 로써 also after ㄹ, like 로). */
+    @Test
+    fun theNewPairsWithAndWithoutBatchim() {
+        assertEquals("예요", spot("학교예요").single().particle)
+        assertEquals("이에요", spot("책이에요").single().particle)
+        assertEquals("나", spot("학교나 집").first().particle)
+        assertEquals("이나", spot("책이나 학교").first().particle)
+        assertEquals("라고", spot("학교라고 해요").single().particle)
+        assertEquals("이라고", spot("책이라고 해요").single().particle)
+        assertEquals("야", spot("학교야").single().particle)
+        assertEquals("아", spot("책아").single().particle)
+        assertEquals("로서", spot("학교로서").single().particle)
+        assertEquals("으로서", spot("집으로서").single().particle)
+        assertEquals("로써", spot("교실로써").single().particle) // ㄹ takes the vowel form
+        assertEquals("으로써", spot("책으로써").single().particle)
+        assertEquals("After a vowel or ㄹ: 로서. After another consonant: 으로서.", spot("학교로서").single().pair.rule)
+        assertTrue(spot("책예요").isEmpty()) // already wrong in the notes: never a round
+    }
+
+    /** GA-43: 3 fixes at level 1, 4 after: the right one and wrong forms (by the 받침) of other pairs. */
+    @Test
+    fun moreFixesAreAllWrongByTheBatchim() {
+        val s = spot("책이에요").single()
+        repeat(50) { seed ->
+            val options = particleOptions(s, 3, Random(seed))
+            assertEquals(4, options.size)
+            assertEquals(4, options.distinct().size)
+            assertTrue("이에요" in options && "예요" !in options)
+            assertTrue(options.filter { it != "이에요" }.all { o -> FIXER_PAIRS.any { it.wrongAfter("책") == o } })
+        }
+    }
+
     @Test
     fun rieulTakesRo() {
         assertEquals("로", spot("교실로 가요").single().particle)
@@ -52,7 +84,7 @@ class ParticlesAndPairsTest {
             assertEquals(3, options.size)
             assertTrue("를" in options)
             assertTrue("을" !in options) // the wrong form already in the sentence
-            assertTrue(options.filter { it != "를" }.all { it in setOf("은", "이", "과", "이랑", "으로") })
+            assertTrue(options.filter { it != "를" }.all { it in setOf("은", "이", "과", "이랑", "으로", "이에요", "이나", "이라고", "아", "으로서", "으로써") })
         }
         assertEquals("After a vowel: 를. After a consonant: 을.", s.pair.rule)
     }

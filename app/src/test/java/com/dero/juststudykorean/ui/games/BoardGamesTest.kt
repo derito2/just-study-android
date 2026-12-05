@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.performTouchInput
@@ -159,5 +161,20 @@ class BoardGamesTest {
         val r = finished()
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(1, r.mistakes)
+    }
+
+    /** GA-43: 4 fixes, even long ones, all fit on the board (they wrap instead of running off the side). */
+    @Test
+    fun grammarFixerFourLongFixesFit() {
+        val item = GameFixtures.sentence("저는 학교로서 가요", "I go as a school")
+        val options = listOf("으로서", "로서", "이라고", "으로써")
+        val spec = RoundSpec.GrammarFixer(2, item, listOf("저는", "학교으로서", "가요"), ".", 1, "학교", "로서", options, "After a vowel or ㄹ: 로서. After another consonant: 으로서.")
+        show { GrammarFixerGame(spec, false, it, StageScope()) }
+        compose.onNodeWithText("학교으로서").performClick()
+        val width = compose.onRoot().fetchSemanticsNode().boundsInRoot.right
+        for (o in options) {
+            val b = compose.onAllNodesWithText(o).fetchSemanticsNodes().last().boundsInRoot // the fix tile (the sentence may hold the same text)
+            assertTrue("$o fits", b.left >= 0f && b.right <= width)
+        }
     }
 }

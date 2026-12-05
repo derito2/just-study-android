@@ -5,21 +5,30 @@ import com.dero.juststudykorean.korean.hangul.hasBatchim
 
 // FASE_8_PLAN 4.9 (D8-7): only a particle wrong by the 받침, the one error a rule can call wrong with a single fix.
 
-/** A pair: [vowel] after a vowel (and 로 also after ㄹ), [consonant] after a consonant. */
+/** A pair: [vowel] after a vowel (and 로, 로서, 로써 also after ㄹ), [consonant] after a consonant. */
 data class ParticlePair(val vowel: String, val consonant: String) {
-    private val rieulTakesVowel get() = vowel == "로"
+    private val rieulTakesVowel get() = vowel.startsWith("로")
     fun correctAfter(noun: String): String {
         val last = noun.last()
         return if (!hasBatchim(last) || (rieulTakesVowel && endsInRieul(last))) vowel else consonant
     }
     fun wrongAfter(noun: String) = if (correctAfter(noun) == vowel) consonant else vowel
     val rule: String
-        get() = if (rieulTakesVowel) "After a vowel or ㄹ: 로. After another consonant: 으로." else "After a vowel: $vowel. After a consonant: $consonant."
+        get() = if (rieulTakesVowel) "After a vowel or ㄹ: $vowel. After another consonant: $consonant." else "After a vowel: $vowel. After a consonant: $consonant."
 }
 
 val PARTICLE_PAIRS = listOf(
     ParticlePair("는", "은"), ParticlePair("가", "이"), ParticlePair("를", "을"),
     ParticlePair("와", "과"), ParticlePair("랑", "이랑"), ParticlePair("로", "으로"),
+)
+
+/**
+ * GA-43: Grammar Fixer's pairs, the ones above and more, still only errors the 받침 alone proves (야 / 아: the vocative).
+ * My Mistakes keeps [PARTICLE_PAIRS].
+ */
+val FIXER_PAIRS = PARTICLE_PAIRS + listOf(
+    ParticlePair("예요", "이에요"), ParticlePair("나", "이나"), ParticlePair("라고", "이라고"), ParticlePair("야", "아"),
+    ParticlePair("로서", "으로서"), ParticlePair("로써", "으로써"),
 )
 
 /** Nouns that are not in your notes but are always nouns. */
@@ -31,7 +40,7 @@ data class ParticleSpot(val index: Int, val noun: String, val pair: ParticlePair
 }
 
 private val FORMS: List<Pair<String, ParticlePair>> =
-    PARTICLE_PAIRS.flatMap { p -> listOf(p.vowel to p, p.consonant to p) }.sortedByDescending { it.first.length }
+    FIXER_PAIRS.flatMap { p -> listOf(p.vowel to p, p.consonant to p) }.sortedByDescending { it.first.length }
 
 /** The words of [words] where a particle can be swapped for its wrong pair (the four conditions of 4.9). */
 fun particleSpots(words: List<String>, bank: GameBank): List<ParticleSpot> = words.mapIndexedNotNull { i, word ->
@@ -49,6 +58,6 @@ fun particleSpots(words: List<String>, bank: GameBank): List<ParticleSpot> = wor
 
 /** The fixes offered: the right particle and [distractors] wrong forms of OTHER pairs for the same noun (never the one in the sentence). */
 fun particleOptions(spot: ParticleSpot, distractors: Int, random: kotlin.random.Random): List<String> {
-    val wrongs = PARTICLE_PAIRS.filter { it != spot.pair }.map { it.wrongAfter(spot.noun) }.filter { it != spot.wrong && it != spot.particle }.distinct()
+    val wrongs = FIXER_PAIRS.filter { it != spot.pair }.map { it.wrongAfter(spot.noun) }.filter { it != spot.wrong && it != spot.particle }.distinct()
     return (listOf(spot.particle) + wrongs.shuffled(random).take(distractors)).shuffled(random)
 }
