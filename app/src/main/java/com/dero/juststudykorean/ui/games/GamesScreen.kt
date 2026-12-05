@@ -509,7 +509,7 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val voiceTint = when { won -> c.correct; result.outcome == Outcome.LOST -> c.wrong; else -> c.action }
     ResultBanner(
         tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
-        ko = ko, icon = icon, cornerRadius = 16.dp,
+        ko = ko, icon = icon, cornerRadius = 16.dp, koBeside = 8.dp, // GA-23: an exception to GA-02, only the ribbon's title
         action = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.size(40.dp)) { // plays again, as often as you like; counts for nothing

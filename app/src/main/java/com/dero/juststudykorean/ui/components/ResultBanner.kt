@@ -50,6 +50,8 @@ fun ResultBanner(
     icon: Lucide = tone.icon,
     cornerRadius: Dp = 12.dp,
     iconAnimateKey: Any? = null,
+    /** GA-23 (Games' ribbon): the title's Korean on its right, this far from it, even under LocalKoBelow. */
+    koBeside: Dp? = null,
     action: (@Composable () -> Unit)? = null,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -73,7 +75,10 @@ fun ResultBanner(
         LucideIcon(icon, contentDescription = null, Modifier.padding(top = if (body != null) 1.dp else 0.dp), size = 20.dp, tint = ink, animateKey = iconAnimateKey)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (title != null) TitleKo(ko, 16.sp, ink) { Text(title, it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink) }
+            if (title != null && koBeside != null) Row(verticalAlignment = Alignment.Bottom) {
+                Text(title, Modifier.alignByBaseline(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
+                if (ko != null) KoSide(ko, 16.sp, Modifier.alignByBaseline(), color = ink, space = koBeside)
+            } else if (title != null) TitleKo(ko, 16.sp, ink) { Text(title, it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink) }
             body?.invoke(this)
         }
         if (action != null) {

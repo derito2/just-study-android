@@ -23,9 +23,9 @@ import androidx.compose.ui.unit.sp
  * in the page title), weight 700, 0.45 em after it, no tracking, system font.
  */
 @Composable
-internal fun KoSide(text: String, baseSize: TextUnit, modifier: Modifier = Modifier, ratio: Float = 0.75f, color: Color = LocalContentColor.current, below: Boolean = false) {
+internal fun KoSide(text: String, baseSize: TextUnit, modifier: Modifier = Modifier, ratio: Float = 0.75f, color: Color = LocalContentColor.current, below: Boolean = false, space: androidx.compose.ui.unit.Dp? = null) {
     val size = (baseSize.value * ratio).sp
-    val gap = with(LocalDensity.current) { (size * 0.45f).toDp() }
+    val gap = space ?: with(LocalDensity.current) { (size * 0.45f).toDp() }
     Text(
         text,
         if (below) modifier else modifier.padding(start = gap),
