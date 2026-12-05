@@ -118,7 +118,7 @@ sealed class RoundSpec {
         fun solution(): Map<Int, String> = entries.flatMap { e -> e.cells(cols).zip(e.item.blocks) }.toMap()
     }
 
-    /** F7: 10 forms of your verbs to tap before they fall [fallMs] (with "Remove animations": a 5 s counter). */
+    /** F7, GA-41: 5 forms of your verbs to tap before they fall [fallMs] (with "Remove animations": a 6 s counter). */
     data class ConjugationRunner(override val level: Int, val questions: List<RunnerQuestion>, val fallMs: Int) : RoundSpec() {
         override val game get() = GameType.ConjugationRunner
         override val targets get() = questions.map { it.item.key }.distinct()

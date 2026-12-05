@@ -26,6 +26,7 @@ import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** FASE_11_PLAN PR 11 (F7): Conjugation Runner wins with 8 of 10 and a missed form counts; Speak It is never graded (D9-6, D11-8). */
+/** FASE_11_PLAN PR 11 (F7): Conjugation Runner wins with 4 of 5 (GA-41) and a missed form counts; Speak It is never graded (D9-6, D11-8). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h905dp-420dpi")
 class SpeakAndRunnerTest {
@@ -42,8 +43,8 @@ class SpeakAndRunnerTest {
 
     private val eat = GameFixtures.word("먹다", "To eat")
     private val go = GameFixtures.word("가다", "To go")
-    /** 10 forms; the right one is always "R{i}" so the test can tap it (the board shows what the factory gives). */
-    private val runner = RoundSpec.ConjugationRunner(1, List(10) { i -> RunnerQuestion(if (i % 2 == 0) eat else go, Ending.PoliteAeo, listOf("W$i", "R$i", "X$i"), "R$i") }, 6000)
+    /** 5 forms of 5 options (GA-41); the right one is always "R{i}" so the test can tap it (the board shows what the factory gives). */
+    private val runner = RoundSpec.ConjugationRunner(1, List(5) { i -> RunnerQuestion(if (i % 2 == 0) eat else go, Ending.PoliteAeo, listOf("W$i", "R$i", "X$i", "Y$i", "Z$i"), "R$i") }, 7000)
 
     private fun play(spec: RoundSpec.ConjugationRunner, onResult: (RoundResult) -> Unit) = compose.setContent {
         CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { ConjugationRunnerGame(spec, false, onResult, StageScope()) } }
@@ -52,26 +53,39 @@ class SpeakAndRunnerTest {
     private fun next() = repeat(6) { compose.mainClock.advanceTimeBy(300); compose.waitForIdle() }
 
     @Test
-    fun eightOfTenWinsAndTheWrongOnesAreFailed() {
+    fun fourOfFiveWinsAndTheWrongOneIsFailed() {
         compose.mainClock.autoAdvance = false
         var result: RoundResult? = null
         play(runner) { result = it }
-        for (i in 0 until 10) { compose.onNodeWithText(if (i == 3 || i == 6) "W$i" else "R$i").performClick(); next() }
+        // GA-41: the 5 options fit in the board's 280 dp, no scrolling
+        val first = compose.onNodeWithText("W0").fetchSemanticsNode().boundsInRoot
+        val last = compose.onNodeWithText("Z0").fetchSemanticsNode().boundsInRoot
+        assertTrue((last.bottom - first.top) / compose.density.density <= 280f)
+        for (i in 0 until 5) { compose.onNodeWithText(if (i == 3) "W$i" else "R$i").performClick(); next() }
         assertEquals(Outcome.WON, result?.outcome)
-        assertEquals(2, result?.mistakes)
-        assertEquals(listOf(go.key, eat.key), result?.failedKeys)
+        assertEquals(1, result?.mistakes)
+        assertEquals(listOf(go.key), result?.failedKeys)
     }
 
     @Test
-    fun withRemoveAnimationsAFormLeftFiveSecondsIsMissed() {
+    fun threeOfFiveLoses() {
         compose.mainClock.autoAdvance = false
         var result: RoundResult? = null
         play(runner) { result = it }
-        compose.onNodeWithText("5 s").assertExists() // no fall: a counter
-        for (i in 0 until 7) { compose.onNodeWithText("R$i").performClick(); next() }
-        repeat(3) { compose.mainClock.advanceTimeBy(5_000); compose.waitForIdle(); next() } // 3 forms run out
+        for (i in 0 until 5) { compose.onNodeWithText(if (i < 2) "W$i" else "R$i").performClick(); next() }
         assertEquals(Outcome.LOST, result?.outcome)
-        assertEquals(3, result?.mistakes)
+    }
+
+    @Test
+    fun withRemoveAnimationsAFormLeftSixSecondsIsMissed() {
+        compose.mainClock.autoAdvance = false
+        var result: RoundResult? = null
+        play(runner) { result = it }
+        compose.onNodeWithText("6 s").assertExists() // no fall: a counter (GA-41: 5 → 6 s)
+        for (i in 0 until 3) { compose.onNodeWithText("R$i").performClick(); next() }
+        repeat(2) { compose.mainClock.advanceTimeBy(6_000); compose.waitForIdle(); next() } // 2 forms run out
+        assertEquals(Outcome.LOST, result?.outcome)
+        assertEquals(2, result?.mistakes)
     }
 
     private val apple = GameFixtures.word("사과", "Apple")
@@ -86,10 +100,10 @@ class SpeakAndRunnerTest {
         }
         compose.mainClock.advanceTimeBy(100)
         val top0 = compose.onNodeWithText("R0", substring = true).fetchSemanticsNode().boundsInRoot.top
-        compose.mainClock.advanceTimeBy(3_000) // half the 6 s
+        compose.mainClock.advanceTimeBy(3_500) // half the 7 s
         val node = compose.onNodeWithText("R0", substring = true).fetchSemanticsNode()
         assertEquals(top0, node.boundsInRoot.top, 0.5f) // no fall
-        compose.mainClock.advanceTimeBy(3_500) // past 6 s: gone, missed
+        compose.mainClock.advanceTimeBy(3_700) // past 7 s: gone, missed
         compose.mainClock.advanceTimeBy(1_500)
         assertEquals(Outcome.LOST, result?.outcome)
         val text = com.dero.juststudykorean.ui.games.GAME_TEXTS.getValue(com.dero.juststudykorean.korean.games.GameType.ConjugationRunner)
@@ -103,9 +117,9 @@ class SpeakAndRunnerTest {
         compose.setContent {
             CompositionLocalProvider(LocalFrozenMotion provides false) { JustStudyTheme { ConjugationRunnerGame(runner.copy(questions = runner.questions.take(3)), false, {}, StageScope()) } }
         }
-        compose.mainClock.advanceTimeBy(6_100) // the first runs out
+        compose.mainClock.advanceTimeBy(7_100) // the first runs out
         compose.mainClock.advanceTimeBy(1_000) // its 900 ms of feedback: the second comes
-        compose.mainClock.advanceTimeBy(3_000) // half of the second's 6 s
+        compose.mainClock.advanceTimeBy(3_500) // half of the second's 7 s
         compose.onNodeWithContentDescription("2 of 3, 0 right").assertExists()
     }
 

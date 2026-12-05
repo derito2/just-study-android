@@ -126,8 +126,8 @@ fun wordleJamo(text: String, length: Int): List<Char>? =
     text.trim().takeIf { t -> t.isNotEmpty() && t.all { it in '가'..'힣' } }?.flatMap { com.dero.juststudykorean.korean.hangul.jamoOf(it) }?.takeIf { it.size == length }
 
 /** Conjugation Runner (F7): forms per round, how many win it, and level 1's endings (the polite ones). */
-const val RUNNER_FORMS = 10
-const val RUNNER_WIN = 8
+const val RUNNER_FORMS = 5
+const val RUNNER_WIN = 4
 val RUNNER_LEVEL_1: List<com.dero.juststudykorean.korean.grammar.Ending> = listOf(
     com.dero.juststudykorean.korean.grammar.Ending.PoliteAeo, com.dero.juststudykorean.korean.grammar.Ending.PastPolite, com.dero.juststudykorean.korean.grammar.Ending.Formal,
 )

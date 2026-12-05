@@ -176,9 +176,9 @@ class FactoriesTest {
         assertEquals(spec.sequence.size, spec.sequence.map { it.blocks.first() }.toSet().size)
         assertTrue(spec.sequence.all { it.blocks.size in 1..3 })
         assertNotEquals(spec.sequence, spec.tiles.filter { it in spec.sequence })
-        // GA-35: the tray brings words that did not come (level 1: 2; 2 and 3: 3), by the same rules.
+        // GA-35, GA-40: the tray brings words that did not come (level 1: 4; 2 and 3: 5), by the same rules.
         val extra = spec.tiles.filter { it !in spec.sequence }
-        assertEquals(if (level == 1) 2 else 3, extra.size)
+        assertEquals(if (level == 1) 4 else 5, extra.size)
         assertEquals(spec.sequence.toSet(), spec.tiles.filter { it in spec.sequence }.toSet())
         assertTrue(extra.all { it.blocks.size in 1..3 })
         assertEquals(spec.tiles.size, spec.tiles.map { it.blocks.first() }.toSet().size) // every first block differs
@@ -280,11 +280,11 @@ class FactoriesTest {
     @Test fun conjugationRunner() = each(GameType.ConjugationRunner) { spec, level ->
         spec as RoundSpec.ConjugationRunner
         assertEquals(RUNNER_FORMS, spec.questions.size)
-        assertEquals(when (level) { 1 -> 6000; 2 -> 4500; else -> 3500 }, spec.fallMs)
+        assertEquals(when (level) { 1 -> 7000; 2 -> 5500; else -> 4500 }, spec.fallMs) // GA-41
         for (q in spec.questions) {
             val right = com.dero.juststudykorean.korean.grammar.conjugate(q.item.korean, q.ending, com.dero.juststudykorean.korean.grammar.wordKindOf(q.item.korean, q.item.meaning))
             assertTrue("${q.item.korean} ${q.ending}: only verbs and endings conjugate knows", q.answer in right)
-            assertEquals(if (level == 1) 3 else 4, q.options.size)
+            assertEquals(5, q.options.size) // GA-41
             assertEquals(q.options.size, q.options.distinct().size)
             assertEquals("one right form on screen", 1, q.options.count { it in right })
             if (level == 1) assertTrue(q.ending in RUNNER_LEVEL_1)

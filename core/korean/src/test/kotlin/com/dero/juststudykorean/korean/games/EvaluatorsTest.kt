@@ -78,9 +78,10 @@ class EvaluatorsTest {
     }
 
     @Test
-    fun conjugationRunnerIsWonWithEightOfTen() {
-        assertTrue(Evaluators.runnerWon(8))
-        assertTrue(Evaluators.runnerWon(10))
-        assertFalse(Evaluators.runnerWon(7))
+    fun conjugationRunnerIsWonWithFourOfFive() { // GA-41
+        assertEquals(5, RUNNER_FORMS)
+        assertTrue(Evaluators.runnerWon(4))
+        assertTrue(Evaluators.runnerWon(5))
+        assertFalse(Evaluators.runnerWon(3))
     }
 }

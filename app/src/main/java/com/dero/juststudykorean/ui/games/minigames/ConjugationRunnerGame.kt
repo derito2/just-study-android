@@ -41,12 +41,12 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.delay
 
-private const val STILL_SECONDS = 5
+private const val STILL_SECONDS = 6 // GA-41
 
 /**
- * Conjugation Runner (design/beta.md 7, F7, GA-27): the verb and the ending on top; 3 or 4 forms stay still as wide
+ * Conjugation Runner (design/beta.md 7, F7, GA-27): the verb and the ending on top; 5 forms (GA-41) stay still as wide
  * QuizOptions and fade from 1 to 0 in the level's fallMs; tap the right one before it disappears. With "Remove
- * animations" they don't fade: a 5 s counter. Below, {n}/10. Won with 8 of 10. The fade is drawn in the layer.
+ * animations" they don't fade: a 6 s counter. Below, {n}/5. Won with 4 of 5. The fade is drawn in the layer.
  */
 @Composable
 fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
@@ -96,7 +96,7 @@ fun ConjugationRunnerGame(spec: RoundSpec.ConjugationRunner, paused: Boolean, on
             Text("${q.item.korean} · ${q.ending.label}", style = JustStudyTheme.korean.koPrompt, color = MaterialTheme.colorScheme.onSurface)
             Text(q.item.meaning, style = MaterialTheme.typography.bodySmall, color = c.muted)
         }
-        Box(Modifier.fillMaxWidth().height(if (still) 220.dp else 280.dp).clipToBounds()) {
+        Box(Modifier.fillMaxWidth().height(280.dp).clipToBounds()) {
             if (q != null) Column(
                 Modifier.fillMaxWidth()
                     .graphicsLayer { alpha = if (still || answered) 1f else 1f - fall.value }, // GA-27: in place, fading; shown whole once answered
