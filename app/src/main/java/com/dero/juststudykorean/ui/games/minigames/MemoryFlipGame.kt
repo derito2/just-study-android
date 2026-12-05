@@ -1,15 +1,10 @@
 package com.dero.juststudykorean.ui.games.minigames
 
-import kotlin.math.roundToInt
-import com.dero.juststudykorean.R
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -127,7 +122,7 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     }
 }
 
-/** A card: the back (action, the app's logo: GA-10) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y. */
+/** A card: the back (action, the taegeuk: GA-42) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y. */
 @Composable
 private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boolean, matched: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = JustStudyTheme.colors
@@ -136,9 +131,6 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
     LaunchedEffect(faceUp) { val target = if (faceUp) 180f else 0f; if (still) turn.snapTo(target) else turn.animateTo(target, tween(Motion.Slow, easing = Motion.EaseInOut)) }
     val shape = RoundedCornerShape(12.dp)
     val density = LocalDensity.current.density
-    // GA-10: the launcher icon's art as the launcher shows it (its tile, without the adaptive bleed around it), never redrawn or recoloured.
-    val art = ImageBitmap.imageResource(R.mipmap.ic_launcher_art)
-    val logo = remember(art) { val m = (art.width * 0.13f).roundToInt(); BitmapPainter(art, IntOffset(m, m), IntSize(art.width - 2 * m, art.height - 2 * m)) }
     val label = when { matched -> "$text, matched"; faceUp -> if (meaning) "$text, English" else "$text, Korean"; else -> "Card ${index + 1}, face down" }
     Box(
         modifier
@@ -150,7 +142,7 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
         // Both sides exist; the draw phase shows the back before 90° and the face after (nothing recomposes per frame).
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (turn.value <= 90f) 1f else 0f }.background(c.action, shape), contentAlignment = Alignment.Center) {
             Box(Modifier.fillMaxSize().padding(6.dp).border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(8.dp)))
-            Image(logo, contentDescription = null, Modifier.fillMaxWidth(0.6f).aspectRatio(1f).clip(RoundedCornerShape(14)))
+            Taegeuk(Modifier.fillMaxWidth(0.45f).aspectRatio(1f))
         }
         Box(
             Modifier.fillMaxSize().graphicsLayer { rotationY = 180f; alpha = if (turn.value > 90f) 1f else 0f }
@@ -166,4 +158,27 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
             )
         }
     }
+}
+
+/**
+ * GA-42: the taegeuk of the flag, tone on tone like 0.15.0's 한: the top half white at 25 %, the bottom at 12 %, split by the
+ * S of two half circles (each half's round "head" bulging into the other). No red, no blue, no trigrams.
+ */
+@Composable
+private fun Taegeuk(modifier: Modifier) = Canvas(modifier) {
+    val r = size.minDimension / 2
+    val c = Offset(size.width / 2, size.height / 2)
+    val whole = Rect(c, r)
+    val right = Rect(Offset(c.x + r / 2, c.y), r / 2)
+    val left = Rect(Offset(c.x - r / 2, c.y), r / 2)
+    // A half: the big arc over the top (sweep 180) or under the bottom (-180), then the same S back to the left point.
+    fun half(sweep: Float) = Path().apply {
+        moveTo(c.x - r, c.y)
+        arcTo(whole, 180f, sweep, false)
+        arcTo(right, 0f, 180f, false) // the right head bulges down
+        arcTo(left, 0f, -180f, false) // the left one up
+        close()
+    }
+    drawPath(half(180f), Color.White.copy(alpha = 0.25f))
+    drawPath(half(-180f), Color.White.copy(alpha = 0.12f))
 }
