@@ -81,6 +81,8 @@ fun Tile(
     description: String? = null,
     /** GA-04: a dragged piece is over this one's place: the border turns brand. */
     highlight: Boolean = false,
+    /** A border of this colour only (GA-29: a wrong Hangman key while it shakes). */
+    outline: androidx.compose.ui.graphics.Color? = null,
 ) {
     val c = JustStudyTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -98,7 +100,7 @@ fun Tile(
         TileState.Correct -> c.correctFill to c.correctDeco
         TileState.Wrong -> c.wrongFill to c.wrongBorder
         else -> c.canvas to c.line
-    }.let { if (highlight) it.first to c.brand else it }
+    }.let { if (highlight) it.first to c.brand else if (outline != null) it.first to outline else it }
     val stateText = when (state) { TileState.Selected -> ", selected"; TileState.Correct -> ", matched"; TileState.Wrong -> ", wrong"; else -> "" }
     Box(
         modifier
