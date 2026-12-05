@@ -96,6 +96,18 @@ class TileGamesTest {
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(0, r.mistakes)
     }
+    /** GA-39: no order numbers while memorizing or on the backs while rebuilding (TalkBack still hears the position). */
+    @Test
+    fun wordRecallShowsNoNumbers() {
+        val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
+        show { WordRecallGame(RoundSpec.WordRecall(1, sequence, sequence.reversed()), false, it, StageScope()) }
+        compose.mainClock.advanceTimeBy(3 * 700L + 100) // memorizing
+        for (n in 1..3) compose.onAllNodesWithText("$n", useUnmergedTree = true).assertCountEquals(0)
+        compose.mainClock.advanceTimeBy(3 * 900L + 500) // rebuilding: the backs
+        for (n in 1..3) compose.onAllNodesWithText("$n", useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithContentDescription("Card 1, face down").assertExists()
+    }
+
     /** GA-03: a lost round names every wrong piece, (yours, the answer). */
     @Test
     fun sentenceBuilderLostListsEveryWrongWord() {

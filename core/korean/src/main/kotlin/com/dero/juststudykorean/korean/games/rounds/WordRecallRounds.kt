@@ -6,11 +6,11 @@ import com.dero.juststudykorean.korean.games.RoundSpec
 
 /**
  * Level 1: 3 words; 2: 4; 3: 5. Words of 1–3 blocks, each with a different first block. GA-35: the tray also brings
- * words that did not come (level 1: 2; 2 and 3: 3), by the same rules, all shuffled together.
+ * words that did not come (GA-40: level 1: 4; 2 and 3: 5), by the same rules, all shuffled together.
  */
 val WordRecallRounds = RoundFactory { ctx ->
     val n = level(ctx, 3, 4, 5)
-    val extra = level(ctx, 2, 3, 3)
+    val extra = level(ctx, 4, 5, 5)
     val chosen = mutableListOf<GameItem>()
     for (item in ctx.pick(ctx.bank.words.filter { it.blocks.size in 1..3 }, Int.MAX_VALUE)) {
         if (chosen.none { it.blocks.first() == item.blocks.first() || it.korean == item.korean }) chosen += item

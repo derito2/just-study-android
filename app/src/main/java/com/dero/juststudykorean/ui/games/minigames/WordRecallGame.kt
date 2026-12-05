@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -126,9 +125,8 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
                         .semantics(mergeDescendants = true) { contentDescription = if (faceUp) "${i + 1}: ${item.korean}" else "Card ${i + 1}, face down" },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("${i + 1}", Modifier.align(Alignment.TopCenter), style = MaterialTheme.typography.labelSmall, color = if (faceUp) c.muted else Color.White)
+                    // GA-39: no order numbers, above or on the back (TalkBack still hears them); the back is plain action.
                     if (faceUp) Text(item.korean, style = if (n == 5) JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold) else JustStudyTheme.korean.koTitle, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-                    else if (phase != Phase.Show) Text("${i + 1}", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
             }
         }
