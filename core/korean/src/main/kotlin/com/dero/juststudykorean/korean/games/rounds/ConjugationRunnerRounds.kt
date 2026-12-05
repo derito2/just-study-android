@@ -40,12 +40,13 @@ private fun questions(item: GameItem, endings: List<Ending>, wrong: Int, random:
 internal fun runnerVerbs(bank: GameBank): List<GameItem> = bank.words.filter { it.korean.endsWith("다") && conjugate(it.korean, Ending.PoliteAeo, wordKindOf(it.korean, it.meaning)).isNotEmpty() }
 
 /**
- * F7 (FASE_11_PLAN PR 11): 10 forms of your verbs, one verb after another in the order the chooser prefers (so the same
- * verb never comes twice in a row while others are left). 3 options at level 1, 4 after; they fall in 6, 4.5 or 3.5 s.
+ * F7 (FASE_11_PLAN PR 11): [RUNNER_FORMS] forms of your verbs, one verb after another in the order the chooser prefers (so
+ * the same verb never comes twice in a row while others are left). GA-41: 5 options at every level (the usual mistakes:
+ * 아/어 swapped, the irregular not applied; then other endings); they fall in 7, 5.5 or 4.5 s.
  */
 val ConjugationRunnerRounds = RoundFactory { ctx ->
     val endings = runnerEndings(ctx.level, ctx.bank)
-    val wrong = level(ctx, 2, 3, 3)
+    val wrong = 4
     val byVerb = ctx.pick(runnerVerbs(ctx.bank), Int.MAX_VALUE).map { questions(it, endings, wrong, ctx.random) }.filter { it.isNotEmpty() }
     if (byVerb.size < 3) return@RoundFactory null
     val out = mutableListOf<RunnerQuestion>()
@@ -54,5 +55,5 @@ val ConjugationRunnerRounds = RoundFactory { ctx ->
         for (forms in byVerb) if (i < forms.size && out.size < RUNNER_FORMS) out += forms[i]
         i++
     }
-    if (out.size < RUNNER_FORMS) null else RoundSpec.ConjugationRunner(ctx.level, out, level(ctx, 6000, 4500, 3500))
+    if (out.size < RUNNER_FORMS) null else RoundSpec.ConjugationRunner(ctx.level, out, level(ctx, 7000, 5500, 4500))
 }

@@ -59,7 +59,7 @@ class NewGamesScreenshotTest {
     @Test fun crosswordOpenDark() = snap("games_crossword_open_dark", dark = true) { Board { CrosswordGame(cross, false, {}, StageScope(), initial = mapOf(0 to "학")) } }
     @Test fun crosswordFilledDark() = snap("games_crossword_filled_dark", dark = true) { Board { CrosswordGame(cross, false, {}, StageScope(), initial = mapOf(0 to "학", 1 to "교", 4 to "실")) } }
 
-    private val runner = RoundSpec.ConjugationRunner(1, listOf(RunnerQuestion(GameFixtures.word("먹다", "To eat"), Ending.PoliteAeo, listOf("먹아요", "먹어요", "먹었어요"), "먹어요")), 6000)
+    private val runner = RoundSpec.ConjugationRunner(1, listOf(RunnerQuestion(GameFixtures.word("먹다", "To eat"), Ending.PoliteAeo, listOf("먹아요", "먹어요", "먹었어요", "먹고", "먹으면"), "먹어요")), 7000) // GA-41: 5 options
     private val speak = RoundSpec.SpeakIt(1, school)
 
     @Composable
