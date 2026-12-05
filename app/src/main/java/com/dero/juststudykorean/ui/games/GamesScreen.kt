@@ -458,7 +458,9 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val won = result.outcome == Outcome.WON
     val progressOf = LocalItemProgress.current
     val learnState = produceState(initialValue = learnOf(round, result), round, result) { value = learnOf(round, result, runCatching { progressOf() }.getOrDefault(emptyMap())) }
-    val learn = learnState.value
+    // GA-31: Word Match won shows only the cheer (no word, meaning or voice); lost, every right pair instead.
+    val wordMatch = round as? RoundSpec.WordMatch
+    val learn = if (wordMatch != null) null else learnState.value
     val voice = LocalKoreanVoice.current
     val speakSetting = LocalSpeakWord.current.on
     val voiceState = voice?.state?.collectAsStateWithLifecycle()?.value
@@ -491,13 +493,14 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
         result.timedOut -> BannerTone.Wrong to Lucide.Clock
         won -> BannerTone.Correct to Lucide.Check
         result.outcome == Outcome.NEUTRAL -> BannerTone.Neutral to Lucide.Lightbulb
+        wordMatch != null -> BannerTone.Warn to Lucide.X // GA-31: yellow
         else -> BannerTone.Wrong to Lucide.X
     }
     val (title, ko) = when {
         result.timedOut -> "Time's up" to "시간 종료"
         won -> when (counts.streak) { 3 -> "Three in a row!"; 5 -> "On fire!"; 10 -> "Unstoppable!"; else -> "Correct!" } to "정답!"
         result.outcome == Outcome.NEUTRAL -> neutralText(round, result) to null
-        counts.lostInARow > 2 -> "Almost. Keep going." to "아쉬워요"
+        counts.lostInARow > 2 && wordMatch == null -> "Almost. Keep going." to "아쉬워요"
         else -> "Not quite" to "아쉬워요"
     }
     val answer = if (result.outcome == Outcome.WON) null else answerOf(round)
@@ -525,7 +528,18 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                 }
             }
         },
-        body = if (result.errors.isNotEmpty()) ({
+        body = if (wordMatch != null && result.outcome == Outcome.LOST) ({
+            // Every right pair, one per row (한국어 = English), in the board's order; the ones you missed marked with x.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                wordMatch.koreanOrder.map { wordMatch.items[it] }.forEach { item ->
+                    val missed = item.key in result.failedKeys
+                    Row(Modifier.semantics(mergeDescendants = true) { if (missed) contentDescription = "${item.korean} = ${item.meaning}, missed" }, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${item.korean} = ${item.meaning}", Modifier.weight(1f, fill = false), style = JustStudyTheme.korean.koBody, color = c.fillInk)
+                        if (missed) { Spacer(Modifier.width(8.dp)); LucideIcon(Lucide.X, contentDescription = null, size = 16.dp, tint = c.warn) }
+                    }
+                }
+            }
+        }) else if (result.errors.isNotEmpty()) ({
             // Every wrong piece, one row each; past 40 % of the board the list scrolls inside the ribbon.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 result.errors.forEach { (yours, answer) -> ErrorRow(yours, answer) }

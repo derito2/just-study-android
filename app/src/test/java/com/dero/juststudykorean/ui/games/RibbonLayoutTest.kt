@@ -4,6 +4,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.games.SessionState
 import com.dero.juststudykorean.korean.games.Outcome
@@ -48,5 +51,35 @@ class RibbonLayoutTest {
         assertEquals(48f, dp(next.height), 1f)
         assertEquals(4f, dp(ribbon.right - next.right), 1f) // the arrow's 48 dp target, 12 dp into the 16 dp padding
         assertEquals(4f, dp(next.top - ribbon.top), 1f)
+    }
+
+    private fun ribbon(result: RoundResult, spec: RoundSpec) = compose.setContent {
+        CompositionLocalProvider(LocalFrozenMotion provides true) {
+            JustStudyTheme { GamesContent(SessionState.Feedback(GamesScreenshotTest.REF, spec, result), SessionCounts(lostInARow = 3), false, {}, {}, {}, {}, {}, {}, {}, {}, {}, openingAtStart = false) }
+        }
+    }
+
+    /** GA-31: Word Match won, only the cheer: no word, no meaning. */
+    @Test
+    fun wordMatchWonShowsOnlyTheCheer() {
+        val items = GameFixtures.WORDS.take(3)
+        val spec = RoundSpec.WordMatch(1, items, listOf(2, 0, 1), listOf(1, 2, 0))
+        ribbon(RoundResult(Outcome.WON, 0, 900, spec.targets), spec)
+        compose.onNodeWithText("Correct!", useUnmergedTree = true).assertExists()
+        for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(1) // only on the board
+        compose.onAllNodesWithText("Answer:", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText(" = ", substring = true, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    /** GA-31: Word Match lost, a yellow ribbon: Not quite 아쉬워요 and every right pair, the missed ones marked with x. */
+    @Test
+    fun wordMatchLostListsEveryRightPair() {
+        val items = GameFixtures.WORDS.take(3)
+        val spec = RoundSpec.WordMatch(1, items, listOf(2, 0, 1), listOf(1, 2, 0))
+        ribbon(RoundResult(Outcome.LOST, 1, 900, spec.targets, listOf(items[0].key, items[2].key)), spec)
+        compose.onNodeWithText("Not quite", useUnmergedTree = true).assertExists() // not "Almost. Keep going." in Word Match
+        compose.onNodeWithText("아쉬워요", useUnmergedTree = true).assertExists()
+        for (it in items) compose.onNodeWithText("${it.korean} = ${it.meaning}", substring = true, useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithContentDescription("missed", substring = true, useUnmergedTree = true).assertCountEquals(2)
     }
 }
