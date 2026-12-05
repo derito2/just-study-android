@@ -1,11 +1,16 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.korean.hangul.jamoOf
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,9 +50,6 @@ import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
 import com.dero.juststudykorean.korean.hangul.HangulIme
-import com.dero.juststudykorean.ui.components.StickerButton
-import com.dero.juststudykorean.ui.components.StickerColor
-import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.games.LocalSpeakWord
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.games.pieces.LocalKoreanVoice
@@ -56,94 +58,125 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val MAX_MISTAKES = 3
-private val CELL = 44.dp
+private val CELL = 44.dp * 1.15f // GA-32: the grid 15 % bigger
+private const val QUIET_MS = 1_000L
 
 /**
- * Crossword (design/beta.md 7, F7): a grid of syllables drawn in ONE Canvas (never a Box per cell), 44 dp cells up to
- * 7 × 7. Closed: the grid and every clue. Tapping a cell or a clue opens the Hangul keys with only that word's clue
- * above, its Check and Done (owner, PR 10); Done, a full word or a tap outside closes them. A full word is checked:
- * right, it turns green and sounds (D10-3); wrong, its cells empty again. Three wrong words lose. [initial]: test state.
+ * Crossword (design/beta.md 7, F7, GA-32): a grid of syllables drawn in ONE Canvas (never a Box per cell), up to 7 × 7;
+ * under it every clue (number and text), always there, and the Hangul keys. A syllable goes into the selected cell as
+ * it is typed; starting the next one moves to the next cell of the word (⌫ on an empty cell goes back one). A right
+ * full word turns green and sounds (D10-3). No Check or Done: when every cell has a letter and a second passes with
+ * no key, the grid is checked: all right wins; one wrong word loses and the ribbon lists it with its answer.
+ * [initial]: test state.
  */
 @Composable
-fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope, initial: Map<Int, String> = emptyMap(), startOpen: Boolean = false) {
+fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope, initial: Map<Int, String> = emptyMap()) {
     val c = JustStudyTheme.colors
     val solution = remember(spec) { spec.solution() }
     val filled = remember { mutableStateMapOf<Int, String>().apply { spec.givens.forEach { put(it, solution.getValue(it)) }; putAll(initial) } }
     // Level 1 shows a syllable of each word: a short word may have all its cells shown; it counts as solved from the start.
-    val done = remember { mutableStateMapOf<CrossEntry, Boolean>().apply { spec.entries.filter { e -> e.cells(spec.cols).all { it in filled } }.forEach { put(it, true) } } }
+    val done = remember { mutableStateMapOf<CrossEntry, Boolean>().apply { spec.entries.filter { e -> Evaluators.crossWord(e, spec, filled) }.forEach { put(it, true) } } }
     var entry by remember { mutableStateOf(spec.entries.firstOrNull { it !in done } ?: spec.entries.first()) }
-    var cell by remember { mutableIntStateOf(entry.cells(spec.cols).let { all -> all.firstOrNull { it !in filled } ?: all.first() }) }
+    fun locked(i: Int) = i in spec.givens || done.keys.any { i in it.cells(spec.cols) }
+    var cell by remember { mutableIntStateOf(entry.cells(spec.cols).let { all -> all.firstOrNull { it !in filled && !locked(it) } ?: all.first() }) }
     val ime = remember { HangulIme() }
     var text by remember { mutableStateOf("") }
-    var mistakes by remember { mutableIntStateOf(0) }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
+    var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var said by remember { mutableStateOf("") }
-    var open by remember { mutableStateOf(startOpen) }
+    var typedAt by remember { mutableIntStateOf(0) }
     val voice = LocalKoreanVoice.current
     val speak = LocalSpeakWord.current.on
     val scope = rememberCoroutineScope()
     LaunchedEffect(spec) { stage.clear() }
-    LaunchedEffect(mistakes) { stage.lanterns = MAX_MISTAKES to (MAX_MISTAKES - mistakes) }
 
-    fun locked(i: Int) = i in spec.givens || done.keys.any { i in it.cells(spec.cols) }
     fun clearIme() { while (ime.text.isNotEmpty()) ime.delete(); text = "" }
-    fun close() { clearIme(); open = false }
-    fun select(e: CrossEntry, at: Int? = null) {
-        entry = e; cell = at ?: e.cells(spec.cols).firstOrNull { it !in filled } ?: e.cells(spec.cols).first()
-        if (!paused && outcome == null) open = true
-    }
-    fun place() {
-        val syllable = text.lastOrNull { it in '가'..'힣' }?.toString() ?: return
-        clearIme()
-        if (locked(cell)) cell = entry.cells(spec.cols).firstOrNull { !locked(it) && it !in filled } ?: return close() // never write on a shown cell
-        filled[cell] = syllable
-        val complete = spec.entries.filter { cell in it.cells(spec.cols) && it !in done && it.cells(spec.cols).all { k -> k in filled } }
-        if (complete.isNotEmpty()) open = false // a full word closes the keys
-        for (e in complete) {
-            if (Evaluators.crossWord(e, spec, filled)) {
-                done[e] = true
-                said = "${e.number}: right"
-                if (speak) voice?.let { v -> scope.launch { runCatching { v.speak(e.item.korean) } } }
-            } else {
-                mistakes++
-                said = "${e.number}: not quite"
-                e.cells(spec.cols).filter { !locked(it) }.forEach { filled.remove(it) }
-            }
+    fun nextCell(from: Int): Int? = entry.cells(spec.cols).dropWhile { it != from }.drop(1).firstOrNull { !locked(it) }
+    fun previousCell(from: Int): Int? = entry.cells(spec.cols).takeWhile { it != from }.lastOrNull { !locked(it) }
+    /** A full word that is right turns green (and sounds); a wrong one says nothing until the grid is checked. */
+    fun markDone() {
+        for (e in spec.entries) if (e !in done && Evaluators.crossWord(e, spec, filled)) {
+            done[e] = true
+            said = "${e.number}: right"
+            if (speak) voice?.let { v -> scope.launch { runCatching { v.speak(e.item.korean) } } }
         }
-        when {
-            Evaluators.crossSolved(spec, filled) -> outcome = Outcome.WON
-            mistakes >= MAX_MISTAKES -> outcome = Outcome.LOST
-            else -> entry.cells(spec.cols).firstOrNull { it !in filled && !locked(it) }?.let { cell = it }
+    }
+    /** The syllable being written goes into its cell. */
+    fun commit() {
+        val syllable = text.lastOrNull { it in '가'..'힣' }?.toString()
+        if (syllable != null && !locked(cell)) filled[cell] = syllable
+        clearIme()
+        markDone()
+    }
+    fun select(e: CrossEntry, at: Int? = null) {
+        if (paused || outcome != null) return
+        commit()
+        entry = e
+        cell = at?.takeIf { !locked(it) } ?: e.cells(spec.cols).firstOrNull { it !in filled && !locked(it) } ?: e.cells(spec.cols).firstOrNull { !locked(it) } ?: cell
+    }
+    fun key(action: () -> Unit) {
+        if (paused || outcome != null || locked(cell)) return
+        action()
+        val t = ime.text
+        // A new syllable began: the finished one stays in this cell and the cursor moves on with the rest.
+        if (t.length >= 2 && t[0] in '가'..'힣') {
+            filled[cell] = t[0].toString()
+            clearIme()
+            val rest = t.substring(1)
+            val next = nextCell(cell)
+            if (next != null) {
+                cell = next
+                for (ch in rest) if (ch in '가'..'힣') jamoOf(ch).forEach(ime::input) else ime.input(ch)
+            }
+            markDone()
+        }
+        text = ime.text
+        typedAt++
+    }
+    fun delete() {
+        if (paused || outcome != null) return
+        if (ime.text.isEmpty()) {
+            // An empty cell: back one, and its letter goes.
+            if (cell in filled && !locked(cell)) filled.remove(cell)
+            else previousCell(cell)?.let { cell = it; filled.remove(it) }
+        } else ime.delete()
+        text = ime.text
+        typedAt++
+    }
+    // Every cell has a letter and a second passes with no key: the grid is checked.
+    LaunchedEffect(typedAt) {
+        if (outcome != null) return@LaunchedEffect
+        delay(QUIET_MS)
+        val writing = text.lastOrNull { it in '가'..'힣' } != null
+        if (solution.keys.all { it in filled || (it == cell && writing) }) {
+            commit()
+            val wrong = spec.entries.filter { !Evaluators.crossWord(it, spec, filled) }
+            errors = wrong.map { e -> e.cells(spec.cols).joinToString("") { filled[it] ?: "" } to e.item.korean }
+            outcome = if (wrong.isEmpty()) Outcome.WON else Outcome.LOST
         }
     }
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(if (o == Outcome.WON) 700 else 900)
-        val failed = spec.entries.filter { it !in done }.map { it.item.key }
-        onResult(RoundResult(o, mistakes, 0, spec.targets, if (o == Outcome.LOST) failed else emptyList()))
+        val failed = spec.entries.filter { !Evaluators.crossWord(it, spec, filled) }.map { it.item.key }
+        onResult(RoundResult(o, failed.size, 0, spec.targets, failed, errors = errors))
     }
-    fun key(action: () -> Unit) { if (paused || outcome != null) return; action(); text = ime.text }
 
     val measurer = rememberTextMeasurer()
     val ink = MaterialTheme.colorScheme.onSurface
     val shown = if (outcome == Outcome.LOST) solution else filled
-    val editing = open && outcome == null && !paused
-    // A tap outside the grid, its clues and the keys closes the keys.
-    Column(
-        Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures { close() } },
-        verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val editing = outcome == null && !paused
+    val area = com.dero.juststudykorean.ui.games.LocalGameArea.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             Modifier.size(CELL * spec.cols, CELL * spec.rows)
                 .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "Crossword, ${com.dero.juststudykorean.ui.components.plural(spec.entries.size, "word")}. $said" }
                 .pointerInput(spec) {
                     detectTapGestures { p ->
                         val i = (p.y / CELL.toPx()).toInt() * spec.cols + (p.x / CELL.toPx()).toInt()
-                        if (i !in solution) { close(); return@detectTapGestures }
-                        if (paused || outcome != null) return@detectTapGestures
+                        if (i !in solution || paused || outcome != null) return@detectTapGestures
                         val mine = spec.entries.filter { i in it.cells(spec.cols) && it !in done }.ifEmpty { return@detectTapGestures }
-                        select(if (i == cell && open && mine.size > 1) mine.first { it != entry } else mine.firstOrNull { it == entry } ?: mine.first(), i)
+                        select(if (i == cell && mine.size > 1) mine.first { it != entry } else mine.firstOrNull { it == entry } ?: mine.first(), i)
                     }
                 },
         ) {
@@ -157,43 +190,39 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
                 drawRoundRect(fill, at, size, CornerRadius(6.dp.toPx()))
                 drawRoundRect(if (editing && i == cell) c.brand else if (right) c.correctDeco else c.line, at, size, CornerRadius(6.dp.toPx()), style = Stroke(2.dp.toPx()))
                 spec.entries.firstOrNull { it.cells(spec.cols).first() == i }?.let { e ->
-                    drawText(measurer, "${e.number}", at + Offset(3.dp.toPx(), 1.dp.toPx()), TextStyle(fontSize = 9.sp, color = c.muted, fontWeight = FontWeight.Bold))
+                    drawText(measurer, "${e.number}", at + Offset(3.dp.toPx(), 1.dp.toPx()), TextStyle(fontSize = 10.sp, color = c.muted, fontWeight = FontWeight.Bold))
                 }
                 val syllable = if (editing && i == cell && text.isNotEmpty()) text.last().toString() else shown[i]
                 if (syllable != null) {
-                    val t = measurer.measure(syllable, TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (right) c.fillInk else if (outcome == Outcome.LOST && i !in filled) c.wrongInk else ink))
+                    val t = measurer.measure(syllable, TextStyle(fontSize = 23.sp, fontWeight = FontWeight.Bold, color = if (right) c.fillInk else if (outcome == Outcome.LOST && filled[i] != solution[i]) c.wrongInk else ink))
                     drawText(t, topLeft = at + Offset((size.width - t.size.width) / 2, (size.height - t.size.height) / 2))
                 }
             }
         }
-        if (editing) {
-            // Open: only the chosen word's clue, with its Check and Done, above the keys (no space row: a crossword has no spaces).
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${entry.number}. ${entry.item.meaning}", Modifier.weight(1f), style = JustStudyTheme.korean.bodyBold, color = c.brand, maxLines = 2)
-                StickerButton("Done", { close() }, color = StickerColor.Gray, size = StickerSize.Small)
-                StickerButton("Check", { if (!paused && outcome == null) place() }, color = StickerColor.Go, size = StickerSize.Small, enabled = text.any { it in '가'..'힣' })
-            }
-            com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
-                HangulKeyboard(
-                    onJamo = { j -> key { ime.input(j) } }, onSpace = {}, onDelete = { key { ime.delete() } },
-                    onCheck = { place() }, checkEnabled = false, enabled = true, bottomRow = false,
-                    docked = true,
+        // Every clue, always: number and text (body, 14 sp), no Across / Down; the chosen word's with tint and a brand border.
+        // They scroll inside the space left between the grid and the keys.
+        Column(
+            Modifier.fillMaxWidth().heightIn(max = (area - CELL * spec.rows - 12.dp).coerceAtLeast(96.dp)).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            spec.entries.sortedBy { it.number }.forEach { e ->
+                val chosen = e == entry && outcome == null
+                Text(
+                    "${e.number}. ${e.item.meaning}",
+                    Modifier.fillMaxWidth()
+                        .then(if (chosen) Modifier.background(c.tint, RoundedCornerShape(8.dp)).border(2.dp, c.brand, RoundedCornerShape(8.dp)) else Modifier)
+                        .selectable(chosen, enabled = outcome == null && !paused && e !in done, role = Role.Button) { select(e) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    fontSize = 14.sp, color = if (e in done) c.correctInk else ink, maxLines = 2,
                 )
             }
-        } else {
-            // Closed: every clue, Across | Down side by side; tapping one opens the keys on its word.
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (across in listOf(true, false)) Column(Modifier.weight(1f)) {
-                    Text(if (across) "Across" else "Down", style = JustStudyTheme.korean.bodyBold, color = ink)
-                    spec.entries.filter { it.across == across }.forEach { e ->
-                        Text(
-                            "${e.number}. ${e.item.meaning}${if (e in done) " ✓" else ""}",
-                            Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable(role = Role.Button, onClickLabel = "Write this word") { if (outcome == null && !paused && e !in done) select(e) },
-                            style = MaterialTheme.typography.bodySmall, color = if (e in done) c.correctInk else ink, maxLines = 2,
-                        )
-                    }
-                }
-            }
+        }
+        com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+            HangulKeyboard(
+                onJamo = { j -> key { ime.input(j) } }, onSpace = {}, onDelete = { delete() },
+                onCheck = {}, checkEnabled = false, enabled = !paused && outcome == null, bottomRow = false,
+                docked = true,
+            )
         }
     }
 }
