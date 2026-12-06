@@ -169,6 +169,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
     }
     scope.clockMs = { seconds.floatValue * 1000f }
     val measurer = rememberTextMeasurer()
+    val pal = scenePalette() // phase 17: night in dark, the sunset in light
     val parallax = remember { Animatable(0f) }
     val petals = remember { Animatable(1f) }
     LaunchedEffect(parallaxKey) {
@@ -201,37 +202,45 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                 lineTo((W + 20f) * u + shift, y(bottom))
                 close()
             }
-            val sky = Brush.verticalGradient(0f to Tokens.NightDeep, (90f / STAGE_DP) to Tokens.Night, (184f / STAGE_DP) to Tokens.Action, 1f to Tokens.Action)
-            val midFill = Brush.verticalGradient(listOf(Tokens.NightShade, Tokens.Night), startY = y(112f), endY = y(STAGE_DP))
+            val sky = Brush.verticalGradient(0f to pal.skyTop, (90f / STAGE_DP) to pal.skyMid, (184f / STAGE_DP) to pal.skyLow, 1f to pal.skyLow)
+            val midFill = Brush.verticalGradient(listOf(pal.midTop, pal.midBottom), startY = y(112f), endY = y(STAGE_DP))
             val kk = measurer.measure("ㅋ", TextStyle(color = Color.White, fontSize = 12.sp)) // A14's particles
             onDrawBehind {
                 val shift = parallax.value
                 val t = seconds.floatValue
                 // 1 sky, 2 glow of the horizon
                 drawRect(sky, size = Size(size.width, size.height))
-                drawCircle(Brush.radialGradient(listOf(Tokens.SkyMid.copy(alpha = 0.28f), Color.Transparent), Offset(262f * u, y(150f)), 190f * u), 190f * u, Offset(262f * u, y(150f)))
-                // 3 stars: each breathes ±0.25 with its own period; 3 sparkles
-                for (s in STARS) {
-                    val a = (s.alpha + 0.25f * sin(2 * PI * (clock.value * 40f / s.period + s.phase)).toFloat()).coerceIn(0f, 1f)
-                    drawCircle(Color.White.copy(alpha = a), s.r * u, Offset(s.x * u, y(s.y)))
+                // 2 glow: at dusk, centred on the sun
+                val glowAt = if (pal.dusk) Offset(262f * u, y(74f)) else Offset(262f * u, y(150f))
+                drawCircle(Brush.radialGradient(listOf(pal.glow, Color.Transparent), glowAt, 190f * u), 190f * u, glowAt)
+                if (pal.dusk) { // 3 at dusk: no stars; two long thin clouds drifting ±10 dp (19 s)
+                    val drift = 10f * sin(2 * PI * t / 19f).toFloat()
+                    // under the top bar's text and away from the sun (262, 74)
+                    drawOval(Color.White.copy(alpha = 0.35f), Offset((140f + drift) * u, y(66f)), Size(60f * u, 8f * u))
+                    drawOval(Color.White.copy(alpha = 0.35f), Offset((28f - drift) * u, y(88f)), Size(44f * u, 6f * u))
+                } else { // 3 stars: each breathes ±0.25 with its own period; 3 sparkles
+                    for (s in STARS) {
+                        val a = (s.alpha + 0.25f * sin(2 * PI * (clock.value * 40f / s.period + s.phase)).toFloat()).coerceIn(0f, 1f)
+                        drawCircle(Color.White.copy(alpha = a), s.r * u, Offset(s.x * u, y(s.y)))
+                    }
+                    for ((sx, sy) in listOf(38f to 30f, 150f to 22f, 372f to 92f)) drawSparkle(Offset(sx * u, y(sy)), 6f * u)
                 }
-                for ((sx, sy) in listOf(38f to 30f, 150f to 22f, 372f to 92f)) drawSparkle(Offset(sx * u, y(sy)), 6f * u)
                 // 4 Dal (A14: laughing, design/dal-risa.md)
                 val left = scope.timer?.invoke()
                 val laugh = if (still) STILL_LAUGH.takeIf { scope.laughing }
                     else scope.director.laugh(t * 1000f)?.let { dalLaugh(it, nervous = left != null && left in 0.0001f..0.25f) }
-                drawMoon(u, ::y, scope.timer, pulse.value, scope.dal, laugh, kk)
+                drawMoon(u, ::y, scope.timer, pulse.value, scope.dal, laugh, kk, pal)
                 // 5 far mountains, 6 mist
-                drawPath(ridge(listOf(40f to 112f, 150f to 96f, 290f to 116f, 400f to 104f), STAGE_DP, -6f * u * shift), Tokens.SkyMid.copy(alpha = 0.35f))
-                drawMist(u, ::y, 116f, 140f, 0.09f, 10f * sin(2 * PI * t / 14f).toFloat())
+                drawPath(ridge(listOf(40f to 112f, 150f to 96f, 290f to 116f, 400f to 104f), STAGE_DP, -6f * u * shift), pal.far)
+                drawMist(u, ::y, 116f, 140f, pal.mist, 10f * sin(2 * PI * t / 14f).toFloat())
                 // 7 middle mountains
                 drawPath(ridge(listOf(0f to 136f, 110f to 118f, 240f to 130f, 411f to 112f), STAGE_DP, -12f * u * shift), midFill)
                 translate(left = -20f * u * shift) {
-                    drawPagoda(u, ::y) // 8
+                    drawPagoda(u, ::y, pal) // 8
                     scope.lanterns?.let { (total, lit) -> drawLanterns(u, ::y, total, lit) } // 10: between the middle and near mountains
                 }
                 // 9 second mist
-                drawMist(u, ::y, 140f, 158f, 0.06f, 10f * sin(2 * PI * t / 19f).toFloat())
+                drawMist(u, ::y, 140f, 158f, pal.mist2, 10f * sin(2 * PI * t / 19f).toFloat())
                 // 11 near ridge with a moonlit edge, 12 grass
                 val near = Path().apply {
                     moveTo(-20f * u + (-20f * u * shift), y(160f))
@@ -240,18 +249,18 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                     cubicTo(330f * u, y(166f), 360f * u, y(150f), (W + 20f) * u, y(150f))
                     lineTo((W + 20f) * u, y(STAGE_DP * 4)); lineTo(-20f * u, y(STAGE_DP * 4)); close()
                 }
-                drawPath(near, Tokens.NightDeep)
-                drawLine(Tokens.NightShade, Offset(70f * u, y(166f)), Offset(250f * u, y(166f)), 1f * u)
+                drawPath(near, pal.near)
+                drawLine(pal.nearEdge, Offset(70f * u, y(166f)), Offset(250f * u, y(166f)), 1f * u)
                 for ((gx, gh, ph) in GRASS) {
                     val lean = 6f * sin(2 * PI * (t / 3.2f + ph)).toFloat()
-                    rotate(lean, Offset(gx * u, y(166f))) { drawLine(Tokens.NightShade, Offset(gx * u, y(166f)), Offset(gx * u, y(166f - gh)), 1.5f * u, StrokeCap.Round) }
+                    rotate(lean, Offset(gx * u, y(166f))) { drawLine(pal.grass, Offset(gx * u, y(166f)), Offset(gx * u, y(166f - gh)), 1.5f * u, StrokeCap.Round) }
                 }
                 // 12b GA-34: the campfire, behind Beom
                 val nowMs = t * 1000f
                 val level = fireLevel(scope.fire)
                 scope.campfire.update(level, nowMs)
-                drawCampfire(u, ::y, scope.campfire, t, nowMs, still)
-                drawCampfireSmokeRing(u, ::y, scope.campfire, nowMs)
+                drawCampfire(u, ::y, scope.campfire, t, nowMs, still, pal)
+                drawCampfireSmokeRing(u, ::y, scope.campfire, nowMs, pal)
                 // 13 Beom, 14 Deung
                 val pose = if (still) when (scope.mood) { // one frame, no movement
                     StageMood.Idle -> if (level >= 2) campfireBeom(level, 0f, BeomPose.Rest, true) else BeomPose.Rest
@@ -270,7 +279,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                 if (!scope.entering) {
                     drawBeom(u, 150f * u, y(166f), pose)
                     // 12 and more: the fire tints Beom (lantern at 15 %).
-                    if (level >= 12) drawCircle(Brush.radialGradient(listOf(Tokens.Lantern.copy(alpha = 0.15f), Color.Transparent), Offset((150f + pose.x) * u, y(140f)), 40f * u), 40f * u, Offset((150f + pose.x) * u, y(140f)))
+                    if (level >= 12) drawCircle(Brush.radialGradient(listOf(pal.fireHalo.copy(alpha = 0.15f), Color.Transparent), Offset((150f + pose.x) * u, y(140f)), 40f * u), 40f * u, Offset((150f + pose.x) * u, y(140f)))
                     val float = if (still) 0f else 3f * sin(2 * PI * t / 2.4f).toFloat()
                     val lit = scope.streak >= 3
                     val glow = if (still) when (scope.mood) { StageMood.Won -> 1.3f; StageMood.Lost -> 0.7f; else -> if (lit) 1.3f else 1f }
@@ -310,13 +319,14 @@ private fun DrawScope.drawMist(u: Float, y: (Float) -> Float, top: Float, bottom
     }
 }
 
-private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Float)?, pulse: Float, face: DalFace?, laugh: DalLaugh?, kk: TextLayoutResult) {
+/** Dal: the moon at night, the sun at dusk (same place, size, faces and laugh; no craters). */
+private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Float)?, pulse: Float, face: DalFace?, laugh: DalLaugh?, kk: TextLayoutResult, pal: ScenePalette) {
     val center = Offset(262f * u, y(74f) + (laugh?.dy ?: 0f) * u)
     val left = timer?.invoke()
     val beat = if (left != null && left < 0.25f && left > 0f) 1f + 0.06f * sin(PI * pulse).toFloat() else 1f
     val halo = (laugh?.halo ?: 46f) * u
-    drawCircle(Brush.radialGradient(listOf(Tokens.SkyLight.copy(alpha = 0.30f), Color.Transparent), center, halo), halo, center)
-    rotate(laugh?.rot ?: 0f, center) { drawMoonDisc(u, center, left, beat, face, laugh) }
+    drawCircle(Brush.radialGradient(listOf(pal.haloInner, Color.Transparent), center, halo), halo, center)
+    rotate(laugh?.rot ?: 0f, center) { drawMoonDisc(u, center, left, beat, face, laugh, pal) }
     // A14: «ㅋ ㅋ ㅋ» to the right of the disc; each rises 14 dp, turns ±8° and fades.
     laugh?.ks?.forEach { (i, p) ->
         val at = Offset(center.x + (28f + 7f * i) * u, center.y - (8f + 14f * p) * u - kk.size.height / 2f)
@@ -324,9 +334,9 @@ private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Floa
     }
 }
 
-private fun DrawScope.drawMoonDisc(u: Float, center: Offset, left: Float?, beat: Float, face: DalFace?, laugh: DalLaugh?) {
-    drawCircle(Brush.radialGradient(listOf(Color.White, Tokens.SkyLight), Offset(center.x - 6f * u, center.y - 6f * u), 30f * u), 22f * u * beat, center)
-    for ((cx, cy, w, h) in listOf(listOf(-7f, -6f, 9f, 7f), listOf(6f, 4f, 7f, 6f), listOf(-3f, 9f, 6f, 5f))) { // craters
+private fun DrawScope.drawMoonDisc(u: Float, center: Offset, left: Float?, beat: Float, face: DalFace?, laugh: DalLaugh?, pal: ScenePalette) {
+    drawCircle(Brush.radialGradient(listOf(pal.discCore, pal.discEdge), Offset(center.x - 6f * u, center.y - 6f * u), 30f * u), 22f * u * beat, center)
+    if (!pal.dusk) for ((cx, cy, w, h) in listOf(listOf(-7f, -6f, 9f, 7f), listOf(6f, 4f, 7f, 6f), listOf(-3f, 9f, 6f, 5f))) { // craters
         drawOval(Tokens.SkyMid.copy(alpha = 0.18f), Offset(center.x + (cx - w / 2) * u, center.y + (cy - h / 2) * u), Size(w * u, h * u))
     }
     if (left != null && left > 0f) { // 4.1: a ring of 3 dp, radius 29 dp, consumed clockwise from 12
@@ -336,11 +346,11 @@ private fun DrawScope.drawMoonDisc(u: Float, center: Offset, left: Float?, beat:
         drawArc(Tokens.SkyMid.copy(alpha = 0.4f), -90f, 360f, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
         drawArc(if (left < 0.25f) Tokens.Lantern else Color.White, -90f + 360f * (1 - left), 360f * left, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
     }
-    if (laugh != null) drawDalLaughFace(u, center.x, center.y, laugh, Tokens.NightShade.copy(alpha = 0.6f))
-    else drawDalFace(u, center.x, center.y, face ?: if (left != null && left in 0.0001f..0.25f) DalFace.Nervous else DalFace.Calm)
+    if (laugh != null) drawDalLaughFace(u, center.x, center.y, laugh, pal.laughFace)
+    else drawDalFace(u, center.x, center.y, face ?: if (left != null && left in 0.0001f..0.25f) DalFace.Nervous else DalFace.Calm, pal.face)
 }
 
-private fun DrawScope.drawPagoda(u: Float, y: (Float) -> Float) {
+private fun DrawScope.drawPagoda(u: Float, y: (Float) -> Float, pal: ScenePalette) {
     val x = 332f * u
     val base = y(140f)
     val w = 40f * u
@@ -351,11 +361,11 @@ private fun DrawScope.drawPagoda(u: Float, y: (Float) -> Float) {
         moveTo(x - 1f * u, base - h * 0.86f); quadraticTo(x + w / 2, base - h * 1.04f, x + w + 1f * u, base - h * 0.86f)
         lineTo(x + w * 0.72f, base - h * 1.0f); lineTo(x + w * 0.28f, base - h * 1.0f); close()
     }
-    drawRect(Tokens.NightDeep, Offset(x + w * 0.18f, base - h * 0.42f), Size(w * 0.64f, h * 0.42f))
-    drawRect(Tokens.NightDeep, Offset(x + w * 0.26f, base - h * 0.86f), Size(w * 0.48f, h * 0.30f))
-    drawPath(roof, Tokens.NightDeep)
-    drawLine(Tokens.NightDeep, Offset(x + w / 2, base - h * 1.0f), Offset(x + w / 2, base - h * 1.25f), 1.5f * u)
-    for (wx in listOf(0.34f, 0.58f)) drawRect(Tokens.Lantern.copy(alpha = 0.8f), Offset(x + w * wx, base - h * 0.3f), Size(3f * u, 4f * u))
+    drawRect(pal.near, Offset(x + w * 0.18f, base - h * 0.42f), Size(w * 0.64f, h * 0.42f))
+    drawRect(pal.near, Offset(x + w * 0.26f, base - h * 0.86f), Size(w * 0.48f, h * 0.30f))
+    drawPath(roof, pal.near)
+    drawLine(pal.near, Offset(x + w / 2, base - h * 1.0f), Offset(x + w / 2, base - h * 1.25f), 1.5f * u)
+    for (wx in listOf(0.34f, 0.58f)) drawRect(pal.window.copy(alpha = 0.8f), Offset(x + w * wx, base - h * 0.3f), Size(3f * u, 4f * u))
 }
 
 /** 4.2: a string of lanterns from the pagoda's eave, spread between x = 110 and x = 250; lit ones glow, the rest are dark. */
