@@ -20,7 +20,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import com.dero.juststudykorean.data.backup.isNoSpace
+import com.dero.juststudykorean.data.processing.ALREADY_IN_LIBRARY
+import com.dero.juststudykorean.data.processing.NOT_ENOUGH_SPACE
+import com.dero.juststudykorean.data.processing.pdfProblem
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -183,6 +189,26 @@ class DocumentRepository @Inject constructor(
         }
         db.withWriteTransaction { db.documentsDao().update(document(documentId).copy(sha256 = sha)) }
         reprocess(documentId)
+    }
+
+    /**
+     * Plan 0.18.0, 15.3, Replace with a New Version (Library): the chosen file, checked like an upload, becomes the
+     * document's PDF through [replacePdf]. Null when it is queued; otherwise why nothing changed.
+     */
+    suspend fun replaceWithNewVersion(documentId: Long, input: InputStream): String? = withContext(Dispatchers.IO) {
+        val (tmp, sha) = try {
+            files.receive(input)
+        } catch (e: IOException) {
+            if (e.isNoSpace()) return@withContext NOT_ENOUGH_SPACE else throw e
+        }
+        try {
+            pdfProblem(tmp)?.let { return@withContext it }
+            if (db.documentsDao().all().any { it.sha256 == sha && it.id != documentId }) return@withContext ALREADY_IN_LIBRARY
+            replacePdf(documentId, tmp)
+            null
+        } finally {
+            tmp.delete()
+        }
     }
 
     /** Deletes the document, its PDF, its text and its index; [withCards]: also its deck and the deck's history. */
