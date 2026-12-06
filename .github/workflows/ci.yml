@@ -47,6 +47,16 @@ jobs:
       - name: Merged manifests (debug and release)
         run: python tools/ci/check_manifest.py
 
+      # Phase 18 (D18-3): the bench (tools/aibench) leaves :app as in 0.18.0, and never asks for INTERNET.
+      - name: check_app_unchanged test
+        run: python -m pytest -q tools/tests/test_check_app_unchanged.py
+
+      - name: :app unchanged by the bench
+        run: |
+          mkdir -p build
+          ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/app_release_deps.txt
+          python tools/ci/check_app_unchanged.py
+
       # always(): also when the job fails or is cancelled by its time limit.
       - name: Screenshot diffs
         if: always()
