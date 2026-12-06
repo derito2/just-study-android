@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-06 — Fase 18: banco de Gemma 4 fuera de la app (D18-1…D18-6)
+**Decisión** (`docs/FASE_18_PLAN.md`, sobre la evaluación del dueño del 2026-12-05). La app no cambia: ni código, ni dependencias, ni manifiesto, ni versión. Gemini Nano sigue siendo su modelo.
+- **D18-1** Solo se miden los tres usos flojos de Nano: Teacher (1 de 4 válidas), el juez (5 de 5 rechazadas) y los ejemplos en coreano (78 % frente al 90 %). Nada de lo que hacen las reglas.
+- **D18-2** Candidatos: Gemma 4 E2B y E4B en LiteRT-LM (`.litertlm`). Qwen3 4B y Gemma 3n no entran, salvo que Gemma 4 no corra en el OPPO.
+- **D18-3** El banco es una app aparte, `tools/aibench` (`com.dero.aibench`), sin `INTERNET`. LiteRT-LM solo está en ese módulo; `:app` no depende de él y su manifiesto unido queda idéntico.
+- **D18-4** El dueño descarga los modelos en su Mac desde Hugging Face (litert-community) y acepta allí la licencia de Gemma. Se guardan en `JustStudyApp/models/` (gitignored), nunca en Descargas. Code los pasa al teléfono con `adb push` archivo a archivo, con la ruta exacta comprobada y no vacía, a la carpeta privada de `com.dero.aibench`.
+- **D18-5** Los prompts se copian de `:core:korean/ai` (Teacher, juez, ejemplos) sin cambiarlos. Los datos de prueba los inventa Code: nunca texto de las notas del dueño.
+- **D18-6** Al terminar se desinstala `com.dero.aibench` (con sus modelos) y se comprueba el espacio libre. Ningún ajuste del teléfono cambia.
+**Por qué:** saber si Gemma 4 mejora claramente esos tres usos (criterios en el plan, §1) antes de pensar en integrarlo detrás de `NanoGate`. No se integra nada en esta fase.
+
 ## 2026-12-06 — 0.18.1: sin «Replace with a New Version», fogata azul más viva y la ㅋ en claro pendiente
 **Decisión (el dueño, tras la ronda de 0.18.0):**
 - **15.2 no se hace** y `JSK_PDFs` no se toca; los WW1 son intocables, también en el futuro.
