@@ -2,6 +2,11 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-06 — Fase 18 cerrada: Gemini Nano se queda
+**Decisión (el dueño, opción 1 de `docs/poc/9-gemma4.md`):** no se integra Gemma 4. Nano sigue siendo el modelo de la app y la fase 18 se cierra.
+**Por qué:** ningún modelo cumple todos los límites del plan. E4B mejora el juez (19/20 frente a 14/20) y los ejemplos, pero usa 3,4–4,8 GB de PSS (límite 1,2 GB) y el juez tarda p90 3,0 s en GPU (plazo 2 s). E2B en GPU cabe en los plazos pero no mejora el juez y usa 2,8 GB.
+**Queda:** `tools/aibench` en el repo (fuera de `:app`, comprobado en CI) por si hay otra ronda. Los modelos se borraron del Mac y del teléfono; `com.dero.aibench` desinstalado.
+
 ## 2026-12-06 — Fase 18: banco de Gemma 4 fuera de la app (D18-1…D18-6)
 **Decisión** (`docs/FASE_18_PLAN.md`, sobre la evaluación del dueño del 2026-12-05). La app no cambia: ni código, ni dependencias, ni manifiesto, ni versión. Gemini Nano sigue siendo su modelo.
 - **D18-1** Solo se miden los tres usos flojos de Nano: Teacher (1 de 4 válidas), el juez (5 de 5 rechazadas) y los ejemplos en coreano (78 % frente al 90 %). Nada de lo que hacen las reglas.

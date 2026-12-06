@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 18: no permissions at all (D18-3: never INTERNET). The model is pushed by adb into the app's private files. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Phase 18: never INTERNET (D18-3); only what ML Kit needs to reach AICore, as :app has. The model is pushed by adb into the app's private files. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- ML Kit (Nano, the reference) brings these: removed, as in :app. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <application android:allowBackup="false" android:label="AI bench">
         <!-- LiteRT-LM's GPU backend (optional on the phone). -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
