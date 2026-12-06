@@ -84,7 +84,7 @@ internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: Campf
     val sticksAlpha = if (going) (1f - outX / 600f).coerceIn(0f, 1f) else 1f
     // Halo (1).
     val halo = haloSize(level) * out
-    if (halo > 0f) drawCircle(Brush.radialGradient(listOf(pal.fireHalo.copy(alpha = 0.25f), Color.Transparent), Offset(bx, by - fh * 0.4f * u), halo / 2 * u), halo / 2 * u, Offset(bx, by - fh * 0.4f * u))
+    if (halo > 0f) drawCircle(Brush.radialGradient(listOf(pal.fireHalo.copy(alpha = pal.fireHaloAlpha), Color.Transparent), Offset(bx, by - fh * 0.4f * u), halo / 2 * u), halo / 2 * u, Offset(bx, by - fh * 0.4f * u))
     // A ring of 5 stones from 10 (5).
     if (level >= 10) for (i in 0 until 5) {
         val a = PI * (0.1 + 0.2 * i)
@@ -102,7 +102,7 @@ internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: Campf
     drawCircle(pal.tips.copy(alpha = sticksAlpha), 2f * u, Offset(bx, by - 16f * u)) // the tipi's tied tips (1)
     // The flame: lantern-red outside, lantern in the middle, a white core (3), flickering 0.9…1.1 in 300 ms.
     if (fw > 0f && fh > 0f) {
-        val flicker = if (still) 1f else 1f + 0.1f * sin(2 * PI * t / 0.3f).toFloat()
+        val flicker = if (still) 1f else 1f + pal.flicker * sin(2 * PI * t / 0.3f).toFloat()
         val tongues = when { level >= 7 -> 3; level >= 5 -> 2; else -> 1 }
         drawPath(flamePath(bx, by - 2f * u, fw * u, fh * u * flicker, tongues, if (still) 0f else t), pal.fireOut.copy(alpha = out))
         drawPath(flamePath(bx, by - 2f * u, fw * 0.62f * u, fh * 0.68f * u * flicker, 1, if (still) 0f else t + 0.13f), pal.fireMid.copy(alpha = out))
