@@ -2,6 +2,14 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-05 — Plantilla de notas v6: la traducción es obligatoria (plan 0.18.0, 15.1)
+**Decisión:** todo ejemplo coreano lleva su traducción al inglés (`frase = traducción`, o `Translation: …` en la línea siguiente). Lo dicen `docs/NOTES_TEMPLATE.md` (§2, §3 y *Consejos*) y la introducción de la plantilla. El lector no cambia: una frase sin traducción se sigue leyendo como hoy.
+**Por qué:** sin traducción, la frase no entra en Games, Listening Lab, Speak It ni en las preguntas de frases.
+**Archivos:** solo cambia una frase de la introducción (los ejemplos de la plantilla ya traían todos su traducción).
+- `app/src/main/assets/Korean_Notes_Template.docx`: sha256 `d0457f9a5792b62390aa4d9872bcde9226791f38f6ccdeb17054fb7a09c267cb` (`NotesTemplateAssetTest`).
+- `tools/fixtures/Korean_Notes_Template.pdf` (LibreOffice 26.8 en el Mac, con Noto Sans CJK SC para el coreano, como la v5): sha256 `5791c8f09e1f24d9b662417207e8ed8dbf1144ca9267e88c92575b86c3af56d7`. Sigue con 2 páginas; su `pages.json` se sacó con MuPDF en el OPPO (`TemplatePagesDump`) y solo cambia la introducción.
+- `KoreanNotesTemplateTest`: todos los ejemplos de la plantilla tienen traducción y la introducción la pide.
+
 ## 2026-12-01 — Fase 14: Notes en BETA y varias canciones a la vez (D14-1…D14-9)
 **Origen:** plan en `docs/FASE_14_PLAN.md`; diseño en `design/notes.md` (pantallas) y la sección 5 del plan (Music Study). Mandan sobre las demás fichas donde las contradigan. Va **antes** de la fase 13, que no cambia: Notes es un documento más.
 **Decisiones del dueño (2026-12-01):**
