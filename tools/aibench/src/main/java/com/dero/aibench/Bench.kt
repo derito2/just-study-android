@@ -45,19 +45,22 @@ class Bench(private val model: File, private val gpu: Boolean, private val cache
         val text = StringBuilder()
         var chunks = 0
         var first = -1L
+        var cut = false
         val t0 = System.nanoTime()
-        val error = runCatching {
+        val failure = runCatching {
             engine.createConversation(config).use { conv ->
                 runBlocking {
                     conv.sendMessageAsync(c.prompt).collect { m ->
                         if (first < 0) first = System.nanoTime()
                         text.append(m.toString())
                         // The app's output limit (maxTokens): a chunk is about one token.
-                        if (++chunks == c.maxTokens) conv.cancelProcess()
+                        if (++chunks == c.maxTokens) { cut = true; conv.cancelProcess() }
                     }
                 }
             }
         }.exceptionOrNull()
+        // Our own stop at the app's output limit ends the stream with a cancellation: a cut answer, not an error.
+        val error = failure.takeUnless { cut && it is kotlin.coroutines.cancellation.CancellationException }
         val total = (System.nanoTime() - t0) / 1_000_000
         val out = text.toString()
         return Row(c, if (first < 0) -1 else (first - t0) / 1_000_000, total, chunks, error == null && c.check(out), out, error?.javaClass?.simpleName)
