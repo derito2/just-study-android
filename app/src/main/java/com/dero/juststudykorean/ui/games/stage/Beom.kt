@@ -37,6 +37,8 @@ data class BeomPose(
     val x: Float = 0f,
     /** GA-34: the nose up (negative, dp) while he sniffs; each foot lifted 0…1 (3 dp) while he runs in place. */
     val noseY: Float = 0f, val stepL: Float = 0f, val stepR: Float = 0f,
+    /** A14: cheeks puffed 0…1 (the blush grows), while Dal laughs. */
+    val cheeks: Float = 0f,
 ) {
     companion object {
         val Rest = BeomPose()
@@ -116,7 +118,7 @@ fun DrawScope.drawBeom(u: Float, footX: Float, footY: Float, pose: BeomPose) {
                 }
                 drawOval(Color.White, Offset(-9f, -48f), Size(18f, 12f)) // muzzle
                 drawPath(roundedTriangle(0f, -43f + pose.noseY, 6f, 4f), Tokens.Petal) // nose
-                for (side in listOf(-1f, 1f)) drawCircle(Tokens.Petal.copy(alpha = 0.35f + 0.45f * pose.blush), 4f, Offset(side * 19f, -42f)) // blush
+                for (side in listOf(-1f, 1f)) drawCircle(Tokens.Petal.copy(alpha = (0.35f + 0.45f * pose.blush + 0.3f * pose.cheeks).coerceAtMost(1f)), 4f + 2f * pose.cheeks, Offset(side * 19f, -42f)) // blush; A14 puffs the cheeks
                 for (side in listOf(-1f, 1f)) drawEye(side * 11f + pose.lookX, -50f + pose.lookY, pose, ink)
                 drawMouth(pose.mouth, ink)
             }

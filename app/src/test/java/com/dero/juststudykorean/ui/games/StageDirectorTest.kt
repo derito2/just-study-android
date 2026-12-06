@@ -4,7 +4,10 @@ import com.dero.juststudykorean.ui.games.stage.BeomEyes
 import com.dero.juststudykorean.ui.games.stage.BeomPose
 import com.dero.juststudykorean.ui.games.stage.StageDirector
 import com.dero.juststudykorean.ui.games.stage.StageEvent
+import com.dero.juststudykorean.ui.games.stage.STILL_LAUGH
 import com.dero.juststudykorean.ui.games.stage.Tracks
+import com.dero.juststudykorean.ui.games.stage.dalLaugh
+import com.dero.juststudykorean.ui.games.stage.streakEvents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -132,5 +135,67 @@ class StageDirectorTest {
         d.handle(StageEvent.RoundWon, 1000f, rest)
         d.handle(StageEvent.Thinking, 1100f, rest) // never cuts a result animation
         assertEquals("A3", d.playing)
+    }
+
+    /** design/dal-risa.md (A14): only a lost round that breaks a streak of 2 or more; never a won round or a new session. */
+    @Test
+    fun dalLaughsOnlyWhenALostRoundBreaksAStreakOfTwoOrMore() {
+        assertTrue(StageEvent.DalLaughs in streakEvents(2, 0, lost = true))
+        assertTrue(StageEvent.DalLaughs in streakEvents(7, 0, lost = true))
+        assertTrue(StageEvent.DalLaughs !in streakEvents(1, 0, lost = true))
+        assertTrue(StageEvent.DalLaughs !in streakEvents(0, 0, lost = true))
+        assertTrue(StageEvent.DalLaughs !in streakEvents(4, 0, lost = false)) // a new session resets the counts
+        assertTrue(StageEvent.DalLaughs !in streakEvents(2, 3, lost = false))
+        // the flame still goes out from 3, and the streak tracks are as before
+        assertEquals(listOf(StageEvent.StreakLost, StageEvent.DalLaughs), streakEvents(3, 0, lost = true))
+        assertEquals(listOf(StageEvent.Streak(5)), streakEvents(4, 5, lost = false))
+    }
+
+    @Test
+    fun theLaughFollowsTheSheet() {
+        val d = StageDirector()
+        d.handle(StageEvent.RoundLost, 1000f, rest)
+        d.handle(StageEvent.DalLaughs, 1000f, rest)
+        assertEquals("A4", d.playing) // Beom's A4 goes on: the laugh never replaces it
+        assertEquals(0f, d.laugh(1000f)!!, 0f)
+        assertNull(d.laugh(1000f + 1101f)) // 1100 ms, the round is not longer
+        // 0–120 the face appears; 120–660 three bounces of 3 dp with ±4°; the halo 46 → 52 dp (radius)
+        assertEquals(0f, dalLaugh(0f, false).face, 0.01f)
+        assertEquals(1f, dalLaugh(120f, false).face, 0.01f)
+        assertEquals(-3f, dalLaugh(210f, false).dy, 0.01f)
+        assertEquals(52f, dalLaugh(210f, false).halo, 0.01f)
+        assertEquals(4f, Math.abs(dalLaugh(210f, false).rot), 0.01f)
+        assertTrue(dalLaugh(390f, false).rot * dalLaugh(210f, false).rot < 0f) // it turns the other way each bounce
+        assertEquals(0f, dalLaugh(700f, false).dy, 0.01f)
+        // the ㅋ: one every 150 ms from 150 ms, 450 ms each, at most 3
+        assertEquals(0, dalLaugh(149f, false).ks.size)
+        assertEquals(1, dalLaugh(151f, false).ks.size)
+        assertEquals(3, dalLaugh(500f, false).ks.size)
+        assertEquals(0, dalLaugh(901f, false).ks.size)
+        // Beom looks at Dal from 400 ms for 400 ms; Deung steps in at 500 ms and is back by 1100 ms
+        assertEquals(0f, dalLaugh(399f, false).beom, 0.01f)
+        assertEquals(1f, dalLaugh(600f, false).beom, 0.01f)
+        assertEquals(0f, dalLaugh(801f, false).beom, 0.01f)
+        assertEquals(1f, dalLaugh(800f, false).deung, 0.01f)
+        assertEquals(0f, dalLaugh(1100f, false).deung, 0.01f)
+        // 900–1100 the mouth closes to a dot and the face fades out
+        assertEquals(1f, dalLaugh(899f, false).mouth, 0.01f)
+        assertEquals(0f, dalLaugh(1000f, false).mouth, 0.01f)
+        assertEquals(0f, dalLaugh(1100f, false).face, 0.01f)
+        // Nervous (the clock): back to Calm in 60 ms before the laughing face shows
+        assertEquals(0f, dalLaugh(60f, true).face, 0.01f)
+        assertEquals(1f, dalLaugh(120f, true).face, 0.01f)
+        // the next round ends it
+        d.handle(StageEvent.NextRound, 1500f, rest)
+        assertNull(d.laugh(1500f))
+    }
+
+    @Test
+    fun withoutMotionTheLaughIsOneFrame() {
+        val f = STILL_LAUGH
+        assertEquals(1f, f.face, 0f)
+        assertEquals(1, f.ks.size)
+        assertEquals(0f, f.dy, 0f)
+        assertEquals(0f, f.rot, 0f)
     }
 }

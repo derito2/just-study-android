@@ -42,7 +42,7 @@ internal fun lerp(a: BeomPose, b: BeomPose, x: Float) = BeomPose(
     sx = l(a.sx, b.sx, x), sy = l(a.sy, b.sy, x), y = l(a.y, b.y, x), rot = l(a.rot, b.rot, x), tilt = l(a.tilt, b.tilt, x),
     earL = l(a.earL, b.earL, x), earR = l(a.earR, b.earR, x), armL = l(a.armL, b.armL, x), armR = l(a.armR, b.armR, x),
     tail = l(a.tail, b.tail, x), tailPuff = l(a.tailPuff, b.tailPuff, x), lookX = l(a.lookX, b.lookX, x), lookY = l(a.lookY, b.lookY, x),
-    blush = l(a.blush, b.blush, x), blink = l(a.blink, b.blink, x), x = l(a.x, b.x, x), eyes = if (x > 0f) b.eyes else a.eyes, mouth = if (x > 0f) b.mouth else a.mouth,
+    blush = l(a.blush, b.blush, x), blink = l(a.blink, b.blink, x), x = l(a.x, b.x, x), cheeks = l(a.cheeks, b.cheeks, x), eyes = if (x > 0f) b.eyes else a.eyes, mouth = if (x > 0f) b.mouth else a.mouth,
 )
 
 /** The tracks of the sheet. Durations are the sheet's; the last pose of each is Beom's rest, except A4 (holds). */
@@ -186,9 +186,21 @@ sealed interface StageEvent {
     /** The streak reached [n] (3: the flame lights; 5: double jump; 10 and every 10: somersault). */
     data class Streak(val n: Int) : StageEvent
     data object StreakLost : StageEvent
+    /** A14 (design/dal-risa.md): a lost round broke a streak of 2 or more; Dal laughs alongside A4. */
+    data object DalLaughs : StageEvent
     data object Paused : StageEvent
     data object Resumed : StageEvent
     data class SessionEnded(val rounds: Int, val won: Int) : StageEvent
+}
+
+/**
+ * What a change of the session's streak from [prev] to [n] tells the stage. [lost]: a round was lost (a new session also
+ * brings the streak to 0, and Dal does not laugh at that).
+ */
+internal fun streakEvents(prev: Int, n: Int, lost: Boolean): List<StageEvent> = buildList {
+    if (n > prev && (n == 3 || n == 5 || (n >= 10 && n % 10 == 0))) add(StageEvent.Streak(n))
+    if (prev >= 3 && n == 0) add(StageEvent.StreakLost)
+    if (prev >= 2 && n == 0 && lost) add(StageEvent.DalLaughs)
 }
 
 /**
@@ -203,6 +215,11 @@ class StageDirector {
     private var glowTrack: Pair<Float, Float>? = null // (startMs, target glow) for Deung
     private var flameIn = -1f
     private var flameOut = -1f
+
+    private var laughAt = -1f
+
+    /** A14: ms since Dal began to laugh, or null (over after [LAUGH_MS], or the next round came). */
+    fun laugh(nowMs: Float): Float? = if (laughAt >= 0f && nowMs - laughAt in 0f..LAUGH_MS) nowMs - laughAt else null
 
     /** Where the finger is, 0…1, for A1's eyes. */
     var lookX = 0f
@@ -254,7 +271,8 @@ class StageDirector {
             StageEvent.RoundWon -> { play(Tracks.A3, nowMs, idle); dustAt = nowMs + 520f; glowTrack = nowMs to 1.4f }
             StageEvent.RoundLost -> { play(Tracks.A4, nowMs, idle); glowTrack = nowMs to 0.5f }
             StageEvent.LifeLost -> play(Tracks.A13, nowMs, idle)
-            StageEvent.NextRound -> { track = null; glowTrack = null }
+            StageEvent.NextRound -> { track = null; glowTrack = null; laughAt = -1f }
+            StageEvent.DalLaughs -> laughAt = nowMs // Beom's track (A4) goes on
             is StageEvent.Touch -> { lookX = (e.xFrac - 0.5f) * 4f; if (track?.id != "A1") play(Tracks.A1, nowMs, idle) }
             StageEvent.Release -> if (track?.id == "A1") play(Tracks.A1Release, nowMs, idle)
             StageEvent.Thinking -> if (track == null) play(Tracks.A12, nowMs, idle)

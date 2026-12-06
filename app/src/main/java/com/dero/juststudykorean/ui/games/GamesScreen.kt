@@ -18,6 +18,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
 import com.dero.juststudykorean.ui.games.stage.StageEvent
+import com.dero.juststudykorean.ui.games.stage.streakEvents
 import com.dero.juststudykorean.ui.components.SheetHeader
 import com.dero.juststudykorean.ui.components.StatStrip
 import com.dero.juststudykorean.ui.components.Stat
@@ -248,14 +249,13 @@ fun GamesContent(
     }
     LaunchedEffect(state is SessionState.Paused) { if (state is SessionState.Paused) stage.send(StageEvent.Paused) else if (stage.director.playing == "A9") stage.send(StageEvent.Resumed) }
     LaunchedEffect(ended) { if (ended) stage.send(StageEvent.SessionEnded(counts.rounds, counts.won)) }
-    // F2 part 2: streak (3: the flame lights, 5: double jump, 10 and every 10: somersault; a lost streak puts the flame out).
+    // F2 part 2: streak (3: the flame lights, 5: double jump, 10 and every 10: somersault; a lost streak puts the flame out; A14: Dal laughs from 2).
     var prevStreak by remember { mutableIntStateOf(0) }
     LaunchedEffect(counts.streak) {
         val n = counts.streak
         stage.streak = n
         stage.fire = n
-        if (n > prevStreak && (n == 3 || n == 5 || (n >= 10 && n % 10 == 0))) stage.send(StageEvent.Streak(n))
-        if (prevStreak >= 3 && n == 0) stage.send(StageEvent.StreakLost)
+        streakEvents(prevStreak, n, lost = counts.lostInARow > 0).forEach(stage::send)
         prevStreak = n
     }
     // A8: Beom is not on the scene during the opening and runs in when it ends.
