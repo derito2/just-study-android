@@ -26,9 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,7 +79,6 @@ internal fun DocumentCard(
     modifier: Modifier = Modifier,
     messy: MessyNotesState? = null,
     onAddPairs: (List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = {},
-    onReplace: (() -> Unit)? = null,
 ) {
     val c = JustStudyTheme.colors
     val doc = item.document
@@ -137,19 +133,6 @@ internal fun DocumentCard(
             var taps by remember { mutableIntStateOf(0) }
             IconButton({ taps++; onSave() }, Modifier.size(48.dp)) {
                 LucideIcon(Lucide.Download, contentDescription = "Save PDF", size = 20.dp, tint = c.control, animateKey = taps)
-            }
-        }
-        onReplace?.let {
-            // Plan 0.18.0, 15.3: a menu row (refresh-cw + text), not while the document is queued or processing.
-            val enabled = state != DocState.Processing && state != DocState.Queued
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = enabled, role = Role.Button, onClick = it),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val tint = if (enabled) c.control else c.muted
-                LucideIcon(Lucide.RefreshCw, contentDescription = null, size = 20.dp, tint = tint)
-                Spacer(Modifier.width(Tokens.Space2))
-                Text("Replace with a New Version", style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = tint)
             }
         }
         if (open) ExtractedView(extracted, aiPairs = messy?.pairs.orEmpty(), onAdd = onAddPairs)

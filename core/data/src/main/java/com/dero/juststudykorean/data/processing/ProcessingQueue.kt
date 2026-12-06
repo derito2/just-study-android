@@ -55,14 +55,6 @@ private val CONTROL = Regex("[\\x00-\\x1f\\x7f]")
 const val ALREADY_IN_LIBRARY = "This PDF is already in your Library."
 const val NOT_ENOUGH_SPACE = "Not enough space on the phone. Free up some space and try again."
 
-/** Why a received file can't be a document's PDF (empty, over 25 MB, no %PDF- in its first KB), or null. */
-internal fun pdfProblem(tmp: File): String? {
-    if (tmp.length() == 0L) return "The file is empty."
-    if (tmp.length() > MAX_UPLOAD_BYTES) return "File is larger than 25 MB."
-    val header = ByteArray(1024).let { b -> b.copyOf(tmp.inputStream().use { it.read(b).coerceAtLeast(0) }) } // the first KB (minSdk 31: no readNBytes)
-    return if ("%PDF-".toByteArray().let { h -> (0..header.size - h.size).none { i -> h.indices.all { header[i + it] == h[it] } } }) "The file is not a valid PDF." else null
-}
-
 /** safe_display_name: a name to show, never used for a path. */
 internal fun safeDisplayName(filename: String?): String =
     CONTROL.replace((filename ?: "document.pdf").replace('\\', '/').substringAfterLast('/'), "").trim().ifEmpty { "document.pdf" }.take(255)
@@ -93,7 +85,12 @@ class ProcessingQueue @Inject constructor(
             if (e.isNoSpace()) return@withContext UploadResult.Rejected(NOT_ENOUGH_SPACE) else throw e
         }
         try {
-            pdfProblem(tmp)?.let { return@withContext UploadResult.Rejected(it) }
+            if (tmp.length() == 0L) return@withContext UploadResult.Rejected("The file is empty.")
+            if (tmp.length() > MAX_UPLOAD_BYTES) return@withContext UploadResult.Rejected("File is larger than 25 MB.")
+            val header = ByteArray(1024).let { b -> b.copyOf(tmp.inputStream().use { it.read(b).coerceAtLeast(0) }) } // the first KB (minSdk 31: no readNBytes)
+            if ("%PDF-".toByteArray().let { h -> (0..header.size - h.size).none { i -> h.indices.all { header[i + it] == h[it] } } }) {
+                return@withContext UploadResult.Rejected("The file is not a valid PDF.")
+            }
             val queued: Long = db.withWriteTransaction<Long?> {
                 if (db.documentsDao().all().any { it.sha256 == sha }) return@withWriteTransaction null
                 val stored = "${UUID.randomUUID().toString().replace("-", "")}.pdf"
