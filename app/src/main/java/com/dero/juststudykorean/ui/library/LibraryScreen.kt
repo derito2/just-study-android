@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dero.juststudykorean.data.ai.MessyNotesState
 import android.Manifest
+import android.net.Uri
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,6 +93,15 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
         if (uri != null && stored != null) vm.savePdf(stored, uri)
     }
 
+    // 15.3: the document to replace while the picker is open, then the chosen file until Replace or Cancel.
+    var replacing by remember { mutableStateOf<LibraryDocument?>(null) }
+    var chosen by remember { mutableStateOf<Pair<LibraryDocument, Uri>?>(null) }
+    val pickVersion = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val d = replacing
+        replacing = null
+        if (uri != null && d != null) chosen = d to uri
+    }
+
     LibraryContent(
         docs, uploading, open, extracted, duplicates, snackbar, ZoneId.systemDefault(), onMore, onAllVocabulary,
         onTemplate = onTemplate,
@@ -104,9 +114,19 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
         },
         onReprocess = vm::reprocess, onDetails = vm::toggle, onDelete = vm::delete,
         onSave = { d -> saving = d.document.storedName; save.launch(d.document.originalName) },
+        onReplace = { d -> replacing = d; pickVersion.launch(arrayOf("application/pdf")) },
         onRetry = vm::retry, onSkip = vm::skipDuplicate, onSkipAll = vm::skipAllDuplicates, messy = messy, onAddPairs = vm::addPairs,
     )
+    chosen?.let { (d, uri) -> ReplaceDialog(d, onReplace = { chosen = null; vm.replace(d.document.id, uri) }, onCancel = { chosen = null }) }
 }
+
+/** Plan 0.18.0, 15.3: confirms the new version of [d]. */
+@Composable
+private fun ReplaceDialog(d: LibraryDocument, onReplace: () -> Unit, onCancel: () -> Unit) = JsDialog(
+    null, null, "Replace \"${d.document.originalName}\" with the new file? Your cards and reviews stay.", onCancel,
+    confirm = { m -> StickerButton("Replace", onReplace, m, ko = "교체", color = StickerColor.Go) },
+    dismiss = { m -> StickerButton("Cancel", onCancel, m, ko = "취소", color = StickerColor.Gray) },
+)
 
 /** Library (design/library.md): upload, All vocabulary and a Card per PDF, newest first. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -133,6 +153,7 @@ fun LibraryContent(
     messy: Map<Long, MessyNotesState> = emptyMap(), // use 6 (phase 6)
     onAddPairs: (Long, List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = { _, _ -> },
     onTemplate: () -> Unit = {},
+    onReplace: (LibraryDocument) -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -167,6 +188,8 @@ fun LibraryContent(
                             d, open == d.document.id, extracted[d.document.id], zone,
                             onReprocess = { onReprocess(d.document.id) }, onDetails = { onDetails(d.document.id) },
                             onDelete = { deleting = d }, onSave = { onSave(d) }, messy = messy[d.document.id],
+                            // Notes is managed from Notes (plan 0.18.0, 15.3).
+                            onReplace = if (d.document.originalName == NOTES_PDF) null else ({ onReplace(d) }),
                             onAddPairs = { onAddPairs(d.document.id, it) },
                         )
                     }

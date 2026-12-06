@@ -157,6 +157,17 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    /** Plan 0.18.0, 15.3: the chosen PDF (SAF) becomes the document's new version; it keeps its cards and reviews. */
+    fun replace(id: Long, uri: Uri) = viewModelScope.launch {
+        val problem = runCatchingCancellable {
+            withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)!!.use { repo.replaceWithNewVersion(id, it) } }
+        }.getOrElse { it.message ?: "Could not read that file." }
+        if (problem != null) return@launch events.send(problem)
+        watching.update { it + id }
+        _extracted.update { it - id }
+        ProcessingService.start(context)
+    }
+
     fun delete(id: Long, withCards: Boolean) = viewModelScope.launch {
         runCatchingCancellable { repo.delete(id, withCards) }.onFailure { events.send("Could not delete the document.") }
         _extracted.update { it - id }
