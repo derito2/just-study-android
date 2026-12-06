@@ -44,6 +44,12 @@ class StartupBenchmark {
         Thread.sleep(6_000)
     }
 
+    /** Phase 17: the same in the light theme (the sunset and the blue campfire); same reference. */
+    @Test fun campfireFramesLight() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity").putExtra("light", true))
+        Thread.sleep(6_000)
+    }
+
     /** Phase 12 (FASE_12_PLAN PR 3): scrolling a 400-line song; P90 ≤ 8.4 ms (the reference of 2026-11-27). */
     @Test fun musicFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { music() }
 }
