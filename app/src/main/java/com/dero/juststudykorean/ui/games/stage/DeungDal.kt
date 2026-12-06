@@ -55,10 +55,9 @@ fun DrawScope.drawDeung(u: Float, cx: Float, cy: Float, pose: DeungPose) {
 /** Dal's states: Calm has no face (the default); Nervous is the last quarter of the clock; Sleepy is the pause; Proud is the summary. */
 enum class DalFace { Calm, Nervous, Sleepy, Proud }
 
-/** The face of the moon disc, centred on ([cx], [cy]) px with a radius of 22 dp. */
-fun DrawScope.drawDalFace(u: Float, cx: Float, cy: Float, face: DalFace) {
+/** The face of the moon (or the sun, phase 17) disc, in [ink], centred on ([cx], [cy]) px with a radius of 22 dp. */
+fun DrawScope.drawDalFace(u: Float, cx: Float, cy: Float, face: DalFace, ink: Color = Tokens.NightShade.copy(alpha = 0.5f)) {
     if (face == DalFace.Calm) return
-    val ink = Tokens.NightShade.copy(alpha = 0.5f)
     withTransform({ translate(cx, cy); scale(u, u, Offset.Zero) }) {
         when (face) {
             DalFace.Nervous -> {

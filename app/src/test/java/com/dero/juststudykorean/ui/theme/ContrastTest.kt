@@ -81,4 +81,18 @@ class ContrastTest {
             assertTrue("$name vs background ${ratio(fill, c.background)}", ratio(fill, c.background) < 1.5)
         }
     }
+
+    /**
+     * design/games-atardecer.md 1: text over the sunset scene ≥ 4.5:1 on dusk-top and dusk-mid (white is not: 2.4 and 1.9,
+     * so the scene's ink is #3A2430, the ficha's fallback), and Beom's white outline on dusk-near ≥ 3:1.
+     */
+    @Test
+    fun theSunsetScene() {
+        val ink = com.dero.juststudykorean.ui.games.stage.DUSK.ink
+        for (bg in listOf(Tokens.DuskTop, Tokens.DuskMid, Tokens.DuskLow)) assertTrue("$bg ${ratio(ink, bg)}", ratio(ink, bg) >= 4.5)
+        assertTrue("white was below 4.5:1, hence the fallback", ratio(Color.White, Tokens.DuskTop) < 4.5)
+        assertTrue(ratio(Color.White, Tokens.DuskNear) >= 3.0)
+        // night keeps its white text
+        assertTrue(com.dero.juststudykorean.ui.games.stage.NIGHT.ink == Color.White)
+    }
 }

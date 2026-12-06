@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
@@ -32,7 +33,7 @@ class GamesStatusBarTest {
         val window = compose.activity.window
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true // the light theme's default
         var shown by mutableStateOf(false)
-        compose.setContent { if (shown) GamesStatusBarIcons() }
+        compose.setContent { JustStudyTheme(darkTheme = true) { if (shown) GamesStatusBarIcons() } } // the night scene
         compose.waitForIdle()
         assertTrue("before Games", lightIcons())
         shown = true
@@ -41,5 +42,15 @@ class GamesStatusBarTest {
         shown = false
         compose.waitForIdle()
         assertTrue("after leaving Games", lightIcons())
+    }
+
+    /** Phase 17: in the light theme the scene is a sunset (a light sky): the light theme's dark icons stay. */
+    @Test
+    fun atDuskTheIconsStayDark() {
+        val window = compose.activity.window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
+        compose.setContent { JustStudyTheme(darkTheme = false) { GamesStatusBarIcons() } }
+        compose.waitForIdle()
+        assertTrue(lightIcons())
     }
 }

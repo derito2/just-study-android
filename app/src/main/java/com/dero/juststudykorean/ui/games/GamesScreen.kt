@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
 import com.dero.juststudykorean.ui.games.stage.StageEvent
 import com.dero.juststudykorean.ui.games.stage.streakEvents
+import com.dero.juststudykorean.ui.games.stage.scenePalette
 import com.dero.juststudykorean.ui.components.SheetHeader
 import com.dero.juststudykorean.ui.components.StatStrip
 import com.dero.juststudykorean.ui.components.Stat
@@ -153,13 +154,15 @@ fun talkBackOn(): Boolean {
  */
 @Composable
 internal fun GamesStatusBarIcons() {
+    val dusk = scenePalette().dusk
     val view = androidx.compose.ui.platform.LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view) {
+    DisposableEffect(view, dusk) {
         val window = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window
         val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
         val before = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = false
+        // Phase 17: at dusk (light theme) the sky is light, so the system's dark clock and icons stay.
+        if (!dusk) controller?.isAppearanceLightStatusBars = false
         onDispose { if (before != null) controller.isAppearanceLightStatusBars = before }
     }
 }
@@ -355,24 +358,25 @@ internal fun roundsWon(n: Int) = "${com.dero.juststudykorean.ui.components.plura
 @Composable
 private fun GameTopBar(game: GameType?, counts: SessionCounts, onPause: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().height(56.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onPause, Modifier.size(48.dp)) { LucideIcon(Lucide.Pause, contentDescription = "Pause game", tint = Color.White) }
+        val ink = scenePalette().ink // phase 17: dark ink on the sunset (white is under 4.5:1 there)
+        IconButton(onPause, Modifier.size(48.dp)) { LucideIcon(Lucide.Pause, contentDescription = "Pause game", tint = ink) }
         Box(Modifier.weight(1f)) {
             val text = game?.let { GAME_TEXTS.getValue(it) }
-            if (text != null) GameName(text.name, text.ko)
+            if (text != null) GameName(text.name, text.ko, ink = ink, inkKo = scenePalette().inkKo)
         }
-        Pill(Lucide.Check, counts.won.toString(), roundsWon(counts.won), Color.White) // GA-33: no streak pill, the campfire says it
+        Pill(Lucide.Check, counts.won.toString(), roundsWon(counts.won), ink) // GA-33: no streak pill, the campfire says it
     }
 }
 
 @Composable
 private fun Pill(icon: Lucide, text: String, description: String, tint: Color) {
     Row(
-        Modifier.height(28.dp).background(Color.White.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.dp).clearAndSetSemantics { contentDescription = description },
+        Modifier.height(28.dp).background(tint.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.dp).clearAndSetSemantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LucideIcon(icon, contentDescription = null, size = 14.dp, tint = tint)
         Spacer(Modifier.width(4.dp))
-        Text(text, style = JustStudyTheme.korean.chip, color = Color.White)
+        Text(text, style = JustStudyTheme.korean.chip, color = tint)
     }
 }
 
@@ -704,8 +708,9 @@ fun SessionSummaryCard(summary: SessionSummary, counts: SessionCounts, onPlayAga
 @Composable
 private fun OpeningTitle(full: () -> Float, modifier: Modifier = Modifier) {
     Column(modifier.graphicsLayer { alpha = full(); val s = 0.8f + 0.2f * full(); scaleX = s; scaleY = s }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Games", color = Color.White, fontFamily = Poppins, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp)
-        Text("게임", color = Tokens.SkyLight, fontSize = 18.sp)
+        val pal = scenePalette()
+        Text("Games", color = pal.ink, fontFamily = Poppins, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp)
+        Text("게임", color = pal.inkKo, fontSize = 18.sp)
     }
 }
 

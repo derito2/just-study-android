@@ -67,7 +67,7 @@ class CampfireMotion {
  * Draws the campfire (≤ 24 draw operations; its sparks, smoke puffs and drops are the scene's particles, 32 at most).
  * [t]: the scene's clock in s; [still]: one fixed frame per state, no loops.
  */
-internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: CampfireMotion, t: Float, nowMs: Float, still: Boolean) {
+internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: CampfireMotion, t: Float, nowMs: Float, still: Boolean, pal: ScenePalette = NIGHT) {
     val outX = if (motion.outAt >= 0f && !still) (nowMs - motion.outAt) else -1f
     val going = outX in 0f..600f
     val level = if (going) motion.lastLit else motion.level
@@ -84,29 +84,29 @@ internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: Campf
     val sticksAlpha = if (going) (1f - outX / 600f).coerceIn(0f, 1f) else 1f
     // Halo (1).
     val halo = haloSize(level) * out
-    if (halo > 0f) drawCircle(Brush.radialGradient(listOf(Tokens.Lantern.copy(alpha = 0.25f), Color.Transparent), Offset(bx, by - fh * 0.4f * u), halo / 2 * u), halo / 2 * u, Offset(bx, by - fh * 0.4f * u))
+    if (halo > 0f) drawCircle(Brush.radialGradient(listOf(pal.fireHalo.copy(alpha = 0.25f), Color.Transparent), Offset(bx, by - fh * 0.4f * u), halo / 2 * u), halo / 2 * u, Offset(bx, by - fh * 0.4f * u))
     // A ring of 5 stones from 10 (5).
     if (level >= 10) for (i in 0 until 5) {
         val a = PI * (0.1 + 0.2 * i)
-        drawOval(Tokens.NightShade.copy(alpha = sticksAlpha), Offset(bx + (cos(a) * 16f - 4f).toFloat() * u, by - 2f * u + (sin(a) * 2f).toFloat() * u), Size(8f * u, 4f * u))
+        drawOval(pal.stones.copy(alpha = sticksAlpha), Offset(bx + (cos(a) * 16f - 4f).toFloat() * u, by - 2f * u + (sin(a) * 2f).toFloat() * u), Size(8f * u, 4f * u))
     }
     // Embers under the sticks from 6 (1).
-    if (level >= 6) drawOval(Tokens.Lantern.copy(alpha = 0.7f * out), Offset(bx - 8f * u, by - 3f * u), Size(16f * u, 4f * u))
+    if (level >= 6) drawOval(pal.ember.copy(alpha = 0.7f * out), Offset(bx - 8f * u, by - 3f * u), Size(16f * u, 4f * u))
     // Sticks in a tipi, 18 dp; a fourth from 8 (3–4); their tips in night-deep.
     val sticks = if (level >= 8) listOf(-9f to 7f, 9f to -7f, -2f to 2f, 6f to -3f) else listOf(-9f to 7f, 9f to -7f, 0f to 0f)
     for ((x0, x1) in sticks) {
         val start = Offset(bx + x0 * u, by)
         val end = Offset(bx + x1 * u * 0.4f, by - 16f * u)
-        drawLine(Tokens.NightShade.copy(alpha = sticksAlpha), start, end, 3f * u, StrokeCap.Round)
+        drawLine(pal.sticks.copy(alpha = sticksAlpha), start, end, 3f * u, StrokeCap.Round)
     }
-    drawCircle(Tokens.NightDeep.copy(alpha = sticksAlpha), 2f * u, Offset(bx, by - 16f * u)) // the tipi's tied tips (1)
+    drawCircle(pal.tips.copy(alpha = sticksAlpha), 2f * u, Offset(bx, by - 16f * u)) // the tipi's tied tips (1)
     // The flame: lantern-red outside, lantern in the middle, a white core (3), flickering 0.9…1.1 in 300 ms.
     if (fw > 0f && fh > 0f) {
         val flicker = if (still) 1f else 1f + 0.1f * sin(2 * PI * t / 0.3f).toFloat()
         val tongues = when { level >= 7 -> 3; level >= 5 -> 2; else -> 1 }
-        drawPath(flamePath(bx, by - 2f * u, fw * u, fh * u * flicker, tongues, if (still) 0f else t), Tokens.LanternRed.copy(alpha = out))
-        drawPath(flamePath(bx, by - 2f * u, fw * 0.62f * u, fh * 0.68f * u * flicker, 1, if (still) 0f else t + 0.13f), Tokens.Lantern.copy(alpha = out))
-        drawPath(flamePath(bx, by - 2f * u, fw * 0.28f * u, fh * 0.34f * u * flicker, 1, 0f), Color.White.copy(alpha = out))
+        drawPath(flamePath(bx, by - 2f * u, fw * u, fh * u * flicker, tongues, if (still) 0f else t), pal.fireOut.copy(alpha = out))
+        drawPath(flamePath(bx, by - 2f * u, fw * 0.62f * u, fh * 0.68f * u * flicker, 1, if (still) 0f else t + 0.13f), pal.fireMid.copy(alpha = out))
+        drawPath(flamePath(bx, by - 2f * u, fw * 0.28f * u, fh * 0.34f * u * flicker, 1, 0f), pal.fireCore.copy(alpha = out))
         // 14: flashes around it (1).
         if (level == 14 && !still && (t % 1.4f) < 0.12f) drawCircle(Color.White.copy(alpha = 0.5f), fw * 0.7f * u, Offset(bx, by - fh * 0.5f * u))
     }
@@ -118,7 +118,7 @@ internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: Campf
         val p = ((t / 1.6f + i * 0.5f) % 1f)
         val wide = if (level >= 13) 6f else 1.5f
         val x = bx + (i * 6f - (threads - 1) * 3f + 3f * sin(2 * PI * (t / 1.6f + i)).toFloat()) * u
-        drawLine(Tokens.SkyLight.copy(alpha = (0.5f - 0.2f * p) * (1f - p) * out), Offset(x, smokeTop - p * 10f * u), Offset(x + 2f * u, smokeTop - (10f + 20f * p) * u), wide * u, StrokeCap.Round)
+        drawLine(pal.smoke.copy(alpha = (0.5f - 0.2f * p) * (1f - p) * out * pal.smokeAlpha), Offset(x, smokeTop - p * 10f * u), Offset(x + 2f * u, smokeTop - (10f + 20f * p) * u), wide * u, StrokeCap.Round)
     }
     // Sparks (particles): 1–2 every 600 ms at 3; 3 a second from 6; a spiral at 9; big ones from 13.
     val sparks = when { level >= 13 -> 6; level >= 9 -> 5; level >= 6 -> 3; level >= 3 -> 2; else -> 0 }
@@ -128,12 +128,12 @@ internal fun DrawScope.drawCampfire(u: Float, y: (Float) -> Float, motion: Campf
         val jump = 8f + (6f * ((i * 37) % 5) / 4f)
         val spin = if (level >= 9) 6f * sin(2 * PI * (p * 2 + i * 0.3)).toFloat() else (i - sparks / 2f) * 3f
         val r = if (level >= 13) 2f else 1.2f
-        drawCircle(Tokens.Lantern.copy(alpha = (1f - p) * out), r * u, Offset(bx + spin * u, by - (fh * 0.7f + jump * p) * u))
+        drawCircle(pal.ember.copy(alpha = (1f - p) * out), r * u, Offset(bx + spin * u, by - (fh * 0.7f + jump * p) * u))
     }
     // 11: two little flames come off and rise (particles).
     if (level == 11) for (i in 0 until 2) {
         val p = ((t / 1.8f + i * 0.5f) % 1f)
-        drawCircle(Tokens.Lantern.copy(alpha = 1f - p), 2.5f * u, Offset(bx + (i * 10f - 5f) * u, by - (fh + 20f * p) * u))
+        drawCircle(pal.ember.copy(alpha = 1f - p), 2.5f * u, Offset(bx + (i * 10f - 5f) * u, by - (fh + 20f * p) * u))
     }
     // 15: the water sizzles on it: white steam at 40 % (1), never putting it out.
     if (level >= 15) {
@@ -240,9 +240,9 @@ internal fun DrawScope.drawCampfireExtras(u: Float, y: (Float) -> Float, level: 
 }
 
 /** The fire went out: a ring of smoke rising (sky-light 30 %, 6 → 20 dp, 400 ms). */
-internal fun DrawScope.drawCampfireSmokeRing(u: Float, y: (Float) -> Float, motion: CampfireMotion, nowMs: Float) {
+internal fun DrawScope.drawCampfireSmokeRing(u: Float, y: (Float) -> Float, motion: CampfireMotion, nowMs: Float, pal: ScenePalette = NIGHT) {
     if (motion.outAt < 0f) return
     val x = (nowMs - motion.outAt) / 400f
     if (x !in 0f..1f) return
-    drawCircle(Tokens.SkyLight.copy(alpha = 0.3f * (1f - x)), (6f + 14f * x) / 2 * u, Offset(FX * u, y(FY - 20f - 16f * x)), style = Stroke(1.5f * u))
+    drawCircle(pal.smoke.copy(alpha = 0.3f * (1f - x)), (6f + 14f * x) / 2 * u, Offset(FX * u, y(FY - 20f - 16f * x)), style = Stroke(1.5f * u))
 }
