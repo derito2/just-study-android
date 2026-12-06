@@ -24,6 +24,7 @@ android {
 
 dependencies {
     implementation(project(":core:korean")) // the prompts and validators, as the app has them (D18-5)
+    implementation(project(":core:ai")) // the reference: the app's own MlKitNano, called as NanoGate calls it
     implementation(libs.litertlm.android)
     testImplementation(libs.junit)
 }
