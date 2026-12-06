@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-06 — 0.18.1: sin «Replace with a New Version», fogata azul más viva y la ㅋ en claro pendiente
+**Decisión (el dueño, tras la ronda de 0.18.0):**
+- **15.2 no se hace** y `JSK_PDFs` no se toca; los WW1 son intocables, también en el futuro.
+- **15.3 se quita entero** (botón, `replaceWithNewVersion` y sus pruebas): los documentos de Library se quedan como estaban antes de la fase 15.
+- **Fogata azul (modo claro) más chillante y animada:** `fire-blue-out` `#2F7CF6`, `fire-blue-mid` `#5EC8FF`, `fire-blue-core` `#EAFBFF`, `fire-blue-ember` `#6FD0FF`; halo al 40 % (antes 25 %) y parpadeo 0,84…1,16 (antes 0,9…1,1). En oscuro no cambia nada.
+- Aprobados tal cual: texto `#3A2430` en el atardecer, iconos oscuros en la barra de estado y la posición de las nubes.
+- **Pendiente para la próxima versión (no ahora):** en claro, las «ㅋ» de A14 en `dusk-near` `#6F4B5C` (hoy salen pálidas sobre el cielo rosa).
+- Antes de usar el teléfono en un PR marcado 📱 NO, avisar al dueño.
+
 ## 2026-12-05 — Plantilla de notas v6: la traducción es obligatoria (plan 0.18.0, 15.1)
 **Decisión:** todo ejemplo coreano lleva su traducción al inglés (`frase = traducción`, o `Translation: …` en la línea siguiente). Lo dicen `docs/NOTES_TEMPLATE.md` (§2, §3 y *Consejos*) y la introducción de la plantilla. El lector no cambia: una frase sin traducción se sigue leyendo como hoy.
 **Por qué:** sin traducción, la frase no entra en Games, Listening Lab, Speak It ni en las preguntas de frases.

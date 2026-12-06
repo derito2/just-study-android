@@ -6,8 +6,6 @@ import android.content.IntentFilter
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
@@ -65,20 +63,5 @@ class LibraryAsBeforeTest {
         show(listOf(LibraryDocument(doc, emptyList(), null)))
         compose.onNodeWithText("Delete", substring = true, ignoreCase = true).assertExists()
         compose.onNodeWithContentDescription("Reprocess").assertExists()
-    }
-
-    /** Plan 0.18.0, 15.3: every PDF offers Replace with a New Version... */
-    @Test
-    fun aPdfOffersReplaceWithANewVersion() {
-        show(listOf(LibraryDocument(DocumentsEntity(2, "Unit 3.pdf", "2.pdf", "sha2", 2, "ready", true, 0, 0, 100, null, null, 0, null), emptyList(), null)))
-        compose.onAllNodesWithText("Replace with a New Version", substring = true, ignoreCase = true).assertCountEquals(1)
-    }
-
-    /** ...but Notes, which is managed from Notes. */
-    @Test
-    fun notesDoesNotOfferIt() {
-        show(listOf(LibraryDocument(DocumentsEntity(1, "Notes.pdf", "1.pdf", "sha1", 2, "ready", true, 0, 0, 100, null, null, 0, null), emptyList(), null)))
-        compose.onNodeWithText("Delete", substring = true, ignoreCase = true).assertExists()
-        compose.onAllNodesWithText("Replace with a New Version", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 }
