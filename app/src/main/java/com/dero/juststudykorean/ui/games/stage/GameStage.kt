@@ -43,6 +43,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.Tokens
@@ -82,6 +87,8 @@ class StageScope {
     /** GA-34: the campfire, the session's streak (a round's [clear] keeps it). */
     var fire: Int by mutableIntStateOf(0)
     internal val campfire = CampfireMotion()
+    /** A14 with motion off: Dal's laughing frame stays while the ribbon is up. */
+    var laughing: Boolean by mutableStateOf(false)
     /** Dal's face when it is not the clock's: [DalFace.Sleepy] in the pause, [DalFace.Proud] in the summary. */
     var dal: DalFace? by mutableStateOf(null)
 
@@ -98,10 +105,12 @@ class StageScope {
             else -> if (e == StageEvent.NextRound || e == StageEvent.Resumed) StageMood.Idle else mood
         }
         if (e == StageEvent.Entered) entering = false
+        if (e == StageEvent.DalLaughs) laughing = true
+        if (e == StageEvent.NextRound) laughing = false
         director.handle(e, clockMs(), beomIdle(clockMs() / 1000f))
     }
 
-    fun clear() { timer = null; lanterns = null; mood = StageMood.Idle; streak = 0; dal = null }
+    fun clear() { timer = null; lanterns = null; mood = StageMood.Idle; streak = 0; dal = null; laughing = false }
 }
 
 enum class StageMood { Idle, Won, Lost }
@@ -159,6 +168,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
         }
     }
     scope.clockMs = { seconds.floatValue * 1000f }
+    val measurer = rememberTextMeasurer()
     val parallax = remember { Animatable(0f) }
     val petals = remember { Animatable(1f) }
     LaunchedEffect(parallaxKey) {
@@ -193,6 +203,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
             }
             val sky = Brush.verticalGradient(0f to Tokens.NightDeep, (90f / STAGE_DP) to Tokens.Night, (184f / STAGE_DP) to Tokens.Action, 1f to Tokens.Action)
             val midFill = Brush.verticalGradient(listOf(Tokens.NightShade, Tokens.Night), startY = y(112f), endY = y(STAGE_DP))
+            val kk = measurer.measure("ㅋ", TextStyle(color = Color.White, fontSize = 12.sp)) // A14's particles
             onDrawBehind {
                 val shift = parallax.value
                 val t = seconds.floatValue
@@ -205,8 +216,11 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                     drawCircle(Color.White.copy(alpha = a), s.r * u, Offset(s.x * u, y(s.y)))
                 }
                 for ((sx, sy) in listOf(38f to 30f, 150f to 22f, 372f to 92f)) drawSparkle(Offset(sx * u, y(sy)), 6f * u)
-                // 4 Dal
-                drawMoon(u, ::y, scope.timer, pulse.value, scope.dal)
+                // 4 Dal (A14: laughing, design/dal-risa.md)
+                val left = scope.timer?.invoke()
+                val laugh = if (still) STILL_LAUGH.takeIf { scope.laughing }
+                    else scope.director.laugh(t * 1000f)?.let { dalLaugh(it, nervous = left != null && left in 0.0001f..0.25f) }
+                drawMoon(u, ::y, scope.timer, pulse.value, scope.dal, laugh, kk)
                 // 5 far mountains, 6 mist
                 drawPath(ridge(listOf(40f to 112f, 150f to 96f, 290f to 116f, 400f to 104f), STAGE_DP, -6f * u * shift), Tokens.SkyMid.copy(alpha = 0.35f))
                 drawMist(u, ::y, 116f, 140f, 0.09f, 10f * sin(2 * PI * t / 14f).toFloat())
@@ -249,6 +263,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                 }).let { p -> if (scope.director.playing == "A1") p.copy(lookX = scope.director.lookX) else p }
                     // The fire went out: Beom looks at it for 300 ms.
                     .let { p -> if (!still && scope.campfire.outAt >= 0f && nowMs - scope.campfire.outAt in 0f..300f) p.copy(lookX = -3f) else p }
+                    .let { p -> annoyedAtDal(p, laugh?.beom ?: 0f) } // A14: he looks at Dal laughing
                 scope.director.dust(nowMs)?.let { x -> // A3's landing: two clouds of dust, 10 → 18 dp, fading
                     for (side in listOf(-20f, 20f)) drawOval(Tokens.SkyLight.copy(alpha = 0.4f * (1f - x)), Offset((150f + side - (10f + 8f * x)) * u, y(166f - 3f)), Size(2 * (10f + 8f * x) * u, 2 * 4f * u))
                 }
@@ -264,8 +279,10 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                     val flicker = if (still) 1f else 1f + 0.1f * sin(2 * PI * t / 0.3f).toFloat() // 0.9–1.1, 300 ms
                     // GA-34: Deung's place and look follow the campfire's state (its streak flame does not change).
                     val df = if (level >= 2) campfireDeung(level, t, still) else DeungFire()
-                    val deungAt = Offset((206f + df.dx) * u, y(112f + df.dy + float))
-                    drawDeung(u, deungAt.x, deungAt.y, DeungPose(tilt = df.tilt, glow = df.glow ?: glow, eyes = if (scope.mood == StageMood.Won) DeungEyes.Happy else df.eyes ?: DeungEyes.Open, flame = lit || ignite != null, flameScale = ignite ?: 1f, flameHeight = flicker))
+                    // A14: Deung steps 8 dp up, between Beom and Dal, tilted −10°, as if to defend him.
+                    val between = laugh?.deung ?: 0f
+                    val deungAt = Offset((206f + df.dx) * u, y(112f + df.dy + float - 8f * between))
+                    drawDeung(u, deungAt.x, deungAt.y, DeungPose(tilt = df.tilt - 10f * between, glow = df.glow ?: glow, eyes = if (scope.mood == StageMood.Won) DeungEyes.Happy else df.eyes ?: DeungEyes.Open, flame = lit || ignite != null, flameScale = ignite ?: 1f, flameHeight = flicker))
                     if (level >= 2) drawCampfireExtras(u, ::y, level, t, deungAt, 150f + pose.x, still)
                     scope.director.smoke(nowMs)?.let { x -> // the flame went out: a ring of smoke, 6 → 16 dp
                         drawCircle(Tokens.SkyLight.copy(alpha = 0.3f * (1f - x)), (6f + 10f * x) * u, Offset(206f * u, y(112f + float - 17f)), style = Stroke(1.5f * u))
@@ -293,11 +310,21 @@ private fun DrawScope.drawMist(u: Float, y: (Float) -> Float, top: Float, bottom
     }
 }
 
-private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Float)?, pulse: Float, face: DalFace?) {
-    val center = Offset(262f * u, y(74f))
+private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Float)?, pulse: Float, face: DalFace?, laugh: DalLaugh?, kk: TextLayoutResult) {
+    val center = Offset(262f * u, y(74f) + (laugh?.dy ?: 0f) * u)
     val left = timer?.invoke()
     val beat = if (left != null && left < 0.25f && left > 0f) 1f + 0.06f * sin(PI * pulse).toFloat() else 1f
-    drawCircle(Brush.radialGradient(listOf(Tokens.SkyLight.copy(alpha = 0.30f), Color.Transparent), center, 46f * u), 46f * u, center)
+    val halo = (laugh?.halo ?: 46f) * u
+    drawCircle(Brush.radialGradient(listOf(Tokens.SkyLight.copy(alpha = 0.30f), Color.Transparent), center, halo), halo, center)
+    rotate(laugh?.rot ?: 0f, center) { drawMoonDisc(u, center, left, beat, face, laugh) }
+    // A14: «ㅋ ㅋ ㅋ» to the right of the disc; each rises 14 dp, turns ±8° and fades.
+    laugh?.ks?.forEach { (i, p) ->
+        val at = Offset(center.x + (28f + 7f * i) * u, center.y - (8f + 14f * p) * u - kk.size.height / 2f)
+        rotate((if (i % 2 == 0) 8f else -8f) * p, at) { drawText(kk, topLeft = at, alpha = 1f - p) }
+    }
+}
+
+private fun DrawScope.drawMoonDisc(u: Float, center: Offset, left: Float?, beat: Float, face: DalFace?, laugh: DalLaugh?) {
     drawCircle(Brush.radialGradient(listOf(Color.White, Tokens.SkyLight), Offset(center.x - 6f * u, center.y - 6f * u), 30f * u), 22f * u * beat, center)
     for ((cx, cy, w, h) in listOf(listOf(-7f, -6f, 9f, 7f), listOf(6f, 4f, 7f, 6f), listOf(-3f, 9f, 6f, 5f))) { // craters
         drawOval(Tokens.SkyMid.copy(alpha = 0.18f), Offset(center.x + (cx - w / 2) * u, center.y + (cy - h / 2) * u), Size(w * u, h * u))
@@ -309,7 +336,8 @@ private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Floa
         drawArc(Tokens.SkyMid.copy(alpha = 0.4f), -90f, 360f, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
         drawArc(if (left < 0.25f) Tokens.Lantern else Color.White, -90f + 360f * (1 - left), 360f * left, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
     }
-    drawDalFace(u, center.x, center.y, face ?: if (left != null && left in 0.0001f..0.25f) DalFace.Nervous else DalFace.Calm)
+    if (laugh != null) drawDalLaughFace(u, center.x, center.y, laugh, Tokens.NightShade.copy(alpha = 0.6f))
+    else drawDalFace(u, center.x, center.y, face ?: if (left != null && left in 0.0001f..0.25f) DalFace.Nervous else DalFace.Calm)
 }
 
 private fun DrawScope.drawPagoda(u: Float, y: (Float) -> Float) {
