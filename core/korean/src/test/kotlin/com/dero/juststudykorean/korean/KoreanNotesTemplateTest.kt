@@ -83,6 +83,15 @@ class KoreanNotesTemplateTest {
     }
 
     @Test
+    fun everyExampleHasItsTranslationAndTheIntroductionAsksForIt() {
+        val examples = pairs.flatMap { it.examples } + grammar.flatMap { it.examples }
+        assertTrue(examples.isNotEmpty())
+        assertTrue(examples.all { !it.second.isNullOrBlank() })
+        val intro = pages.first().text.replace(Regex("\\s+"), " ")
+        assertTrue("every example needs its English translation" in intro)
+    }
+
+    @Test
     fun theIntroductionIsNeitherWordNorNote() {
         val intro = chunks.filter { it.section == "My Korean notes" }
         assertTrue(intro.flatMap(::extractPairs).isEmpty())

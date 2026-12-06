@@ -23,7 +23,7 @@ Note: buy them in autumn, they are sweeter.
   - Sinónimos con barra: `207. 가장 / 제일 = The most` (vale cualquiera al escribir la respuesta).
   - El significado puede ser **todo lo largo que quieras**: se guarda entero.
 - **Debajo de la entrada,** hasta la siguiente entrada numerada, todo es de esa palabra, **sin límite de líneas**:
-  - **Ejemplo:** una línea con una frase coreana **que use la palabra** (también conjugada: 갚다 → 갚을게요). Con traducción (`frase = traducción`, o `frase → traducción`) o sin ella.
+  - **Ejemplo:** una línea con una frase coreana **que use la palabra** (también conjugada: 갚다 → 갚을게요). **Siempre con su traducción al inglés:** `frase = traducción` (o `frase → traducción`), o la frase sola y `Translation: …` en la línea siguiente. Sin traducción, la frase no entra en Games, Listening Lab, Speak It ni en las preguntas de frases (el lector la sigue leyendo, pero solo como ejemplo de la tarjeta).
   - **Nota:** todo lo demás. Una línea solo en inglés; `Note: …` o `Tip: …`; y una línea `X -> Y`, `X → Y`, `X - Y`, `X = Y` o `== X` cuyo coreano **no** usa la palabra (un sinónimo, una comparación: `빨리 → quickly`). La nota se ve en el reverso de la tarjeta, no como ejemplo.
   - Etiquetas opcionales: `Example: …` (o `Examples:` / `Ex:`), `Translation: …` (traduce el ejemplo de la línea anterior), `Meaning: …` (si la entrada no lo traía).
 - **El ejemplo de la tarjeta** es la primera frase con traducción que usa la palabra; si ninguna tiene traducción, la primera que la usa. **El reverso** enseña todos los ejemplos y notas, de todos tus documentos.
@@ -53,7 +53,7 @@ Translation: I was hungry, so I ate.
   - `Meaning:` el significado, entero (sin tope de largo).
   - `Tense and structure:` o `Structure:` las formas, **una por línea con guion** (`- A/V + 아서`). Una línea sin guion continúa la anterior.
   - `Explanation:` o `Usage:` la explicación: **todas sus líneas**, sin tope.
-  - `Examples:` (o `Example:`) los ejemplos: `frase coreana = traducción`, o la frase sola y en la línea siguiente `Translation: …` o la traducción en inglés.
+  - `Examples:` (o `Example:`) los ejemplos, **cada uno con su traducción al inglés**: `frase coreana = traducción`, o la frase sola y en la línea siguiente `Translation: …` o la traducción en inglés.
   - `Anki options:` y `Anki answer:` (opcional) las opciones de una tarjeta de Anki: `A) -거든(요)`… y la letra correcta.
 - **Un punto de gramática se lee entero** aunque sea muy largo (no se parte en trozos).
 - **Sus ejemplos nunca son tarjetas de vocabulario.** Tampoco las frases numeradas que ilustran una explicación (`1. 친구가 웃는 걸 봤어요 = …` dentro de un texto en inglés).
@@ -72,6 +72,7 @@ Translation: I was hungry, so I ate.
 
 - Una entrada por número; no mezcles dos palabras en una línea.
 - El coreano va **antes** del separador y el inglés **después**.
+- Todo ejemplo coreano lleva su traducción al inglés (`frase = traducción`, o `Translation: …` en la línea siguiente): sin ella no sale en Games, Listening Lab, Speak It ni en las preguntas de frases.
 - No hace falta nada más: sin límite de ejemplos, de notas ni de líneas de explicación.
 - Empieza cada punto de gramática en la misma página que sus ejemplos (hoy el lector no une un punto partido entre dos páginas).
 - Para las partículas, escribe cada fila en tres líneas (partícula, función, ejemplo — traducción), no una tabla de Word ni filas con |.

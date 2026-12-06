@@ -11,7 +11,7 @@ class NotesTemplateAssetTest {
     fun assetIsTheApprovedTemplate() {
         val bytes = File("src/main/assets/Korean_Notes_Template.docx").readBytes()
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        assertEquals("dd514de38a9f57abb5960d0204c9f4407633b4dc16288f00351d5385f63f5641", sha)
+        assertEquals("d0457f9a5792b62390aa4d9872bcde9226791f38f6ccdeb17054fb7a09c267cb", sha)
     }
 }
 
