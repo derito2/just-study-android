@@ -1,0 +1,5 @@
+name: ui
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+main: QuizFeedback

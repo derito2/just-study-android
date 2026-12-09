@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <!-- Phase 19A style proposal for Deung 등 and Dal 달 (design/games-characters.md §4), in the redrawn
+       Beom's style: soft gradients instead of flat fills, no outlines, the face in night-deep ink.
+       Drawn by hand in dp × 4. Left: Deung in Open, Happy, streak flame. Right: Dal in Calm, Nervous, Proud.
+       Not a Rive project yet: in 19C each becomes an artboard of design/rive/beom with its own state machine. -->
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000E2C"/><stop offset="1" stop-color="#002864"/></linearGradient>
+    <radialGradient id="halo" r="0.5"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.38"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paper" x1="-11" y1="-12" x2="11" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2707A"/><stop offset="0.5" stop-color="#E5484D"/><stop offset="1" stop-color="#A82A36"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="1" r="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE7B0" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moon" cx="-6" cy="-6" r="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.7" stop-color="#E4EEFF"/><stop offset="1" stop-color="#BFD9FF"/></radialGradient>
+    <radialGradient id="moonHalo" r="0.5"><stop offset="0" stop-color="#BFD9FF" stop-opacity="0.32"/><stop offset="1" stop-color="#BFD9FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cheek" r="0.5"><stop offset="0" stop-color="#F58FB0" stop-opacity="0.7"/><stop offset="1" stop-color="#F58FB0" stop-opacity="0"/></radialGradient>
+
+    <!-- Deung's body, shared by the three poses; the face goes on top -->
+    <g id="lantern">
+      <circle r="22" fill="url(#halo)"/>
+      <path d="M0 -21V-13" stroke="#BFD9FF" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="-6" y="-14" width="12" height="4" rx="2" fill="#000E2C"/>
+      <rect x="-11" y="-11" width="22" height="24" rx="9" fill="url(#paper)"/>
+      <path d="M-4 -10.5C-5.5 -3 -5.5 5 -4 12.5M4 -10.5C5.5 -3 5.5 5 4 12.5M0 -11V13" stroke="#000E2C" stroke-opacity="0.22" stroke-width="1" fill="none"/>
+      <path d="M-7.5 -7C-8.5 -4 -8.5 -1 -8 1" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <circle cx="0" cy="1" r="10" fill="url(#glow)"/>
+      <rect x="-5" y="12" width="10" height="3" rx="1.5" fill="#000E2C"/>
+      <path d="M-2 15.5L-3 21.5M2 15.5L3 21.5" stroke="#FFD27A" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="-6.5" cy="4" rx="2.6" ry="1.6" fill="url(#cheek)"/>
+      <ellipse cx="6.5" cy="4" rx="2.6" ry="1.6" fill="url(#cheek)"/>
+    </g>
+    <g id="disc">
+      <circle r="46" fill="url(#moonHalo)"/>
+      <circle r="22" fill="url(#moon)"/>
+      <circle cx="8" cy="-7" r="4" fill="#468CE1" fill-opacity="0.16"/>
+      <circle cx="-9" cy="9" r="3" fill="#468CE1" fill-opacity="0.16"/>
+      <circle cx="11" cy="8" r="2" fill="#468CE1" fill-opacity="0.16"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="400" fill="url(#night)"/>
+  <g fill="#FFFFFF" fill-opacity="0.7"><circle cx="40" cy="40" r="1.6"/><circle cx="300" cy="24" r="1.2"/><circle cx="520" cy="60" r="1.6"/><circle cx="760" cy="30" r="1.2"/><circle cx="420" cy="350" r="1.2"/><circle cx="130" cy="360" r="1.4"/></g>
+  <path d="M400 30V370" stroke="#BFD9FF" stroke-opacity="0.15" stroke-width="2" stroke-dasharray="6 8"/>
+  <g font-family="Poppins, sans-serif" font-size="20" font-weight="700" fill="#BFD9FF">
+    <text x="24" y="380">Deung 등 · Open · Happy · streak</text>
+    <text x="424" y="380">Dal 달 · Calm · Nervous · Proud</text>
+  </g>
+
+  <!-- Deung, Open -->
+  <g transform="translate(80 190) scale(4)">
+    <use href="#lantern"/>
+    <circle cx="-4" cy="-1" r="1.6" fill="#000E2C"/><circle cx="4" cy="-1" r="1.6" fill="#000E2C"/>
+    <circle cx="-3.5" cy="-1.6" r="0.5" fill="#FFFFFF"/><circle cx="4.5" cy="-1.6" r="0.5" fill="#FFFFFF"/>
+    <path d="M-2 3.5Q0 5.2 2 3.5" stroke="#000E2C" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Deung, Happy, tilted, glowing more -->
+  <g transform="translate(200 180) rotate(-10) scale(4)">
+    <circle r="26" fill="url(#halo)"/>
+    <use href="#lantern"/>
+    <path d="M-5.6 -0.5Q-4 -2.6 -2.4 -0.5M2.4 -0.5Q4 -2.6 5.6 -0.5" stroke="#000E2C" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M-2.5 3Q0 6.5 2.5 3Z" fill="#000E2C"/>
+  </g>
+  <!-- Deung with the streak flame -->
+  <g transform="translate(320 196) scale(4)">
+    <use href="#lantern"/>
+    <path d="M0 -30C3.5 -26 4.5 -23 4 -21C3.4 -18.6 1.8 -17.5 0 -17.5C-1.8 -17.5 -3.4 -18.6 -4 -21C-4.5 -23 -3.5 -26 0 -30Z" fill="#FFD27A"/>
+    <path d="M0 -25.5C1.6 -23.5 2 -22 1.7 -21C1.4 -20 0.8 -19.6 0 -19.6C-0.8 -19.6 -1.4 -20 -1.7 -21C-2 -22 -1.6 -23.5 0 -25.5Z" fill="#FFFFFF"/>
+    <circle cx="-4" cy="-1" r="1.6" fill="#000E2C"/><circle cx="4" cy="-1" r="1.6" fill="#000E2C"/>
+    <circle cx="-3.5" cy="-1.6" r="0.5" fill="#FFFFFF"/><circle cx="4.5" cy="-1.6" r="0.5" fill="#FFFFFF"/>
+    <path d="M-2.4 3.2Q0 5.8 2.4 3.2" stroke="#000E2C" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- Dal, Calm: no face -->
+  <g transform="translate(480 170) scale(2.4)"><use href="#disc"/></g>
+  <!-- Dal, Nervous -->
+  <g transform="translate(600 210) scale(2.4)">
+    <use href="#disc"/>
+    <g fill="#002864" fill-opacity="0.55" stroke="#002864" stroke-opacity="0.55" stroke-linecap="round">
+      <circle cx="-6" cy="-3" r="2.4" stroke="none"/><circle cx="6" cy="-3" r="2.4" stroke="none"/>
+      <path d="M-5 7Q-2.5 5 0 7T5 7" fill="none" stroke-width="1.4"/>
+    </g>
+    <path d="M17 -9C19 -6 19.5 -4.5 19 -3.2C18.6 -2.3 17.8 -2 17 -2C16.2 -2 15.4 -2.3 15 -3.2C14.5 -4.5 15 -6 17 -9Z" fill="#468CE1"/>
+  </g>
+  <!-- Dal, Proud -->
+  <g transform="translate(720 170) scale(2.4)">
+    <use href="#disc"/>
+    <g stroke="#002864" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <path d="M-9 -2Q-6 -6 -3 -2M3 -2Q6 -6 9 -2"/>
+      <path d="M-5 5Q0 10 5 5"/>
+    </g>
+    <ellipse cx="-11" cy="4" rx="4" ry="2.4" fill="url(#cheek)"/><ellipse cx="11" cy="4" rx="4" ry="2.4" fill="url(#cheek)"/>
+  </g>
+</svg>

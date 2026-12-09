@@ -1,0 +1,127 @@
+<Rive version="1" kind="fragment">
+    <!-- Phase 19A, animation 2: the flashcard flips (front squeezes to its edge, the back opens out),
+         then flies off to the right after "Good" and the next card rises from the deck. A 3 s demo loop. -->
+    <Artboard defaultStateMachineId="2:2" styleId="2:3" x="460" y="0" width="411" height="520" name="CardFlip" id="2:1">
+        <LayoutComponentStyle name="Artboard Style" id="2:3"/>
+        <Fill name="Background"><SolidColor colorValue="FFF5F8FD" name="Color"/></Fill>
+
+        <!-- the card on top: front and back share one node that squeezes -->
+        <Node x="205" y="250" name="card" id="2:10">
+            <Node name="front" id="2:11">
+                <Text x="0" y="-10" sizingValue="autoWidth" originX="0.5" originY="0.5" name="Word">
+                    <TextStylePaint fontSize="64" fontAssetId="1:92" name="Hero" id="2:90">
+                        <Fill name="Fill"><SolidColor colorValue="FF1B2333" name="C"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="2:90" text="학교" name="Run"/>
+                </Text>
+                <Text x="0" y="150" sizingValue="autoWidth" originX="0.5" originY="0.5" name="Hint">
+                    <TextStylePaint fontSize="13" fontAssetId="1:92" name="Hint" id="2:91">
+                        <Fill name="Fill"><SolidColor colorValue="FF5B6578" name="C"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="2:91" text="Tap to flip" name="Run"/>
+                </Text>
+            </Node>
+            <Node opacity="0" name="back" id="2:12">
+                <Text x="0" y="-30" sizingValue="autoWidth" originX="0.5" originY="0.5" name="Word">
+                    <TextStylePaint fontSize="44" fontAssetId="1:92" name="Hero2" id="2:92">
+                        <Fill name="Fill"><SolidColor colorValue="FF1B2333" name="C"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="2:92" text="학교" name="Run"/>
+                </Text>
+                <Text x="0" y="30" sizingValue="autoWidth" originX="0.5" originY="0.5" name="Meaning">
+                    <TextStylePaint fontSize="24" fontAssetId="1:90" name="Meaning" id="2:93">
+                        <Fill name="Fill"><SolidColor colorValue="FF116EEE" name="C"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="2:93" text="school" name="Run"/>
+                </Text>
+            </Node>
+            <Shape name="face">
+                <Rectangle width="360" height="400" cornerRadiusTL="20" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill>
+                <Stroke thickness="1.5" name="S"><SolidColor colorValue="FFDFE6F0" name="C"/></Stroke>
+            </Shape>
+        </Node>
+
+        <!-- the deck under it -->
+        <Node x="205" y="262" scaleX="0.94" scaleY="0.94" name="next" id="2:20">
+            <Shape name="face">
+                <Rectangle width="360" height="400" cornerRadiusTL="20" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill>
+                <Stroke thickness="1.5" name="S"><SolidColor colorValue="FFDFE6F0" name="C"/></Stroke>
+            </Shape>
+        </Node>
+        <Shape x="205" y="274" scaleX="0.88" scaleY="0.88" name="deck3">
+            <Rectangle width="360" height="400" cornerRadiusTL="20" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FFE9EEF6" name="C"/></Fill>
+        </Shape>
+
+        <StateMachine name="Demo" id="2:2">
+            <StateMachineLayer name="Loop" id="2:4">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="400" y="-160"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="2:5"/></EntryState>
+                <AnimationState x="200" y="0" animationId="2:50" id="2:5"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="loop" duration="180" name="FlipThenFly" id="2:50">
+            <KeyedObject objectId="2:10">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0"/>
+                    <KeyFrameDouble value="1" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="1" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.02" frame="39" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="50" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="179"/>
+                </KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="205" frame="0"/>
+                    <KeyFrameDouble value="205" frame="100" interpolationType="cubic"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.9" y2="0.6"/></KeyFrameDouble>
+                    <KeyFrameDouble value="640" frame="122" interpolationType="hold"/>
+                    <KeyFrameDouble value="205" frame="150"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" frame="100" interpolationType="cubic"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.9" y2="0.6"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.35" frame="122" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="150"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0"/>
+                    <KeyFrameDouble value="1" frame="149" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="150" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="168"/>
+                    <KeyFrameDouble value="1" frame="179"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="2:11"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                <KeyFrameDouble value="0" frame="39" interpolationType="hold"/>
+                <KeyFrameDouble value="1" frame="150"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="2:12"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                <KeyFrameDouble value="1" frame="39" interpolationType="hold"/>
+                <KeyFrameDouble value="0" frame="150"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="2:20">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.94" frame="0"/>
+                    <KeyFrameDouble value="0.94" frame="104" interpolationType="cubic"><CubicEaseInterpolator x1="0.34" y1="1.56" x2="0.64" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="126" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.94" frame="150"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.94" frame="0"/>
+                    <KeyFrameDouble value="0.94" frame="104" interpolationType="cubic"><CubicEaseInterpolator x1="0.34" y1="1.56" x2="0.64" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="126" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.94" frame="150"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="262" frame="0"/>
+                    <KeyFrameDouble value="262" frame="104" interpolationType="cubic"><CubicEaseInterpolator x1="0.34" y1="1.56" x2="0.64" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="250" frame="126" interpolationType="hold"/>
+                    <KeyFrameDouble value="262" frame="150"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

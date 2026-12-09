@@ -1,0 +1,173 @@
+# PoC 10 · Fase 19A: propuesta visual (Rive + maquetas Compose)
+
+Solo propuesta. La app no cambia: ni `app/`, ni `core/`, ni el Gradle de la app ni sus dependencias.
+Todo se hizo en el Mac, sin el teléfono. Fecha: 2026-12-09.
+
+## 1 · Herramientas y versiones
+
+| Herramienta | Versión | Para qué |
+|---|---|---|
+| Rive CLI | 1.14.1 (`brew install --cask rive-app/tap/rive-cli`, con el OK del dueño) | Proyectos `.rml`, previsualización sin ventana (`--commands`) y `.riv` firmados (`--publish`) |
+| Analíticas del CLI | desactivadas (`rive analytics off`), a petición del dueño | — |
+| Cuenta de Rive | el dueño inició sesión él mismo (`rive login`); espacio de trabajo «dero», `personal: false` | Publicar sin marca de agua |
+| `rive illustrate` | **sin usar** (cuesta créditos de agente) | — |
+| Proyecto aparte `tools/redesign` | AGP 9.5.1, Kotlin 2.4.0, Compose BOM 2026.09.00, Roborazzi 1.78.0, Robolectric 4.17 (las versiones del catálogo de la app) | Maquetas renderizadas a PNG |
+| JDK de las pruebas | 25, el toolchain que ya fija `gradle/gradle-daemon-jvm.properties` (Robolectric con SDK 36 pide ≥ 21; el JDK del Mac es 19) | — |
+| Pretendard | 1.3.9 (OFL), subconjunto KS X 1001 con `pyftsubset` | Propuesta de tipografía |
+| `rsvg-convert`, Pillow | Homebrew | Vistas previas de logos, GIF y comparaciones |
+
+Todo el arte es vectorial y está **dibujado a mano** (SVG y RML). No se usó ninguna IA de imagen.
+
+`tools/redesign` es un build aparte: no figura en `settings.gradle.kts` de la app y no depende de `:app`. Solo lee el catálogo de versiones.
+- Comando: `./gradlew -p tools/redesign recordRoborazziDebug`. Tarda **14 s** con caché y unos 40 s la primera vez.
+- La app no cambia: `./gradlew assembleDebug test` termina sin errores, con **765 pruebas y 0 fallos**, y ninguna captura de `app/src/test/screenshots` cambió.
+
+## 2 · Marca de agua y coste del plan
+
+- `rive --publish` escribe un `.riv` firmado. En los tres proyectos devuelve `allowance: null`, `credits: null` y `workspace.personal: false`: **no se gastó ningún crédito**.
+- Ninguno de los tres `.riv` contiene la cadena «watermark», «made with rive» ni «rive.app» (`strings`). Los fotogramas renderizados tampoco muestran marca.
+- **Coste:** el plan que ya pagó el dueño. Esta fase no pagó nada más, no cambió el plan ni activó ninguna prueba gratuita.
+- **Aviso para 19B y 19D:** publicar más allá de la cuota mensual del CLI cuesta créditos. El campo `credits` lo avisa (código de salida 9). Mientras salga `null`, todo está incluido en el plan.
+
+| `.riv` publicado | Bytes | Contenido |
+|---|---|---|
+| `design/rive/splash` | **551 930** (las dos escenas) | Por escena, en las compilaciones de prueba: flash2 (torre) **330 129**, flash1 (pagoda) **221 855** |
+| `design/rive/beom` | **13 910** | Beom, 9 animaciones y la máquina de estados |
+| `design/rive/ui` | **532 759**, de los que **4 851** son animación | El resto son las dos fuentes incrustadas: Pretendard Bold, 371 912, y Poppins Bold, 155 996. En la app se cargarían las fuentes que ya lleva el APK (`FileAssetLoader`) y el `.riv` pesaría unos 5 KB |
+
+Casi todo el peso del splash es el **grano vectorial** (miles de puntos), no la animación. Antes de reducirlo, las dos escenas pesaban 1,08 MB. Si el APK aprieta, en 19B se puede cambiar el grano por una textura incrustada, unos 40 KB por escena.
+
+## 3 · Runtime de Android (`app.rive:rive-android`): solo investigado, no añadido
+
+Para no fiarme de la documentación, descargué y abrí el AAR de Maven Central.
+
+| Pregunta | Respuesta |
+|---|---|
+| Versión | **11.17.2** (la más reciente, 2026-12-05), `minSdk` 21 |
+| Peso por ABI | Nativo sin comprimir: **arm64-v8a: `librive-android.so` 6,52 MB + `libc++_shared.so` 1,29 MB = 7,8 MB**; armeabi-v7a 7,2 MB; x86 8,2 MB; x86_64 8,2 MB. El APK de la app ya es solo arm64 y guarda las `.so` sin comprimir (`Stored`), así que **el release pasaría de 27,4 MB a unos 35,2 MB** (+28 %). La app no lleva hoy `libc++_shared`. R8 no reduce código nativo |
+| Permisos | El manifiesto del AAR **no declara ningún permiso**. Sí trae un `InitializationProvider` de androidx.startup con `exported="false"` (quita su propio inicializador). Depende de **Volley 1.2.1**, una librería de red cuyo manifiesto **tampoco declara INTERNET** |
+| 100 % sin red | **Sí, si los recursos van dentro del `.riv` o los carga la app.** Hay un `CDNAssetLoader` (con Volley) que solo actúa con recursos «hosted» en la CDN de Rive; nuestros `.riv` no tienen ninguno (`embeddedAssets` o ninguno). Sin el permiso INTERNET, cualquier intento falla sin más. En 19B: `assetLoader` propio y una prueba sin red, como manda `CLAUDE.md`. Tampoco se crearían eventos «Open URL» (`RiveOpenURLEvent`) |
+| Compose | API nativa de Compose en el propio AAR (`app.rive.Rive`, `rememberArtboard`, `BindViewModelInstancesEffect`). Compila contra Compose BOM 2025.11.01, Kotlin 1.9.25 y lifecycle 2.9.4: el BOM de la app (2026.09.00) manda y es más nuevo, así que no habría choque de versiones. Falta comprobarlo en 19B |
+| R8 | El AAR trae su regla: `-keep class app.rive.** { *; }` (amplia: no se reducen sus clases). No hace falta ninguna regla nuestra |
+| Hilo y GPU | Dibuja con su propio renderizador en GPU sobre una superficie. Hay que medirlo junto al Canvas de Games |
+
+**Conclusión:** encaja con las reglas de seguridad (sin permisos y sin red), pero su coste real es el **peso: +7,8 MB**. Por eso propongo usar Rive solo donde Compose no llega (punto 5).
+
+## 4 · Rendimiento esperado frente a las referencias, y qué mediría 19B
+
+| Referencia actual | Con Rive (estimado) | Qué mide 19B |
+|---|---|---|
+| Arranque en frío ~300 ms | Cargar `librive-android.so` (6,5 MB, `System.loadLibrary`) cuesta unos 20–40 ms en un teléfono de gama alta; leer un `.riv` de 330 KB, unos 10–20 ms. Se puede cargar en segundo plano mientras se ve el primer fotograma, que es el color `night-deep` del splash | Macrobenchmark `StartupTimingMetric` con y sin Rive, 10 iteraciones; el objetivo es ≤ +30 ms de mediana |
+| Splash de 1,5 s | La entrada dura 1,5 s y termina en reposo (Ambient en bucle), lista para el fundido | Que el fundido empiece a 1,5 s ± 1 fotograma; jank del splash (`FrameTimingMetric`) |
+| Games P90 8,4 ms / P99 13,5 ms | Beom en Rive es una superficie más en la misma ventana: el coste es de GPU, no del hilo principal. Riesgo de que el P99 suba si las dos superficies se componen a la vez | El mismo macrobenchmark de Games con Beom de Rive: P90 ≤ 9 ms, P99 ≤ 15 ms |
+| Memoria | +6,5 MB de código nativo mapeado, más un artboard en GPU (unos 2–4 MB para el splash a 1080 × 2400) | `dumpsys meminfo` en Dashboard y Games, antes y después |
+
+Todo lo de esta tabla son estimaciones: en 19A no se midió nada en el teléfono.
+
+## 5 · Dónde están las cosas, y qué haría Rive frente a Compose
+
+**En git (esta PR):**
+- `design/rive/splash/`: las 2 escenas públicas, rehechas.
+  - `art/scenes_v2.py` genera el SVG a partir de `tools/design/splash_vector.py`; el RML es la fuente.
+  - Capas de profundidad, luz y grano, y detalles para descubrir:
+    - en la torre: candados en la valla, teleférico, haces de luz, estrella fugaz y luces de la ciudad;
+    - en la pagoda: barca con farol, lotos, destellos en el reflejo de la luna y pájaros.
+  - Entrada de 1,5 s (`Entrance`) y bucle `Ambient`. Una capa `cover` hace el fundido limpio.
+  - Las escenas privadas no se tocaron.
+- `design/rive/beom/`: Beom redibujado, con la máquina de estados `Beom`.
+  - View model: `attention` (booleano); disparadores `correct`, `wrong`, `streak`, `levelUp`, `sessionEnd` y `next`.
+  - Estados: Idle, Attention, Correct, Wrong → PointAtAnswer (señala la respuesta hasta `next`), Streak (voltereta), LevelUp, SessionEnd y un parpadeo en otra capa.
+  - **Wrong es solo animación: nada vibra.**
+- `design/rive/characters/deung_dal.svg`: propuesta de estilo para Deung y Dal, con los mismos degradados suaves y sin contorno.
+- `design/rive/ui/`: los 3 prototipos de animación de la app (abajo).
+- `design/logos/<n>/`: 5 direcciones, cada una con `background.svg`, `foreground.svg` y `monochrome.svg`.
+- `tools/redesign/`: las maquetas Compose (`Theme.kt`, `Components.kt`, `Screens.kt`, `Sheets.kt`), la prueba `MockupTest`, `compare.py` y `logos.py`.
+
+**Fuera de git, en `qa/inbox/fase-19/out/`:**
+- `splash_flash{1,2}_v2.gif`: 60 fotogramas de 33 ms, la entrada completa.
+- `beom_{idle,attention,correct,wrong,streak,levelUp,sessionEnd}.gif`
+- `ui_{QuizFeedback,CardFlip,GoalRing}.gif`
+- `deung_dal_style.png`
+- `mockups/`: 43 PNG.
+  - Las pantallas en claro y oscuro: Dashboard, Library, Flashcards (decks, frente y reverso), Quiz (inicio, pregunta, acierto, fallo y resultados), Grammar, Teacher, tablero de Games y Settings.
+  - Las hojas `design_system_*` y `proposal_{green,warm,type}_*`.
+  - Las `marks_*`, con las animaciones numeradas.
+- `compare/`: 28 PNG, el antes (las capturas de la app) y el después lado a lado, por pantalla y tema.
+- `logos/`: 512 px, 48 px, monocromo temático claro y oscuro, la zona segura de 66 dp y `logos_sheet.png`.
+
+Para verlos en movimiento: `rive design/rive/splash`, `rive design/rive/beom` o `rive design/rive/ui` abren la vista previa.
+
+**Sistema de diseño propuesto** (las PNG `design_system`, `proposal_*`):
+- **Azules fijos:** Brand `#116EEE`, Action `#0047A0` (botón con borde `#002E6B`), NavActive `#1E6FD9` y el azul noche del splash.
+- **Verde propio:** Jade `#0B7A55`, en lugar de `#58CC02`, que es el verde de Duolingo. Con texto blanco, el verde actual da 2,1:1 y Jade da **5,3:1**. Alternativas: Teal `#00796B` (5,3:1) y Emerald `#15803D` (5,0:1).
+- **Acento cálido:** rojo bandera `#CD2E3A` solo para la racha y «Again»; oro `#F2B53A` solo para estrellas y recompensas, con texto oscuro (8,6:1).
+- **Tipografía:** Poppins sigue en los títulos. **Pretendard** (OFL) se usa para el texto y el hangul.
+  - Subconjunto KS X 1001: unos 370 KB por peso. Regular, SemiBold y Bold suman unos 1,1 MB.
+  - Una sílaba rara fuera del subconjunto cae en la fuente del sistema.
+- **Botones:** un solo estilo pulsable, con borde inferior de 4 dp, radio de 14 dp y hundido al pulsar. Variantes Action, Go, Warm, Gold y Quiet, en tamaño normal y pequeño.
+- **Contraste:** `MockupTest.textPairsMeetAa` comprueba **AA (4,5:1)** en todos los pares de texto de las maquetas, en los dos temas, como el `ContrastTest` de la app. Pasa.
+
+**Animaciones marcadas en las maquetas** (las `marks_*`):
+
+| # | Dónde | Qué | Prototipo |
+|---|---|---|---|
+| 1 | Quiz: acierto, fallo y resultados | La opción correcta se pone jade, el check salta, salen chispas y el botón rebota. La opción fallada tiembla y se pone roja. En resultados, las estrellas entran una a una | **Rive** `QuizFeedback` |
+| 2 | Flashcards | La tarjeta se voltea, sale volando tras «Good» y sube la siguiente del mazo | **Rive** `CardFlip` |
+| 3 | Dashboard | El anillo de la meta se llena con un pequeño rebote y la llama de la racha «respira» | **Rive** `GoalRing` |
+| 4 | Barra inferior | La píldora activa se desliza entre pestañas | Compose (`animateDpAsState`) |
+| 5 | Teacher | Beom «lee tus notas» mientras se genera la respuesta | Rive (estado Attention de Beom) |
+| 6 | Library | La barra de progreso de un PDF avanza con suavidad | Compose |
+| — | Insignias | Solo una idea, sin diseñar (como pide el plan) | — |
+
+**Qué haría Rive y qué se queda en Compose:**
+
+| Pieza | Hoy | Propuesta |
+|---|---|---|
+| Escenas del splash (2 públicas) | Canvas de Compose (`splash_vector`) | **Rive**: profundidad, entrada de 1,5 s y ambiente en bucle |
+| Título «Just Study Korean» / «by DERO» | Compose | **Compose** (texto accesible y la fuente de la app) |
+| Escenas privadas del splash | Compose | **Compose**, sin tocar |
+| Beom en Games | Canvas de Compose con parámetros | **Rive**: máquina de estados con disparadores desde el ViewModel |
+| Deung y Dal | Canvas de Compose | Rive en 19C, con el estilo de `deung_dal.svg` |
+| Tablero, fichas y cartas de Games | Compose | **Compose** (son la interacción y la accesibilidad) |
+| Feedback del Quiz, volteo de tarjeta, anillo de meta | Compose estático | **Rive** solo para la capa animada; el texto y los botones siguen en Compose |
+| Barra inferior, progreso, botones pulsables, tema y colores | Compose | **Compose** |
+
+## 6 · Plan para 19B, 19C y 19D
+
+**19B · Splash** (primero, porque es el que más se ve):
+- Cambios de código:
+  1. Añadir `app.rive:rive-android:11.17.2` al catálogo y a `:app`.
+  2. Comprobar el manifiesto unido: sin INTERNET y sin nada nuevo exportado. Pasar las skills de seguridad de permisos e intents.
+  3. Copiar `splash.riv` a `res/raw`.
+  4. Usar un `assetLoader` propio que falle ante cualquier recurso externo.
+  5. Composable `RiveSplash` dentro de la pantalla de splash, con el título en Compose encima. El fundido se hace con el `cover` o con la opacidad del contenedor.
+  6. Cargar la librería en segundo plano.
+- Medir: arranque en frío, jank del splash, memoria y APK (+7,8 MB). Prueba sin red. Captura de la pantalla.
+- Riesgos:
+  - el peso del APK;
+  - `loadLibrary` en el arranque;
+  - Robolectric no dibuja Rive (es nativo), así que la prueba de captura tendrá que mostrar un marcador o el primer fotograma estático.
+
+**19C · Games:**
+- Cambios de código: Beom (y luego Deung y Dal) en Rive dentro de `GameScene`. El ViewModel enlaza los disparadores (`correct`, `wrong`, etc.) y el booleano `attention`. Las posiciones salen de la tabla de `games-characters.md`.
+- Medir: el macrobenchmark de Games (P90 / P99), comparado con 8,4 / 13,5 ms.
+- Riesgos:
+  - componer dos superficies (Canvas + Rive);
+  - Reduce motion: hay que mapearlo a un estado quieto de la máquina.
+
+**19D · Rediseño:**
+- Cambios de código, en este orden:
+  1. tokens y paleta;
+  2. Pretendard;
+  3. botón pulsable único;
+  4. pantalla por pantalla, con las capturas nuevas como doradas.
+- Los 3 prototipos de Rive entran en las pantallas que elija el dueño.
+- El logo elegido se convierte en `ic_launcher` adaptativo (VectorDrawable) más su capa monocroma.
+- Riesgos: muchas capturas cambian a la vez, así que conviene hacer una PR por pantalla. El verde nuevo cambia la memoria visual del usuario.
+
+**Decisiones del dueño antes de 19B:**
+1. ¿Usar Rive a pesar de +7,8 MB, o solo para el splash?
+2. ¿Jade como verde?
+3. ¿Pretendard (+1,1 MB)?
+4. ¿Cuál de los 5 logos?
+5. ¿Qué prototipos de animación entran en 19D?
