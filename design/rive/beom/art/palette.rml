@@ -27,8 +27,8 @@
         <ViewModelPropertyColor name="ridge" id="9:29"/>
         <ViewModelPropertyColor name="grass" id="9:30"/>
         <ViewModelPropertyColor name="window" id="9:31"/>
-        <ViewModelPropertyColor name="horizonGlow" id="9:32"/><ViewModelPropertyColor name="stars" id="9:33"/><ViewModelPropertyColor name="laughK" id="9:34"/>
-        <ViewModelInstance exports="true" name="Night" id="9:2">
+        <ViewModelPropertyColor name="horizonGlow" id="9:32"/><ViewModelPropertyColor name="stars" id="9:33"/><ViewModelPropertyColor name="laughK" id="9:34"/><ViewModelPropertyNumber name="dusk" id="9:35"/><ViewModelPropertyColor name="cityMid" id="9:36"/><ViewModelPropertyColor name="towerLit" id="9:37"/><ViewModelPropertyColor name="towerGlow" id="9:38"/><ViewModelPropertyColor name="beacon" id="9:39"/><ViewModelPropertyColor name="windowNight" id="9:40"/><ViewModelPropertyColor name="cityGlow" id="9:41"/><ViewModelPropertyColor name="towerShade" id="9:42"/>
+        <ViewModelInstance exports="true" name="Night" id="9:2"><ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="9:35"/><ViewModelInstanceColor propertyValue="B3002864" viewModelPropertyId="9:36"/><ViewModelInstanceColor propertyValue="FFBFD9FF" viewModelPropertyId="9:37"/><ViewModelInstanceColor propertyValue="40BFD9FF" viewModelPropertyId="9:38"/><ViewModelInstanceColor propertyValue="FFE5484D" viewModelPropertyId="9:39"/><ViewModelInstanceColor propertyValue="CCFFD27A" viewModelPropertyId="9:40"/><ViewModelInstanceColor propertyValue="33FFD27A" viewModelPropertyId="9:41"/><ViewModelInstanceColor propertyValue="FF468CE1" viewModelPropertyId="9:42"/>
             <ViewModelInstanceColor propertyValue="FFE5484D" viewModelPropertyId="9:10"/>
             <ViewModelInstanceColor propertyValue="FFFFD27A" viewModelPropertyId="9:11"/>
             <ViewModelInstanceColor propertyValue="FFFFFFFF" viewModelPropertyId="9:12"/>
@@ -79,8 +79,8 @@
         <ViewModelPropertyColor name="ridge" id="9:79"/>
         <ViewModelPropertyColor name="grass" id="9:80"/>
         <ViewModelPropertyColor name="window" id="9:81"/>
-        <ViewModelPropertyColor name="horizonGlow" id="9:82"/><ViewModelPropertyColor name="stars" id="9:83"/><ViewModelPropertyColor name="laughK" id="9:84"/>
-        <ViewModelInstance exports="true" name="Dusk" id="9:51">
+        <ViewModelPropertyColor name="horizonGlow" id="9:82"/><ViewModelPropertyColor name="stars" id="9:83"/><ViewModelPropertyColor name="laughK" id="9:84"/><ViewModelPropertyNumber name="dusk" id="9:85"/><ViewModelPropertyColor name="cityMid" id="9:86"/><ViewModelPropertyColor name="towerLit" id="9:87"/><ViewModelPropertyColor name="towerGlow" id="9:88"/><ViewModelPropertyColor name="beacon" id="9:89"/><ViewModelPropertyColor name="windowNight" id="9:90"/><ViewModelPropertyColor name="cityGlow" id="9:91"/><ViewModelPropertyColor name="towerShade" id="9:92"/>
+        <ViewModelInstance exports="true" name="Dusk" id="9:51"><ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="9:85"/><ViewModelInstanceColor propertyValue="B38F6273" viewModelPropertyId="9:86"/><ViewModelInstanceColor propertyValue="FF6F4B5C" viewModelPropertyId="9:87"/><ViewModelInstanceColor propertyValue="33F7C79A" viewModelPropertyId="9:88"/><ViewModelInstanceColor propertyValue="FFE5484D" viewModelPropertyId="9:89"/><ViewModelInstanceColor propertyValue="00FFE3B8" viewModelPropertyId="9:90"/><ViewModelInstanceColor propertyValue="00FFD27A" viewModelPropertyId="9:91"/><ViewModelInstanceColor propertyValue="FF5E3E4E" viewModelPropertyId="9:92"/>
             <ViewModelInstanceColor propertyValue="FF2F7CF6" viewModelPropertyId="9:60"/>
             <ViewModelInstanceColor propertyValue="FF5EC8FF" viewModelPropertyId="9:61"/>
             <ViewModelInstanceColor propertyValue="FFEAFBFF" viewModelPropertyId="9:62"/>

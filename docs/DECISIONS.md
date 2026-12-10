@@ -2,6 +2,17 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-09 — Fase 19A-3: ojos, expresiones, colas largas, Namsan, Teacher y juegos (D19-7…D19-12)
+**Decisión** (el dueño, sobre la ronda 19A-2 de la PR #138):
+- **D19-7 · Beom conserva los ojos actuales de la app** (`Beom.kt`, `drawEye`). No a las opciones A, B ni C. Las expresiones de 19A-2 se rehacen con esos ojos: párpados, cejas, pupilas y forma del ojo.
+- **D19-8 · Deung también tiene expresiones**, con el mismo estilo de ojos.
+- **D19-9 · Animaciones más largas:** cada evento tiene una entrada que se lee en ~1 s y una cola viva hasta el siguiente evento o ~4–6 s, y luego vuelve al reposo. Un evento nuevo corta la cola sin saltos. No alarga la ronda ni bloquea toques. «Quitar animaciones» sigue mostrando el mismo fotograma fijo.
+- **D19-10 · La casa estática de la derecha pasa a ser la N Seoul Tower (Namsan)** con Seúl detrás.
+- **D19-11 · Beom en Teacher va de cuerpo entero y sin círculo**, sobre la última respuesta y sin tapar nunca texto.
+- **D19-12 · Entran las 5 mejoras de juegos** (`docs/poc/10-visual.md` §7.4). En Memory Flip la sombra de la carta tiene que parecer real.
+**Por qué:** los ojos de la app ya son de Beom y el dueño no quiere cambiarlos; las animaciones de 19A-2 se acababan demasiado pronto; Namsan sitúa la escena en Seúl.
+**Descartado:** las tres opciones de ojos de 19A-2 y las animaciones de una sola pasada.
+
 ## 2026-12-09 — Fase 19A: qué se queda de la propuesta visual (D19-1…D19-6)
 **Decisión** (el dueño, sobre `docs/poc/10-visual.md` y la PR #138):
 - **D19-1 · Se queda el diseño actual.** No cambian el Dashboard, los botones y sus colores, la tipografía, el logo ni el resto de pantallas. **No** al verde jade, **no** a Pretendard, **no** a ninguno de los 5 logos y **no** a los prototipos de Rive del Quiz, la tarjeta y el anillo de la meta.

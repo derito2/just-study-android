@@ -21,3 +21,16 @@
 - **TalkBack:** los personajes son decoración (sin cambios).
 - **Rendimiento:** las «ㅋ» cuentan en el tope de 32 partículas. El macrobenchmark de Games sigue en la referencia (P90 ≤ 8,4 ms y P99 ≤ 13,5 ms).
 - **Capturas Roborazzi:** Dal a los 300 ms y a los 600 ms, en claro y oscuro, y el fotograma fijo.
+
+## Cola de la risa (fase 19A-3, D19-9)
+La entrada de 1100 ms de la tabla no cambia. Después sigue una cola más suave, que no alarga la ronda ni bloquea toques:
+
+| Tiempo | Dal | Beom | Deung |
+|---|---|---|---|
+| 0–1100 ms | La entrada de arriba (`LaughIn`, 66 fotogramas a 60 fps): la cara se queda al final | Mira a Dal con las **mejillas infladas** (×1,5–1,75) y ceño | Se pone delante, como defendiéndolo |
+| 1100–4700 ms | **Se sigue riendo bajito** (`LaughTail`, bucle de 1,2 s, 3 vueltas): botes de 1,5 dp, ±2°, una «ㅋ» suelta cada vuelta | Sigue molesto y le echa miradas de reojo (`GlanceTail`, capa superpuesta, ~3,75 s) | Mantiene la pose (`DDefendTail`, ~3 s) |
+| 4700–5100 ms | Se tapa la boca y la cara se desvanece (`LaughEnd`, 400 ms) | Vuelve al reposo | Vuelve a su sitio (`DDefendOut`, 400 ms) |
+
+- `dal/settle` corta la cola en cualquier momento y pasa a `LaughEnd`. Cualquier evento nuevo (acierto, fallo, racha) corta las colas de Beom y Deung con una mezcla de 60 ms, sin saltos.
+- Total: unos **5,1 s** de vida, pero la ronda siguiente puede empezar en cuanto acaba la entrada (1,1 s).
+- **Quitar animaciones:** el mismo fotograma fijo de antes (`LaughStill`).

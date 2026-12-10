@@ -7,7 +7,7 @@
             <CubicDetachedVertex x="296" y="384" outRotation="0.35" outDistance="200"/>
             <CubicDetachedVertex x="1000" y="352" inRotation="2.95" inDistance="200"/>
         </PointsPath><Stroke thickness="6" cap="round" name="Stroke"><SolidColor colorValue="99BFD9FF" name="Color"/></Stroke></Shape>
-        <NestedArtboard artboardId="6:1" x="0" y="0" name="backdrop" id="7:14"><NestedStateMachine animationId="6:100" name="bsm" id="7:24"/></NestedArtboard>
+        <NestedArtboard artboardId="6:1" x="0" y="0" name="backdrop" id="7:14"><NestedStateMachine animationId="6:100" name="bsm" id="7:24"/></NestedArtboard><NestedArtboard artboardId="6:600" x="0" y="0" name="sky" id="7:15"><NestedStateMachine animationId="6:610" name="ssm" id="7:25"/></NestedArtboard>
         <StateMachine name="Lanterns" id="7:100"><StateMachineLayer name="Main" id="7:101"><AnyState x="0" y="-200"/><ExitState x="400" y="-200"/><EntryState x="0" y="0"/></StateMachineLayer></StateMachine>
     </Artboard>
     <ViewModel defaultInstanceId="7:201" name="Lanterns" id="7:200">

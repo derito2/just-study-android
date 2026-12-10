@@ -228,3 +228,52 @@ Sigue siendo solo propuesta: la app no cambia. No se publicó nada en Rive en es
 3. **Hangul Builder:** al componer, un trazo de tinta se dibuja bajo la sílaba antes de volar al hueco.
 4. **Korean Word Path:** en un fallo, el trazo se rebobina hasta la primera celda.
 5. **Sentence Builder:** al ganar, una ola suave recorre las fichas y se dibuja una línea bajo la frase.
+
+## 8 · Fase 19A-3: ojos de la app, colas largas, Namsan, Teacher y juegos (D19-7…D19-12)
+
+Sigue siendo propuesta: la app no cambia y no se publicó nada en Rive (sin `--publish` ni `push`, sin créditos). Todo se comprobó con `rive . --verify` (0 errores; quedan 6 avisos antiguos de `DSoak` y uno de una ventana) y con capturas sin cabeza (`rive . --commands`). El `.riv` de Games pesa ahora **247 KB** (252 528 bytes; antes 182 KB).
+
+### 8.1 · Ojos y expresiones (D19-7, D19-8)
+- **Beom:** vuelven los ojos de `Beom.kt` (`drawEye`: óvalos de tinta 7 × 9 con brillo, arcos de contento, `> <`, abiertos, línea de sueño y cerrados). Se añaden **cejas**, **pupilas pequeñas que tiemblan** (susto), **espirales** (aturdido) y un ojo a medio cerrar. Todas las animaciones de Beom usan estas formas: reposo, atención, escucha, piensa, responde, contento, eufórico, frustrado, triste, orgulloso, cansado, dormido, despertando, molesto con Dal (A14), se quema (16), aturdido y aliviado (después del remojón).
+- **Deung:** cejas y boca que tiembla, con su propia tabla: calma, alerta, contento, preocupado, asustado y concentrado (persigue el fuego con el agua y los ojos siguen la cola), aliviado, dormido, despertando y nervioso con el último farol.
+- **Dal** no cambia.
+
+### 8.2 · Entrada y cola (D19-9)
+| Evento | Entrada (~1 s) | Cola | Vuelve a |
+|---|---|---|---|
+| Acierto | `Correct` | `CorrectTail`, bucle de 1,5 s ×3 (~4,5 s) | Reposo |
+| Racha | `Streak` | `StreakTail`, 2 s ×2,5 (~5 s) | Reposo |
+| Subir de nivel | `LevelUp` | `LevelUpTail`, 1 s ×5 | Reposo |
+| A14 | `LaughIn` 1,1 s | `LaughTail` 3,6 s + `LaughEnd` 0,4 s; Beom `GlanceTail` (mejillas infladas); Deung `DDefendTail` + `DDefendOut` | Reposo (ver `design/dal-risa.md`) |
+| Etapa 16 | `Fire16In` + vueltas `Run16` | `Rest16`: se para asustado y se abanica la cola; vuelve a correr con otro acierto | — |
+| Apagado (< 16) | `Douse` | `DouseTail`, 4 s de humo | Sin fuego |
+| Pérdida 16 | `Soaked` → `Sooty` | `SootyRest` (aturdido) → `ShakeOff` → aliviado; Deung `DRelief` | Reposo |
+| Farol | `GoOut` | `OutTail`, 4 s: humo, brillo que se apaga, vaivén que se calma | Apagado |
+
+- Las colas viven en un estado propio con salida por tiempo (`exit` > 100 %), así que cualquier disparador nuevo las corta con la mezcla de 60 ms de `AnyState`. No bloquean nada.
+- **Reposos más largos y sin bucle evidente:** el `Idle` de Beom dura 10 s (respiraciones desiguales, cola, cabeza, orejas, un estiramiento) y su parpadeo 10,2 s con un doble parpadeo; `Float` de Deung 8 s; `Calm` de Dal 8 s; `Tremble` del farol 1,6 s con ráfagas.
+- **Quitar animaciones:** los fotogramas fijos son los mismos de 19A-2.
+
+### 8.3 · Namsan y Seúl (D19-10)
+- La pagoda pasa a ser la **N Seoul Tower** en su monte (mismo sitio y escala, x ≈ 1412), con el mirador iluminado y balizas rojas que parpadean en la punta y a los lados.
+- **Seúl** en dos planos de bruma (`cityNear` detrás del monte medio, `cityFar` detrás de la niebla), con una grúa y una antena con baliza, y un halo sobre la ciudad. De noche, 69 ventanas de las que 31 cambian despacio; al atardecer, contraluz con unas pocas ventanas encendidas.
+- La ciudad empieza en x ≈ 1150, así que no tapa a Dal, a los personajes ni la fogata. **El río no cabe** detrás del monte medio sin tapar la fogata; se dejó fuera.
+- El cielo pasa a un artboard propio, `Sky`, para que Dal quede **detrás de los montes**.
+
+### 8.4 · Arreglos (§6 del prompt)
+- **Racha 15:** Beom da la vuelta a la fogata **por delante y por detrás**. La escena dibuja una copia `fireFront` sobre Beom durante la mitad trasera de la vuelta (capa `Depth`, condición `beom/fire == 15`).
+- **Racha 13:** Beom se tapa los ojos con la pata y asoma cada ~2 s. **Racha 12:** el reflejo de la fogata tiñe a Beom (15 % de `#FFD27A`, con parpadeo). La hierba se mece.
+- **Fogata azul al atardecer:** el parpadeo amplio de 0.18.1 ya está en Rive (`AmpDusk`, escala 0,86…1,14 con `Palette.dusk = 1`). Medido: la llama varía ×1,55 al atardecer frente a ×1,41 de noche.
+
+### 8.5 · Contrato nuevo para la app (19C/19D)
+- `deung/correct`, `deung/wrong` (disparadores) y `deung/attention`, `deung/nervous` (booleanos).
+- `Palette.dusk` (0 noche, 1 atardecer) y los colores `cityMid`, `towerLit`, `towerGlow`, `beacon`, `windowNight`, `cityGlow` y `towerShade`. La app los copia de `PaletteDusk` como el resto.
+- `dal/settle` también corta la cola de la risa.
+
+### 8.6 · Teacher (D19-11) y juegos (D19-12)
+- **Teacher:** Beom de cuerpo entero, sin círculo, sobre la esquina superior de la burbuja de la última respuesta. Se probó sobre la pantalla real de Teacher (Roborazzi, con una prueba temporal que se borró, sin tocar las capturas de la app) en **oscuro y claro**: respuesta de una línea, respuesta larga, etiqueta *AI · from your notes*, escribiendo y con teclado (simulado: Robolectric no tiene teclado). Una comprobación automática confirma que en ningún caso tapa texto. *Piensa* sustituye a la línea «Thinking…».
+- **Memory Flip:** sombra de contacto nítida y sombra difusa que crece y se aleja al levantar la carta (luz de arriba a la izquierda), y se encoge justo antes de tocar la mesa. Cálida al atardecer y fría de noche.
+
+### 8.7 · Dónde están las vistas previas (fuera de git)
+- `qa/inbox/fase-19/out/19a3/`: `expressions_sheet.png`; `events/` (cada evento solo con la entrada y con la cola entera, en GIF, más un MP4 unas 10 veces más ligero); `scene/` (Namsan de noche y al atardecer, quieto y en movimiento, y la vuelta de la racha 15); `teacher/`; `games/`.
+- `design/rive/private/out/splash_all.png` y `splash_all.mp4` (ignorados por git): las 14 escenas del splash a mitad de la entrada y en el último fotograma, y un video de unos 30 s con todas seguidas. Las escenas no se cambiaron.
