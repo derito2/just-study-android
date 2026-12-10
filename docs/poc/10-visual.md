@@ -68,7 +68,7 @@ Todo lo de esta tabla son estimaciones: en 19A no se midió nada en el teléfono
 
 **En git (esta PR):**
 - `design/rive/splash/`: las 2 escenas públicas, rehechas.
-  - `art/scenes_v2.py` genera el SVG a partir de `tools/design/splash_vector.py`; el RML es la fuente.
+  - (Retirado en 19A-5, ver §10.) `art/scenes_v2.py` generaba el SVG a partir de `tools/design/splash_vector.py`; el RML es la fuente.
   - Capas de profundidad, luz y grano, y detalles para descubrir:
     - en la torre: candados en la valla, teleférico, haces de luz, estrella fugaz y luces de la ciudad;
     - en la pagoda: barca con farol, lotos, destellos en el reflejo de la luna y pájaros.
@@ -195,7 +195,7 @@ Sigue siendo solo propuesta: la app no cambia. No se publicó nada en Rive en es
 
 ### 7.2 · Las 14 escenas del splash
 
-- `design/rive/splash/art/scenes_rive.py`: la receta común. Toma la escena de `tools/design`, añade el grano, la convierte con `rive svg` y escribe la entrada de 1,5 s (la cortina se levanta y las capas se asientan por profundidad) y el bucle `Ambient`. La entrada acaba en reposo.
+- (Retirado en 19A-5, ver §10.) `design/rive/splash/art/scenes_rive.py`: la receta común. Toma la escena de `tools/design`, añade el grano, la convierte con `rive svg` y escribe la entrada de 1,5 s (la cortina se levanta y las capas se asientan por profundidad) y el bucle `Ambient`. La entrada acaba en reposo.
 - `flash3_v2` (taegeuk y palacio) va en `design/rive/splash/art/`.
 - Las 11 privadas van solo a `design/rive/private/`. Esa carpeta está en `.gitignore` desde **antes** de crear nada (comprobado con `git check-ignore`). Siluetas sin cara; las fotos no se abrieron ni se subieron.
 
@@ -309,3 +309,51 @@ Sigue siendo propuesta: la app no cambia y no se publicó nada en Rive. `rive . 
 ### 9.6 · Contrato nuevo para la app (19C/19D)
 - `beom/present`, `beom/ending`, `deung/present`, `deung/ending`, `deung/sessionEnd`, `dal/bye`, `scene/full` y el artboard `Tall`.
 - La fila «Etapa 16» de §8.2 queda sustituida por §9.2.
+
+## 10 · Fase 19A-5: el splash, escena por escena (D19-17…D19-20)
+
+Solo el splash. Las 13 escenas (D19-18: flash1–3 y photo_01–10; photo_11 desaparece porque su foto se borró) se redibujaron midiendo cada referencia. Ya no se reutiliza la composición de 19A-2.
+
+### 10.1 · Cómo se hizo
+- **Un solo script:** `design/rive/splash/art/scenes.py` dibuja en porcentajes del lienzo (1080 × 2400) y escribe `<escena>.svg` y `<escena>.rml`. El `.rml` lleva la entrada de 1,5 s (`Entrance`, 90 fotogramas: cortina, capas que se asientan por profundidad, luces y partículas) y el bucle `Ambient`. Al final de la entrada la escena queda en reposo, lista para el fundido. El título y «by DERO» siguen en Compose.
+- Se retiraron `scenes_rive.py`, `scenes_v2.py` y los `flash*_v2.*`. `rive.yaml` apunta a `flash2`.
+- **Por escena:**
+  - Una nota con el encuadre, el horizonte, la fuga, cada elemento en %, la luz y los colores.
+  - Un recorte vertical que deja el sujeto donde está en la foto (`x0 = p·(1 − ancho)`).
+  - Rondas de comparación (lado a lado, 50 % y bordes) hasta que los elementos principales quedan a ≤ ~3 %. Todas las escenas tienen 2 o 3 rondas.
+  - Las notas y las comparaciones contienen la foto y quedan fuera de git, en `design/rive/private/out/{notes,compare}/` (D19-17).
+- **Comprobado:**
+  - `rive . --verify`: 0 errores, 0 avisos.
+  - Ningún `.rml` ni `.svg` tiene `Image`/`ImageAsset`, `data:image` ni una ruta a `picsIcons`.
+  - Las personas son siluetas sin cara.
+- **Repositorio público (D19-19):** el commit solo lleva `.rml`, `.svg`, `scenes.py`, `rive.yaml` y documentos. No entra ningún JPG/PNG/WebP.
+
+### 10.2 · Escenas y peso del `.riv`
+
+Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
+
+| Escena | Bytes | Qué cambió respecto de 19A-2 |
+|---|---|---|
+| flash1 | 114 697 | Pagoda de dos tejados cortada por el borde (antes eran 3 y llegaba a y≈22). Sin pinos. Luna 5 % más abajo. |
+| flash2 | 163 735 | Torre en x54,5 (antes 4 % a la izquierda). Cima en y35. Colina ancha medida. Sierras abajo en y77–79. |
+| flash3 | 106 235 | S del taegeuk horizontal; taegeuk grande arriba a la derecha con disco oscuro. Palacio a escala. Sin figura. |
+| photo_01 | 166 618 | Puerta, patio, figura con gat y visitantes medidos sobre la foto. |
+| photo_02 | 148 393 | Alero encima, hastial, escalinata y figura caminando, con las posiciones de la foto. |
+| photo_03 | 151 843 | Ahora es el pasillo de torii rojos con faroles de papel y el farol metálico (19A-2 tenía faroles en un pasillo azul). |
+| photo_04 | 114 088 | La torre vista desde abajo con la base iluminada en azul. Sin la escalinata, que la foto no tiene. |
+| photo_05 | 349 192 | Cauce en curva, piedras de paso, paseo y masas de follaje en lugar de copas redondas. La más pesada, por el follaje. |
+| photo_06 | 253 571 | Piedra SKKU, figura con toga y birrete, follaje en masas. |
+| photo_07 | 162 727 | Tejados de pétalo de la biblioteca, césped y cúmulos con volumen. |
+| photo_08 | 185 505 | La misma biblioteca al atardecer, arbustos oscuros y pino a la izquierda, cielo más gris. |
+| photo_09 | 187 954 | La torre desde abajo con las proporciones medidas (cabeza, plato, collar, fuste), árboles y fuste más claros. |
+| photo_10 | 144 338 | Dos tejados con su silueta real y ménsulas iluminadas (dorado y verde). Tres arcos. Taxi y furgoneta. Banda roja del carril. |
+
+### 10.3 · Lo que no es exacto
+- El estilo del splash manda sobre la foto: paleta cerrada (azules y los acentos de cada escena), ≤ 700 trazados y ≤ 16 capas. Hay texturas sutiles, pero no se calca.
+- Solo el rótulo «SKKU» de photo_06 se dibuja, porque es el tema de la escena. El resto del texto (placas, coches, rótulos) son marcas que no se leen.
+- Los rojos de photo_10 (la banda del carril y un piloto) entran como acento porque están en la foto.
+- El peso de photo_05 (349 KB) viene del follaje. Si el APK aprieta, en 19B se puede simplificar.
+
+### 10.4 · Vistas previas (fuera de git)
+- `qa/inbox/fase-19/out/19a5/`: un GIF y un MP4 por escena (75 fotogramas de 33 ms, la entrada y el inicio del bucle), `<escena>_last.png`, `splash_all.mp4` (las 13 seguidas) y `splash_all.png`. Ninguna contiene fotos.
+- Se borraron de `design/rive/private/out/` las vistas de 19A-2. En la carpeta solo quedan `compare/` y `notes/`.
