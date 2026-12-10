@@ -2,4 +2,4 @@ name: splash
 logs:
   file: build/rive.log
   problems: build/problems.log
-main: flash2_v2
+main: flash2

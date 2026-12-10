@@ -2,6 +2,12 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19A-5: el splash escena por escena (D19-17…D19-20)
+- **D19-17.** Los proyectos Rive de todas las escenas del splash van a git en `design/rive/splash/` (`art/scenes.py` + `.rml`/`.svg`). Las fotos de referencia de `picsIcons/` nunca suben, ni nada que las contenga (comparaciones, recortes): van a `design/rive/private/out/` (ignorada). Todo vectorial, sin imágenes incrustadas (comprobado: ningún `.rml` tiene `Image`/`ImageAsset`). Las personas, siempre siluetas sin cara.
+- **D19-18.** Fuera photo_11 (su foto se borró). Las 10 fotos que quedan son photo_01…photo_10; el splash queda en **13 escenas**: flash1–3 y photo_01–10. Quitar photo_11 de la app es de 19B.
+- **D19-19.** Todo lo que se ve en la app va a git (escenas, animaciones, iconos, imagen del Dashboard); solo las fotos del dueño (`picsIcons/IMG*`) se quedan fuera. En 19A-5 solo entran los proyectos Rive; los recursos de la app se designoran en 19B tras comprobar que ninguno contiene una foto.
+- **D19-20.** Apertura de Games: si la carga pasa de ~300 ms, los personajes empiezan dormidos y despiertan; si no, A8. Nunca las dos.
+
 ## 2026-12-10 — Fase 19A-4: ciudad sin velo, carrera de la etapa 16, apertura y fin de sesión en Rive (D19-13…D19-16)
 **Decisión** (el dueño, sobre la ronda 19A-3 de la PR #138):
 - **D19-13 · La ciudad no lleva velo de luz.** Se quita la capa de brillo que cubría la ciudad y chocaba con la luna. Se quedan las ventanas amarillas, las balizas y la luz de la torre.
