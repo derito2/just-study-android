@@ -2,6 +2,17 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-09 — Fase 19A: qué se queda de la propuesta visual (D19-1…D19-6)
+**Decisión** (el dueño, sobre `docs/poc/10-visual.md` y la PR #138):
+- **D19-1 · Se queda el diseño actual.** No cambian el Dashboard, los botones y sus colores, la tipografía, el logo ni el resto de pantallas. **No** al verde jade, **no** a Pretendard, **no** a ninguno de los 5 logos y **no** a los prototipos de Rive del Quiz, la tarjeta y el anillo de la meta.
+- **D19-2 · Flashcards:** solo entra la palabra en inglés del reverso **en azul**, el `BrandText` que ya tiene la app: claro `#0D5CC9` sobre la tarjeta `#FFFFFF` da **6,2:1**, y oscuro `#8AB8FF` sobre `#1E203B` da **7,8:1**. Los dos pasan AA. El resto de la tarjeta no cambia. Se aplica en la fase 19D.
+- **D19-3 · Teacher:** entra **Beom** (Rive) en la pantalla, con el diseño actual de Teacher. Se aplica en la fase 19D.
+- **D19-4 · Rive solo para:** el splash, los personajes de Games (Beom, Deung y Dal), la fogata de la racha, la carga de Games y Beom en Teacher.
+- **D19-5 · Escenas privadas del splash:** nunca a git y **nunca públicas**. Solo pueden subirse al espacio de trabajo privado del dueño en Rive si hace falta para exportar sin marca; nunca a la Community, ni con enlace para compartir, ni como recursos en el CDN de Rive. Las fotos de `picsIcons/` nunca se suben a ningún sitio.
+- **D19-6 · El teléfono no vibra nunca:** cualquier fallo o susto es solo animación.
+**Por qué:** el dueño prefiere su diseño actual; Rive se reserva para lo que Compose no hace bien (personajes y escenas), y el coste de +7,8 MB del runtime (PoC 10) se paga solo por eso.
+**Descartado:** el resto de la propuesta 19A (sistema de diseño, maquetas, logos, Pretendard y los 3 prototipos de la interfaz); sus PNG y GIF se quedan como referencia en `qa/inbox/fase-19/out/`, fuera de git.
+
 ## 2026-12-06 — Fase 18 cerrada: Gemini Nano se queda
 **Decisión (el dueño, opción 1 de `docs/poc/9-gemma4.md`):** no se integra Gemma 4. Nano sigue siendo el modelo de la app y la fase 18 se cierra.
 **Por qué:** ningún modelo cumple todos los límites del plan. E4B mejora el juez (19/20 frente a 14/20) y los ejemplos, pero usa 3,4–4,8 GB de PSS (límite 1,2 GB) y el juez tarda p90 3,0 s en GPU (plazo 2 s). E2B en GPU cabe en los plazos pero no mejora el juez y usa 2,8 GB.
