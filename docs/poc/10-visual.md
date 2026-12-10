@@ -277,3 +277,35 @@ Sigue siendo propuesta: la app no cambia y no se publicó nada en Rive (sin `--p
 ### 8.7 · Dónde están las vistas previas (fuera de git)
 - `qa/inbox/fase-19/out/19a3/`: `expressions_sheet.png`; `events/` (cada evento solo con la entrada y con la cola entera, en GIF, más un MP4 unas 10 veces más ligero); `scene/` (Namsan de noche y al atardecer, quieto y en movimiento, y la vuelta de la racha 15); `teacher/`; `games/`.
 - `design/rive/private/out/splash_all.png` y `splash_all.mp4` (ignorados por git): las 14 escenas del splash a mitad de la entrada y en el último fotograma, y un video de unos 30 s con todas seguidas. Las escenas no se cambiaron.
+
+## 9 · Fase 19A-4: ciudad, carrera de la etapa 16, apertura y fin de sesión (D19-13…D19-16)
+
+Sigue siendo propuesta: la app no cambia y no se publicó nada en Rive. `rive . --verify`: 0 errores y 10 avisos (los 6 antiguos de `DSoak`, 1 de ventanas y 3 de claves densas en la carrera). El `.riv` compilado pesa **306 442 bytes** (`printf "help\nquit\n" | rive . --commands`, sin publicar). Las vistas previas están listadas en `qa/inbox/fase-19/out/INDEX.md` (fuera de git).
+
+### 9.1 · Ciudad sin velo (D19-13)
+- Se quita el nodo `cityGlow` del cielo y sus claves. Quedan las ventanas (que se encienden despacio), las balizas rojas y la luz de la torre. El color `cityGlow` de la paleta queda sin uso; 19C puede quitarlo.
+
+### 9.2 · Carrera de la etapa 16 (D19-14)
+- `Run16` (Beom) y `DChase` (Deung) se rehacen: bucle de 6 s con **dos vueltas distintas** hacia Namsan y un respiro junto al fuego. En cada vuelta Beom se aleja (escala 1 → 0,27–0,31, sube al horizonte), gira y vuelve de frente hasta tamaño completo. Paso de 8 fotogramas (antes 12), cuerpo inclinado, cola que arde hacia atrás y miradas asustadas a la cola. Deung le sigue 10 fotogramas detrás con la misma perspectiva, echando agua.
+- **Profundidad:** la escena tiene una capa `Lap16` (en paso con la carrera) que muestra `hillFront`, una franja del monte medio, cuando Beom está lejos detrás del monte, y `fireFront` cuando pasa por detrás de la fogata. Comprobado en el script: ni Beom ni su llama pasan sobre la luna.
+- `Rest16` y `DChaseRest` desaparecen (el respiro está dentro del bucle). *Quitar animaciones:* mismo fotograma fijo.
+
+### 9.3 · Apertura (D19-15)
+- Beom y Deung: booleano **`present`** (por defecto `true`). Con `false` salen del escenario; al pasar a `true`, **A8**: Beom entra desde la izquierda en dos saltos (12 fotogramas cada uno) y saluda dos veces; Deung flota detrás 80 ms después y se asienta con un pequeño rebote. Luego `EnterTail` (mira alrededor) y reposo.
+- **Carga y A8 sin repetirse (propuesta, decide el dueño):** si la sesión se prepara en más de ~300 ms, los personajes empiezan dormidos donde están (`awake = false`) y despiertan cuando el tablero está listo, sin A8. Si está lista antes, A8. Nunca las dos. La pantalla completa se recoge al escenario a los 700 ms en ambos casos.
+- Artboard nuevo **`Tall`** (`tall.rml`, 411 × 905 dp a 2×): la escena abajo, más cielo y una segunda Dal arriba. `scene/full`: 0 juego (la app muestra los 196 dp de abajo), 1 apertura, 2 resumen (la escena crece 1,6× en torno a los pies de Beom, que queda en el tercio inferior). La app lo pondría con `FitWidth` + abajo.
+
+### 9.4 · Fin de sesión (D19-16)
+- Beom y Deung: número **`ending`** (1 ganada ≥ 60 %, 2 menos, 3 sin rondas) + disparador `sessionEnd` (Deung tiene uno nuevo). Con `ending = 0` queda el `SessionEnd` antiguo.
+  - **Ganada:** baile de victoria (8 tiempos de 300 ms con balanceo, estirón y brazos alternos), reverencia y luego sigue con la mirada los faroles que suben; Deung rebota con el halo latiendo.
+  - **Menos del 60 %:** dos asentimientos y brazo arriba, animando; Deung asiente.
+  - **0 rondas:** bostezo, estiramiento con los dos brazos y saludo de despedida; Deung baja su luz despacio (halo a 0,62) y entorna los ojos; Dal dice adiós (disparador nuevo **`dal/bye`**, balanceo con la cara orgullosa).
+  - Cada caso termina en una cola tranquila en bucle mientras el resumen está abierto. Dal pasa a `Proud` (mood 3) en ganada y perdida.
+- Los textos, cifras y botones del resumen no cambian. Los faroles siguen en Compose (`RisingLanterns`).
+
+### 9.5 · Cómo se hicieron las vistas a pantalla completa
+- La UI que rodea la escena (barra superior, tablero, tarjeta del resumen) es la de la app, sacada con una prueba Roborazzi temporal que se borró después; las capturas de la app no cambian. El título y los faroles se dibujan como los dibuja Compose.
+
+### 9.6 · Contrato nuevo para la app (19C/19D)
+- `beom/present`, `beom/ending`, `deung/present`, `deung/ending`, `deung/sessionEnd`, `dal/bye`, `scene/full` y el artboard `Tall`.
+- La fila «Etapa 16» de §8.2 queda sustituida por §9.2.

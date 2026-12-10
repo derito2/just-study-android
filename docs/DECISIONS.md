@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19A-4: ciudad sin velo, carrera de la etapa 16, apertura y fin de sesión en Rive (D19-13…D19-16)
+**Decisión** (el dueño, sobre la ronda 19A-3 de la PR #138):
+- **D19-13 · La ciudad no lleva velo de luz.** Se quita la capa de brillo que cubría la ciudad y chocaba con la luna. Se quedan las ventanas amarillas, las balizas y la luz de la torre.
+- **D19-14 · En la etapa 16 Beom corre más rápido y desesperado**, hacia la ciudad (se aleja, con perspectiva) y vuelve.
+- **D19-15 · La apertura de Games se hace en Rive:** la carga (despertar) y la entrada A8, vistas en la pantalla completa.
+- **D19-16 · El fin de sesión se hace en Rive:** A10 y el resumen con 0 rondas (*See you next time*), vistos en la pantalla completa.
+**Por qué:** el velo ensuciaba la luna; la carrera de 19A-3 se leía lenta; la apertura y el fin se juzgan mejor en la pantalla entera que en el escenario.
+**Descartado:** mantener el halo de la ciudad con menos opacidad; dejar la apertura y el fin en Compose.
+
 ## 2026-12-09 — Fase 19A-3: ojos, expresiones, colas largas, Namsan, Teacher y juegos (D19-7…D19-12)
 **Decisión** (el dueño, sobre la ronda 19A-2 de la PR #138):
 - **D19-7 · Beom conserva los ojos actuales de la app** (`Beom.kt`, `drawEye`). No a las opciones A, B ni C. Las expresiones de 19A-2 se rehacen con esos ojos: párpados, cejas, pupilas y forma del ojo.

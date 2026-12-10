@@ -1,0 +1,1829 @@
+<Rive version="1" kind="fragment">
+    <!-- 19A-4: the whole screen (the Scene's own sky hides while scene/full is not 0; this one, taller, shows) (411 x 905 dp at 2x). The Scene sits at the bottom; above it, more sky and a second moon (Dal),
+         high up, while scene/full is not 0. scene/full: 0 the game (the app shows the bottom 168 dp), 1 the opening,
+         2 the summary (the scene grows 1.6x around Beom's feet). The app writes everything else through scene/... -->
+    <Artboard viewModelId="10:200" viewModelInstanceId="10:201" defaultStateMachineId="10:100" styleId="10:2" x="0" y="3000" width="822" height="1810" name="Tall" id="10:1">
+        <LayoutComponentStyle name="Artboard Style" id="10:2"/>
+        <NestedArtboard artboardId="5:1" dataBindPathIds="10:200-10:210" x="0" y="1418" scaleX="0.5" scaleY="0.5" name="scene" id="10:10"><NestedStateMachine animationId="5:100" name="sceneSM" id="10:20"/></NestedArtboard>
+        <NestedArtboard artboardId="1:1" dataBindPathIds="10:200-10:210-5:212" x="524" y="420" scaleX="0.5" scaleY="0.5" opacity="0" name="moonHigh" id="10:11"><NestedStateMachine animationId="1:100" name="moonSM" id="10:21"/></NestedArtboard>
+        <Node name="skyTall" id="10:3"><Node x="0" y="0" scaleX="0.5" scaleY="0.5" name="tile" id="10:900"><Node name="stars" id="10:1004">
+                <Shape id="10:1010" opacity="1.00" x="1488" y="368" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:1011" opacity="1.00" x="600" y="88" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:1012" opacity="1.00" x="152" y="120" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:1013" opacity="0.84" x="1341" y="125" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:1014" opacity="0.90" x="1195" y="135" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:1015" opacity="0.43" x="1539" y="198" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.82" x="817" y="322" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.58" x="1427" y="136" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="1567" y="46" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="282" y="147" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.66" x="480" y="392" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.76" x="500" y="206" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.44" x="1297" y="284" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.55" x="767" y="371" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.79" x="348" y="277" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="173" y="289" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.49" x="307" y="239" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="888" y="235" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="91" y="346" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.89" x="116" y="241" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="216" y="102" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="404" y="228" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="834" y="30" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="1340" y="52" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.42" x="538" y="74" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+            </Node></Node><Node x="822" y="392" scaleX="-0.5" scaleY="0.5" name="tile" id="10:901"><Node name="stars" id="10:2004">
+                <Shape id="10:2010" opacity="1.00" x="1488" y="368" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:2011" opacity="1.00" x="600" y="88" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:2012" opacity="1.00" x="152" y="120" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:2013" opacity="0.84" x="1341" y="125" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:2014" opacity="0.90" x="1195" y="135" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:2015" opacity="0.43" x="1539" y="198" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.82" x="817" y="322" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.58" x="1427" y="136" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="1567" y="46" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="282" y="147" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.66" x="480" y="392" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.76" x="500" y="206" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.44" x="1297" y="284" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.55" x="767" y="371" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.79" x="348" y="277" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="173" y="289" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.49" x="307" y="239" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="888" y="235" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="91" y="346" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.89" x="116" y="241" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="216" y="102" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="404" y="228" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="834" y="30" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="1340" y="52" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.42" x="538" y="74" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+            </Node></Node><Node x="0" y="784" scaleX="0.5" scaleY="0.5" name="tile" id="10:902"><Node name="stars" id="10:3004">
+                <Shape id="10:3010" opacity="1.00" x="1488" y="368" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:3011" opacity="1.00" x="600" y="88" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:3012" opacity="1.00" x="152" y="120" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:3013" opacity="0.84" x="1341" y="125" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:3014" opacity="0.90" x="1195" y="135" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:3015" opacity="0.43" x="1539" y="198" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.82" x="817" y="322" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.58" x="1427" y="136" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="1567" y="46" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="282" y="147" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.66" x="480" y="392" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.76" x="500" y="206" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.44" x="1297" y="284" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.55" x="767" y="371" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.79" x="348" y="277" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="173" y="289" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.49" x="307" y="239" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="888" y="235" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="91" y="346" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.89" x="116" y="241" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="216" y="102" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="404" y="228" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="834" y="30" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="1340" y="52" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.42" x="538" y="74" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+            </Node></Node><Node x="822" y="1176" scaleX="-0.5" scaleY="0.5" name="tile" id="10:903"><Node name="stars" id="10:4004">
+                <Shape id="10:4010" opacity="1.00" x="1488" y="368" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:4011" opacity="1.00" x="600" y="88" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:4012" opacity="1.00" x="152" y="120" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:4013" opacity="0.84" x="1341" y="125" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:4014" opacity="0.90" x="1195" y="135" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:4015" opacity="0.43" x="1539" y="198" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.82" x="817" y="322" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.58" x="1427" y="136" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="1567" y="46" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="282" y="147" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.66" x="480" y="392" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.76" x="500" y="206" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.44" x="1297" y="284" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.55" x="767" y="371" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.79" x="348" y="277" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="173" y="289" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.49" x="307" y="239" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="888" y="235" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="91" y="346" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.89" x="116" y="241" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="216" y="102" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="404" y="228" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="834" y="30" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="1340" y="52" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.42" x="538" y="74" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+            </Node></Node><Node x="0" y="1568" scaleX="0.5" scaleY="0.5" name="tile" id="10:904"><Node name="stars" id="10:5004">
+                <Shape id="10:5010" opacity="1.00" x="1488" y="368" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:5011" opacity="1.00" x="600" y="88" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:5012" opacity="1.00" x="152" y="120" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="3" y="-3"/>
+                        <StraightVertex x="12" y="0"/>
+                        <StraightVertex x="3" y="3"/>
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="-3" y="3"/>
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="-3" y="-3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:5013" opacity="0.84" x="1341" y="125" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:5014" opacity="0.90" x="1195" y="135" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape id="10:5015" opacity="0.43" x="1539" y="198" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.82" x="817" y="322" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.58" x="1427" y="136" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="1567" y="46" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="282" y="147" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.66" x="480" y="392" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.76" x="500" y="206" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.44" x="1297" y="284" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.55" x="767" y="371" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.79" x="348" y="277" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="173" y="289" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.49" x="307" y="239" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="888" y="235" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="91" y="346" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.89" x="116" y="241" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.69" x="216" y="102" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.81" x="404" y="228" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="4" height="4" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.61" x="834" y="30" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="6" height="6" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.43" x="1340" y="52" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.42" x="538" y="74" name="circle">
+                    <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color"><DataBindContext sourcePathIds="9:1-9:33" propertyKey="37"/></SolidColor>
+                    </Fill>
+                </Shape>
+            </Node></Node>
+            <Shape x="411" y="905" name="rect"><Rectangle originX="0.5" originY="0.5" width="822" height="1810" name="Path"/>
+                <Fill name="Fill"><LinearGradient startX="0" startY="-905" endX="0" endY="905" name="Gradient">
+                    <GradientStop colorValue="FF0A0A0A" position="0"><DataBindContext sourcePathIds="9:1-9:24" propertyKey="38"/></GradientStop>
+                    <GradientStop colorValue="FF0B0B0B" position="0.7"><DataBindContext sourcePathIds="9:1-9:25" propertyKey="38"/></GradientStop>
+                    <GradientStop colorValue="FF0C0C0C" position="1"><DataBindContext sourcePathIds="9:1-9:26" propertyKey="38"/></GradientStop>
+                </LinearGradient></Fill></Shape>
+        </Node>
+        <StateMachine name="Tall" id="10:100">
+            <StateMachineLayer name="Sky" id="10:101"><AnyState x="0" y="-200"/><ExitState x="900" y="-200"/><EntryState x="0" y="0"><StateTransition stateToId="10:110"/></EntryState><AnimationState x="200" y="0" animationId="10:30" id="10:110"/></StateMachineLayer>
+            <StateMachineLayer name="Zoom" id="10:102"><AnyState x="0" y="-200"/><ExitState x="900" y="-200"/><EntryState x="0" y="0"><StateTransition stateToId="10:111"/></EntryState>
+                <AnimationState x="0" y="0" animationId="10:31" id="10:111"><StateTransition stateToId="10:112" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="10:113" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition></AnimationState>
+                <AnimationState x="200" y="0" animationId="10:32" id="10:112"><StateTransition stateToId="10:111" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="10:113" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition></AnimationState>
+                <AnimationState x="400" y="0" animationId="10:33" id="10:113"><StateTransition stateToId="10:111" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="10:112" duration="400"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="10:200-10:210-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition></AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="loop" duration="1140" name="TallSky" id="10:30"><KeyedObject objectId="10:1010">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="72" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="144" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="216" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="324" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="396" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="432" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="576" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="612" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="648" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="684" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="792" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="828" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="864" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="972" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="1044" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="1116" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:1011">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8524" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="135" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="225" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="270" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="315" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="405" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="495" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="585" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="675" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="765" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="810" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="855" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="945" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="990" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="1035" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="1125" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:1012">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8728" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4793" frame="52" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3236" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7125" frame="156" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8798" frame="208" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4959" frame="260" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3171" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6956" frame="364" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8857" frame="416" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5129" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3117" frame="520" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6785" frame="572" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8907" frame="624" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5302" frame="676" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3072" frame="728" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.661" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8946" frame="832" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5478" frame="884" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3038" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6433" frame="988" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8975" frame="1040" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5656" frame="1092" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:1013">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6423" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="480" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="660" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="960" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="1020" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="1140" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:1014">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.373" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3997" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8196" frame="84" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8084" frame="126" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3881" frame="168" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3838" frame="210" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8039" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8237" frame="294" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4043" frame="336" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.369" frame="378" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7871" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8379" frame="462" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4216" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3555" frame="546" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7693" frame="588" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8507" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.44" frame="672" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3433" frame="714" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7506" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8622" frame="798" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4591" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3326" frame="882" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.731" frame="924" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8723" frame="966" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4791" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3233" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7107" frame="1092" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8808" frame="1134" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:1015">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3123" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="150" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="200" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="250" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="350" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="400" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="500" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="550" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="650" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="700" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="750" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="800" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="850" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="950" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="1000" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="1100" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2010">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="72" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="144" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="216" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="324" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="396" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="432" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="576" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="612" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="648" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="684" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="792" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="828" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="864" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="972" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="1044" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="1116" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2011">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8524" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="135" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="225" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="270" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="315" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="405" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="495" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="585" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="675" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="765" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="810" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="855" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="945" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="990" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="1035" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="1125" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2012">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8728" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4793" frame="52" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3236" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7125" frame="156" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8798" frame="208" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4959" frame="260" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3171" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6956" frame="364" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8857" frame="416" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5129" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3117" frame="520" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6785" frame="572" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8907" frame="624" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5302" frame="676" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3072" frame="728" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.661" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8946" frame="832" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5478" frame="884" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3038" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6433" frame="988" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8975" frame="1040" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5656" frame="1092" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2013">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6423" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="480" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="660" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="960" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="1020" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="1140" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2014">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.373" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3997" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8196" frame="84" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8084" frame="126" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3881" frame="168" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3838" frame="210" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8039" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8237" frame="294" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4043" frame="336" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.369" frame="378" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7871" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8379" frame="462" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4216" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3555" frame="546" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7693" frame="588" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8507" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.44" frame="672" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3433" frame="714" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7506" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8622" frame="798" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4591" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3326" frame="882" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.731" frame="924" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8723" frame="966" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4791" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3233" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7107" frame="1092" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8808" frame="1134" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:2015">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3123" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="150" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="200" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="250" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="350" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="400" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="500" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="550" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="650" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="700" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="750" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="800" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="850" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="950" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="1000" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="1100" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3010">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="72" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="144" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="216" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="324" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="396" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="432" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="576" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="612" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="648" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="684" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="792" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="828" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="864" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="972" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="1044" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="1116" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3011">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8524" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="135" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="225" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="270" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="315" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="405" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="495" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="585" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="675" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="765" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="810" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="855" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="945" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="990" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="1035" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="1125" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3012">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8728" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4793" frame="52" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3236" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7125" frame="156" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8798" frame="208" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4959" frame="260" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3171" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6956" frame="364" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8857" frame="416" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5129" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3117" frame="520" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6785" frame="572" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8907" frame="624" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5302" frame="676" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3072" frame="728" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.661" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8946" frame="832" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5478" frame="884" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3038" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6433" frame="988" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8975" frame="1040" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5656" frame="1092" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3013">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6423" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="480" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="660" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="960" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="1020" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="1140" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3014">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.373" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3997" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8196" frame="84" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8084" frame="126" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3881" frame="168" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3838" frame="210" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8039" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8237" frame="294" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4043" frame="336" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.369" frame="378" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7871" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8379" frame="462" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4216" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3555" frame="546" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7693" frame="588" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8507" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.44" frame="672" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3433" frame="714" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7506" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8622" frame="798" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4591" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3326" frame="882" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.731" frame="924" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8723" frame="966" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4791" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3233" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7107" frame="1092" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8808" frame="1134" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:3015">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3123" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="150" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="200" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="250" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="350" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="400" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="500" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="550" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="650" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="700" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="750" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="800" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="850" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="950" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="1000" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="1100" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4010">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="72" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="144" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="216" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="324" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="396" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="432" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="576" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="612" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="648" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="684" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="792" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="828" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="864" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="972" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="1044" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="1116" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4011">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8524" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="135" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="225" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="270" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="315" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="405" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="495" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="585" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="675" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="765" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="810" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="855" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="945" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="990" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="1035" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="1125" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4012">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8728" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4793" frame="52" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3236" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7125" frame="156" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8798" frame="208" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4959" frame="260" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3171" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6956" frame="364" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8857" frame="416" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5129" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3117" frame="520" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6785" frame="572" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8907" frame="624" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5302" frame="676" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3072" frame="728" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.661" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8946" frame="832" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5478" frame="884" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3038" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6433" frame="988" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8975" frame="1040" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5656" frame="1092" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4013">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6423" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="480" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="660" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="960" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="1020" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="1140" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4014">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.373" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3997" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8196" frame="84" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8084" frame="126" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3881" frame="168" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3838" frame="210" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8039" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8237" frame="294" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4043" frame="336" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.369" frame="378" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7871" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8379" frame="462" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4216" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3555" frame="546" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7693" frame="588" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8507" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.44" frame="672" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3433" frame="714" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7506" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8622" frame="798" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4591" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3326" frame="882" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.731" frame="924" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8723" frame="966" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4791" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3233" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7107" frame="1092" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8808" frame="1134" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:4015">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3123" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="150" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="200" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="250" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="350" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="400" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="500" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="550" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="650" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="700" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="750" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="800" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="850" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="950" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="1000" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="1100" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5010">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="72" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="144" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="216" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="324" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="396" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="432" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="576" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="612" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="648" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="684" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="792" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="828" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="864" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="972" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="1044" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3" frame="1116" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5011">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8524" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="135" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="225" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="270" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="315" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="405" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="495" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="585" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="675" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="765" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="810" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="855" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="945" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3476" frame="990" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4379" frame="1035" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8524" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7621" frame="1125" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5012">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8728" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4793" frame="52" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3236" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7125" frame="156" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8798" frame="208" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4959" frame="260" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3171" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6956" frame="364" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8857" frame="416" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5129" frame="468" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3117" frame="520" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6785" frame="572" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8907" frame="624" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5302" frame="676" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3072" frame="728" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.661" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8946" frame="832" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5478" frame="884" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3038" frame="936" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6433" frame="988" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8975" frame="1040" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5656" frame="1092" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5013">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6423" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="360" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="480" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="540" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="660" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="720" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="780" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6423" frame="960" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.303" frame="1020" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5577" frame="1080" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.897" frame="1140" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5014">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.373" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3997" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8196" frame="84" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8084" frame="126" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3881" frame="168" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3838" frame="210" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8039" frame="252" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8237" frame="294" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4043" frame="336" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.369" frame="378" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7871" frame="420" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8379" frame="462" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4216" frame="504" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3555" frame="546" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7693" frame="588" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8507" frame="630" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.44" frame="672" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3433" frame="714" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7506" frame="756" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8622" frame="798" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4591" frame="840" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3326" frame="882" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.731" frame="924" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8723" frame="966" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.4791" frame="1008" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3233" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.7107" frame="1092" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8808" frame="1134" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject><KeyedObject objectId="10:5015">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3123" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="150" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="200" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="250" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="300" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="350" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="400" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="450" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="500" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="550" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="600" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="650" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="700" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="750" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="800" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="850" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="900" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.5149" frame="950" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.3123" frame="1000" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6851" frame="1050" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.8877" frame="1100" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject></LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="Stage" id="10:31">
+            <KeyedObject objectId="10:10">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="1418" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.5" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.5" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="10:11">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="Opening" id="10:32">
+            <KeyedObject objectId="10:10">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="1418" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.5" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.5" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="10:11">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="Summary" id="10:33">
+            <KeyedObject objectId="10:10">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="-180" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="1219" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.8" frame="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.8" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="10:11">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ViewModel defaultInstanceId="10:201" name="Tall" id="10:200">
+        <ViewModelPropertyViewModel viewModelReferenceId="5:200" name="scene" id="10:210"/>
+        <ViewModelInstance exports="true" name="Tall" id="10:201"><ViewModelInstanceViewModel propertyValue="5:201" viewModelPropertyId="10:210"/></ViewModelInstance>
+    </ViewModel>
+</Rive>
