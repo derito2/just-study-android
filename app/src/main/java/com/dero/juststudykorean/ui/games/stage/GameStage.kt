@@ -62,7 +62,7 @@ import kotlin.random.Random
 const val STAGE_DP = 196f
 /** GA-38: 20 dp higher than before (172): the scene is drawn from the screen's top, so the status bar showed as ground. */
 const val BOARD_TOP_DP = 152f
-private const val W = 411f
+internal const val W = 411f
 
 /** The board's top under a status bar [top]: [BOARD_TOP_DP] under the bar, never above y 172 (6 dp under Beom's feet, y 166, as before). */
 fun boardTop(top: Dp): Dp = maxOf(top + BOARD_TOP_DP.dp, 172.dp)
@@ -93,6 +93,8 @@ class StageScope {
     var dal: DalFace? by mutableStateOf(null)
 
     val director = StageDirector()
+    /** Phase 19C: the Rive scene, while it is the one drawing; it gets what the director decided. */
+    internal var rive: RiveSink? = null
     /** Set by [GameStage]: its clock in ms (0 when motion is off). */
     var clockMs: () -> Float = { 0f }
 
@@ -108,6 +110,7 @@ class StageScope {
         if (e == StageEvent.DalLaughs) laughing = true
         if (e == StageEvent.NextRound) laughing = false
         director.handle(e, clockMs(), beomIdle(clockMs() / 1000f))
+        rive?.event(e)
     }
 
     fun clear() { timer = null; lanterns = null; mood = StageMood.Idle; streak = 0; dal = null; laughing = false }
@@ -334,18 +337,22 @@ private fun DrawScope.drawMoon(u: Float, y: (Float) -> Float, timer: (() -> Floa
     }
 }
 
+/** 4.1: a ring of 3 dp, radius 29 dp, consumed clockwise from 12 (also over the Rive moon, phase 19C). */
+internal fun DrawScope.drawMoonClock(u: Float, center: Offset, left: Float) {
+    if (left <= 0f) return
+    val ring = 29f * u
+    val topLeft = Offset(center.x - ring, center.y - ring)
+    val stroke = Stroke(3f * u, cap = StrokeCap.Round)
+    drawArc(Tokens.SkyMid.copy(alpha = 0.4f), -90f, 360f, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
+    drawArc(if (left < 0.25f) Tokens.Lantern else Color.White, -90f + 360f * (1 - left), 360f * left, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
+}
+
 private fun DrawScope.drawMoonDisc(u: Float, center: Offset, left: Float?, beat: Float, face: DalFace?, laugh: DalLaugh?, pal: ScenePalette) {
     drawCircle(Brush.radialGradient(listOf(pal.discCore, pal.discEdge), Offset(center.x - 6f * u, center.y - 6f * u), 30f * u), 22f * u * beat, center)
     if (!pal.dusk) for ((cx, cy, w, h) in listOf(listOf(-7f, -6f, 9f, 7f), listOf(6f, 4f, 7f, 6f), listOf(-3f, 9f, 6f, 5f))) { // craters
         drawOval(Tokens.SkyMid.copy(alpha = 0.18f), Offset(center.x + (cx - w / 2) * u, center.y + (cy - h / 2) * u), Size(w * u, h * u))
     }
-    if (left != null && left > 0f) { // 4.1: a ring of 3 dp, radius 29 dp, consumed clockwise from 12
-        val ring = 29f * u
-        val topLeft = Offset(center.x - ring, center.y - ring)
-        val stroke = Stroke(3f * u, cap = StrokeCap.Round)
-        drawArc(Tokens.SkyMid.copy(alpha = 0.4f), -90f, 360f, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
-        drawArc(if (left < 0.25f) Tokens.Lantern else Color.White, -90f + 360f * (1 - left), 360f * left, false, topLeft, Size(ring * 2, ring * 2), style = stroke)
-    }
+    if (left != null) drawMoonClock(u, center, left)
     if (laugh != null) drawDalLaughFace(u, center.x, center.y, laugh, pal.laughFace)
     else drawDalFace(u, center.x, center.y, face ?: if (left != null && left in 0.0001f..0.25f) DalFace.Nervous else DalFace.Calm, pal.face)
 }
