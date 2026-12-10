@@ -354,5 +354,11 @@
 </ViewModelInstance><ViewModelInstance exports="true" name="L3" id="3:203">
 <ViewModelInstanceBoolean propertyValue="true" viewModelPropertyId="3:210"/>
 <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="3:211"/>
+</ViewModelInstance><ViewModelInstance exports="true" name="L4" id="3:204">
+<ViewModelInstanceBoolean propertyValue="true" viewModelPropertyId="3:210"/>
+<ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="3:211"/>
+</ViewModelInstance><ViewModelInstance exports="true" name="L5" id="3:205">
+<ViewModelInstanceBoolean propertyValue="true" viewModelPropertyId="3:210"/>
+<ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="3:211"/>
 </ViewModelInstance></ViewModel>
 </Rive>

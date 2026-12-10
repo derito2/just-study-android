@@ -186,6 +186,10 @@ sealed interface StageEvent {
     /** The streak reached [n] (3: the flame lights; 5: double jump; 10 and every 10: somersault). */
     data class Streak(val n: Int) : StageEvent
     data object StreakLost : StageEvent
+    /** Phase 19C (D19-14): the streak reached 16; Beom runs to the city while it lasts. */
+    data object Stage16 : StageEvent
+    /** Phase 19C: a lost round broke a streak of 16 or more: the big douse; the campfire stays wet until the streak is 3 again. */
+    data object StreakLostBig : StageEvent
     /** A14 (design/dal-risa.md): a lost round broke a streak of 2 or more; Dal laughs alongside A4. */
     data object DalLaughs : StageEvent
     data object Paused : StageEvent
@@ -199,7 +203,9 @@ sealed interface StageEvent {
  */
 internal fun streakEvents(prev: Int, n: Int, lost: Boolean): List<StageEvent> = buildList {
     if (n > prev && (n == 3 || n == 5 || (n >= 10 && n % 10 == 0))) add(StageEvent.Streak(n))
+    if (prev < 16 && n >= 16) add(StageEvent.Stage16)
     if (prev >= 3 && n == 0) add(StageEvent.StreakLost)
+    if (prev >= 16 && n == 0 && lost) add(StageEvent.StreakLostBig)
     if (prev >= 2 && n == 0 && lost) add(StageEvent.DalLaughs)
 }
 
@@ -220,6 +226,13 @@ class StageDirector {
 
     /** A14: ms since Dal began to laugh, or null (over after [LAUGH_MS], or the next round came). */
     fun laugh(nowMs: Float): Float? = if (laughAt >= 0f && nowMs - laughAt in 0f..LAUGH_MS) nowMs - laughAt else null
+
+    /** Phase 19C: the streak is at 16 or more (the run to the city). */
+    var run16 = false
+        private set
+    /** Phase 19C: after the big douse, until the streak is 3 again: wet embers, Beom sooty. */
+    var wet = false
+        private set
 
     /** Where the finger is, 0…1, for A1's eyes. */
     var lookX = 0f
@@ -278,11 +291,13 @@ class StageDirector {
             StageEvent.Thinking -> if (track == null) play(Tracks.A12, nowMs, idle)
             StageEvent.Entered -> play(Tracks.A8, nowMs, idle)
             is StageEvent.Streak -> when {
-                e.n == 3 -> { flameIn = nowMs; flameOut = -1f } // the flame lights on top of A3
+                e.n == 3 -> { flameIn = nowMs; flameOut = -1f; wet = false } // the flame lights on top of A3
                 e.n == 5 -> play(Tracks.DoubleJump, nowMs, idle)
                 e.n >= 10 && e.n % 10 == 0 -> play(Tracks.Somersault, nowMs, idle)
             }
-            StageEvent.StreakLost -> { flameOut = nowMs; flameIn = -1f }
+            StageEvent.StreakLost -> { flameOut = nowMs; flameIn = -1f; run16 = false }
+            StageEvent.Stage16 -> run16 = true
+            StageEvent.StreakLostBig -> { wet = true; run16 = false }
             StageEvent.Paused -> { play(Tracks.A9, nowMs, idle); glowTrack = nowMs to 0.6f }
             StageEvent.Resumed -> { play(Tracks.Resume, nowMs, idle); glowTrack = null }
             is StageEvent.SessionEnded -> play(

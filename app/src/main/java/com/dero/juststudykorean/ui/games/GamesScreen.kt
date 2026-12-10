@@ -9,6 +9,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.derivedStateOf
 import com.dero.juststudykorean.data.audio.VoiceState
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.withTimeoutOrNull
@@ -19,6 +20,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
 import com.dero.juststudykorean.ui.games.stage.StageEvent
 import com.dero.juststudykorean.ui.games.stage.streakEvents
+import com.dero.juststudykorean.ui.games.stage.GamesRive
+import com.dero.juststudykorean.ui.games.stage.RiveGameStage
+import com.dero.juststudykorean.ui.games.stage.loadGamesRive
+import com.dero.juststudykorean.ui.games.stage.riveLook
+import com.dero.juststudykorean.ui.games.stage.riveStreak
 import com.dero.juststudykorean.ui.games.stage.scenePalette
 import com.dero.juststudykorean.ui.components.SheetHeader
 import com.dero.juststudykorean.ui.components.StatStrip
@@ -216,9 +222,13 @@ fun GamesContent(
     pauseSheetInline: Boolean = false,
     voiceMissing: Boolean = false,
     onRetry: () -> Unit = {},
+    riveScene: Boolean = true, // benchmark build only: false draws the Canvas scene, for the before/after (phase 19C)
 ) {
     val still = LocalFrozenMotion.current || reduceMotion()
     val stage = remember { StageScope() }
+    // Phase 19C (D19-24): the scene in Rive once it loads; the Canvas scene meanwhile, if it cannot load, and for the opening and the end (19C-2).
+    val context = LocalContext.current
+    val rive by produceState<GamesRive?>(null) { if (riveScene) value = loadGamesRive(context); awaitDispose { value?.close() } }
     val density = LocalDensity.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -258,6 +268,7 @@ fun GamesContent(
         val n = counts.streak
         stage.streak = n
         stage.fire = n
+        stage.rive?.write(riveStreak(prevStreak, n, lost = counts.lostInARow > 0))
         streakEvents(prevStreak, n, lost = counts.lostInARow > 0).forEach(stage::send)
         prevStreak = n
     }
@@ -282,7 +293,10 @@ fun GamesContent(
     BoxWithConstraints(Modifier.fillMaxSize().background(Tokens.Night)) {
         val maxH = maxHeight
         val boardY = boardTop(top)
-        GameStage(
+        val sceneFull by remember { derivedStateOf { full.value > 0f } }
+        val loaded = rive
+        if (loaded != null && !sceneFull) RiveGameStage(stage, loaded, Modifier.fillMaxWidth().height(maxOf(boardY + 24.dp, STAGE_DP.dp)))
+        else GameStage(
             stage, parallaxKey = game, burst = counts.burst,
             modifier = Modifier.fillMaxWidth().height(maxH),
             verticalScale = { 1f + full.value * ((maxH - top).value / STAGE_DP - 1f) },
@@ -307,7 +321,10 @@ fun GamesContent(
                                 lastTouch = System.nanoTime()
                                 when (e.type) {
                                     PointerEventType.Press -> stage.send(StageEvent.Touch(p.position.x / size.width))
-                                    PointerEventType.Move -> stage.director.lookX = (p.position.x / size.width - 0.5f) * 4f
+                                    PointerEventType.Move -> {
+                                        stage.director.lookX = (p.position.x / size.width - 0.5f) * 4f
+                                        if (!still) stage.rive?.write(listOf(riveLook(p.position.x / size.width)))
+                                    }
                                     PointerEventType.Release -> stage.send(StageEvent.Release)
                                 }
                             }

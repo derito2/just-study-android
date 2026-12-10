@@ -50,6 +50,23 @@ class StartupBenchmark {
         Thread.sleep(6_000)
     }
 
+    /** Phase 19C: the Rive scene at a streak of 16 (Beom's run to the city, in a loop), dark and light; same reference. */
+    @Test fun campfireFrames16() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity").putExtra("streak", 16))
+        Thread.sleep(6_000)
+    }
+
+    @Test fun campfireFrames16Light() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity").putExtra("streak", 16).putExtra("light", true))
+        Thread.sleep(6_000)
+    }
+
+    /** Phase 19C: the same at 16 with the Canvas scene of before, for the comparison. */
+    @Test fun campfireFrames16Canvas() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity").putExtra("streak", 16).putExtra("canvas", true))
+        Thread.sleep(6_000)
+    }
+
     /** Phase 12 (FASE_12_PLAN PR 3): scrolling a 400-line song; P90 ≤ 8.4 ms (the reference of 2026-11-27). */
     @Test fun musicFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { music() }
 }

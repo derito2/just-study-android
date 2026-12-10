@@ -2,6 +2,19 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19C-1: la escena de Games en Rive (D19-24)
+
+- **D19-24 · La escena de arriba del tablero se dibuja con Rive** (`assets/games/scene.riv`, 308 189 bytes, compilado de `design/rive/beom/`, artboard `Scene`). `StageDirector` sigue decidiendo qué pasa y Rive solo dibuja: `RiveStage.kt` traduce cada evento a escrituras en el view model (`riveInputs`, `riveStreak`, `riveLanterns`). El `.riv` no lleva lógica de juego.
+  - **Eventos nuevos del director:** `Stage16` (la racha llega a 16: carrera hacia la ciudad mientras dure) y `StreakLostBig` (se pierde con 16 o más). El director guarda `run16` y `wet` (mojado hasta que la racha vuelve a 3). Antes de 16 todo sigue igual. `streakEvents` decide lo mismo que antes y añade esos dos.
+  - **Orden del apagado:** primero el disparador (`fire/lost`, o con 16+ `fire/lostBig` + `deung/lostBig` + `beom/lost`), después la racha a 0.
+  - **Qué recibe cada evento:** acierto de pieza → `deung/correct`; ronda ganada → `beom/correct` + `deung/correct`; ronda perdida → `beom/wrong` + `deung/wrong`; racha 5 y cada 10 → `beom/streak`; A14 → `dal/laugh` + `beom/glance` + `deung/defend` (la cola sigue en la ronda siguiente, la corta `dal/settle` del siguiente acierto o racha); dedo → `beom/attention`, `deung/attention` y `beom/look`; pausa → Dal dormido; último cuarto del reloj → Dal nervioso.
+  - **Tema:** la app escribe en la instancia global `Palette` los colores de `Night` o de `PaletteDusk`. La escena cambia de paleta sin recargarse (lo comprueba la prueba en el OPPO). Si el cambio viene del tema del sistema, Android relanza la actividad (ya pasaba con toda la app, sin `configChanges`) y la escena vuelve a cargar.
+  - **Quitar animaciones:** sin gestos. Tras cada cambio la máquina avanza una vez 400 ms y se dibuja un solo fotograma. A14 usa `LaughStill`.
+  - **Respaldo:** si Rive no arranca o el `.riv` falla, se dibuja la escena Canvas de siempre. La apertura y el fin de sesión siguen en Canvas hasta 19C-2. Las capturas Roborazzi (que prueban el Canvas) no cambiaron.
+  - **Añadidos al `.riv`, sin rediseñar:** `beom/look` (los ojos siguen al dedo, ±2 dp), y en `Scene` la cuerda y de 3 a 5 faroles (`lanterns`, `l1…l5/lit`, `l1…l5/last`; Word Recall usa hasta 5). Van a la derecha de Deung, bajo la luna: en el sitio de la vista previa los tapaba Beom, y en Hangman son las vidas. El reloj de la luna se dibuja encima con Compose, igual que antes.
+  - **Medido en el OPPO** (modo avión, build `benchmark`, Macrobenchmark, `frameDurationCpuMs`): Games (`gamesFrames`) P90 5,8 / P99 7,9 ms; fogata 15 oscuro 5,5 / 7,4, claro 5,4 / 7,3; carrera 16 oscuro 5,0 / 7,2, claro 5,2 / 7,4. El Canvas de antes a 16: 9,0 / 10,3. Referencia: P90 ≤ 8,4 y P99 ≤ 13,5. Rive dibuja en su propio hilo, así que el hilo de la UI trabaja menos. **Memoria** (PSS a los 10 s, racha 16): 132–141 MB con Rive frente a 96–99 MB con Canvas (+~36 MB: nativa +14, gráficos +12). **Temperatura de la piel** a los 10 min con racha 16: 27,2 °C al empezar y 27,3 °C al final (CPU ~34 °C, batería 24,8 → 25,5 °C), lejos del corte de 45 °C.
+  - **Alternativas descartadas:** un `TextureView` de Rive por farol (5 superficies más); dejar los faroles en el sitio de la vista previa (Beom los tapa).
+
 ## 2026-12-10 — Fase 19B-2: sin la escena del río y splash de 1,7 s (D19-22, D19-23)
 
 - **D19-22 · Se quita `photo_05`** (el arroyo Cheonggyecheon): al dueño no le quedó bien. Quedan **12 escenas**: `flash1–3`, `photo_01–04` y `photo_06–10`, sin renumerar. Fuera de la app (`.riv`), de `design/rive/splash/` (`.rml`, `.svg` y su función en `art/scenes.py`; `rive . --verify`: 0 errores) y de `design/splash.md` §5. `RiveSplashTest` espera 12 y pasa en el OPPO. Los 12 `.riv` pesan 1 899 704 bytes; APK release 37,3 → 37,2 MB.
