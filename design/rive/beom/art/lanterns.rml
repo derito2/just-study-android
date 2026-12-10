@@ -1,0 +1,23 @@
+<Rive version="1" kind="fragment">
+    <!-- Preview of the Hangman / Word Recall stage prop: the rope and three lanterns over the Games backdrop. The app writes l1/lit, l2/lit, l3/lit and l1/last. -->
+    <Artboard viewModelId="7:200" viewModelInstanceId="7:201" defaultStateMachineId="7:100" styleId="7:2" x="1800" y="900" width="1644" height="784" name="Lanterns" id="7:1">
+        <LayoutComponentStyle name="Artboard Style" id="7:2"/>
+        <NestedArtboard artboardId="3:1" dataBindPathIds="7:200-7:210" x="400" y="397" name="l1" id="7:11"><NestedStateMachine animationId="3:100" name="sm" id="7:21"/></NestedArtboard><NestedArtboard artboardId="3:1" dataBindPathIds="7:200-7:211" x="600" y="396" name="l2" id="7:12"><NestedStateMachine animationId="3:100" name="sm" id="7:22"/></NestedArtboard><NestedArtboard artboardId="3:1" dataBindPathIds="7:200-7:212" x="800" y="370" name="l3" id="7:13"><NestedStateMachine animationId="3:100" name="sm" id="7:23"/></NestedArtboard>
+        <Shape name="rope" id="7:10"><PointsPath name="Path">
+            <CubicDetachedVertex x="296" y="384" outRotation="0.35" outDistance="200"/>
+            <CubicDetachedVertex x="1000" y="352" inRotation="2.95" inDistance="200"/>
+        </PointsPath><Stroke thickness="6" cap="round" name="Stroke"><SolidColor colorValue="99BFD9FF" name="Color"/></Stroke></Shape>
+        <NestedArtboard artboardId="6:1" x="0" y="0" name="backdrop" id="7:14"><NestedStateMachine animationId="6:100" name="bsm" id="7:24"/></NestedArtboard><NestedArtboard artboardId="6:600" x="0" y="0" name="sky" id="7:15"><NestedStateMachine animationId="6:610" name="ssm" id="7:25"/></NestedArtboard>
+        <StateMachine name="Lanterns" id="7:100"><StateMachineLayer name="Main" id="7:101"><AnyState x="0" y="-200"/><ExitState x="400" y="-200"/><EntryState x="0" y="0"/></StateMachineLayer></StateMachine>
+    </Artboard>
+    <ViewModel defaultInstanceId="7:201" name="Lanterns" id="7:200">
+        <ViewModelPropertyViewModel viewModelReferenceId="3:200" name="l1" id="7:210"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="3:200" name="l2" id="7:211"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="3:200" name="l3" id="7:212"/>
+        <ViewModelInstance exports="true" name="Lanterns" id="7:201">
+            <ViewModelInstanceViewModel propertyValue="3:201" viewModelPropertyId="7:210"/>
+            <ViewModelInstanceViewModel propertyValue="3:202" viewModelPropertyId="7:211"/>
+            <ViewModelInstanceViewModel propertyValue="3:203" viewModelPropertyId="7:212"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

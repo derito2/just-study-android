@@ -62,3 +62,6 @@ tools/design/splash_vector_private.py
 
 # QA round reports: they quote the owner's notes, never on GitHub
 /qa/
+
+# Phase 19A-2: Rive versions of the private launch scenes (drawn from picsIcons/): never on GitHub, never public
+design/rive/private/

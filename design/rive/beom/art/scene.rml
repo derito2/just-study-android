@@ -1,0 +1,102 @@
+<Rive version="1" kind="fragment">
+    <!-- Games scene (games-characters.md §2, 411 x 196 dp at x4). The app writes the children's view models by path:
+         beom/fire, deung/fire, dal/fire, fire/streak (the streak); fire/lost or, at 16+, fire/lostBig + deung/lostBig + beom/lost;
+         A14: dal/laugh + beom/glance + deung/defend; loading: beom/awake, deung/awake, dal/awake. Theme: copy PaletteDusk into Palette. -->
+    <Artboard viewModelId="5:200" viewModelInstanceId="5:201" defaultStateMachineId="5:100" styleId="5:2" x="0" y="900" width="1644" height="784" name="Scene" id="5:1">
+        <LayoutComponentStyle name="Artboard Style" id="5:2"/>
+        <Shape x="0" y="0" opacity="0" name="hillFront" id="5:17"><PointsPath isClosed="true" name="Path"><StraightVertex x="640" y="556"/><StraightVertex x="648.4" y="491.8"/><StraightVertex x="661.2" y="492.7"/><StraightVertex x="674.1" y="493.8"/><StraightVertex x="687.0" y="494.8"/><StraightVertex x="700.0" y="496.0"/><StraightVertex x="700.0" y="496.0"/><StraightVertex x="713.1" y="497.2"/><StraightVertex x="726.2" y="498.2"/><StraightVertex x="739.5" y="499.3"/><StraightVertex x="752.8" y="500.2"/><StraightVertex x="766.3" y="501.1"/><StraightVertex x="779.8" y="501.8"/><StraightVertex x="793.5" y="502.6"/><StraightVertex x="807.3" y="503.2"/><StraightVertex x="821.2" y="503.8"/><StraightVertex x="835.1" y="504.3"/><StraightVertex x="849.2" y="504.7"/><StraightVertex x="863.4" y="505.0"/><StraightVertex x="877.7" y="505.3"/><StraightVertex x="892.0" y="505.5"/><StraightVertex x="906.5" y="505.6"/><StraightVertex x="921.1" y="505.6"/><StraightVertex x="935.8" y="505.6"/><StraightVertex x="950.6" y="505.5"/><StraightVertex x="965.5" y="505.3"/><StraightVertex x="980.5" y="505.0"/><StraightVertex x="995.6" y="504.7"/><StraightVertex x="1010.8" y="504.3"/><StraightVertex x="1026.1" y="503.8"/><StraightVertex x="1041.5" y="503.2"/><StraightVertex x="1057.0" y="502.6"/><StraightVertex x="1072.6" y="501.9"/><StraightVertex x="1088.4" y="501.1"/><StraightVertex x="1104.2" y="500.2"/><StraightVertex x="1120.1" y="499.3"/><StraightVertex x="1136.1" y="498.3"/><StraightVertex x="1152.3" y="497.2"/><StraightVertex x="1168.5" y="496.0"/><StraightVertex x="1184.8" y="494.8"/><StraightVertex x="1201.2" y="493.5"/><StraightVertex x="1217.8" y="492.1"/><StraightVertex x="1234.4" y="490.6"/><StraightVertex x="1251.2" y="489.1"/><StraightVertex x="1268.0" y="487.5"/><StraightVertex x="1285.0" y="485.8"/><StraightVertex x="1302.0" y="484.0"/><StraightVertex x="1302.0" y="484.0"/><StraightVertex x="1318.9" y="482.2"/><StraightVertex x="1335.3" y="480.5"/><StraightVertex x="1351.4" y="478.8"/><StraightVertex x="1367.0" y="477.2"/><StraightVertex x="1382.2" y="475.6"/><StraightVertex x="1396.9" y="474.0"/><StraightVertex x="1411.2" y="472.5"/><StraightVertex x="1425.1" y="471.0"/><StraightVertex x="1438.6" y="469.6"/><StraightVertex x="1451.6" y="468.2"/><StraightVertex x="1464.2" y="466.9"/><StraightVertex x="1476.4" y="465.6"/><StraightVertex x="1488.2" y="464.4"/><StraightVertex x="1499.5" y="463.2"/><StraightVertex x="1510.4" y="462.1"/><StraightVertex x="1520.9" y="461.0"/><StraightVertex x="1530.9" y="459.9"/><StraightVertex x="1540.5" y="458.9"/><StraightVertex x="1549.7" y="457.9"/><StraightVertex x="1558.5" y="457.0"/><StraightVertex x="1566.8" y="456.1"/><StraightVertex x="1574.7" y="455.3"/><StraightVertex x="1582.2" y="454.5"/><StraightVertex x="1589.3" y="453.8"/><StraightVertex x="1595.9" y="453.1"/><StraightVertex x="1602.1" y="452.4"/><StraightVertex x="1607.9" y="451.8"/><StraightVertex x="1613.2" y="451.2"/><StraightVertex x="1618.1" y="450.7"/><StraightVertex x="1622.6" y="450.2"/><StraightVertex x="1626.7" y="449.8"/><StraightVertex x="1630.3" y="449.4"/><StraightVertex x="1633.5" y="449.1"/><StraightVertex x="1636.3" y="448.8"/><StraightVertex x="1638.7" y="448.6"/><StraightVertex x="1640.6" y="448.4"/><StraightVertex x="1642.1" y="448.2"/><StraightVertex x="1643.1" y="448.1"/><StraightVertex x="1643.8" y="448.0"/><StraightVertex x="1644.0" y="448.0"/><StraightVertex x="1644" y="556"/></PointsPath><Fill name="Fill"><SolidColor colorValue="FF060606" name="Color"><DataBindContext sourcePathIds="9:1-9:28" propertyKey="37"/></SolidColor></Fill></Shape><NestedArtboard artboardId="4:1" dataBindPathIds="5:200-5:213" x="176" y="184" opacity="0" name="fireFront" id="5:16"><NestedStateMachine animationId="4:100" name="fireFrontSM" id="5:26"/></NestedArtboard><NestedArtboard artboardId="2:1" dataBindPathIds="5:200-5:211" x="704" y="278" name="deung" id="5:11"><NestedStateMachine animationId="2:100" name="deungSM" id="5:21"/></NestedArtboard>
+        <NestedArtboard artboardId="0:1" dataBindPathIds="5:200-5:210" x="400" y="194" name="beom" id="5:10"><NestedStateMachine animationId="0:100" name="beomSM" id="5:20"/></NestedArtboard>
+        <NestedArtboard artboardId="4:1" dataBindPathIds="5:200-5:213" x="176" y="184" name="fire" id="5:13"><NestedStateMachine animationId="4:100" name="fireSM" id="5:23"/></NestedArtboard>
+        
+        <NestedArtboard artboardId="6:1" x="0" y="0" name="backdrop" id="5:14"><NestedStateMachine animationId="6:100" name="backdropSM" id="5:24"/></NestedArtboard><NestedArtboard artboardId="1:1" dataBindPathIds="5:200-5:212" x="808" y="56" name="dal" id="5:12"><NestedStateMachine animationId="1:100" name="dalSM" id="5:22"/></NestedArtboard><NestedArtboard artboardId="6:600" x="0" y="0" name="sky" id="5:15"><NestedStateMachine animationId="6:610" name="skySM" id="5:25"/></NestedArtboard>
+        <StateMachine name="Scene" id="5:100">
+            <StateMachineLayer name="Main" id="5:101"><AnyState x="0" y="-200"/><ExitState x="400" y="-200"/><EntryState x="0" y="0"/></StateMachineLayer><StateMachineLayer name="Depth" id="5:102"><AnyState x="0" y="-200"/><ExitState x="900" y="-200"/><EntryState x="0" y="0"><StateTransition stateToId="5:110"/></EntryState><AnimationState x="200" y="0" animationId="5:40" id="5:110"><StateTransition stateToId="5:112"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:210-0:218" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="16"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:111"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:210-0:218" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="15"/></TransitionViewModelCondition></StateTransition></AnimationState><AnimationState x="400" y="0" animationId="5:41" id="5:111"><StateTransition stateToId="5:110"><TransitionViewModelCondition opValue="notEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:210-0:218" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="15"/></TransitionViewModelCondition></StateTransition></AnimationState><AnimationState x="400" y="150" animationId="5:42" id="5:112"><StateTransition stateToId="5:113" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/><StateTransition stateToId="5:110"><TransitionViewModelCondition opValue="notEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:210-0:218" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="16"/></TransitionViewModelCondition></StateTransition></AnimationState><AnimationState x="600" y="150" animationId="5:43" id="5:113"><StateTransition stateToId="5:110"><TransitionViewModelCondition opValue="notEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:210-0:218" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="16"/></TransitionViewModelCondition></StateTransition></AnimationState></StateMachineLayer>
+        <StateMachineLayer name="Full" id="5:103"><AnyState x="0" y="-200"></AnyState><ExitState x="900" y="-200"/><EntryState x="0" y="0"><StateTransition stateToId="5:114"/></EntryState><AnimationState x="0" y="0" animationId="5:44" id="5:114"><StateTransition stateToId="5:115" duration="300"><TransitionViewModelCondition opValue="notEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition></AnimationState><AnimationState x="200" y="0" animationId="5:45" id="5:115"><StateTransition stateToId="5:114" duration="300"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="5:200-5:214" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition></AnimationState></StateMachineLayer></StateMachine>
+        <LinearAnimation loopValue="oneShot" duration="1" name="DepthNone" id="5:40"><KeyedObject objectId="5:17"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject><KeyedObject objectId="5:16"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject><KeyedObject objectId="5:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation><LinearAnimation loopValue="loop" duration="96" name="Lap15" id="5:41"><KeyedObject objectId="5:16"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/><KeyFrameDouble value="1" frame="48" interpolationType="hold"/><KeyFrameDouble value="0" frame="95" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="5:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/><KeyFrameDouble value="0" frame="48" interpolationType="hold"/><KeyFrameDouble value="1" frame="95" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="36" name="Pre16" id="5:42">
+            <KeyedObject objectId="5:17">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:16">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:13">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="360" name="Lap16" id="5:43">
+            <KeyedObject objectId="5:17">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="41" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="78" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="176" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="220" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="360" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:16">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="89" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="121" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="229" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="259" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="360" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:13">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="89" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="121" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="229" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="259" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="360" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="MoonLow" id="5:44">
+            <KeyedObject objectId="5:12">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:15">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="MoonHigh" id="5:45">
+            <KeyedObject objectId="5:12">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:15">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ViewModel defaultInstanceId="5:201" name="Scene" id="5:200">
+        <ViewModelPropertyViewModel viewModelReferenceId="0:200" name="beom" id="5:210"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="2:200" name="deung" id="5:211"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="1:200" name="dal" id="5:212"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="4:200" name="fire" id="5:213"/><ViewModelPropertyNumber name="full" id="5:214"/>
+        <ViewModelInstance exports="true" name="Scene" id="5:201">
+            <ViewModelInstanceViewModel propertyValue="0:201" viewModelPropertyId="5:210"/>
+            <ViewModelInstanceViewModel propertyValue="2:201" viewModelPropertyId="5:211"/>
+            <ViewModelInstanceViewModel propertyValue="1:201" viewModelPropertyId="5:212"/>
+            <ViewModelInstanceViewModel propertyValue="4:201" viewModelPropertyId="5:213"/><ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="5:214"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

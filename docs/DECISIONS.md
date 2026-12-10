@@ -2,6 +2,43 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19A-5: el splash escena por escena (D19-17…D19-20)
+- **D19-17.** Los proyectos Rive de todas las escenas del splash van a git en `design/rive/splash/` (`art/scenes.py` + `.rml`/`.svg`). Las fotos de referencia de `picsIcons/` nunca suben, ni nada que las contenga (comparaciones, recortes): van a `design/rive/private/out/` (ignorada). Todo vectorial, sin imágenes incrustadas (comprobado: ningún `.rml` tiene `Image`/`ImageAsset`). Las personas, siempre siluetas sin cara.
+- **D19-18.** Fuera photo_11 (su foto se borró). Las 10 fotos que quedan son photo_01…photo_10; el splash queda en **13 escenas**: flash1–3 y photo_01–10. Quitar photo_11 de la app es de 19B.
+- **D19-19.** Todo lo que se ve en la app va a git (escenas, animaciones, iconos, imagen del Dashboard); solo las fotos del dueño (`picsIcons/IMG*`) se quedan fuera. En 19A-5 solo entran los proyectos Rive; los recursos de la app se designoran en 19B tras comprobar que ninguno contiene una foto.
+- **D19-20.** Apertura de Games: si la carga pasa de ~300 ms, los personajes empiezan dormidos y despiertan; si no, A8. Nunca las dos.
+
+## 2026-12-10 — Fase 19A-4: ciudad sin velo, carrera de la etapa 16, apertura y fin de sesión en Rive (D19-13…D19-16)
+**Decisión** (el dueño, sobre la ronda 19A-3 de la PR #138):
+- **D19-13 · La ciudad no lleva velo de luz.** Se quita la capa de brillo que cubría la ciudad y chocaba con la luna. Se quedan las ventanas amarillas, las balizas y la luz de la torre.
+- **D19-14 · En la etapa 16 Beom corre más rápido y desesperado**, hacia la ciudad (se aleja, con perspectiva) y vuelve.
+- **D19-15 · La apertura de Games se hace en Rive:** la carga (despertar) y la entrada A8, vistas en la pantalla completa.
+- **D19-16 · El fin de sesión se hace en Rive:** A10 y el resumen con 0 rondas (*See you next time*), vistos en la pantalla completa.
+**Por qué:** el velo ensuciaba la luna; la carrera de 19A-3 se leía lenta; la apertura y el fin se juzgan mejor en la pantalla entera que en el escenario.
+**Descartado:** mantener el halo de la ciudad con menos opacidad; dejar la apertura y el fin en Compose.
+
+## 2026-12-09 — Fase 19A-3: ojos, expresiones, colas largas, Namsan, Teacher y juegos (D19-7…D19-12)
+**Decisión** (el dueño, sobre la ronda 19A-2 de la PR #138):
+- **D19-7 · Beom conserva los ojos actuales de la app** (`Beom.kt`, `drawEye`). No a las opciones A, B ni C. Las expresiones de 19A-2 se rehacen con esos ojos: párpados, cejas, pupilas y forma del ojo.
+- **D19-8 · Deung también tiene expresiones**, con el mismo estilo de ojos.
+- **D19-9 · Animaciones más largas:** cada evento tiene una entrada que se lee en ~1 s y una cola viva hasta el siguiente evento o ~4–6 s, y luego vuelve al reposo. Un evento nuevo corta la cola sin saltos. No alarga la ronda ni bloquea toques. «Quitar animaciones» sigue mostrando el mismo fotograma fijo.
+- **D19-10 · La casa estática de la derecha pasa a ser la N Seoul Tower (Namsan)** con Seúl detrás.
+- **D19-11 · Beom en Teacher va de cuerpo entero y sin círculo**, sobre la última respuesta y sin tapar nunca texto.
+- **D19-12 · Entran las 5 mejoras de juegos** (`docs/poc/10-visual.md` §7.4). En Memory Flip la sombra de la carta tiene que parecer real.
+**Por qué:** los ojos de la app ya son de Beom y el dueño no quiere cambiarlos; las animaciones de 19A-2 se acababan demasiado pronto; Namsan sitúa la escena en Seúl.
+**Descartado:** las tres opciones de ojos de 19A-2 y las animaciones de una sola pasada.
+
+## 2026-12-09 — Fase 19A: qué se queda de la propuesta visual (D19-1…D19-6)
+**Decisión** (el dueño, sobre `docs/poc/10-visual.md` y la PR #138):
+- **D19-1 · Se queda el diseño actual.** No cambian el Dashboard, los botones y sus colores, la tipografía, el logo ni el resto de pantallas. **No** al verde jade, **no** a Pretendard, **no** a ninguno de los 5 logos y **no** a los prototipos de Rive del Quiz, la tarjeta y el anillo de la meta.
+- **D19-2 · Flashcards:** solo entra la palabra en inglés del reverso **en azul**, el `BrandText` que ya tiene la app: claro `#0D5CC9` sobre la tarjeta `#FFFFFF` da **6,2:1**, y oscuro `#8AB8FF` sobre `#1E203B` da **7,8:1**. Los dos pasan AA. El resto de la tarjeta no cambia. Se aplica en la fase 19D.
+- **D19-3 · Teacher:** entra **Beom** (Rive) en la pantalla, con el diseño actual de Teacher. Se aplica en la fase 19D.
+- **D19-4 · Rive solo para:** el splash, los personajes de Games (Beom, Deung y Dal), la fogata de la racha, la carga de Games y Beom en Teacher.
+- **D19-5 · Escenas privadas del splash:** nunca a git y **nunca públicas**. Solo pueden subirse al espacio de trabajo privado del dueño en Rive si hace falta para exportar sin marca; nunca a la Community, ni con enlace para compartir, ni como recursos en el CDN de Rive. Las fotos de `picsIcons/` nunca se suben a ningún sitio.
+- **D19-6 · El teléfono no vibra nunca:** cualquier fallo o susto es solo animación.
+**Por qué:** el dueño prefiere su diseño actual; Rive se reserva para lo que Compose no hace bien (personajes y escenas), y el coste de +7,8 MB del runtime (PoC 10) se paga solo por eso.
+**Descartado:** el resto de la propuesta 19A (sistema de diseño, maquetas, logos, Pretendard y los 3 prototipos de la interfaz); sus PNG y GIF se quedan como referencia en `qa/inbox/fase-19/out/`, fuera de git.
+
 ## 2026-12-06 — Fase 18 cerrada: Gemini Nano se queda
 **Decisión (el dueño, opción 1 de `docs/poc/9-gemma4.md`):** no se integra Gemma 4. Nano sigue siendo el modelo de la app y la fase 18 se cierra.
 **Por qué:** ningún modelo cumple todos los límites del plan. E4B mejora el juez (19/20 frente a 14/20) y los ejemplos, pero usa 3,4–4,8 GB de PSS (límite 1,2 GB) y el juez tarda p90 3,0 s en GPU (plazo 2 s). E2B en GPU cabe en los plazos pero no mejora el juez y usa 2,8 GB.

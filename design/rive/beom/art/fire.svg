@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400">
+  <!-- The streak campfire (design/games-ajustes-2.md §7, GA-34), dp × 4. Base centre at (240, 360) = scene (104, 166).
+       Everything is drawn once at the stage-15 size (flame 46 × 74 dp, halo 90 dp); each stage scales or shows parts.
+       Placeholder colours are the Palette slots they bind to (fireOut, fireMid, fireCore, ember, smoke, halo, sticks, stickTip). -->
+  <defs>
+    <radialGradient id="fHalo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="180"><stop offset="0" stop-color="#FFD27D" stop-opacity="0.25"/><stop offset="1" stop-color="#FFD27D" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="fire" transform="translate(240 360)">
+    <g id="halo" transform="translate(0 -140)"><circle r="180" fill="url(#fHalo)"/></g>
+    <g id="smokeCol" transform="translate(0 -200)" opacity="0">
+      <circle cx="-10" cy="0" r="30" fill="#BFD9FE" fill-opacity="0.4"/><circle cx="14" cy="-40" r="36" fill="#BFD9FE" fill-opacity="0.4"/><circle cx="-6" cy="-90" r="42" fill="#BFD9FE" fill-opacity="0.4"/>
+    </g>
+    <g id="smoke1" transform="translate(-4 -76)" opacity="0"><path d="M0 0C-8 -12 8 -26 0 -40C-8 -54 8 -66 0 -80" stroke="#BFD9FE" stroke-opacity="0.4" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+    <g id="smoke2" transform="translate(10 -84)" opacity="0"><path d="M0 0C8 -12 -8 -26 0 -40C8 -54 -8 -66 0 -80" stroke="#BFD9FE" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+    <!-- the flame, pivot on the base; tongues are its children -->
+    <g id="flame" transform="translate(0 -10)">
+      <g id="tongueL" transform="translate(-46 -70) rotate(-24)" opacity="0">
+        <path d="M0 -120C20 -84 38 -56 38 -30C38 -10 20 0 0 0C-20 0 -38 -10 -38 -30C-38 -56 -20 -84 0 -120Z" fill="#E5484D"/>
+        <path d="M0 -76C12 -54 22 -38 22 -22C22 -8 12 0 0 0C-12 0 -22 -8 -22 -22C-22 -38 -12 -54 0 -76Z" fill="#FFD27B"/>
+      </g>
+      <g id="tongueR" transform="translate(48 -60) rotate(26)" opacity="0">
+        <path d="M0 -110C20 -76 36 -52 36 -28C36 -9 20 0 0 0C-20 0 -36 -9 -36 -28C-36 -52 -20 -76 0 -110Z" fill="#E5484D"/>
+        <path d="M0 -70C12 -50 20 -36 20 -20C20 -8 12 0 0 0C-12 0 -20 -8 -20 -20C-20 -36 -12 -50 0 -70Z" fill="#FFD27B"/>
+      </g>
+      <g id="tongueT" transform="translate(-18 -200) rotate(-10)" opacity="0">
+        <path d="M0 -96C14 -68 26 -46 26 -26C26 -9 14 0 0 0C-14 0 -26 -9 -26 -26C-26 -46 -14 -68 0 -96Z" fill="#E5484D"/>
+      </g>
+      <g id="flameOut"><path d="M0 -296C26 -250 92 -186 92 -102C92 -42 52 0 0 0C-52 0 -92 -42 -92 -102C-92 -160 -46 -196 -26 -240C-16 -214 -6 -196 0 -192C4 -226 -4 -262 0 -296Z" fill="#E5484D"/></g>
+      <g id="flameMid"><path d="M0 -206C20 -170 64 -128 64 -72C64 -28 36 0 0 0C-36 0 -64 -28 -64 -72C-64 -112 -32 -140 -18 -168C-10 -150 -4 -140 0 -136C2 -160 -2 -184 0 -206Z" fill="#FFD27B"/></g>
+      <g id="flameCore"><path d="M0 -118C14 -94 34 -70 34 -40C34 -16 18 0 0 0C-18 0 -34 -16 -34 -40C-34 -70 -14 -94 0 -118Z" fill="#FFFFFE"/></g>
+    </g>
+    <!-- sticks in a tipi (18 dp), the 4th lies across from stage 8 -->
+    <g id="stick4" opacity="0"><path d="M-52 -6L52 -14" stroke="#002864" stroke-width="16" stroke-linecap="round"/><circle cx="52" cy="-14" r="7" fill="#000E2C"/><circle cx="-52" cy="-6" r="7" fill="#000E2C"/></g>
+    <g id="sticks">
+      <path d="M-4 0L2 -74" stroke="#002864" stroke-width="15" stroke-linecap="round"/>
+      <path d="M-32 0L8 -72" stroke="#002864" stroke-width="16" stroke-linecap="round"/>
+      <path d="M32 0L-8 -72" stroke="#002864" stroke-width="16" stroke-linecap="round"/>
+      <circle cx="8" cy="-72" r="7" fill="#000E2C"/><circle cx="-8" cy="-72" r="7" fill="#000E2C"/><circle cx="2" cy="-74" r="6.5" fill="#000E2C"/>
+    </g>
+    <g id="wetShine" opacity="0">
+      <path d="M-24 -10L-2 -50M24 -10L2 -50" stroke="#468CE1" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="-16" cy="-4" r="4" fill="#468CE1" fill-opacity="0.6"/><circle cx="20" cy="-2" r="3" fill="#468CE1" fill-opacity="0.6"/>
+    </g>
+    <g id="embers" opacity="0">
+      <ellipse cx="-22" cy="-4" rx="10" ry="6" fill="#FFD27C"/><ellipse cx="6" cy="-2" rx="12" ry="7" fill="#FFD27C"/><ellipse cx="28" cy="-5" rx="8" ry="5" fill="#FFD27C"/>
+    </g>
+    <g id="stones" opacity="0">
+      <ellipse cx="-70" cy="4" rx="18" ry="11" fill="#002864"/><ellipse cx="-38" cy="14" rx="18" ry="11" fill="#002864"/><ellipse cx="0" cy="18" rx="18" ry="11" fill="#002864"/>
+      <ellipse cx="38" cy="14" rx="18" ry="11" fill="#002864"/><ellipse cx="70" cy="4" rx="18" ry="11" fill="#002864"/>
+    </g>
+    <!-- particles: sparks, flamelets, flashes, steam -->
+    <g id="spark1" transform="translate(-6 -70)" opacity="0"><circle r="5" fill="#FFD27C"/></g>
+    <g id="spark2" transform="translate(10 -70)" opacity="0"><circle r="4" fill="#FFD27C"/></g>
+    <g id="spark3" transform="translate(-14 -70)" opacity="0"><circle r="4.5" fill="#FFD27C"/></g>
+    <g id="spark4" transform="translate(16 -70)" opacity="0"><circle r="4" fill="#FFD27C"/></g>
+    <g id="spark5" transform="translate(0 -70)" opacity="0"><circle r="5" fill="#FFD27C"/></g>
+    <g id="spark6" transform="translate(-20 -70)" opacity="0"><circle r="3.5" fill="#FFD27C"/></g>
+    <g id="flamelet1" transform="translate(-20 -200)" opacity="0"><path d="M0 -34C8 -22 12 -14 12 -8C12 -3 6 0 0 0C-6 0 -12 -3 -12 -8C-12 -14 -8 -22 0 -34Z" fill="#FFD27B"/></g>
+    <g id="flamelet2" transform="translate(24 -180)" opacity="0"><path d="M0 -28C7 -18 10 -12 10 -7C10 -2 5 0 0 0C-5 0 -10 -2 -10 -7C-10 -12 -7 -18 0 -28Z" fill="#E5484D"/></g>
+    <g id="flash1" transform="translate(-60 -190)" opacity="0"><path d="M0 -16L4 -4L16 0L4 4L0 16L-4 4L-16 0L-4 -4Z" fill="#FFFFFE"/></g>
+    <g id="flash2" transform="translate(64 -150)" opacity="0"><path d="M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z" fill="#FFFFFE"/></g>
+    <g id="steam" transform="translate(0 -230)" opacity="0">
+      <circle cx="-30" cy="0" r="22" fill="#FFFFFF" fill-opacity="0.4"/><circle cx="6" cy="-20" r="28" fill="#FFFFFF" fill-opacity="0.4"/><circle cx="36" cy="4" r="20" fill="#FFFFFF" fill-opacity="0.4"/>
+    </g>
+    <g id="smokeRing" transform="translate(0 -40)" opacity="0"><ellipse rx="24" ry="10" stroke="#BFD9FE" stroke-opacity="0.3" stroke-width="6" fill="none"/></g>
+  </g>
+</svg>

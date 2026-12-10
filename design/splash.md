@@ -90,33 +90,34 @@ Cada escena se construye con estas capas, de atrás adelante. Es lo que separa e
 
 Reglas de dibujo: curvas suaves (Bézier, nunca polígonos con picos de 3 puntos); **toda forma grande lleva degradado, no color plano**; al menos **3 planos de profundidad con bruma entre ellos**; una **fuente de luz** por escena y coherente (contraluces del mismo lado); el acento de color (rojo, dorado, rosa, lavanda, durazno) solo donde la escena ya lo tenía.
 
-## 5 · Las 14 escenas
+## 5 · Las 13 escenas (19A-5)
 
-`title-y` = centro del bloque de texto. Lo que no se dice aquí es libertad del generador dentro de la receta.
+`title-y` = centro del bloque de texto. Desde 19A-5 (D19-17, D19-18) las 13 son proyectos Rive en git: `design/rive/splash/art/<escena>.rml` (+ `.svg`), generados por `art/scenes.py`, todo vectorial y sin imágenes. Cada escena se midió sobre su referencia (encuadre, horizonte, posición de cada elemento en %) y se corrigió en ≥2 rondas; las notas y comparaciones con foto quedan fuera de git en `design/rive/private/out/`. Personas: siempre siluetas sin cara ni rasgos. photo_11 ya no existe (su foto se borró); quitarla de la app es de 19B.
 
-### Públicas
+### Públicas (referencia `picsIcons/flash1–3.png`)
 
-| Archivo | Escena | Detalle propio | `title-y` |
+| Escena | Composición | `title-y` |
+|---|---|---|
+| `flash1` | Luna grande a la derecha medio oculta por tres sierras con bruma; pagoda de dos tejados cortada por el borde derecho sobre un islote boscoso; lago con el reflejo roto de la luna | 0.76 |
+| `flash2` | N Seoul Tower en el eje 54,5 % sobre una colina ancha, mástil rojo y blanco a su derecha; rama de cerezo arriba a la derecha y pétalos que caen; sierras abajo | 0.56 |
+| `flash3` | Taegeuk grande arriba a la derecha con la S horizontal (rojo → rosa → violeta → azul) dentro de un disco oscuro y un halo; palacio pequeño abajo con dos tejados y siete arcos encendidos; sierras a los lados | 0.56 |
+
+### Fotos del dueño (referencia `picsIcons/IMG*`, que nunca suben)
+
+| Escena | Composición | Acento | `title-y` |
 |---|---|---|---|
-| `flash1.svg` | Luna, montañas y pagoda junto al lago | Cielo de azul claro a `action`; luna grande con velo; 5 sierras con bruma; pagoda de 3 tejados a la derecha sobre un islote con árboles; lago con el reflejo de la luna en franjas y el de la pagoda; pinos en el borde izquierdo | 0.76 |
-| `flash2.svg` | N Seoul Tower de noche con cerezo | Cielo `night` → `action` con resplandor tras la colina; torre blanca con plataforma, antena y mástil rojo; colina boscosa festoneada; rama de cerezo arriba a la derecha en primer plano (desenfocada) con flores `petal`; pétalos que caen (`drift`); sierras abajo | 0.56 |
-| `flash3.svg` | Taegeuk y palacio | Taegeuk grande arriba (mitad superior del rojo `lantern-red` al rosa y al violeta azulado originales; mitad inferior `action` → `night-shade`), con borde luminoso y bruma delante; palacio de dos tejados abajo con arcos encendidos; sierras a los lados | 0.56 |
+| `photo_01` | Puerta de palacio de frente, patio amplio, figura con hanbok y gat de espaldas, visitantes lejanos | lavanda | 0.74 |
+| `photo_02` | Patio lateral: alero encima, sala al fondo, escalinata, figura con hanbok caminando | lavanda | 0.74 |
+| `photo_03` | Pasillo de torii rojos con faroles de papel y un farol metálico colgado en primer plano | rojo, dorado | 0.76 |
+| `photo_04` | Torre roja y blanca de noche vista desde abajo, base iluminada en azul (sin escalinata) | rojo, durazno | 0.76 |
+| `photo_05` | Arroyo desde un puente: cauce en curva, piedras de paso, paseo, árboles y ciudad arriba | — | 0.80 |
+| `photo_06` | Piedra con el rótulo SKKU, figura con toga y birrete, árboles alrededor | — | 0.76 |
+| `photo_07` | Biblioteca tras un césped amplio, cielo con cúmulos | — | 0.72 |
+| `photo_08` | La misma biblioteca al atardecer tras arbustos oscuros, pino a la izquierda | durazno | 0.74 |
+| `photo_09` | N Seoul Tower desde abajo al anochecer, entre árboles | rojo, dorado | 0.78 |
+| `photo_10` | Gwanghwamun de noche (dos tejados, ménsulas iluminadas, tres arcos) con un taxi y una furgoneta delante | dorado, rojo | 0.76 |
 
-### Privadas (fuera de git; siluetas sin cara)
-
-| Archivo | Escena (composición de la ilustración actual) | Detalle que se añade | Acento | `title-y` |
-|---|---|---|---|---|
-| `photo_01.svg` | Palacio de frente, patio amplio, figura con hanbok de espaldas y visitantes lejanos | Tejas, aleros con contraluz, columnas, losas del patio en perspectiva, sombras largas, nubes con volumen, ciudad lejana en bruma | lavanda (hanbok) | 0.74 |
-| `photo_02.svg` | Palacio de lado: alero en primer plano, escalinata, figura con hanbok | Vigas del alero, tejas en fuga, peldaños con luz rasante, pabellón al fondo, nubes | lavanda | 0.74 |
-| `photo_03.svg` | Pasillo con hilera de faroles rojos en perspectiva y farol de techo | Cada farol con costillas, tapa, borla y halo; reflejo cálido en el suelo; vigas en fuga; resplandor al fondo | rojo y dorado | 0.76 |
-| `photo_04.svg` | Torre roja y blanca de noche, con escalinata | Celosía de la torre, luces de baliza con halo, nubes nocturnas con borde de luna, peldaños con brillo | rojo, durazno | 0.76 |
-| `photo_05.svg` | Arroyo Cheonggyecheon entre árboles, paseantes, piedras de paso | Agua con franjas y brillo, copas en 3 tonos, muros de piedra con sillares, edificios en bruma, puente | — | 0.80 |
-| `photo_06.svg` | Piedra con rótulo SKKU, figura de pie, arboleda | Veteado y volumen de la piedra, letras como trazados con sombra, copas en capas, escalones, luz entre hojas | — | 0.76 |
-| `photo_07.svg` | Pabellón amplio tras un césped, cielo con nubes | Tejado con tejas y contraluz, columnata, césped con franjas de siega y sombra de nubes, setos | — | 0.72 |
-| `photo_08.svg` | Edificio de cubierta curva al atardecer, pino en silueta | Bandas de la cubierta con reflejo, cielo durazno → azul con nubes iluminadas por abajo, arboleda festoneada, pino con pisos | durazno | 0.74 |
-| `photo_09.svg` | N Seoul Tower vista desde abajo entre copas | Estrías del fuste, ventanas doradas, balizas rojas, haz de luz, hojas del primer plano desenfocadas | rojo, dorado | 0.78 |
-| `photo_10.svg` | Gwanghwamun de noche, muralla con tres arcos y un coche | Tejas, dancheong sugerido, sillares, almenas, focos desde abajo, estelas de luz del coche, asfalto con reflejo | dorado | 0.76 |
-| `photo_11.svg` | Escenario con cinco siluetas y focos | Haces de luz con polvo, truss, suelo con reflejo, pantallas de fondo en bruma; **siluetas sin cara ni rasgos** | rosa, dorado | 0.76 |
+Letras y rótulos: «SKKU» (photo_06) se dibuja como trazos porque es el tema; el texto pequeño (placas, coches) son marcas sin texto legible.
 
 ## 6 · Pruebas
 

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <!-- Beom 범, the white tiger cub (design/games-characters.md §3), redrawn for phase 19A.
+       Hand-drawn in dp (1 dp = 4 units), origin = centre of the feet, y up is negative.
+       Every <g> with a transform is a pivot: its contents are drawn relative to it, so it rotates and
+       scales about that point once it is a Rive Node. Variants of the eyes and mouth are separate
+       groups; the animation shows one at a time. Colours: fur #F4F8FF, fur shade #C9DCF7, stripes
+       night-shade #002864, ink night-deep #000E2C, petal #F58FB0, sky-mid #468CE1, lantern #FFD27A. -->
+  <defs>
+    <linearGradient id="furBody" gradientUnits="userSpaceOnUse" x1="0" y1="-37" x2="0" y2="-3">
+      <stop offset="0" stop-color="#F4F8FF"/><stop offset="0.6" stop-color="#E6EFFC"/><stop offset="1" stop-color="#C9DCF7"/>
+    </linearGradient>
+    <linearGradient id="furHead" gradientUnits="userSpaceOnUse" x1="-10" y1="-42" x2="8" y2="6">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4F8FF"/><stop offset="1" stop-color="#D4E3F8"/>
+    </linearGradient>
+    <linearGradient id="furLimb" gradientUnits="userSpaceOnUse" x1="0" y1="-2" x2="0" y2="16">
+      <stop offset="0" stop-color="#F4F8FF"/><stop offset="1" stop-color="#C9DCF7"/>
+    </linearGradient>
+    <radialGradient id="blush" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="5">
+      <stop offset="0" stop-color="#F58FB0" stop-opacity="0.75"/><stop offset="1" stop-color="#F58FB0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="iris" gradientUnits="userSpaceOnUse" cx="0" cy="1.5" r="5">
+      <stop offset="0" stop-color="#1B3F86"/><stop offset="0.6" stop-color="#000E2C"/><stop offset="1" stop-color="#000E2C"/>
+    </radialGradient>
+  </defs>
+
+  <g id="beom" transform="translate(200 470) scale(4)">
+    <ellipse id="shadow" cx="0" cy="1" rx="22" ry="4" fill="#000E2C" fill-opacity="0.35"/>
+
+    <!-- the tail, pivot at its root -->
+    <g id="tail" transform="translate(-18 -14)">
+      <path d="M0 0C-9 -1 -15 -8 -16 -17C-16.5 -21 -14.5 -24 -12 -25" fill="none" stroke="#E6EFFC" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-10 -2.5L-12.5 -8.5M-15.2 -11.5L-15.8 -17.5" fill="none" stroke="#002864" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="-12" cy="-25" r="4" fill="#FFFFFF"/>
+      <path d="M-14 -27.5C-12.5 -29 -10.5 -28.8 -9.4 -27.2" fill="none" stroke="#002864" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- body: squash and stretch pivot on the feet -->
+    <g id="body">
+      <rect x="-18" y="-8" width="14" height="8" rx="4" fill="url(#furLimb)"/>
+      <rect x="4" y="-8" width="14" height="8" rx="4" fill="url(#furLimb)"/>
+      <path d="M-14 -2.2h2M-10.5 -2.2h2M7.5 -2.2h2M11 -2.2h2" fill="none" stroke="#9FBCE6" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="-22" y="-37" width="44" height="34" rx="17" fill="url(#furBody)"/>
+      <ellipse cx="0" cy="-16" rx="13" ry="10.5" fill="#FFFFFF"/>
+      <path d="M-21 -22C-18 -21 -16 -18.5 -15.5 -15.5M21 -22C18 -21 16 -18.5 15.5 -15.5" fill="none" stroke="#002864" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-21.6 -15C-19.4 -14 -18 -12.2 -17.8 -10M21.6 -15C19.4 -14 18 -12.2 17.8 -10" fill="none" stroke="#002864" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- arms: pivot at the shoulder; 15° out at rest, 150° = up -->
+    <g id="armL" transform="translate(-19 -30) rotate(15)">
+      <rect x="-4.5" y="-2" width="9" height="18" rx="4.5" fill="url(#furLimb)"/>
+      <path d="M-4 8.5L-1 9.5" fill="none" stroke="#002864" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g id="armR" transform="translate(19 -30) rotate(-15)">
+      <rect x="-4.5" y="-2" width="9" height="18" rx="4.5" fill="url(#furLimb)"/>
+      <path d="M4 8.5L1 9.5" fill="none" stroke="#002864" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- head: pivot at the neck (0, -32); contents relative to it, centre of the head at (0, -18) -->
+    <g id="head" transform="translate(0 -32)">
+      <g id="earL" transform="translate(-18 -36)">
+        <path d="M-7 3C-8 -4 -6 -10 -1 -11.5C3 -12.5 6.5 -7 7 3Z" fill="#E6EFFC"/>
+        <path d="M-3.5 1.5C-4 -3 -3 -6.5 -0.5 -7.4C1.7 -8 3.5 -4.5 3.6 1.5Z" fill="#F58FB0" fill-opacity="0.65"/>
+        <path d="M-6.2 -3.5C-4.8 -9 -2.5 -10.8 -0.5 -11.2" fill="none" stroke="#002864" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g id="earR" transform="translate(18 -36)">
+        <path d="M7 3C8 -4 6 -10 1 -11.5C-3 -12.5 -6.5 -7 -7 3Z" fill="#E6EFFC"/>
+        <path d="M3.5 1.5C4 -3 3 -6.5 0.5 -7.4C-1.7 -8 -3.5 -4.5 -3.6 1.5Z" fill="#F58FB0" fill-opacity="0.65"/>
+        <path d="M6.2 -3.5C4.8 -9 2.5 -10.8 0.5 -11.2" fill="none" stroke="#002864" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <!-- the head: a soft superellipse, fuller at the cheeks, with two fluff tufts -->
+      <path d="M0 -40C15 -40 26 -33 26.5 -20C27 -14 26 -9 29 -6.5C25.5 -6.8 24.5 -4.6 25 -2.2C21.5 -3.6 19 -0.6 16 1.6C11 4 5 4.6 0 4.6C-5 4.6 -11 4 -16 1.6C-19 -0.6 -21.5 -3.6 -25 -2.2C-24.5 -4.6 -25.5 -6.8 -29 -6.5C-26 -9 -27 -14 -26.5 -20C-26 -33 -15 -40 0 -40Z" fill="url(#furHead)"/>
+      <!-- stripes: tapered strokes on the forehead and cheeks -->
+      <path d="M0 -39.5C-1.4 -36 -1.2 -33 0 -30.5C1.2 -33 1.4 -36 0 -39.5Z" fill="#002864"/>
+      <path d="M-7.5 -38.8C-8.6 -35.5 -8 -32.8 -6.4 -30.8C-6 -33.6 -6.3 -36.4 -7.5 -38.8Z" fill="#002864"/>
+      <path d="M7.5 -38.8C8.6 -35.5 8 -32.8 6.4 -30.8C6 -33.6 6.3 -36.4 7.5 -38.8Z" fill="#002864"/>
+      <path d="M-26.4 -18C-23 -17.8 -20.6 -16.8 -19.2 -15.4C-21.8 -15.2 -24.2 -15.8 -26.4 -18Z" fill="#002864"/>
+      <path d="M-26.2 -12C-23.2 -12 -21 -11 -19.8 -9.6C-22.2 -9.4 -24.3 -10.2 -26.2 -12Z" fill="#002864"/>
+      <path d="M26.4 -18C23 -17.8 20.6 -16.8 19.2 -15.4C21.8 -15.2 24.2 -15.8 26.4 -18Z" fill="#002864"/>
+      <path d="M26.2 -12C23.2 -12 21 -11 19.8 -9.6C22.2 -9.4 24.3 -10.2 26.2 -12Z" fill="#002864"/>
+      <ellipse id="blushL" cx="-18.5" cy="-9.5" rx="5" ry="3.6" fill="url(#blush)"/>
+      <ellipse id="blushR" cx="18.5" cy="-9.5" rx="5" ry="3.6" fill="url(#blush)"/>
+      <ellipse cx="0" cy="-8.5" rx="10" ry="6.6" fill="#FFFFFF"/>
+      <path d="M-3.2 -14C-3.2 -15.3 3.2 -15.3 3.2 -14C3.2 -12.2 1.2 -10.8 0 -10.8C-1.2 -10.8 -3.2 -12.2 -3.2 -14Z" fill="#F58FB0"/>
+      <ellipse cx="-1" cy="-14" rx="1.2" ry="0.7" fill="#FFFFFF" fill-opacity="0.8"/>
+      <path d="M0 -10.8V-8.4" fill="none" stroke="#000E2C" stroke-width="1.2" stroke-linecap="round"/>
+
+      <!-- eyes at (±11, -18): one group per expression, pivot on the eye line -->
+      <g id="eyesOpen" transform="translate(0 -18)">
+        <ellipse cx="-11" cy="0" rx="3.8" ry="4.8" fill="url(#iris)"/>
+        <ellipse cx="11" cy="0" rx="3.8" ry="4.8" fill="url(#iris)"/>
+        <circle cx="-12.3" cy="-1.8" r="1.4" fill="#FFFFFF"/>
+        <circle cx="9.7" cy="-1.8" r="1.4" fill="#FFFFFF"/>
+        <circle cx="-10" cy="1.8" r="0.7" fill="#FFFFFF" fill-opacity="0.8"/>
+        <circle cx="12" cy="1.8" r="0.7" fill="#FFFFFF" fill-opacity="0.8"/>
+      </g>
+      <g id="eyesHappy" transform="translate(0 -18)" opacity="0">
+        <path d="M-15.5 1.5C-14 -3 -8 -3 -6.5 1.5M6.5 1.5C8 -3 14 -3 15.5 1.5" fill="none" stroke="#000E2C" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      <g id="eyesSqueeze" transform="translate(0 -18)" opacity="0">
+        <path d="M-15 -3L-8.5 0L-15 3M15 -3L8.5 0L15 3" fill="none" stroke="#000E2C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="eyesWide" transform="translate(0 -18)" opacity="0">
+        <circle cx="-11" cy="0" r="5" fill="#FFFFFF"/>
+        <circle cx="11" cy="0" r="5" fill="#FFFFFF"/>
+        <circle cx="-11" cy="0.4" r="2.2" fill="#000E2C"/>
+        <circle cx="11" cy="0.4" r="2.2" fill="#000E2C"/>
+        <circle cx="-11.8" cy="-0.5" r="0.7" fill="#FFFFFF"/>
+        <circle cx="10.2" cy="-0.5" r="0.7" fill="#FFFFFF"/>
+      </g>
+      <g id="eyesSleepy" transform="translate(0 -18)" opacity="0">
+        <path d="M-15 0.6C-12.5 1.8 -9.5 1.8 -7 0.4M7 0.4C9.5 1.8 12.5 1.8 15 0.6" fill="none" stroke="#000E2C" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- mouth at (0, -6) -->
+      <g id="mouthSmile" transform="translate(0 -6)">
+        <path d="M-4.6 -0.6C-3.6 1.6 -1 1.6 0 -0.4C1 1.6 3.6 1.6 4.6 -0.6" fill="none" stroke="#000E2C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="mouthOpen" transform="translate(0 -6)" opacity="0">
+        <path d="M-5 -1H5C5 3.5 2.6 6 0 6C-2.6 6 -5 3.5 -5 -1Z" fill="#000E2C"/>
+        <path d="M-2.8 4.3C-1.6 2.9 1.6 2.9 2.8 4.3C1.8 5.5 -1.8 5.5 -2.8 4.3Z" fill="#F58FB0"/>
+      </g>
+      <g id="mouthO" transform="translate(0 -6)" opacity="0">
+        <ellipse cx="0" cy="1.4" rx="2.6" ry="3" fill="#000E2C"/>
+      </g>
+      <g id="mouthWobble" transform="translate(0 -6)" opacity="0">
+        <path d="M-6 1C-4.5 -0.6 -3 -0.6 -1.5 1C0 2.6 1.5 2.6 3 1C4.5 -0.6 5.5 -0.2 6 0.6" fill="none" stroke="#000E2C" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- a sweat drop by the temple (A4) -->
+      <path id="drop" d="M24 -30C26 -27 27 -25.4 27 -24C27 -22.4 25.6 -21.4 24 -21.4C22.4 -21.4 21 -22.4 21 -24C21 -25.4 22 -27 24 -30Z" fill="#468CE1" opacity="0"/>
+    </g>
+
+    <!-- effects: dust puffs on landing, sparkles, sleepy z -->
+    <g id="dust" opacity="0">
+      <ellipse cx="-22" cy="-2" rx="6" ry="4" fill="#BFD9FF" fill-opacity="0.55"/>
+      <ellipse cx="22" cy="-2" rx="6" ry="4" fill="#BFD9FF" fill-opacity="0.55"/>
+    </g>
+    <g id="sparkles" transform="translate(0 -50)" opacity="0">
+      <path d="M-30 -14L-28.6 -10.4L-25 -9L-28.6 -7.6L-30 -4L-31.4 -7.6L-35 -9L-31.4 -10.4Z" fill="#FFD27A"/>
+      <path d="M30 -20L31.4 -16.4L35 -15L31.4 -13.6L30 -10L28.6 -13.6L25 -15L28.6 -16.4Z" fill="#FFD27A"/>
+      <path d="M0 -34L1.2 -31L4.2 -29.8L1.2 -28.6L0 -25.6L-1.2 -28.6L-4.2 -29.8L-1.2 -31Z" fill="#FFD27A"/>
+      <path d="M-34 14L-33 16.6L-30.4 17.6L-33 18.6L-34 21.2L-35 18.6L-37.6 17.6L-35 16.6Z" fill="#FFFFFF"/>
+      <path d="M34 10L35 12.6L37.6 13.6L35 14.6L34 17.2L33 14.6L30.4 13.6L33 12.6Z" fill="#FFFFFF"/>
+    </g>
+    <g id="zzz" transform="translate(22 -78)" opacity="0">
+      <path d="M0 0H5L0 6H5M8 -9H12L8 -4H12" fill="none" stroke="#BFD9FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
