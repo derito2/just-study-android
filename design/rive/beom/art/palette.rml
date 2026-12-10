@@ -1,0 +1,109 @@
+<Rive version="1" kind="fragment">
+    <!-- Phase 19A-2 · the Games palette (design/games-characters.md §2, games-ajustes-2.md §7, games-atardecer.md §1).
+         "Palette" is GLOBAL: every artboard in this file binds its themed colours to it, nested ones included.
+         Its instance holds the night (dark mode) values. "PaletteDusk" carries the same properties with the
+         sunset (light mode) values: in the app, a theme change copies those into the global (19C).
+         Beom, Deung and the lanterns' red do not change with the theme (games-atardecer.md §2). -->
+    <ViewModel viewModelType="global" defaultInstanceId="9:2" name="Palette" id="9:1">
+        <ViewModelPropertyColor name="fireOut" id="9:10"/>
+        <ViewModelPropertyColor name="fireMid" id="9:11"/>
+        <ViewModelPropertyColor name="fireCore" id="9:12"/>
+        <ViewModelPropertyColor name="ember" id="9:13"/>
+        <ViewModelPropertyColor name="smoke" id="9:14"/>
+        <ViewModelPropertyColor name="halo" id="9:15"/>
+        <ViewModelPropertyColor name="sticks" id="9:16"/>
+        <ViewModelPropertyColor name="stickTip" id="9:17"/>
+        <ViewModelPropertyColor name="moonCore" id="9:18"/>
+        <ViewModelPropertyColor name="moonEdge" id="9:19"/>
+        <ViewModelPropertyColor name="moonHalo" id="9:20"/>
+        <ViewModelPropertyColor name="crater" id="9:21"/>
+        <ViewModelPropertyColor name="dalFace" id="9:22"/>
+        <ViewModelPropertyColor name="lanternHalo" id="9:23"/>
+        <ViewModelPropertyColor name="skyTop" id="9:24"/>
+        <ViewModelPropertyColor name="skyMid" id="9:25"/>
+        <ViewModelPropertyColor name="skyLow" id="9:26"/>
+        <ViewModelPropertyColor name="hillFar" id="9:27"/>
+        <ViewModelPropertyColor name="hillMid" id="9:28"/>
+        <ViewModelPropertyColor name="ridge" id="9:29"/>
+        <ViewModelPropertyColor name="grass" id="9:30"/>
+        <ViewModelPropertyColor name="window" id="9:31"/>
+        <ViewModelPropertyColor name="horizonGlow" id="9:32"/><ViewModelPropertyColor name="stars" id="9:33"/><ViewModelPropertyColor name="laughK" id="9:34"/>
+        <ViewModelInstance exports="true" name="Night" id="9:2">
+            <ViewModelInstanceColor propertyValue="FFE5484D" viewModelPropertyId="9:10"/>
+            <ViewModelInstanceColor propertyValue="FFFFD27A" viewModelPropertyId="9:11"/>
+            <ViewModelInstanceColor propertyValue="FFFFFFFF" viewModelPropertyId="9:12"/>
+            <ViewModelInstanceColor propertyValue="FFFFD27A" viewModelPropertyId="9:13"/>
+            <ViewModelInstanceColor propertyValue="66BFD9FF" viewModelPropertyId="9:14"/>
+            <ViewModelInstanceColor propertyValue="40FFD27A" viewModelPropertyId="9:15"/>
+            <ViewModelInstanceColor propertyValue="FF002864" viewModelPropertyId="9:16"/>
+            <ViewModelInstanceColor propertyValue="FF000E2C" viewModelPropertyId="9:17"/>
+            <ViewModelInstanceColor propertyValue="FFFFFFFF" viewModelPropertyId="9:18"/>
+            <ViewModelInstanceColor propertyValue="FFBFD9FF" viewModelPropertyId="9:19"/>
+            <ViewModelInstanceColor propertyValue="4DBFD9FF" viewModelPropertyId="9:20"/>
+            <ViewModelInstanceColor propertyValue="2E468CE1" viewModelPropertyId="9:21"/>
+            <ViewModelInstanceColor propertyValue="99002864" viewModelPropertyId="9:22"/>
+            <ViewModelInstanceColor propertyValue="4DFFD27A" viewModelPropertyId="9:23"/>
+            <ViewModelInstanceColor propertyValue="FF000E2C" viewModelPropertyId="9:24"/>
+            <ViewModelInstanceColor propertyValue="FF00143E" viewModelPropertyId="9:25"/>
+            <ViewModelInstanceColor propertyValue="FF0047A0" viewModelPropertyId="9:26"/>
+            <ViewModelInstanceColor propertyValue="59468CE1" viewModelPropertyId="9:27"/>
+            <ViewModelInstanceColor propertyValue="FF002864" viewModelPropertyId="9:28"/>
+            <ViewModelInstanceColor propertyValue="FF000E2C" viewModelPropertyId="9:29"/>
+            <ViewModelInstanceColor propertyValue="FF002864" viewModelPropertyId="9:30"/>
+            <ViewModelInstanceColor propertyValue="CCFFD27A" viewModelPropertyId="9:31"/>
+            <ViewModelInstanceColor propertyValue="47468CE1" viewModelPropertyId="9:32"/><ViewModelInstanceColor propertyValue="FFFFFFFF" viewModelPropertyId="9:33"/><ViewModelInstanceColor propertyValue="FFFFFFFF" viewModelPropertyId="9:34"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- Light mode: the same properties, sunset values (games-atardecer.md §1-2). Not bound: the app copies it. -->
+    <ViewModel defaultInstanceId="9:51" name="PaletteDusk" id="9:50">
+        <ViewModelPropertyColor name="fireOut" id="9:60"/>
+        <ViewModelPropertyColor name="fireMid" id="9:61"/>
+        <ViewModelPropertyColor name="fireCore" id="9:62"/>
+        <ViewModelPropertyColor name="ember" id="9:63"/>
+        <ViewModelPropertyColor name="smoke" id="9:64"/>
+        <ViewModelPropertyColor name="halo" id="9:65"/>
+        <ViewModelPropertyColor name="sticks" id="9:66"/>
+        <ViewModelPropertyColor name="stickTip" id="9:67"/>
+        <ViewModelPropertyColor name="moonCore" id="9:68"/>
+        <ViewModelPropertyColor name="moonEdge" id="9:69"/>
+        <ViewModelPropertyColor name="moonHalo" id="9:70"/>
+        <ViewModelPropertyColor name="crater" id="9:71"/>
+        <ViewModelPropertyColor name="dalFace" id="9:72"/>
+        <ViewModelPropertyColor name="lanternHalo" id="9:73"/>
+        <ViewModelPropertyColor name="skyTop" id="9:74"/>
+        <ViewModelPropertyColor name="skyMid" id="9:75"/>
+        <ViewModelPropertyColor name="skyLow" id="9:76"/>
+        <ViewModelPropertyColor name="hillFar" id="9:77"/>
+        <ViewModelPropertyColor name="hillMid" id="9:78"/>
+        <ViewModelPropertyColor name="ridge" id="9:79"/>
+        <ViewModelPropertyColor name="grass" id="9:80"/>
+        <ViewModelPropertyColor name="window" id="9:81"/>
+        <ViewModelPropertyColor name="horizonGlow" id="9:82"/><ViewModelPropertyColor name="stars" id="9:83"/><ViewModelPropertyColor name="laughK" id="9:84"/>
+        <ViewModelInstance exports="true" name="Dusk" id="9:51">
+            <ViewModelInstanceColor propertyValue="FF2F7CF6" viewModelPropertyId="9:60"/>
+            <ViewModelInstanceColor propertyValue="FF5EC8FF" viewModelPropertyId="9:61"/>
+            <ViewModelInstanceColor propertyValue="FFEAFBFF" viewModelPropertyId="9:62"/>
+            <ViewModelInstanceColor propertyValue="FF6FD0FF" viewModelPropertyId="9:63"/>
+            <ViewModelInstanceColor propertyValue="73EAD7D2" viewModelPropertyId="9:64"/>
+            <ViewModelInstanceColor propertyValue="665EC8FF" viewModelPropertyId="9:65"/>
+            <ViewModelInstanceColor propertyValue="FF6F4B5C" viewModelPropertyId="9:66"/>
+            <ViewModelInstanceColor propertyValue="FF5E3E4E" viewModelPropertyId="9:67"/>
+            <ViewModelInstanceColor propertyValue="FFFFF1D6" viewModelPropertyId="9:68"/>
+            <ViewModelInstanceColor propertyValue="FFF6BE8A" viewModelPropertyId="9:69"/>
+            <ViewModelInstanceColor propertyValue="4DF6BE8A" viewModelPropertyId="9:70"/>
+            <ViewModelInstanceColor propertyValue="00000000" viewModelPropertyId="9:71"/>
+            <ViewModelInstanceColor propertyValue="8C8F6273" viewModelPropertyId="9:72"/>
+            <ViewModelInstanceColor propertyValue="59F7C79A" viewModelPropertyId="9:73"/>
+            <ViewModelInstanceColor propertyValue="FFC99AAE" viewModelPropertyId="9:74"/>
+            <ViewModelInstanceColor propertyValue="FFE9AD8E" viewModelPropertyId="9:75"/>
+            <ViewModelInstanceColor propertyValue="FFF4D2AE" viewModelPropertyId="9:76"/>
+            <ViewModelInstanceColor propertyValue="8CC58E97" viewModelPropertyId="9:77"/>
+            <ViewModelInstanceColor propertyValue="FF8F6273" viewModelPropertyId="9:78"/>
+            <ViewModelInstanceColor propertyValue="FF6F4B5C" viewModelPropertyId="9:79"/>
+            <ViewModelInstanceColor propertyValue="FF5E3E4E" viewModelPropertyId="9:80"/>
+            <ViewModelInstanceColor propertyValue="FFFFE3B8" viewModelPropertyId="9:81"/>
+            <ViewModelInstanceColor propertyValue="59F7C79A" viewModelPropertyId="9:82"/><ViewModelInstanceColor propertyValue="00FFFFFF" viewModelPropertyId="9:83"/><ViewModelInstanceColor propertyValue="FF6F4B5C" viewModelPropertyId="9:84"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

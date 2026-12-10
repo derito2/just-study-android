@@ -1,0 +1,28 @@
+<Rive version="1" kind="fragment">
+    <!-- Games scene (games-characters.md §2, 411 x 196 dp at x4). The app writes the children's view models by path:
+         beom/fire, deung/fire, dal/fire, fire/streak (the streak); fire/lost or, at 16+, fire/lostBig + deung/lostBig + beom/lost;
+         A14: dal/laugh + beom/glance + deung/defend; loading: beom/awake, deung/awake, dal/awake. Theme: copy PaletteDusk into Palette. -->
+    <Artboard viewModelId="5:200" viewModelInstanceId="5:201" defaultStateMachineId="5:100" styleId="5:2" x="0" y="900" width="1644" height="784" name="Scene" id="5:1">
+        <LayoutComponentStyle name="Artboard Style" id="5:2"/>
+        <NestedArtboard artboardId="2:1" dataBindPathIds="5:200-5:211" x="704" y="278" name="deung" id="5:11"><NestedStateMachine animationId="2:100" name="deungSM" id="5:21"/></NestedArtboard>
+        <NestedArtboard artboardId="0:1" dataBindPathIds="5:200-5:210" x="400" y="194" name="beom" id="5:10"><NestedStateMachine animationId="0:100" name="beomSM" id="5:20"/></NestedArtboard>
+        <NestedArtboard artboardId="4:1" dataBindPathIds="5:200-5:213" x="176" y="184" name="fire" id="5:13"><NestedStateMachine animationId="4:100" name="fireSM" id="5:23"/></NestedArtboard>
+        <NestedArtboard artboardId="1:1" dataBindPathIds="5:200-5:212" x="808" y="56" name="dal" id="5:12"><NestedStateMachine animationId="1:100" name="dalSM" id="5:22"/></NestedArtboard>
+        <NestedArtboard artboardId="6:1" x="0" y="0" name="backdrop" id="5:14"><NestedStateMachine animationId="6:100" name="backdropSM" id="5:24"/></NestedArtboard>
+        <StateMachine name="Scene" id="5:100">
+            <StateMachineLayer name="Main" id="5:101"><AnyState x="0" y="-200"/><ExitState x="400" y="-200"/><EntryState x="0" y="0"/></StateMachineLayer>
+        </StateMachine>
+    </Artboard>
+    <ViewModel defaultInstanceId="5:201" name="Scene" id="5:200">
+        <ViewModelPropertyViewModel viewModelReferenceId="0:200" name="beom" id="5:210"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="2:200" name="deung" id="5:211"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="1:200" name="dal" id="5:212"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="4:200" name="fire" id="5:213"/>
+        <ViewModelInstance exports="true" name="Scene" id="5:201">
+            <ViewModelInstanceViewModel propertyValue="0:201" viewModelPropertyId="5:210"/>
+            <ViewModelInstanceViewModel propertyValue="2:201" viewModelPropertyId="5:211"/>
+            <ViewModelInstanceViewModel propertyValue="1:201" viewModelPropertyId="5:212"/>
+            <ViewModelInstanceViewModel propertyValue="4:201" viewModelPropertyId="5:213"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220">
+  <!-- A Hangman / Word Recall lantern (design/games-minigames.md 1 and 10), dp × 4. Hangs from (80, 10): the swing pivot.
+       Body lantern-red 16 × 22 dp (radius 6), cap and base night-deep 10 × 3, inner light lantern 8 × 12, halo 36 dp.
+       The red stays in both themes; only the halo follows the Palette (games-atardecer.md §2). -->
+  <defs>
+    <radialGradient id="lHalo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="72"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.35"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lPaper" gradientUnits="userSpaceOnUse" x1="-32" y1="-44" x2="32" y2="44"><stop offset="0" stop-color="#F2707A"/><stop offset="0.5" stop-color="#E5484D"/><stop offset="1" stop-color="#A82A36"/></linearGradient>
+    <linearGradient id="lDark" gradientUnits="userSpaceOnUse" x1="-32" y1="-44" x2="32" y2="44"><stop offset="0" stop-color="#1A3A78"/><stop offset="1" stop-color="#001A4A"/></linearGradient>
+    <radialGradient id="lLight" gradientUnits="userSpaceOnUse" cx="0" cy="4" r="26"><stop offset="0" stop-color="#FFF1CF"/><stop offset="0.55" stop-color="#FFD27A" stop-opacity="0.9"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="lantern" transform="translate(80 10)">
+    <g id="lHaloG" transform="translate(0 64)"><circle r="72" fill="url(#lHalo)"/></g>
+    <path d="M0 0V10" stroke="#BFD9FF" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+    <rect x="-20" y="8" width="40" height="12" rx="6" fill="#000E2C"/>
+    <g id="lBodyLit" transform="translate(0 64)"><rect x="-32" y="-44" width="64" height="88" rx="24" fill="url(#lPaper)"/></g>
+    <g id="lBodyOut" transform="translate(0 64)" opacity="0"><rect x="-32" y="-44" width="64" height="88" rx="24" fill="url(#lDark)"/></g>
+    <path d="M-12 22C-17 50 -17 78 -12 106M12 22C17 50 17 78 12 106" stroke="#000E2C" stroke-opacity="0.22" stroke-width="3.2" fill="none"/>
+    <path d="M-22 34C-25 44 -25 54 -24 62" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g id="lLightG" transform="translate(0 66)"><ellipse rx="26" ry="30" fill="url(#lLight)"/>
+      <g id="lFlame"><path d="M0 -20C7 -11 9 -5 8 -1C6.8 3.6 3.6 6 0 6C-3.6 6 -6.8 3.6 -8 -1C-9 -5 -7 -11 0 -20Z" fill="#FFFFFF" fill-opacity="0.9"/></g>
+    </g>
+    <rect x="-20" y="106" width="40" height="12" rx="6" fill="#000E2C"/>
+    <path d="M-6 118L-9 136M6 118L9 136" stroke="#FFD27A" stroke-width="5" stroke-linecap="round"/>
+    <g id="lSmoke" transform="translate(0 4)" opacity="0"><path d="M0 0C-6 -8 6 -16 0 -24C-6 -32 6 -40 0 -48" stroke="#BFD9FF" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+  </g>
+</svg>

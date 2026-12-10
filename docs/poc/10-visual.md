@@ -79,9 +79,8 @@ Todo lo de esta tabla son estimaciones: en 19A no se midió nada en el teléfono
   - Estados: Idle, Attention, Correct, Wrong → PointAtAnswer (señala la respuesta hasta `next`), Streak (voltereta), LevelUp, SessionEnd y un parpadeo en otra capa.
   - **Wrong es solo animación: nada vibra.**
 - `design/rive/characters/deung_dal.svg`: propuesta de estilo para Deung y Dal, con los mismos degradados suaves y sin contorno.
-- `design/rive/ui/`: los 3 prototipos de animación de la app (abajo).
-- `design/logos/<n>/`: 5 direcciones, cada una con `background.svg`, `foreground.svg` y `monochrome.svg`.
-- `tools/redesign/`: las maquetas Compose (`Theme.kt`, `Components.kt`, `Screens.kt`, `Sheets.kt`), la prueba `MockupTest`, `compare.py` y `logos.py`.
+
+**Quitado de la PR tras D19-1…D19-6 (19A-2):** `design/rive/ui/` (los 3 prototipos de la interfaz), `design/logos/` (los 5 logos) y `tools/redesign/` (maquetas Compose). Sus PNG y GIF quedan como referencia en `qa/inbox/fase-19/out/` (fuera de git). **Se quedan** `design/rive/splash/` y `design/rive/beom/`, que en 19A-2 pasa a ser el reparto entero de Games (§7).
 
 **Fuera de git, en `qa/inbox/fase-19/out/`:**
 - `splash_flash{1,2}_v2.gif`: 60 fotogramas de 33 ms, la entrada completa.
@@ -171,3 +170,61 @@ Para verlos en movimiento: `rive design/rive/splash`, `rive design/rive/beom` o 
 3. ¿Pretendard (+1,1 MB)?
 4. ¿Cuál de los 5 logos?
 5. ¿Qué prototipos de animación entran en 19D?
+
+## 7 · Fase 19A-2: Games, Teacher y las 14 escenas en Rive
+
+Sigue siendo solo propuesta: la app no cambia. No se publicó nada en Rive en esta ronda (ni `--publish` ni `push`), así que no se gastaron créditos ni se subió nada.
+
+### 7.1 · El reparto de Games (`design/rive/beom/`, un solo `.riv` de **182 KB**)
+
+| Artboard | Qué es | View model (lo que escribe la app) |
+|---|---|---|
+| `Scene` | La escena de Games entera (411 × 196 dp × 4): fondo, Dal, fogata, Beom y Deung anidados | `beom/…`, `deung/…`, `dal/…`, `fire/…` (rutas a los de cada personaje) |
+| `Beom` | Ojos nuevos (opción C), los 7 estados de antes, los 14 gestos de la fogata, la etapa 16, el remojón, el hollín, dormir y despertar, y Teacher | `fire` (racha), `lost`, `glance` (A14), `awake`, `teacher` (0 reposo, 1 escucha, 2 piensa, 3 responde), más los de 19A |
+| `Deung` | Sitio y gesto de cada etapa, persecución con agua en la 16, remojón, defensa en A14, encenderse al despertar | `fire`, `lostBig`, `defend`, `awake`, `streakFlame` |
+| `Dal` | Luna de noche y sol al atardecer; A14 (`laugh`) con su fotograma fijo; risa espaciada en la 16; dormido mientras carga | `mood`, `laugh`, `reduceMotion`, `settle`, `fire`, `awake` |
+| `Campfire` | Etapas 2–15 (tabla GA-34), apagado normal, apagado de la 16, brasas mojadas y palos mojados | `streak`, `lost`, `lostBig` |
+| `Lantern` / `Lanterns` | Farol de Hangman y Word Recall; la vista previa con la cuerda y 3 faroles | `lit`, `last` |
+| `Backdrop` | Cielo, estrellas, montes, niebla, pagoda, cresta e hierba, con su movimiento suave | — |
+| `Palette` (global) | Los colores de los dos temas. Al cambiar de tema, la app copia `PaletteDusk` en `Palette` | — |
+
+- **Modo claro (atardecer):** todo lo que cambia de color está ligado a `Palette`. Fogata azul con los valores de 0.18.1 (`#2F7CF6`, `#5EC8FF`, `#EAFBFF`, `#6FD0FF`, halo al 40 %), y la «ㅋ» de A14 en `#6F4B5C`. El parpadeo más amplio de la fogata azul (0,84…1,16) no se puede ligar a un color: queda para 19C.
+- **Contrato del orden:** la app dispara `fire/lostBig` + `deung/lostBig` + `beom/lost` cuando se pierde una racha de 16 o más, y `fire/lost` cuando es menor. Después pone la racha a 0. Así la máquina no tiene que adivinar qué racha había.
+- **Quitar animaciones:** cada estado tiene un fotograma fijo, que es el primero de su animación. A14 tiene su estado quieto (`LaughStill`), sin botes ni partículas.
+- **Rendimiento:** a lo sumo 6 chispas, 2 llamitas, 6 gotas y 3 «ㅋ» a la vez (por debajo del tope de 32). P90/P99 se mide en 19C con el macrobenchmark.
+
+### 7.2 · Las 14 escenas del splash
+
+- `design/rive/splash/art/scenes_rive.py`: la receta común. Toma la escena de `tools/design`, añade el grano, la convierte con `rive svg` y escribe la entrada de 1,5 s (la cortina se levanta y las capas se asientan por profundidad) y el bucle `Ambient`. La entrada acaba en reposo.
+- `flash3_v2` (taegeuk y palacio) va en `design/rive/splash/art/`.
+- Las 11 privadas van solo a `design/rive/private/`. Esa carpeta está en `.gitignore` desde **antes** de crear nada (comprobado con `git check-ignore`). Siluetas sin cara; las fotos no se abrieron ni se subieron.
+
+| Escena | `.riv` | Escena | `.riv` |
+|---|---|---|---|
+| flash1_v2 | 216 KB | photo_05_v2 | 157 KB |
+| flash2_v2 | 322 KB | photo_06_v2 | 153 KB |
+| flash3_v2 | 128 KB | photo_07_v2 | 128 KB |
+| photo_01_v2 | 166 KB | photo_08_v2 | 172 KB |
+| photo_02_v2 | 138 KB | photo_09_v2 | 134 KB |
+| photo_03_v2 | 154 KB | photo_10_v2 | 157 KB |
+| photo_04_v2 | 124 KB | photo_11_v2 | 118 KB |
+
+**Total: 2,2 MB.** Ninguna pasa de ~400 KB, así que no hubo que simplificar ninguna.
+
+### 7.3 · Qué falta para integrar (📱 = necesita el teléfono)
+
+- **19B · Splash** 📱: runtime de Rive, las 14 escenas (`flash*` en `res/raw`; las privadas desde `design/rive/private/` en el build local) y la medida del arranque.
+- **19C · Games** 📱:
+  - Hay que conectar la escena con el ViewModel: ojos, A14, la fogata de 2 a 15, la etapa 16 y su apagado, las brasas mojadas, los faroles y la carga con `ready`.
+  - Hay que comprobar que el runtime de Android escribe en el view model global, para el cambio de tema.
+  - Hay que medir P90/P99.
+  - Los juegos que elija el dueño (§7.4) se hacen en Compose.
+- **19D · Teacher** 📱: Beom de 48 dp junto a la última respuesta, en lugar del indicador de carga (estado 2). Escucha mientras escribes (1) y responde (3). Lo acompaña el azul de Flashcards (D19-2).
+
+### 7.4 · Mejoras sutiles de juegos (para elegir; solo GIF, sin cambiar la lógica)
+
+1. **Word Match:** un brillo recorre la línea de una pareja correcta y los dos anclajes hacen un anillo.
+2. **Memory Flip:** las cartas aterrizan en ola con una sombra que se ajusta; una pareja suelta 12 destellos (por debajo del tope de 32).
+3. **Hangul Builder:** al componer, un trazo de tinta se dibuja bajo la sílaba antes de volar al hueco.
+4. **Korean Word Path:** en un fallo, el trazo se rebobina hasta la primera celda.
+5. **Sentence Builder:** al ganar, una ola suave recorre las fichas y se dibuja una línea bajo la frase.

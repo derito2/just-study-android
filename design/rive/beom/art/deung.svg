@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
+  <!-- Deung 등 (design/games-characters.md §4), dp × 4, centre of the body at (120, 170).
+       Style of design/rive/characters/deung_dal.svg: soft gradient paper, no outline, night-deep face. -->
+  <defs>
+    <radialGradient id="dHalo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="88"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.32"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dPaper" gradientUnits="userSpaceOnUse" x1="-44" y1="-48" x2="44" y2="48"><stop offset="0" stop-color="#F2707A"/><stop offset="0.5" stop-color="#E5484D"/><stop offset="1" stop-color="#A82A36"/></linearGradient>
+    <radialGradient id="dGlow" gradientUnits="userSpaceOnUse" cx="0" cy="4" r="40"><stop offset="0" stop-color="#FFE7B0" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dCheek" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10"><stop offset="0" stop-color="#F58FB0" stop-opacity="0.7"/><stop offset="1" stop-color="#F58FB0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="deung" transform="translate(120 170)">
+    <g id="dHalo"><circle r="88" fill="url(#dHalo)"/></g>
+    <path id="dCord" d="M0 -96V-56" stroke="#BFD9FF" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+    <g id="streakFlame" transform="translate(0 -58)">
+      <path d="M0 -50C14 -34 18 -22 16 -14C13.6 -4.4 7.2 0 0 0C-7.2 0 -13.6 -4.4 -16 -14C-18 -22 -14 -34 0 -50Z" fill="#FFD27A"/>
+      <path d="M0 -32C6.4 -24 8 -18 6.8 -14C5.6 -10 3.2 -8.4 0 -8.4C-3.2 -8.4 -5.6 -10 -6.8 -14C-8 -18 -6.4 -24 0 -32Z" fill="#FFFFFF"/>
+    </g>
+    <rect x="-24" y="-56" width="48" height="16" rx="8" fill="#000E2C"/>
+    <rect x="-44" y="-48" width="88" height="96" rx="36" fill="url(#dPaper)"/>
+    <path d="M-16 -46C-22 -14 -22 18 -16 46M16 -46C22 -14 22 18 16 46M0 -46V46" stroke="#000E2C" stroke-opacity="0.22" stroke-width="4" fill="none"/>
+    <path d="M-30 -28C-34 -16 -34 -4 -32 4" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6.4" stroke-linecap="round" fill="none"/>
+    <g id="dGlow"><circle cx="0" cy="4" r="40" fill="url(#dGlow)"/></g>
+    <rect x="-20" y="46" width="40" height="12" rx="6" fill="#000E2C"/>
+    <path d="M-8 60L-12 84M8 60L12 84" stroke="#FFD27A" stroke-width="6.4" stroke-linecap="round"/>
+    <g transform="translate(-26 16)"><ellipse rx="10" ry="6.4" fill="url(#dCheek)"/></g>
+    <g transform="translate(26 16)"><ellipse rx="10" ry="6.4" fill="url(#dCheek)"/></g>
+    <g id="dEyesOpen"><circle cx="-16" cy="-4" r="6.4" fill="#000E2C"/><circle cx="16" cy="-4" r="6.4" fill="#000E2C"/><circle cx="-14" cy="-6.4" r="2" fill="#FFFFFF"/><circle cx="18" cy="-6.4" r="2" fill="#FFFFFF"/></g>
+    <g id="dEyesHappy" opacity="0"><path d="M-24 0Q-16 -10 -8 0M8 0Q16 -10 24 0" stroke="#000E2C" stroke-width="4.8" stroke-linecap="round" fill="none"/></g>
+    <g id="dEyesShut" opacity="0"><path d="M-24 -4Q-16 4 -8 -4M8 -4Q16 4 24 -4" stroke="#000E2C" stroke-width="4.4" stroke-linecap="round" fill="none"/></g>
+    <g id="dEyesWide" opacity="0"><circle cx="-16" cy="-4" r="9" fill="#FFFFFF"/><circle cx="16" cy="-4" r="9" fill="#FFFFFF"/><circle cx="-16" cy="-4" r="4.4" fill="#000E2C"/><circle cx="16" cy="-4" r="4.4" fill="#000E2C"/></g>
+    <g id="dMouth"><path d="M-8 14Q0 21 8 14" stroke="#000E2C" stroke-width="4.4" stroke-linecap="round" fill="none"/></g>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <!-- Dal 달 (design/games-characters.md §4, dal-risa.md), dp × 4, centre of the disc at (240, 240).
+       44 dp disc, 92 dp halo; face in night-shade at 60 % (sun: #8F6273 at 55 %, from the Palette). -->
+  <defs>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="184">
+      <stop offset="0" stop-color="#BFD9FF" stop-opacity="0.3"/><stop offset="1" stop-color="#BFD9FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="disc" gradientUnits="userSpaceOnUse" cx="-24" cy="-24" r="110">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD9FF"/>
+    </radialGradient>
+  </defs>
+  <g id="dal" transform="translate(240 240)">
+    <g id="halo"><circle r="184" fill="url(#halo)"/></g>
+    <g id="disc"><circle r="88" fill="url(#disc)"/></g>
+    <g id="craters">
+      <ellipse cx="34" cy="-30" rx="16" ry="14" fill="#468CE1" fill-opacity="0.18"/>
+      <ellipse cx="-38" cy="38" rx="12" ry="10" fill="#468CE1" fill-opacity="0.18"/>
+      <ellipse cx="46" cy="34" rx="8" ry="7" fill="#468CE1" fill-opacity="0.18"/>
+    </g>
+    <!-- faces: one group each, all in the face colour -->
+    <g id="faceNervous" opacity="0">
+      <circle cx="-24" cy="-12" r="8" fill="#002864"/><circle cx="24" cy="-12" r="8" fill="#002864"/>
+      <path d="M-22 28Q-11 18 0 28T22 28" stroke="#002864" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M70 -38C78 -26 80 -20 78 -15C76.5 -11 73 -10 70 -10C67 -10 63.5 -11 62 -15C60 -20 62 -26 70 -38Z" fill="#468CE1"/>
+    </g>
+    <g id="faceSleepy" opacity="0">
+      <path d="M-34 -10Q-24 -2 -14 -10M14 -10Q24 -2 34 -10" stroke="#002864" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M-8 26Q0 30 8 26" stroke="#002864" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="faceProud" opacity="0">
+      <path d="M-36 -8Q-24 -24 -12 -8M12 -8Q24 -24 36 -8" stroke="#002864" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M-20 20Q0 40 20 20" stroke="#002864" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="faceLaugh" opacity="0">
+      <path d="M-38 -6Q-26 -22 -12 -6M12 -6Q26 -22 38 -6" stroke="#002864" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <g id="laughMouth" transform="translate(0 20)">
+        <path d="M-24 0H24C24 16 12 26 0 26C-12 26 -24 16 -24 0Z" fill="#002864"/>
+      </g>
+    </g>
+    <!-- ㅋ ㅋ ㅋ: drawn strokes, 12 sp, white -->
+    <g id="k1" transform="translate(112 -40)" opacity="0"><path d="M-16 -22H14Q16 2 6 22M-14 -2H14" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+    <g id="k2" transform="translate(148 -8)" opacity="0"><path d="M-16 -22H14Q16 2 6 22M-14 -2H14" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+    <g id="k3" transform="translate(124 28)" opacity="0"><path d="M-16 -22H14Q16 2 6 22M-14 -2H14" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  </g>
+</svg>
