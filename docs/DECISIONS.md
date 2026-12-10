@@ -2,6 +2,25 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19B-2: sin la escena del río y splash de 1,7 s (D19-22, D19-23)
+
+- **D19-22 · Se quita `photo_05`** (el arroyo Cheonggyecheon): al dueño no le quedó bien. Quedan **12 escenas**: `flash1–3`, `photo_01–04` y `photo_06–10`, sin renumerar. Fuera de la app (`.riv`), de `design/rive/splash/` (`.rml`, `.svg` y su función en `art/scenes.py`; `rive . --verify`: 0 errores) y de `design/splash.md` §5. `RiveSplashTest` espera 12 y pasa en el OPPO. Los 12 `.riv` pesan 1 899 704 bytes; APK release 37,3 → 37,2 MB.
+- **D19-23 · El splash dura 1,7 s** (`TotalMs` 1700). El fundido sigue durando ~270 ms y empieza a 1 430 ms; el título y «by DERO» entran a los mismos milisegundos que antes (75–480 y 180–520 ms). El toque y *Quitar animaciones* (último fotograma de la entrada de 1,5 s) no cambian. Ninguna captura cambió.
+  - **Medido en el OPPO** (app QA, modo avión): de la entrada de 1,5 s se ven **~1,14 s antes del fundido** (1,09–1,16 s en las 12 escenas, 3 veces cada una), frente a ~0,94 s con 1,5 s (calculado: 200 ms menos; la estimación de 19B era ~0,86 s). Arranque en frío alternando con la versión de 1,5 s (18 cada una): mediana **~438 → ~437 ms**, sin cambio.
+
+## 2026-12-10 — Fase 19B: el splash en Rive (D19-21)
+
+- **D19-21 · El splash dibuja las 13 escenas de Rive** (`app/src/main/assets/splash/<escena>.riv`, una por archivo, compiladas con `rive --publish`: sin scripts, así que no se firma ni se sube nada). Todo lo demás no cambia: escena al azar, 1,5 s, título y «by DERO» en Compose, fundido desde 0,82, el toque la cierra. Una escena rota se salta; si ninguna carga, `night` con el texto. Con *Quitar animaciones*, el último fotograma de la entrada, fijo. Si el runtime de Rive no arranca, el respaldo son las SVG `flash1–3` con el código de antes.
+  - **Cómo:** `app.rive:rive-android` 11.17.2 (la más reciente), solo en `:app`. La app llama a `Rive.init` (el AAR quita su inicializador) y la escena se carga en segundo plano desde `MainActivity.onCreate` (`SplashPreload`): así llega ~130 ms antes que cargándola desde el propio splash. El worker de Rive responde por el hilo principal, de modo que la escena aparece cuando ese hilo queda libre tras el primer fotograma (en la QA, ~+370 ms); la entrada de 1,5 s se ve hasta el fundido de 1,23 s, como pasaba con el paralaje de las SVG.
+  - **Medido en el OPPO** (app QA, modo avión, con el respaldo del dueño):
+    - Arranque en frío, A/B intercalado (18 arranques cada uno): mediana **432 → 436 ms (+0,9 %)**. Build tipo release con R8 (`benchmark`): 140–154 ms, arranca y pinta el splash.
+    - Fotogramas del splash (0,3–1,5 s, 3 tandas por escena, las 13 forzadas): P50 5–6 ms (antes 11–18), **P90 28–40 ms** (antes 32–69), **P99 200–250 ms** (igual que antes: es la primera composición del Dashboard debajo, no la escena).
+    - Memoria (PSS a ~1 s, 7 arranques): **~262 MB después** (260–282), frente a 250–508 MB antes (las capas grabadas de las SVG). Menos y más estable.
+    - APK release: **27,4 → 37,3 MB** (+9,9 MB: `librive-android.so` 6,5 MB + `libc++_shared.so` 1,3 MB + los `.riv`, 2,2 MB).
+    - Manifiesto unido: sin `INTERNET` ni permisos nuevos; el proveedor de Rive no se exporta y se quita solo.
+  - **Fuera de la app:** photo_11; `assets/splash/photo_01–11.svg` y `drawable-nodpi/splash_photo_01–11.webp` (ilustraciones planas antiguas, no fotos, ya sin uso); `tools/design/splash_scenes.py` y `splash_vector_private.py` (no generan nada que use la app; quedan en el Mac del dueño, en `qa/private/old-splash/`, fuera de git). `.gitignore`: fuera las líneas de escenas y scripts; `picsIcons/` sigue ignorada salvo el logo `icono.png`, que entra (decisión del dueño). La imagen del Dashboard ya estaba en git.
+  - **Pruebas:** las capturas de Roborazzi siguen con las SVG (`SplashContent` sin Rive): ninguna cambia. Nueva instrumentada `RiveSplashTest` (OPPO): cargan las 13 y se saltan una rota y una que falta.
+
 ## 2026-12-10 — Fase 19A-5: el splash escena por escena (D19-17…D19-20)
 - **D19-17.** Los proyectos Rive de todas las escenas del splash van a git en `design/rive/splash/` (`art/scenes.py` + `.rml`/`.svg`). Las fotos de referencia de `picsIcons/` nunca suben, ni nada que las contenga (comparaciones, recortes): van a `design/rive/private/out/` (ignorada). Todo vectorial, sin imágenes incrustadas (comprobado: ningún `.rml` tiene `Image`/`ImageAsset`). Las personas, siempre siluetas sin cara.
 - **D19-18.** Fuera photo_11 (su foto se borró). Las 10 fotos que quedan son photo_01…photo_10; el splash queda en **13 escenas**: flash1–3 y photo_01–10. Quitar photo_11 de la app es de 19B.

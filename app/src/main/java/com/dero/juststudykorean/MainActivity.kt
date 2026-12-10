@@ -26,6 +26,7 @@ import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.ui.navigation.AppScaffold
 import com.dero.juststudykorean.ui.splash.SplashOverlay
+import com.dero.juststudykorean.ui.splash.SplashPreload
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) SplashPreload.start(this) // after a rotation the splash is not shown again
         if (savedInstanceState == null && intent?.action == ACTION_STUDY_ALL) studyAll = true
         // A PDF left half processed (ColorOS closed the app): go on from its last saved stage.
         // Phase 11 (H-03 B): the first open on v6 writes word_state once, off the main thread (until then: on the fly).

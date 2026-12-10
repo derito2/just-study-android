@@ -52,13 +52,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Personal photos and the launch pictures drawn from them: only on the owner's Mac, never on GitHub.
-# The app shows them when they exist (ui/splash/Splash.kt); CI builds with the three flash pictures only.
-picsIcons/
-app/src/main/res/drawable-nodpi/splash_photo_*.webp
-tools/design/splash_scenes.py
-app/src/main/assets/splash/photo_*.svg
-tools/design/splash_vector_private.py
+# The owner's photos and references: only on the owner's Mac, never on GitHub (D19-19). Only the logo goes to git.
+# The splash scenes are Rive files in app/src/main/assets/splash/ and are in git (phase 19B).
+picsIcons/*
+!picsIcons/icono.png
 
 # QA round reports: they quote the owner's notes, never on GitHub
 /qa/

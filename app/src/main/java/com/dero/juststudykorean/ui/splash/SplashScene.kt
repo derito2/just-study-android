@@ -25,7 +25,7 @@ import kotlin.random.Random
 
 /**
  * design/splash.md §3: a scene drawn at the screen's own resolution. Each layer is recorded once in a GraphicsLayer (a drawing list,
- * not a bitmap, so it is traced sharp at any size); every frame only moves them. [t] is 0..1 over the 1500 ms; [still]: the final
+ * not a bitmap, so it is traced sharp at any size); every frame only moves them. [t] is 0..1 over the splash (1700 ms); [still]: the final
  * depth state, with no drift or twinkle.
  */
 @Composable
@@ -61,7 +61,7 @@ internal fun SplashScene(scene: SceneData, t: () -> Float, still: Boolean, modif
                         }
                         val time = if (still) 1f else t()
                         val zoom = 1f + (0.02f + 0.05f * layer.depth) * time
-                        val twinkle = if (layer.twinkle && !still) 0.875f + 0.125f * sin(2 * PI * time * 1500 / 900).toFloat() else 1f
+                        val twinkle = if (layer.twinkle && !still) 0.875f + 0.125f * sin(2 * PI * time * 1700 / 900).toFloat() else 1f
                         gl.alpha = (layer.opacity * twinkle).coerceIn(0f, 1f)
                         val drift = if (still) Offset.Zero else layer.drift * (cover * time)
                         withTransform({ scale(zoom, zoom, center); translate(drift.x, drift.y) }) { drawLayer(gl) }

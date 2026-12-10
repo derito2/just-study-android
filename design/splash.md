@@ -6,6 +6,8 @@ Sustituye a la sección *Pantalla de carga (R-018)* de `design/shell.md` en lo q
 
 ## 1 · Qué se entrega
 
+> **Desde la fase 19B (D19-21)** las escenas son Rive: `app/src/main/assets/splash/<escena>.riv` (flash1–3, photo_01–04 y photo_06–10, en git; photo_05 se quitó en 19B-2, D19-22). Duran 1,7 s (D19-23). Las SVG `flash1–3` quedan solo como respaldo si el runtime de Rive no arranca; las SVG y WebP privadas y sus scripts ya no existen en la app. La tabla siguiente es la de la fase 10.
+
 **Escenas como SVG por capas**, dibujadas por la app con `Canvas` a la resolución real de la pantalla (1080 × 2376, 1264 × 2780 o la que sea): **no hay píxeles que escalar**, así que no se pixelan ni con zoom.
 
 | Qué | Dónde | ¿En git? |
@@ -90,7 +92,7 @@ Cada escena se construye con estas capas, de atrás adelante. Es lo que separa e
 
 Reglas de dibujo: curvas suaves (Bézier, nunca polígonos con picos de 3 puntos); **toda forma grande lleva degradado, no color plano**; al menos **3 planos de profundidad con bruma entre ellos**; una **fuente de luz** por escena y coherente (contraluces del mismo lado); el acento de color (rojo, dorado, rosa, lavanda, durazno) solo donde la escena ya lo tenía.
 
-## 5 · Las 13 escenas (19A-5)
+## 5 · Las 12 escenas (19A-5; photo_05 fuera en 19B-2, D19-22)
 
 `title-y` = centro del bloque de texto. Desde 19A-5 (D19-17, D19-18) las 13 son proyectos Rive en git: `design/rive/splash/art/<escena>.rml` (+ `.svg`), generados por `art/scenes.py`, todo vectorial y sin imágenes. Cada escena se midió sobre su referencia (encuadre, horizonte, posición de cada elemento en %) y se corrigió en ≥2 rondas; las notas y comparaciones con foto quedan fuera de git en `design/rive/private/out/`. Personas: siempre siluetas sin cara ni rasgos. photo_11 ya no existe (su foto se borró); quitarla de la app es de 19B.
 
@@ -110,7 +112,6 @@ Reglas de dibujo: curvas suaves (Bézier, nunca polígonos con picos de 3 puntos
 | `photo_02` | Patio lateral: alero encima, sala al fondo, escalinata, figura con hanbok caminando | lavanda | 0.74 |
 | `photo_03` | Pasillo de torii rojos con faroles de papel y un farol metálico colgado en primer plano | rojo, dorado | 0.76 |
 | `photo_04` | Torre roja y blanca de noche vista desde abajo, base iluminada en azul (sin escalinata) | rojo, durazno | 0.76 |
-| `photo_05` | Arroyo desde un puente: cauce en curva, piedras de paso, paseo, árboles y ciudad arriba | — | 0.80 |
 | `photo_06` | Piedra con el rótulo SKKU, figura con toga y birrete, árboles alrededor | — | 0.76 |
 | `photo_07` | Biblioteca tras un césped amplio, cielo con cúmulos | — | 0.72 |
 | `photo_08` | La misma biblioteca al atardecer tras arbustos oscuros, pino a la izquierda | durazno | 0.74 |
