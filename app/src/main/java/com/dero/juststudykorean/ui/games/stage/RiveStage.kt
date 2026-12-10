@@ -2,6 +2,16 @@ package com.dero.juststudykorean.ui.games.stage
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
+import app.rive.Alignment
+import com.dero.juststudykorean.ui.theme.Motion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -13,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -64,7 +75,52 @@ internal fun riveInputs(e: StageEvent, still: Boolean): List<RiveInput> = when (
         else listOf(RiveInput.Fire("dal/laugh"), RiveInput.Fire("beom/glance"), RiveInput.Fire("deung/defend"))
     StageEvent.Paused -> listOf(RiveInput.Num("dal/mood", 2f))
     StageEvent.Resumed -> listOf(RiveInput.Num("dal/mood", 0f))
-    else -> emptyList() // the 16 and the wet embers come with the streak (riveStreak); the opening and the end stay on Canvas (19C-2)
+    is StageEvent.SessionEnded -> riveEnding(ending(e.rounds, e.won), still)
+    else -> emptyList() // the 16 and the wet embers come with the streak (riveStreak); the opening's cast with riveCast
+}
+
+/** D19-16: which A10 the summary gets: 1 won (≥ 60 % of the rounds), 2 fewer, 3 no rounds (*See you next time*). */
+internal fun ending(rounds: Int, won: Int): Int = when {
+    rounds <= 0 -> 3
+    won * 10 >= rounds * 6 -> 1
+    else -> 2
+}
+
+/** A10 (19A-4 §9.4): Beom and Deung play their ending and stay in its quiet tail; Dal is proud, or says bye with no rounds. */
+internal fun riveEnding(ending: Int, still: Boolean): List<RiveInput> = buildList {
+    val dal = if (ending == 3) RiveInput.Fire("dal/bye") else RiveInput.Num("dal/mood", 3f)
+    if (still) { if (dal is RiveInput.Num) add(dal); return@buildList }
+    for (who in listOf("beom", "deung")) { add(RiveInput.Num("$who/ending", ending.toFloat())); add(RiveInput.Fire("$who/sessionEnd")) }
+    add(dal)
+}
+
+/** D19-20: how the cast comes on in the opening: A8 when the session was ready within [OPENING_WAIT_MS], asleep (then awake) if not. */
+internal enum class Opening { Enter, Asleep }
+
+internal const val OPENING_WAIT_MS = 300L
+
+/** [readyMs]: when the session was ready since the screen opened (null: not yet); [nowMs]: now. Null: too soon to say. Never both. */
+internal fun opening(readyMs: Long?, nowMs: Long): Opening? = when {
+    readyMs != null && readyMs <= OPENING_WAIT_MS -> Opening.Enter
+    readyMs != null || nowMs >= OPENING_WAIT_MS -> Opening.Asleep
+    else -> null
+}
+
+/**
+ * The cast in the opening. [entering]: the opening is on (A8 brings them in when it ends). Asleep: on the scene and asleep until the
+ * board is [ready], then Wake (600 ms). Outside the opening everyone is there and awake.
+ */
+internal fun riveCast(cast: Opening?, entering: Boolean, ready: Boolean): List<RiveInput> {
+    val present = !entering || cast == Opening.Asleep
+    val awake = cast != Opening.Asleep || ready
+    return listOf("beom", "deung").flatMap { listOf(RiveInput.Flag("$it/present", present), RiveInput.Flag("$it/awake", awake)) } +
+        RiveInput.Flag("dal/awake", awake)
+}
+
+/** `scene/full`: 0 the game, 1 the opening, 2 the summary (the Tall artboard, 19A-4 §9.3). Out of the summary the endings rest and Dal is calm. */
+internal fun riveFull(mode: Int): List<RiveInput> = buildList {
+    add(RiveInput.Num("full", mode.toFloat()))
+    if (mode != 2) { add(RiveInput.Num("beom/ending", 0f)); add(RiveInput.Num("deung/ending", 0f)); add(RiveInput.Num("dal/mood", 0f)) }
 }
 
 /** A1: the eyes follow the finger, ±2 dp as on Canvas ([StageDirector.lookX]), in the artboard's units (×4). */
@@ -100,22 +156,23 @@ internal val PaletteColors = listOf(
     "laughK", "cityMid", "towerLit", "towerGlow", "beacon", "windowNight", "cityGlow", "towerShade",
 )
 
-/** The loaded Games scene; closed by its owner (GamesContent). */
+/** The loaded Games scene (the Tall artboard: the whole screen, the game's scene at its bottom); closed by its owner (GamesContent). */
 internal class GamesRive(
     private val worker: RiveWorker,
     val file: RiveFile,
     val artboard: Artboard,
     val stateMachine: StateMachine,
-    val scene: ViewModelInstance,
+    /** The Tall instance: every input is under `scene/`. */
+    val vm: ViewModelInstance,
     val palette: ViewModelInstance,
     private val night: Map<String, Int>,
     private val dusk: Map<String, Int>,
 ) : AutoCloseable {
     fun write(inputs: List<RiveInput>) = inputs.forEach {
         when (it) {
-            is RiveInput.Num -> scene.setNumber(it.path, it.value)
-            is RiveInput.Flag -> scene.setBoolean(it.path, it.value)
-            is RiveInput.Fire -> scene.fireTrigger(it.path)
+            is RiveInput.Num -> vm.setNumber("scene/${it.path}", it.value)
+            is RiveInput.Flag -> vm.setBoolean("scene/${it.path}", it.value)
+            is RiveInput.Fire -> vm.fireTrigger("scene/${it.path}")
         }
     }
 
@@ -129,7 +186,7 @@ internal class GamesRive(
     fun settle() { stateMachine.advance(Duration.ZERO); stateMachine.advance(400.milliseconds) }
 
     override fun close() {
-        scene.close(); palette.close(); stateMachine.close(); artboard.close(); file.close()
+        vm.close(); palette.close(); stateMachine.close(); artboard.close(); file.close()
         worker.release("games", "gone")
     }
 }
@@ -142,9 +199,9 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
     return try {
         val bytes = withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }
         file = RiveFile.load(RiveFileSource.Bytes(bytes), worker)
-        val artboard = Artboard.create(file, "Scene").also(opened::add)
-        val sm = StateMachine.create(artboard, "Scene").also(opened::add)
-        val scene = ViewModelInstance.create(file, ViewModelSource.Named("Scene").defaultInstance()).also(opened::add)
+        val artboard = Artboard.create(file, "Tall").also(opened::add)
+        val sm = StateMachine.create(artboard, "Tall").also(opened::add)
+        val scene = ViewModelInstance.create(file, ViewModelSource.Named("Tall").defaultInstance()).also(opened::add)
         val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
         val duskVm = ViewModelInstance.create(file, ViewModelSource.Named("PaletteDusk").defaultInstance())
         val night = PaletteColors.associateWith { palette.getColorFlow(it).first() }
@@ -161,12 +218,28 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
 }
 
 /**
- * Phase 19C (D19-24): the scene above the board, drawn by Rive: the cast, the campfire 2–16, the lanterns and both themes. It only
- * draws: [StageScope.send] and the streak bring the inputs. The moon's clock (4.1) is drawn on top, as on Canvas.
+ * Phase 19C (D19-24, D19-15, D19-16): the Games scene drawn by Rive on the whole screen ([height]): the Tall artboard, FitWidth at the
+ * bottom. In the game ([full] 0) it is lifted so its scene (196 dp of the design) sits at the top, under the status bar; in the opening
+ * and the summary ([full] 1) it fills the screen, the same surface all the way (no jump). It only draws: [StageScope.send], the
+ * streak and [cast] bring the inputs. [mode]: `scene/full`. [shown]: the opening has decided how the cast comes on (it fades in).
+ * [strip]: the near ground behind the board's corners. [burst]: the petals (7.3); [game]: a new one sways the hills. The moon's clock
+ * (4.1) is drawn on top, as on Canvas.
  */
 @OptIn(ExperimentalRiveGlobalViewModels::class)
 @Composable
-internal fun RiveGameStage(scope: StageScope, rive: GamesRive, modifier: Modifier = Modifier) {
+internal fun RiveGameStage(
+    scope: StageScope,
+    rive: GamesRive,
+    height: Dp,
+    strip: Dp,
+    full: () -> Float = { 0f },
+    mode: Int = 0,
+    cast: List<RiveInput> = emptyList(),
+    shown: Boolean = true,
+    burst: Int = 0,
+    game: Any? = null,
+    modifier: Modifier = Modifier,
+) {
     val still = LocalFrozenMotion.current || reduceMotion()
     val pal = scenePalette()
     val dusk = pal.dusk
@@ -179,27 +252,44 @@ internal fun RiveGameStage(scope: StageScope, rive: GamesRive, modifier: Modifie
         scope.rive = sink
         onDispose { if (scope.rive === sink) scope.rive = null }
     }
+    LaunchedEffect(sink, cast) { sink.write(cast) }
+    LaunchedEffect(sink, mode) { sink.write(riveFull(mode)) }
+    LaunchedEffect(sink, burst) { if (!still && burst > 0) sink.write(listOf(RiveInput.Fire("petals"))) }
+    LaunchedEffect(sink, game) { if (!still && game != null) sink.write(listOf(RiveInput.Fire("backdrop/sway"))) }
     LaunchedEffect(rive, dusk) { rive.theme(dusk); if (still) { rive.settle(); frame++ } }
     LaunchedEffect(sink) { snapshotFlow { scope.lanterns }.collect { sink.write(riveLanterns(it)) } }
-    LaunchedEffect(sink) { // Dal is nervous in the last quarter of the clock
-        snapshotFlow { scope.timer?.invoke()?.let { it in 0.0001f..0.25f } == true }.collect { sink.write(listOf(RiveInput.Num("dal/mood", if (it) 1f else 0f))) }
+    val summary by rememberUpdatedState(mode == 2)
+    LaunchedEffect(sink) { // Dal is nervous in the last quarter of the clock (not in the summary: Dal is proud there)
+        snapshotFlow { scope.timer?.invoke()?.let { it in 0.0001f..0.25f } == true }
+            .collect { if (!summary) sink.write(listOf(RiveInput.Num("dal/mood", if (it) 1f else 0f))) }
     }
-    Box(modifier.background(pal.near)) { // under the board's corners when the status bar is tall
-        val scene = Modifier.fillMaxWidth().height(STAGE_DP.dp)
+    val alpha by animateFloatAsState(if (shown) 1f else 0f, if (still) snap() else tween(Motion.Base), label = "scene")
+    // GA-33: TalkBack hears the streak from the scene.
+    Box(modifier.fillMaxWidth().height(height).clearAndSetSemantics { if (scope.fire >= 2) contentDescription = "Streak ${scope.fire}" }) {
+        Box(Modifier.fillMaxWidth().height(strip).graphicsLayer { this.alpha = 1f - full() }.background(pal.near))
         Rive(
-            file = rive.file, modifier = scene, playing = !still, artboard = rive.artboard, stateMachine = rive.stateMachine,
-            viewModelInstance = rive.scene, fit = Fit.Cover(),
+            file = rive.file,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                this.alpha = alpha
+                // the scene's top (Tall y 1418 of 1810, FitWidth at the bottom) to the screen's top in the game
+                translationY = -(1f - full()) * (size.height - size.width * SCENE_IN_TALL)
+            },
+            playing = !still, artboard = rive.artboard, stateMachine = rive.stateMachine,
+            viewModelInstance = rive.vm, fit = Fit.FitWidth(Alignment.BottomCenter),
             backgroundColor = frame % 2, // both fully transparent: a new value redraws the fixed frame when motion is off
             pointerInputMode = RivePointerInputMode.PassThrough, // the board's touches are the game's
             globalViewModelInstances = mapOf("Palette" to rive.palette),
         )
-        Canvas(scene) {
+        Canvas(Modifier.fillMaxWidth().height(STAGE_DP.dp).graphicsLayer { this.alpha = 1f - full() }) {
             val left = scope.timer?.invoke() ?: return@Canvas
             val u = size.width / W
             drawMoonClock(u, Offset(262f * u, 74f * u), left)
         }
     }
 }
+
+/** The game's scene in the Tall artboard: (1810 − 1418) / 822 of its width tall. */
+private const val SCENE_IN_TALL = 392f / 822f
 
 /** Where [StageScope] sends the Rive inputs while the Rive scene is on screen. */
 internal class RiveSink(val still: Boolean, val write: (List<RiveInput>) -> Unit) {

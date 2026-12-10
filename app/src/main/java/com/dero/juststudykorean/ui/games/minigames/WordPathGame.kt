@@ -45,6 +45,11 @@ import com.dero.juststudykorean.ui.games.LocalGameBank
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlin.math.abs
 
 private const val TRIES = 3
@@ -64,6 +69,10 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
     var outcome by remember { mutableStateOf<Outcome?>(null) }
     var other by remember { mutableStateOf<String?>(null) }
     var flash by remember { mutableIntStateOf(0) }
+    // Phase 19C-2 (D19-12): a wrong path rewinds, red, to its first cell (motion off: it just goes).
+    val still = LocalFrozenMotion.current || reduceMotion()
+    var failed by remember { mutableStateOf<List<Int>>(emptyList()) }
+    val rewind = remember { Animatable(0f) }
     val n = spec.size
     val cellDp = if (n == 3) 80.dp else 76.dp
     val gapDp = 12.dp
@@ -83,16 +92,23 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
         when (val r = Evaluators.path(spec, path.toList(), bank)) {
             PathCheck.Target -> outcome = Outcome.WON
             is PathCheck.OtherWord -> { other = r.item.meaning; flash++; path.clear() }
-            PathCheck.Wrong -> { tries--; path.clear(); if (tries == 0) outcome = Outcome.LOST }
+            PathCheck.Wrong -> { tries--; if (tries > 0 && !still) failed = path.toList(); path.clear(); if (tries == 0) outcome = Outcome.LOST }
         }
     }
 
     fun tap(cell: Int) {
         if (paused || outcome != null) return
+        failed = emptyList()
         if (path.isNotEmpty() && cell == path.last()) check() else step(cell)
     }
 
     LaunchedEffect(flash) { if (flash > 0) { delay(1200); other = null } }
+    LaunchedEffect(failed) {
+        if (failed.size < 2) return@LaunchedEffect
+        rewind.snapTo(1f)
+        rewind.animateTo(0f, tween(110 * (failed.size - 1), easing = LinearEasing))
+        failed = emptyList()
+    }
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(if (o == Outcome.WON) 700 else 1200)
@@ -112,6 +128,15 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
                     val cell = cellDp.toPx(); val gap = gapDp.toPx()
                     fun center(i: Int) = Offset((i % n) * (cell + gap) + cell / 2, (i / n) * (cell + gap) + cell / 2)
                     shown.zipWithNext().forEach { (a, b) -> drawLine(lineColor, center(a), center(b), 10.dp.toPx(), StrokeCap.Round) }
+                    if (failed.size >= 2) { // the rewind: the line shrinks back along its own steps
+                        val reach = rewind.value * (failed.size - 1)
+                        for (k in 0 until failed.size - 1) {
+                            val f = (reach - k).coerceIn(0f, 1f)
+                            if (f <= 0f) break
+                            val a = center(failed[k]); val b = center(failed[k + 1])
+                            drawLine(c.wrongBorder, a, a + (b - a) * f, 10.dp.toPx(), StrokeCap.Round)
+                        }
+                    }
                 }
                 .pointerInput(spec, paused, outcome) {
                     if (paused || outcome != null) return@pointerInput
@@ -124,7 +149,7 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
                         return if ((p - centre).getDistance() <= cell * 0.42f) row * n + col else null
                     }
                     detectDragGestures(
-                        onDragStart = { p -> path.clear(); at(p)?.let { path += it } },
+                        onDragStart = { p -> failed = emptyList(); path.clear(); at(p)?.let { path += it } },
                         onDrag = { change, _ -> change.consume(); at(change.position)?.let { if (path.isEmpty() || it != path.last()) step(it) } },
                         onDragEnd = { check() },
                         onDragCancel = { path.clear() },
@@ -134,13 +159,14 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
             spec.grid.forEachIndexed { i, block ->
                 val order = shown.indexOf(i)
                 val inPath = order >= 0
+                val rewinding = failed.indexOf(i).let { it >= 0 && it <= rewind.value * (failed.size - 1) + 0.5f }
                 val dim = outcome == Outcome.WON && !inPath
                 Box(
                     Modifier
                         .offset(x = (cellDp + gapDp) * (i % n), y = (cellDp + gapDp) * (i / n))
                         .size(cellDp)
                         .background(if (inPath) c.tint else c.canvas, CircleShape)
-                        .border(2.dp, if (inPath) lineColor else c.line, CircleShape)
+                        .border(2.dp, if (inPath) lineColor else if (rewinding) c.wrongBorder else c.line, CircleShape)
                         .selectable(false, enabled = !paused && outcome == null, role = Role.Button) { tap(i) }
                         .semantics { contentDescription = "$block, row ${i / n + 1}, column ${i % n + 1}" + if (inPath) ", in path, step ${order + 1}" else "" },
                     contentAlignment = Alignment.Center,

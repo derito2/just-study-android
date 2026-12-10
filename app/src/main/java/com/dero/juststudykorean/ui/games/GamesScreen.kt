@@ -9,7 +9,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.derivedStateOf
 import com.dero.juststudykorean.data.audio.VoiceState
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.withTimeoutOrNull
@@ -25,6 +24,11 @@ import com.dero.juststudykorean.ui.games.stage.RiveGameStage
 import com.dero.juststudykorean.ui.games.stage.loadGamesRive
 import com.dero.juststudykorean.ui.games.stage.riveLook
 import com.dero.juststudykorean.ui.games.stage.riveStreak
+import com.dero.juststudykorean.ui.games.stage.riveCast
+import com.dero.juststudykorean.ui.games.stage.Opening
+import com.dero.juststudykorean.ui.games.stage.OPENING_WAIT_MS
+import com.dero.juststudykorean.ui.games.stage.opening
+import kotlinx.coroutines.flow.first
 import com.dero.juststudykorean.ui.games.stage.scenePalette
 import com.dero.juststudykorean.ui.components.SheetHeader
 import com.dero.juststudykorean.ui.components.StatStrip
@@ -226,9 +230,11 @@ fun GamesContent(
 ) {
     val still = LocalFrozenMotion.current || reduceMotion()
     val stage = remember { StageScope() }
-    // Phase 19C (D19-24): the scene in Rive once it loads; the Canvas scene meanwhile, if it cannot load, and for the opening and the end (19C-2).
+    // Phase 19C (D19-24, 19C-2): the whole scene in Rive, the opening and the summary too; the Canvas scene only if Rive cannot load.
+    // Nothing is drawn while it loads (the night behind the title), so the scene never swaps from one to the other.
     val context = LocalContext.current
-    val rive by produceState<GamesRive?>(null) { if (riveScene) value = loadGamesRive(context); awaitDispose { value?.close() } }
+    var riveTried by remember { mutableStateOf(!riveScene) }
+    val rive by produceState<GamesRive?>(null) { if (riveScene) value = loadGamesRive(context); riveTried = true; awaitDispose { value?.close() } }
     val density = LocalDensity.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -275,6 +281,17 @@ fun GamesContent(
     // A8: Beom is not on the scene during the opening and runs in when it ends.
     LaunchedEffect(Unit) { if (!opened) stage.entering = true }
     LaunchedEffect(opened) { if (opened && stage.entering) stage.send(StageEvent.Entered) }
+    // D19-20 (Rive): a session ready within 300 ms gets A8; a slower one finds the cast asleep, and they wake when it is ready.
+    val started = remember { android.os.SystemClock.uptimeMillis() }
+    val ready = state !is SessionState.Preparing
+    var readyMs by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(ready) { if (ready && readyMs == null) readyMs = android.os.SystemClock.uptimeMillis() - started }
+    var cast by remember { mutableStateOf(if (opened) Opening.Enter else null) }
+    LaunchedEffect(Unit) {
+        if (cast != null) return@LaunchedEffect
+        withTimeoutOrNull(OPENING_WAIT_MS) { snapshotFlow { readyMs }.first { it != null } }
+        cast = opening(readyMs, android.os.SystemClock.uptimeMillis() - started)
+    }
     // A1 / A12: a finger on the board (read without taking it from the game) and 8 s of nothing.
     var lastTouch by remember { mutableLongStateOf(System.nanoTime()) }
     LaunchedEffect(state is SessionState.Playing) {
@@ -293,10 +310,13 @@ fun GamesContent(
     BoxWithConstraints(Modifier.fillMaxSize().background(Tokens.Night)) {
         val maxH = maxHeight
         val boardY = boardTop(top)
-        val sceneFull by remember { derivedStateOf { full.value > 0f } }
         val loaded = rive
-        if (loaded != null && !sceneFull) RiveGameStage(stage, loaded, Modifier.fillMaxWidth().height(maxOf(boardY + 24.dp, STAGE_DP.dp)))
-        else GameStage(
+        if (loaded != null) RiveGameStage(
+            stage, loaded, height = maxH, strip = maxOf(boardY + 24.dp, STAGE_DP.dp), full = { full.value },
+            mode = if (ended) 2 else if (opened) 0 else 1, cast = riveCast(cast, stage.entering, ready), shown = cast != null,
+            burst = counts.burst, game = game,
+        )
+        else if (riveTried) GameStage(
             stage, parallaxKey = game, burst = counts.burst,
             modifier = Modifier.fillMaxWidth().height(maxH),
             verticalScale = { 1f + full.value * ((maxH - top).value / STAGE_DP - 1f) },

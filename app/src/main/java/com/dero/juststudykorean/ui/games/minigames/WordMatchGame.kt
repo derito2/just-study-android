@@ -38,8 +38,18 @@ import com.dero.juststudykorean.ui.games.pieces.TileState
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.PathMeasure
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import com.dero.juststudykorean.ui.theme.Motion
+import com.dero.juststudykorean.ui.theme.reduceMotion
+import kotlin.math.PI
+import kotlin.math.sin
 
 private const val WAVE_MS = 90L
+private const val GLINT_MS = 450
 
 /**
  * Word Match (games-minigames.md 2, GA-30): two columns shuffled apart; tap one tile then one of the other side, or drag a
@@ -61,6 +71,9 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
     var drag by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) } // the box in the root: tiles' bounds are kept relative to it
     var done by remember { mutableStateOf(false) }
+    // Phase 19C-2 (D19-12): when the check reaches a right pair, a glint runs along its line and both ends ring (motion off: none).
+    val still = LocalFrozenMotion.current || reduceMotion()
+    val glints = remember { mutableStateMapOf<Int, Float>() } // Korean row → the glint's way along its line (0…1)
 
     fun item(meaningSide: Boolean, row: Int) = if (meaningSide) spec.meaningOrder[row] else spec.koreanOrder[row]
     fun joined(meaningSide: Boolean, row: Int) = if (meaningSide) row in pairs.values else row in pairs.keys
@@ -87,7 +100,11 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
 
     LaunchedEffect(done) {
         if (!done) return@LaunchedEffect
-        for (row in spec.koreanOrder.indices) { shown += row; delay(WAVE_MS) }
+        for (row in spec.koreanOrder.indices) {
+            shown += row
+            if (!still && row in pairs && right(row)) launch { animate(0f, 1f, animationSpec = tween(GLINT_MS, easing = Motion.EaseInOut)) { v, _ -> glints[row] = v } }
+            delay(WAVE_MS)
+        }
         delay(300)
         val wrongRows = pairs.keys.filter { !right(it) }
         val failed = wrongRows.flatMap { l -> listOf(items[item(false, l)].key, items[item(true, pairs.getValue(l))].key) }.distinct()
@@ -123,15 +140,22 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                 )
             }
             .drawBehind {
-                fun curve(a: Offset, b: Offset, color: Color, alpha: Float) {
+                fun path(a: Offset, b: Offset): Path {
                     val dx = (b.x - a.x) * 0.4f
-                    val path = Path().apply { moveTo(a.x, a.y); cubicTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y) }
-                    drawPath(path, color.copy(alpha = alpha), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+                    return Path().apply { moveTo(a.x, a.y); cubicTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y) }
                 }
+                fun curve(a: Offset, b: Offset, color: Color, alpha: Float) =
+                    drawPath(path(a, b), color.copy(alpha = alpha), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
                 for ((l, r) in pairs) {
                     val a = anchor(false, l) ?: continue
                     val b = anchor(true, r) ?: continue
                     curve(a, b, if (l !in shown) c.brand else if (right(l)) c.correctDeco else c.wrongBorder, 1f)
+                    val g = glints[l] ?: continue
+                    if (g >= 1f) continue
+                    val measure = PathMeasure().apply { setPath(path(a, b), false) }
+                    val at = measure.getPosition(measure.length * g)
+                    drawCircle(Color.White.copy(alpha = 0.9f * sin(PI * g).toFloat()), 4.dp.toPx(), at)
+                    for (end in listOf(a, b)) drawCircle(c.correctDeco.copy(alpha = 1f - g), (3f + 7f * g) * density, end, style = Stroke(2.dp.toPx()))
                 }
                 drag?.let { (a, b) -> curve(a, b, c.brand, 1f) }
             },

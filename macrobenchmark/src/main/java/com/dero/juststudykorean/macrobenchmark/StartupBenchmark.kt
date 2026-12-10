@@ -67,6 +67,21 @@ class StartupBenchmark {
         Thread.sleep(6_000)
     }
 
+    /** Phase 19C-2 (D19-15, D19-20): the opening in Rive with a slow session (1 s: asleep, then awake) and a quick one (A8); same reference. */
+    @Test fun openingFramesSlow() = bench("opening" to 1000)
+
+    @Test fun openingFramesQuick() = bench("opening" to 0)
+
+    /** Phase 19C-2 (D19-16): the summary in Rive (A10 won and its tail); same reference. */
+    @Test fun summaryFrames() = bench("ended" to "won")
+
+    private fun bench(extra: Pair<String, Any>) = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        val intent = android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity")
+        when (val v = extra.second) { is Int -> intent.putExtra(extra.first, v); else -> intent.putExtra(extra.first, v.toString()) }
+        startActivityAndWait(intent)
+        Thread.sleep(6_000)
+    }
+
     /** Phase 12 (FASE_12_PLAN PR 3): scrolling a 400-line song; P90 ≤ 8.4 ms (the reference of 2026-11-27). */
     @Test fun musicFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { music() }
 }
