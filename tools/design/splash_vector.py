@@ -5,7 +5,7 @@ Run from the repo root:
     python3 tools/design/splash_vector.py --preview    # also build/splash-preview/<name>.svg with real blur, for a browser
 
 Only the subset of SVG that the app reads is written: one level of <g> layers, <path>, user-space gradients.
-The scenes drawn from the owner's photos live in splash_vector_private.py (never in git) and use this module.
+The photo scenes are Rive files since phase 19B (design/rive/splash); this module only draws the flash1–3 fallback.
 """
 import math
 import random

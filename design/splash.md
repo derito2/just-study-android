@@ -6,6 +6,8 @@ Sustituye a la sección *Pantalla de carga (R-018)* de `design/shell.md` en lo q
 
 ## 1 · Qué se entrega
 
+> **Desde la fase 19B (D19-21)** las escenas son Rive: `app/src/main/assets/splash/<escena>.riv` (flash1–3 y photo_01–10, en git). Las SVG `flash1–3` quedan solo como respaldo si el runtime de Rive no arranca; las SVG y WebP privadas y sus scripts ya no existen en la app. La tabla siguiente es la de la fase 10.
+
 **Escenas como SVG por capas**, dibujadas por la app con `Canvas` a la resolución real de la pantalla (1080 × 2376, 1264 × 2780 o la que sea): **no hay píxeles que escalar**, así que no se pixelan ni con zoom.
 
 | Qué | Dónde | ¿En git? |
