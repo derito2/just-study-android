@@ -63,7 +63,7 @@ internal fun loadScene(context: Context): SceneData? {
 /** design/splash.md §5: the centre of the title block in each Rive scene, as a fraction of the height. */
 private val RiveTitleY = mapOf(
     "flash1" to 0.76f, "flash2" to 0.56f, "flash3" to 0.56f,
-    "photo_01" to 0.74f, "photo_02" to 0.74f, "photo_03" to 0.76f, "photo_04" to 0.76f, "photo_05" to 0.80f,
+    "photo_01" to 0.74f, "photo_02" to 0.74f, "photo_03" to 0.76f, "photo_04" to 0.76f,
     "photo_06" to 0.76f, "photo_07" to 0.72f, "photo_08" to 0.74f, "photo_09" to 0.78f, "photo_10" to 0.76f,
 )
 
@@ -113,7 +113,7 @@ internal fun startRive(context: Context): RiveWorker? = try {
     null
 }
 
-/** QA/debug builds only (never release, which is not debuggable): `--es splash_scene photo_05` forces that scene, to measure each one. */
+/** QA/debug builds only (never release, which is not debuggable): `--es splash_scene photo_06` forces that scene, to measure each one. */
 private fun forcedScene(activity: android.app.Activity): String? {
     if (activity.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return null
     return activity.intent?.getStringExtra("splash_scene")?.takeIf { it in RiveTitleY }
@@ -150,8 +150,9 @@ object SplashPreload {
     internal fun take(): Deferred<PreparedSplash>? = pending.also { pending = null }
 }
 
-private const val TotalMs = 1500
-private const val FadeFrom = 0.82f // the splash fades out by itself from here (1230 ms)
+private const val TotalMs = 1700 // D19-23 (was 1500)
+private const val EntranceMs = 1500 // the Rive scenes' entrance
+private const val FadeFrom = 1430f / TotalMs // the splash fades out by itself from here: the same ~270 ms fade as before
 private const val SceneFadeMs = 120
 
 private fun ramp(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).coerceIn(0f, 1f)
@@ -178,7 +179,7 @@ fun SplashOverlay() {
             val loaded = p.scene ?: return@LaunchedEffect // none loads: `night` with the text
             // "Remove animations": the last frame of the entrance, no entrance and no motion.
             // The first advance only enters the layers' states; the second plays the whole entrance.
-            if (still) loaded.stateMachine.run { advance(Duration.ZERO); advance(TotalMs.milliseconds) }
+            if (still) loaded.stateMachine.run { advance(Duration.ZERO); advance(EntranceMs.milliseconds) }
             rive = loaded
         } else {
             // The Rive runtime cannot start: the SVG scenes (flash1–3) are the fallback.
@@ -252,7 +253,7 @@ internal fun SplashContent(
                 lineHeight = 40.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer {
-                    val a = ramp(t(), 0.05f, 0.32f)
+                    val a = ramp(t(), 75f / TotalMs, 480f / TotalMs) // 75–480 ms
                     alpha = a
                     translationY = (1f - a) * 14.dp.toPx()
                 },
@@ -264,7 +265,7 @@ internal fun SplashContent(
                 fontSize = 16.sp,
                 letterSpacing = 3.sp,
                 // 180–520 ms: the subtitle used to enter at 330–750 and was nearly invisible in the ~0.5 s captures.
-                modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = ramp(t(), 0.12f, 0.3467f) },
+                modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = ramp(t(), 180f / TotalMs, 520f / TotalMs) },
             )
         }
     }

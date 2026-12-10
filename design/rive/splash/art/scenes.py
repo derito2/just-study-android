@@ -1,10 +1,10 @@
-"""Phase 19A-5 (D19-17): the 13 launch scenes, redrawn from the owner's photos with their elements in place.
+"""Phase 19A-5 (D19-17): the 12 launch scenes (photo_05 removed, D19-22), redrawn from the owner's photos with their elements in place.
 
 Every scene is vector only (no image, no pixel of a photo) and people are faceless silhouettes. Coordinates are in
 percent of the scene (0-100 across, 0-100 down) on the 1080 x 2400 canvas, measured on the photo cropped to the
 OPPO's portrait format; the photos and the comparisons stay out of git (design/rive/private/out/).
 
-    python3 design/rive/splash/art/scenes.py [name ...]     # all 13 when no name is given
+    python3 design/rive/splash/art/scenes.py [name ...]     # all 12 when no name is given
 
 Writes art/<name>.svg and art/<name>.rml (the 1.5 s entrance and a quiet loop, as in 19A-2).
 """
@@ -636,101 +636,6 @@ def photo_04():
     vignette(shade, s, 0.35)
     grain(s, 88)
     return s
-
-
-@scene
-def photo_05():
-    """Cheonggyecheon from a footbridge: the stream winding up to the city, stepping stones, a calm reach below,
-    the walkway on the left with people, trees and a white footbridge canopy. Soft afternoon light."""
-    s = Scene("photo_05", 0.80)
-    rnd = random.Random(5)
-    sky = s.layer("sky", 0.0)
-    sky.path(rect(0, 0, W, Y(16)), s.vert(0, Y(14), [(0, B5), (1, B6)]))
-    far = s.layer("far", 0.2)  # the city at the top
-    for x0, x1, y0, c in ((14, 28, -1, B4), (30, 50, 4, B5), (63, 80, 2, B4), (80, 100, 4.5, B5)):
-        far.path(prect(x0, y0, x1, 12), s.vert(Y(y0), Y(12), [(0, c), (1, B5)]))
-        for yy in range(int(y0) + 1, 11):
-            far.path(prect(x0 + 0.6, yy, x1 - 0.6, yy + 0.25), B3, 0.4)
-    far.path(prect(50, -1, 63, 12), s.lin(X(50), 0, X(63), 0, [(0, B6), (0.6, B5), (1, B4)]))  # the tower
-    for yy in range(0, 11):
-        far.path(prect(50.6, yy + 0.2, 62.4, yy + 0.65), B3, 0.55)
-    far.path(prect(68, 8, 75, 9.1), MID)  # a blue sign, no text
-    m1 = s.layer("mist1", 0.25)
-    mist(m1, s, Y(11), Y(5), WHITE, 0.3)
-    # ---- banks, walkway and stream ----
-    gr = s.layer("ground", 0.5)
-    gr.path(prect(-2, 10, 102, 101), s.vert(Y(10), H, [(0, B3), (0.5, ACTION), (1, SHADE)]))  # the green banks, in blue
-    gr.path(ppoly((17, 14), (22.5, 14), (18, 22), (13, 30), (8.5, 40), (6, 48), (12, 54), (28, 60.5), (28, 64.5), (-2, 64.5), (-2, 44), (4, 32), (10, 22)),
-            s.vert(Y(14), Y(64), [(0, B5), (1, B6)]))  # the walkway, from the bridge down to the platform by the stones
-    foliage(gr, s, rnd, [(9, 40), (14, 29), (20, 21), (28, 22), (30, 30), (33, 40), (34, 50), (30, 58), (16, 54), (9, 48)], B3, SHADE, B5, 1.0, 120)  # left bank
-    foliage(gr, s, rnd, [(48, 30), (60, 24), (100, 24), (100, 62), (66, 60.5), (58, 54), (52, 47), (47, 40)], B3, SHADE, B5, 1.1, 140)  # right bank
-    foliage(gr, s, rnd, [(-2, 65), (28, 65), (30, 72), (28, 86), (30, 101), (-2, 101)], B3, SHADE, B5, 1.2, 120)  # reeds bottom-left
-    gr.path(ppoly((-2, 18), (8, 20), (6, 36), (-2, 40)), B4)  # the low wall
-    for yy in range(21, 37, 2):
-        gr.path(f"M{f(X(-2))} {f(Y(yy + (yy - 20) * 0.2))}L{f(X(8 - (yy - 20) * 0.12))} {f(Y(yy))}", stroke=B3, sw=2, so=0.5)
-    stream = [(34, 21), (35, 26), (38, 31), (40, 36), (44, 41), (46, 46), (45, 51), (45, 56), (60, 61)]
-    lb = [(x - 1.2 - i * 0.6, y) for i, (x, y) in enumerate(stream)]
-    rb = [(x + 1.2 + i * 1.1, y) for i, (x, y) in enumerate(stream)]
-    lb[-1], rb[-1] = (29, 62), (98, 61)
-    gr.path(smooth(P(*lb)) + "L" + smooth(P(*rb[::-1]))[1:] + "Z", s.vert(Y(21), Y(62), [(0, B6), (0.5, B4), (1, B3)]))
-    for i in range(30):  # ripples
-        t = rnd.random()
-        k = min(int(t * (len(stream) - 1)), len(stream) - 2)
-        x = lerp(lb[k][0], rb[k][0], rnd.uniform(0.2, 0.8))
-        y = lerp(stream[k][1], stream[k + 1][1], rnd.random())
-        gr.path(f"M{f(X(x - 1))} {f(Y(y))}Q{f(X(x))} {f(Y(y - 0.2))} {f(X(x + 1.4))} {f(Y(y))}", stroke=WHITE, sw=2.2, so=0.6)
-    gr.path(ppoly((29, 62), (98, 61), (102, 63), (102, 101), (28, 101)), s.vert(Y(61), H, [(0, B5), (0.3, B6), (0.7, B5), (1, B4)]))  # the calm reach
-    for _ in range(26):
-        y = rnd.uniform(66, 99)
-        x = rnd.uniform(30, 92)
-        gr.path(prect(x, y, x + rnd.uniform(4, 14), y + 0.25, X(0.2)), WHITE, rnd.uniform(0.15, 0.4))
-    for cx, cy, rr in ((35, 50, 1.6), (33, 72, 1.8), (40, 79, 1.3), (95, 70, 2.2), (30, 41, 1.0), (46, 55, 1.2)):
-        gr.path(pell(cx, cy, rr, rr * 0.35), B3)
-        gr.path(pell(cx - rr * 0.2, cy - rr * 0.12, rr * 0.6, rr * 0.18), B5, 0.6)
-    for i, x in enumerate((29, 38, 49, 57, 67, 76, 83, 91)):  # stepping stones
-        gr.path(prect(x - 2.6, 61.2 + i * 0.05, x + 2.6, 64.2, X(0.6)), s.vert(Y(61.2), Y(64.2), [(0, B5), (0.4, B4), (1, B2)]))
-        gr.path(prect(x - 2.6, 64, x + 2.6, 64.8), B1, 0.5)
-    blades = ""
-    for _ in range(160):  # grass blades over the reeds
-        x, y = rnd.uniform(-2, 29), rnd.uniform(66, 100)
-        blades += f"M{f(X(x))} {f(Y(y))}q{f(X(rnd.uniform(-0.6, 0.6)))} {f(Y(-1.4))} {f(X(rnd.uniform(-1.5, 1.5)))} {f(Y(-3))}"
-    gr.path(blades, stroke=B5, sw=2.4, so=0.5, cap="round")
-    ppl = s.layer("people", 0.7)
-    for x, ft, h, face in ((15, 23, 2.6, 1), (16.6, 24.6, 2.6, -1), (2, 40.6, 5.4, 1), (6.5, 39.2, 5.0, -1), (10.3, 39.6, 5.2, -1), (17.8, 63, 11, 1), (25.5, 63.4, 10.4, -1)):
-        figure(ppl, s, x, ft, h, B1, pose="stand" if h > 8 else "walk", face=face, shadow=0.25)
-    ppl.path(prect(16.2, 54.5, 19.6, 62.6, X(0.5)), B6, 0.8)  # the light clothes of one of the two
-    # ---- trees, and the footbridge canopy ----
-    near = s.layer("near", 0.75)
-    near.path(f"M{f(X(18))} {f(Y(11.5))}Q{f(X(32))} {f(Y(7.6))} {f(X(56))} {f(Y(14.2))}L{f(X(55))} {f(Y(14.8))}Q{f(X(32))} {f(Y(8.6))} {f(X(18))} {f(Y(12.4))}Z", WHITE, 0.9)
-    foliage(near, s, rnd, [(-2, -1), (14, -1), (17, 6), (24, 10), (22, 18), (14, 22), (10, 30), (4, 38), (-2, 42)], B2, SHADE, B4, 1.6, 120)
-    foliage(near, s, rnd, [(66, 2), (80, 0), (102, -1), (102, 50), (94, 48), (88, 38), (78, 30), (70, 22), (64, 12)], B2, SHADE, B4, 1.8, 140)
-    foliage(near, s, rnd, [(46, 16), (54, 11), (64, 14), (72, 22), (70, 32), (62, 38), (52, 34), (45, 26)], B3, B2, B5, 1.4, 100)
-    near.path(f"M{f(X(62))} {f(Y(44))}Q{f(X(60))} {f(Y(34))} {f(X(63))} {f(Y(24))}", stroke=DEEP, sw=X(0.8), so=0.8)  # the middle tree's trunk
-    shade = s.layer("shade", 0.0)
-    title_band(shade, s, 0.80, 0.35)
-    vignette(shade, s, 0.35)
-    grain(s, 14)
-    return s
-
-
-def letter_paths(x0, y0, h, text):
-    """Block capitals as strokes (only S, K and U are needed), percent units: cap height h, left at x0."""
-    k = H / W
-    wid = h * 0.78 * k
-    out, x = [], x0
-    for ch in text:
-        if ch == "S":
-            out.append(smooth(P((x + wid * 0.88, y0 + h * 0.14), (x + wid * 0.5, y0), (x + wid * 0.12, y0 + h * 0.2), (x + wid * 0.3, y0 + h * 0.45),
-                                (x + wid * 0.72, y0 + h * 0.56), (x + wid * 0.88, y0 + h * 0.8), (x + wid * 0.5, y0 + h), (x + wid * 0.1, y0 + h * 0.86)), 0.6))
-        elif ch == "K":
-            out.append(poly(P((x + wid * 0.12, y0), (x + wid * 0.12, y0 + h)), False) + poly(P((x + wid * 0.9, y0), (x + wid * 0.14, y0 + h * 0.6)), False)
-                       + poly(P((x + wid * 0.42, y0 + h * 0.38), (x + wid * 0.92, y0 + h)), False))
-        elif ch == "U":
-            out.append(f"M{f(X(x + wid * 0.12))} {f(Y(y0))}L{f(X(x + wid * 0.12))} {f(Y(y0 + h * 0.62))}"
-                       f"Q{f(X(x + wid * 0.12))} {f(Y(y0 + h))} {f(X(x + wid * 0.5))} {f(Y(y0 + h))}Q{f(X(x + wid * 0.88))} {f(Y(y0 + h))} {f(X(x + wid * 0.88))} {f(Y(y0 + h * 0.62))}"
-                       f"L{f(X(x + wid * 0.88))} {f(Y(y0))}")
-        x += wid * 1.12
-    return "".join(out)
 
 
 @scene

@@ -2,6 +2,12 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19B-2: sin la escena del río y splash de 1,7 s (D19-22, D19-23)
+
+- **D19-22 · Se quita `photo_05`** (el arroyo Cheonggyecheon): al dueño no le quedó bien. Quedan **12 escenas**: `flash1–3`, `photo_01–04` y `photo_06–10`, sin renumerar. Fuera de la app (`.riv`), de `design/rive/splash/` (`.rml`, `.svg` y su función en `art/scenes.py`; `rive . --verify`: 0 errores) y de `design/splash.md` §5. `RiveSplashTest` espera 12 y pasa en el OPPO. Los 12 `.riv` pesan 1 899 704 bytes; APK release 37,3 → 37,2 MB.
+- **D19-23 · El splash dura 1,7 s** (`TotalMs` 1700). El fundido sigue durando ~270 ms y empieza a 1 430 ms; el título y «by DERO» entran a los mismos milisegundos que antes (75–480 y 180–520 ms). El toque y *Quitar animaciones* (último fotograma de la entrada de 1,5 s) no cambian. Ninguna captura cambió.
+  - **Medido en el OPPO** (app QA, modo avión): de la entrada de 1,5 s se ven **~1,14 s antes del fundido** (1,09–1,16 s en las 12 escenas, 3 veces cada una), frente a ~0,94 s con 1,5 s (calculado: 200 ms menos; la estimación de 19B era ~0,86 s). Arranque en frío alternando con la versión de 1,5 s (18 cada una): mediana **~438 → ~437 ms**, sin cambio.
+
 ## 2026-12-10 — Fase 19B: el splash en Rive (D19-21)
 
 - **D19-21 · El splash dibuja las 13 escenas de Rive** (`app/src/main/assets/splash/<escena>.riv`, una por archivo, compiladas con `rive --publish`: sin scripts, así que no se firma ni se sube nada). Todo lo demás no cambia: escena al azar, 1,5 s, título y «by DERO» en Compose, fundido desde 0,82, el toque la cierra. Una escena rota se salta; si ninguna carga, `night` con el texto. Con *Quitar animaciones*, el último fotograma de la entrada, fijo. Si el runtime de Rive no arranca, el respaldo son las SVG `flash1–3` con el código de antes.

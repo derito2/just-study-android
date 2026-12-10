@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Phase 19B: the 13 Rive scenes load with the real runtime on the phone, and a broken or missing one is skipped. */
+/** Phase 19B: the 12 Rive scenes (D19-22: no photo_05) load with the real runtime on the phone, and a broken or missing one is skipped. */
 @RunWith(AndroidJUnit4::class)
 class RiveSplashTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
@@ -20,9 +20,9 @@ class RiveSplashTest {
     fun close() = worker.release("RiveSplashTest", "done")
 
     @Test
-    fun theThirteenScenesLoad() = runBlocking<Unit> {
+    fun theTwelveScenesLoad() = runBlocking<Unit> {
         val names = riveSceneNames(inst.targetContext).sorted()
-        assertEquals(listOf("flash1", "flash2", "flash3") + (1..10).map { "photo_%02d".format(it) }, names)
+        assertEquals(listOf("flash1", "flash2", "flash3") + ((1..10) - 5).map { "photo_%02d".format(it) }, names)
         for (name in names) {
             val scene = loadRiveScene(inst.targetContext, worker, listOf(name))
             assertNotNull(name, scene)

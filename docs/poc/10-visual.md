@@ -341,7 +341,7 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
 | photo_02 | 148 393 | Alero encima, hastial, escalinata y figura caminando, con las posiciones de la foto. |
 | photo_03 | 151 843 | Ahora es el pasillo de torii rojos con faroles de papel y el farol metálico (19A-2 tenía faroles en un pasillo azul). |
 | photo_04 | 114 088 | La torre vista desde abajo con la base iluminada en azul. Sin la escalinata, que la foto no tiene. |
-| photo_05 | 349 192 | Cauce en curva, piedras de paso, paseo y masas de follaje en lugar de copas redondas. La más pesada, por el follaje. |
+| ~~photo_05~~ | 349 192 | **Quitada en 19B-2 (D19-22).** Cauce en curva, piedras de paso, paseo y masas de follaje en lugar de copas redondas. La más pesada, por el follaje. |
 | photo_06 | 253 571 | Piedra SKKU, figura con toga y birrete, follaje en masas. |
 | photo_07 | 162 727 | Tejados de pétalo de la biblioteca, césped y cúmulos con volumen. |
 | photo_08 | 185 505 | La misma biblioteca al atardecer, arbustos oscuros y pino a la izquierda, cielo más gris. |
@@ -352,8 +352,14 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
 - El estilo del splash manda sobre la foto: paleta cerrada (azules y los acentos de cada escena), ≤ 700 trazados y ≤ 16 capas. Hay texturas sutiles, pero no se calca.
 - Solo el rótulo «SKKU» de photo_06 se dibuja, porque es el tema de la escena. El resto del texto (placas, coches, rótulos) son marcas que no se leen.
 - Los rojos de photo_10 (la banda del carril y un piloto) entran como acento porque están en la foto.
-- El peso de photo_05 (349 KB) viene del follaje. Si el APK aprieta, en 19B se puede simplificar.
+- El peso de photo_05 (349 KB) venía del follaje. Se quitó en 19B-2 (D19-22).
 
 ### 10.4 · Vistas previas (fuera de git)
 - `qa/inbox/fase-19/out/19a5/`: un GIF y un MP4 por escena (75 fotogramas de 33 ms, la entrada y el inicio del bucle), `<escena>_last.png`, `splash_all.mp4` (las 13 seguidas) y `splash_all.png`. Ninguna contiene fotos.
 - Se borraron de `design/rive/private/out/` las vistas de 19A-2. En la carpeta solo quedan `compare/` y `notes/`.
+
+## 11 · Fase 19B y 19B-2: el splash en la app
+
+- **19B (D19-21):** las escenas se dibujan con `app.rive:rive-android` 11.17.2, un `.riv` por escena en `app/src/main/assets/splash/`. Cifras en `docs/DECISIONS.md` (D19-21). Las SVG `flash1–3` quedan de respaldo.
+- **19B-2 (D19-22):** fuera `photo_05` (el arroyo): no quedó bien. Quedan 12 escenas, sin renumerar. Los 12 `.riv` de la app pesan 1 899 704 bytes.
+- **19B-2 (D19-23):** el splash dura 1,7 s. El fundido sigue durando ~270 ms (empieza a 1 430 ms); el título y «by DERO» entran a los mismos milisegundos que antes. Con *Quitar animaciones*, el último fotograma de la entrada (1,5 s). Medidas en `docs/DECISIONS.md` (D19-22, D19-23).
