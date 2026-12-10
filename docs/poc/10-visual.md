@@ -363,3 +363,11 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
 - **19B (D19-21):** las escenas se dibujan con `app.rive:rive-android` 11.17.2, un `.riv` por escena en `app/src/main/assets/splash/`. Cifras en `docs/DECISIONS.md` (D19-21). Las SVG `flash1–3` quedan de respaldo.
 - **19B-2 (D19-22):** fuera `photo_05` (el arroyo): no quedó bien. Quedan 12 escenas, sin renumerar. Los 12 `.riv` de la app pesan 1 899 704 bytes.
 - **19B-2 (D19-23):** el splash dura 1,7 s. El fundido sigue durando ~270 ms (empieza a 1 430 ms); el título y «by DERO» entran a los mismos milisegundos que antes. Con *Quitar animaciones*, el último fotograma de la entrada (1,5 s). Medidas en `docs/DECISIONS.md` (D19-22, D19-23).
+
+## 12 · Fase 19C-1: la escena de Games en la app
+
+- **D19-24:** la escena de arriba del tablero se dibuja con Rive (`app/src/main/assets/games/scene.riv`, compilado con `rive . --publish` en `design/rive/beom/`, sin subir nada). Contrato y cifras en `docs/DECISIONS.md` (D19-24).
+- **Cambios en el proyecto Rive** (cableado, sin rediseño): `beom/look` mueve el nodo nuevo `look` (dentro de `eyes`); `lantern.rml` gana las instancias `L4` y `L5`; `scene.rml` gana la cuerda, 5 faroles anidados (`ln1…ln5`), las propiedades `l1…l5` y `lanterns`, y la capa `Lanterns` (`LanternsNone`, `Lanterns3`, `Lanterns4`, `Lanterns5`). `rive . --verify`: 0 errores, los mismos 10 avisos.
+- **Lo que no salió igual que las vistas previas:** los faroles van a la derecha de Deung, bajo la luna (la vista previa no tenía personajes y Beom los tapaba). Los pétalos de racha y el vaivén de los montes al cambiar de juego eran del Canvas y no están en Rive. La apertura y el fin de sesión siguen en Canvas (19C-2), así que al acabar la apertura se ve el paso a Rive.
+- **Pruebas:** `RiveStageTest` (JVM: rachas 2, 3, 15, 16 y 17; pérdidas en 5 y en 16; rachas 0–3 después; A14; faroles) y `RiveGamesSceneTest` (en el OPPO: el `.riv` carga, existen todas las entradas que escribe la app, una ruta falsa falla, y cada estado dibuja un fotograma distinto).
+
