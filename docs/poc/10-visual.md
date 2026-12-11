@@ -400,3 +400,17 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
   - `RiveGamesSceneTest` y `RiveSplashTest` en la QA: 4 pruebas OK.
   - A mano en la QA, la apertura lenta: dormidos, una luna y sin A8; luego despiertan. En la QA la carga con tus datos siempre pasa de 300 ms, así que la segunda entrada también sale dormida.
   - En la actividad del benchmark (palabras inventadas): la apertura rápida (una luna y A8), el fin con la escena cargando con el resumen ya abierto (A10 se reproduce), Sentence Builder y Word Match.
+
+## 15 · Fase 19D: Beom en Teacher y el reverso de Flashcards
+
+- **D19-29** en `docs/DECISIONS.md`.
+- **Código:** `ui/teacher/TeacherBeom.kt` (carga, estados y el composable) y el hueco `beom` de `TeacherContent`. Sin `beom` (Rive no arranca, o las capturas de Robolectric), Teacher no cambia.
+- **Pruebas:**
+  - `TeacherBeomTest` (JVM): Beom no se solapa con ningún texto en una respuesta de una línea, en una larga con una pregunta larga, con *AI · not from your notes* y con el teclado abierto. Además, *piensa* sustituye a la línea y TalkBack la sigue leyendo, sin Rive todo queda como antes, y los estados salen bien.
+  - Para comprobar que la prueba sirve, se bajó a Beom 40 dp a propósito: fallan 4 casos.
+  - `TeacherBeomRiveTest` (OPPO): el `.riv` carga, existe `teacher` y cada estado dibuja un fotograma distinto.
+- **Capturas:** cambian solo las 6 del reverso de Flashcards. Las de Teacher no cambian, porque Robolectric no dibuja Rive.
+- **A mano en la QA, en claro y oscuro:**
+  - Probado: una pregunta respondida por las reglas, las preguntas que llegan a Nano, el teclado abierto y el reverso de una tarjeta.
+  - Nano respondió (0,5 y 2,8 s), pero la validación de la app rechazó sus dos respuestas, así que salió «Your notes don't cover this». Eso ya pasaba antes de esta fase.
+- **Arreglo encontrado en el OPPO:** el primer intento cerraba el `.riv` recién cargado y la app se cerraba al enviar una pregunta. Ahora cada efecto cierra solo su propio valor.

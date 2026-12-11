@@ -96,7 +96,8 @@ fun CardBack(
     val ink = MaterialTheme.colorScheme.onSurface
     Column(modifier.card(Tokens.Space6).semantics { contentDescription = "Card back" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
         val ko = @Composable { Text(korean, style = JustStudyTheme.korean.koTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = ink, textAlign = TextAlign.Center) }
-        val en = @Composable { Text(meaning, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = ink, textAlign = TextAlign.Center) }
+        // D19-2: the English word in BrandText (light 6.2:1, dark 7.8:1 on the card: both AA).
+        val en = @Composable { Text(meaning, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = colors.brandText, textAlign = TextAlign.Center) }
         if (meaningFirst) { en(); ko() } else {
             ko()
             extra?.invoke()
