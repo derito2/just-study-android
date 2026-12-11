@@ -108,6 +108,8 @@ class RiveStageTest {
         assertEquals(true, asleep["beom/present"]); assertEquals(false, asleep["beom/awake"]); assertEquals(false, asleep["dal/awake"])
         val awake = flags(Opening.Asleep, entering = false, ready = true) // present all along: A8 never plays
         assertEquals(true, awake["beom/present"]); assertEquals(true, awake["deung/awake"]); assertEquals(true, awake["dal/awake"])
+        val undecided = flags(null, entering = true, ready = false) // not shown yet: on stage, so going asleep never plays A8
+        assertTrue(undecided.values.all { it })
         val noOpening = flags(Opening.Enter, entering = false, ready = false)
         assertTrue(noOpening.values.all { it })
     }
@@ -120,15 +122,17 @@ class RiveStageTest {
         assertEquals(2, ending(rounds = 10, won = 5))
         assertEquals(2, ending(rounds = 1, won = 0))
         assertEquals(3, ending(rounds = 0, won = 0))
+        // State, not an event: a scene that loads with the summary open plays it too.
+        assertTrue(riveInputs(StageEvent.SessionEnded(10, 7), still = false).isEmpty())
         assertEquals(
-            listOf(Num("beom/ending", 1f), Fire("beom/sessionEnd"), Num("deung/ending", 1f), Fire("deung/sessionEnd"), Num("dal/mood", 3f)),
-            riveInputs(StageEvent.SessionEnded(10, 7), still = false),
+            listOf(Num("full", 2f), Num("beom/ending", 1f), Fire("beom/sessionEnd"), Num("deung/ending", 1f), Fire("deung/sessionEnd"), Num("dal/mood", 3f)),
+            riveFull(2, ending(10, 7)),
         )
-        assertTrue(Num("beom/ending", 2f) in riveInputs(StageEvent.SessionEnded(10, 2), still = false))
-        val zero = riveInputs(StageEvent.SessionEnded(0, 0), still = false)
+        assertTrue(Num("beom/ending", 2f) in riveFull(2, ending(10, 2)))
+        val zero = riveFull(2, ending(0, 0))
         assertTrue(Num("beom/ending", 3f) in zero && Fire("dal/bye") in zero && Num("dal/mood", 3f) !in zero)
-        assertEquals(listOf(Num("dal/mood", 3f)), riveInputs(StageEvent.SessionEnded(10, 7), still = true))
-        assertTrue(riveInputs(StageEvent.SessionEnded(0, 0), still = true).isEmpty())
+        assertEquals(listOf(Num("full", 2f), Num("dal/mood", 3f)), riveFull(2, ending(10, 7), still = true))
+        assertEquals(listOf(Num("full", 2f)), riveFull(2, ending(0, 0), still = true))
         assertEquals(listOf(Num("full", 2f)), riveFull(2))
         assertTrue(Num("beom/ending", 0f) in riveFull(0) && Num("deung/ending", 0f) in riveFull(0)) // the tails rest after Play again
     }

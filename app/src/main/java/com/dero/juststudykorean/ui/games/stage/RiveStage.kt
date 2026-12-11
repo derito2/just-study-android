@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
@@ -75,8 +76,7 @@ internal fun riveInputs(e: StageEvent, still: Boolean): List<RiveInput> = when (
         else listOf(RiveInput.Fire("dal/laugh"), RiveInput.Fire("beom/glance"), RiveInput.Fire("deung/defend"))
     StageEvent.Paused -> listOf(RiveInput.Num("dal/mood", 2f))
     StageEvent.Resumed -> listOf(RiveInput.Num("dal/mood", 0f))
-    is StageEvent.SessionEnded -> riveEnding(ending(e.rounds, e.won), still)
-    else -> emptyList() // the 16 and the wet embers come with the streak (riveStreak); the opening's cast with riveCast
+    else -> emptyList() // the 16 and the wet embers come with the streak (riveStreak); the opening's cast (riveCast) and the end (riveFull) are state
 }
 
 /** D19-16: which A10 the summary gets: 1 won (≥ 60 % of the rounds), 2 fewer, 3 no rounds (*See you next time*). */
@@ -108,18 +108,22 @@ internal fun opening(readyMs: Long?, nowMs: Long): Opening? = when {
 
 /**
  * The cast in the opening. [entering]: the opening is on (A8 brings them in when it ends). Asleep: on the scene and asleep until the
- * board is [ready], then Wake (600 ms). Outside the opening everyone is there and awake.
+ * board is [ready], then Wake (600 ms). Undecided: on the scene and awake (it is not shown yet). Outside the opening everyone is there and awake.
  */
 internal fun riveCast(cast: Opening?, entering: Boolean, ready: Boolean): List<RiveInput> {
-    val present = !entering || cast == Opening.Asleep
+    val present = !entering || cast != Opening.Enter // undecided (the scene is not shown yet): on stage, so asleep never needs A8
     val awake = cast != Opening.Asleep || ready
     return listOf("beom", "deung").flatMap { listOf(RiveInput.Flag("$it/present", present), RiveInput.Flag("$it/awake", awake)) } +
         RiveInput.Flag("dal/awake", awake)
 }
 
-/** `scene/full`: 0 the game, 1 the opening, 2 the summary (the Tall artboard, 19A-4 §9.3). Out of the summary the endings rest and Dal is calm. */
-internal fun riveFull(mode: Int): List<RiveInput> = buildList {
+/**
+ * `scene/full`: 0 the game, 1 the opening, 2 the summary (the Tall artboard, 19A-4 §9.3). In the summary, A10's [ending] (written as state,
+ * so a scene that loads with the summary open still plays it); out of it the endings rest and Dal is calm.
+ */
+internal fun riveFull(mode: Int, ending: Int = 0, still: Boolean = false): List<RiveInput> = buildList {
     add(RiveInput.Num("full", mode.toFloat()))
+    if (mode == 2 && ending > 0) addAll(riveEnding(ending, still))
     if (mode != 2) { add(RiveInput.Num("beom/ending", 0f)); add(RiveInput.Num("deung/ending", 0f)); add(RiveInput.Num("dal/mood", 0f)) }
 }
 
@@ -234,6 +238,7 @@ internal fun RiveGameStage(
     strip: Dp,
     full: () -> Float = { 0f },
     mode: Int = 0,
+    ending: Int = 0,
     cast: List<RiveInput> = emptyList(),
     shown: Boolean = true,
     burst: Int = 0,
@@ -253,7 +258,7 @@ internal fun RiveGameStage(
         onDispose { if (scope.rive === sink) scope.rive = null }
     }
     LaunchedEffect(sink, cast) { sink.write(cast) }
-    LaunchedEffect(sink, mode) { sink.write(riveFull(mode)) }
+    LaunchedEffect(sink, mode, ending) { sink.write(riveFull(mode, ending, still)) }
     LaunchedEffect(sink, burst) { if (!still && burst > 0) sink.write(listOf(RiveInput.Fire("petals"))) }
     LaunchedEffect(sink, game) { if (!still && game != null) sink.write(listOf(RiveInput.Fire("backdrop/sway"))) }
     LaunchedEffect(rive, dusk) { rive.theme(dusk); if (still) { rive.settle(); frame++ } }
@@ -263,6 +268,10 @@ internal fun RiveGameStage(
         snapshotFlow { scope.timer?.invoke()?.let { it in 0.0001f..0.25f } == true }
             .collect { if (!summary) sink.write(listOf(RiveInput.Num("dal/mood", if (it) 1f else 0f))) }
     }
+    // Once the Rive view has bound the view model (its first frame, still invisible), the machine settles in its mode and cast:
+    // no blend from the game's layout (two moons) as the opening fades in.
+    val now by rememberUpdatedState(riveFull(mode) + cast) // the ending is not repeated: its own effect fired it once
+    LaunchedEffect(sink) { withFrameNanos { }; rive.write(now); rive.settle(); frame++ }
     val alpha by animateFloatAsState(if (shown) 1f else 0f, if (still) snap() else tween(Motion.Base), label = "scene")
     // GA-33: TalkBack hears the streak from the scene.
     Box(modifier.fillMaxWidth().height(height).clearAndSetSemantics { if (scope.fire >= 2) contentDescription = "Streak ${scope.fire}" }) {

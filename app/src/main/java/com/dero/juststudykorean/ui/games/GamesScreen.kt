@@ -28,6 +28,7 @@ import com.dero.juststudykorean.ui.games.stage.riveCast
 import com.dero.juststudykorean.ui.games.stage.Opening
 import com.dero.juststudykorean.ui.games.stage.OPENING_WAIT_MS
 import com.dero.juststudykorean.ui.games.stage.opening
+import com.dero.juststudykorean.ui.games.stage.ending
 import kotlinx.coroutines.flow.first
 import com.dero.juststudykorean.ui.games.stage.scenePalette
 import com.dero.juststudykorean.ui.components.SheetHeader
@@ -314,6 +315,7 @@ fun GamesContent(
         if (loaded != null) RiveGameStage(
             stage, loaded, height = maxH, strip = maxOf(boardY + 24.dp, STAGE_DP.dp), full = { full.value },
             mode = if (ended) 2 else if (opened) 0 else 1, cast = riveCast(cast, stage.entering, ready), shown = cast != null,
+            ending = (state as? SessionState.Ended)?.summary?.let { ending(it.rounds.toInt(), it.won.toInt()) } ?: 0,
             burst = counts.burst, game = game,
         )
         else if (riveTried) GameStage(
