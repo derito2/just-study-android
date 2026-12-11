@@ -33,6 +33,14 @@ import com.dero.juststudykorean.ui.games.pieces.TileState
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import com.dero.juststudykorean.ui.theme.Motion
+import com.dero.juststudykorean.ui.theme.reduceMotion
 
 private const val TRIES = 3
 
@@ -45,6 +53,7 @@ private const val TRIES = 3
 @Composable
 fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     LaunchedEffect(spec) { stage.clear() }
+    val still = LocalFrozenMotion.current || reduceMotion()
     val block = decompose(spec.item.blocks[spec.missing].single())!!
     val vowelCells = spec.pieces.size - 1 - block.tail.length // 2 when a compound vowel is two pieces (level 3)
     val cells = remember { mutableStateListOf<Int?>().apply { repeat(spec.pieces.size) { add(null) } } } // tray index per cell
@@ -88,7 +97,20 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
             }
         }
         val shown = if (outcome == Outcome.LOST) spec.pieces else cells.map { it?.let(spec.tray::get) }
-        SyllableFrame(block.vowel, vowelCells, block.tail.length, shown, 96.dp, onCell = { i -> if (!paused && outcome == null) cells[i] = null }, cell = 40.dp)
+        // Phase 19C-2 (D19-12): the block is composed: a stroke of ink is drawn under the syllable, left to right (motion off: drawn).
+        val ink = remember { Animatable(0f) }
+        LaunchedEffect(outcome) { if (outcome == Outcome.WON) { if (still) ink.snapTo(1f) else ink.animateTo(1f, tween(420, easing = Motion.EaseInOut)) } }
+        val inkColor = JustStudyTheme.colors.correctDeco
+        Box(Modifier.drawWithContent {
+            drawContent()
+            if (ink.value > 0f) {
+                val y = size.height + 8.dp.toPx()
+                val x0 = size.width * 0.18f
+                drawLine(inkColor, Offset(x0, y), Offset(x0 + size.width * 0.64f * ink.value, y), 3.dp.toPx(), StrokeCap.Round)
+            }
+        }) {
+            SyllableFrame(block.vowel, vowelCells, block.tail.length, shown, 96.dp, onCell = { i -> if (!paused && outcome == null) cells[i] = null }, cell = 40.dp)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.tray.forEachIndexed { t, jamo ->
                 BlockTile(jamo.toString(), { tapTray(t) }, state = if (t in cells) TileState.Used else TileState.Normal, shake = if (t !in cells) 0 else shake)

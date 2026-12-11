@@ -371,3 +371,32 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
 - **Lo que no salió igual que las vistas previas:** los faroles van a la derecha de Deung, bajo la luna (la vista previa no tenía personajes y Beom los tapaba). Los pétalos de racha y el vaivén de los montes al cambiar de juego eran del Canvas y no están en Rive. La apertura y el fin de sesión siguen en Canvas (19C-2), así que al acabar la apertura se ve el paso a Rive.
 - **Pruebas:** `RiveStageTest` (JVM: rachas 2, 3, 15, 16 y 17; pérdidas en 5 y en 16; rachas 0–3 después; A14; faroles) y `RiveGamesSceneTest` (en el OPPO: el `.riv` carga, existen todas las entradas que escribe la app, una ruta falsa falla, y cada estado dibuja un fotograma distinto).
 
+
+## 13 · Fase 19C-2: apertura, fin de sesión, pétalos, vaivén y mejoras de juegos
+
+- **D19-25, D19-26 y D19-27** en `docs/DECISIONS.md`, con las cifras.
+- **La app dibuja el artboard `Tall`** (antes `Scene`) en una sola superficie de pantalla completa: todas las entradas van bajo `scene/`. La traslación del juego es `-(alto − ancho × 392/822)`: la escena de 196 dp queda arriba, como el Canvas.
+- **Cambios en el proyecto Rive** (cableado, sin rediseño; `rive . --verify`: 0 errores, los mismos 10 avisos; `.riv` 311 824 bytes):
+  - `backdrop.rml`: view model `Backdrop` con el disparador `sway`, ids en `far`, `mid`, `namsan`, `cityNear` y `cityFar`, la capa `Sway` y la animación `Sway` (29 fotogramas).
+  - `scene.rml`: el nodo `petals` (12 óvalos de 6 × 10 dp, el primer hijo para quedar delante de todo), la animación `Petals` (78 fotogramas, con los valores de `Random(11)` del Canvas), la capa `Petals`, el disparador `petals` y la propiedad `backdrop`.
+  - `tall.rml`: el cielo alto se oculta en el juego (`Stage`), porque entonces no se ve.
+- **Lo que no quedó igual que las vistas previas:** el cielo alto aparece con un fundido de 240 ms al decidir la apertura (en la vista previa la escena estaba desde el instante 0, pero entonces aún no se sabe si la carga será lenta). Los faroles no se mecen con los montes (D19-25). En Word Match, el brillo sale aunque la cinta del resultado ya esté subiendo si la ronda tiene muchas parejas.
+- **Pruebas:** `RiveStageTest` (JVM: la regla de los 300 ms, `riveCast`, los tres finales y `riveFull`) y `RiveGamesSceneTest` (en el OPPO: existen las entradas nuevas, y la apertura dormida, el despertar, fuera, A8, el juego, el resumen y los tres finales dibujan cada uno un fotograma distinto). La actividad del benchmark admite `opening` (ms de carga) y `ended` (`won`, `fewer`, `zero`).
+- **Arreglos tras la prueba a mano en el OPPO:**
+  - El primer fotograma de la apertura ya sale con su modo y su reparto: antes la escena se fundía desde la disposición del juego y se veían dos lunas.
+  - Mientras la apertura no se decide, los personajes ya están en escena, así que la carga lenta sale dormida directamente, sin A8.
+  - A10 se escribe como estado del resumen (`riveFull(2, final)`), no como un evento: si la escena carga con el resumen abierto, el final también se reproduce.
+- **A mano en el OPPO:**
+  - Probado en la app QA: la apertura lenta y rápida, el final con 0 rondas.
+  - Probado en la actividad del benchmark (palabras inventadas): el final ≥ 60 % y < 60 %, los 5 juegos mejorados, Hangman (los faroles se apagan como vidas) y Word Recall (5 faroles).
+  - «Quitar animaciones» no se probó en el teléfono, porque cambiar ese ajuste requiere permiso; lo cubren las capturas con `LocalFrozenMotion`.
+  - La actividad admite además `game` (`memory`, `builder`, `path`, `sentence`, `hangman`, `recall`).
+
+## 14 · Fase 19C-3: nombre y cierres
+
+- **D19-28** en `docs/DECISIONS.md`: el nombre `JustStudy한국어`.
+- La línea de Sentence Builder va solo bajo la frase. El brillo de Word Match termina antes de que suba la cinta del resultado: dura `min(450 ms, lo que falta hasta el resultado)`.
+- **Repetido en el OPPO tras los arreglos de la 19C-2:**
+  - `RiveGamesSceneTest` y `RiveSplashTest` en la QA: 4 pruebas OK.
+  - A mano en la QA, la apertura lenta: dormidos, una luna y sin A8; luego despiertan. En la QA la carga con tus datos siempre pasa de 300 ms, así que la segunda entrada también sale dormida.
+  - En la actividad del benchmark (palabras inventadas): la apertura rápida (una luna y A8), el fin con la escena cargando con el resumen ya abierto (A10 se reproduce), Sentence Builder y Word Match.

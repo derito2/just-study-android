@@ -9,6 +9,11 @@ import com.dero.juststudykorean.ui.games.stage.StageEvent
 import com.dero.juststudykorean.ui.games.stage.riveInputs
 import com.dero.juststudykorean.ui.games.stage.riveLanterns
 import com.dero.juststudykorean.ui.games.stage.riveStreak
+import com.dero.juststudykorean.ui.games.stage.Opening
+import com.dero.juststudykorean.ui.games.stage.ending
+import com.dero.juststudykorean.ui.games.stage.opening
+import com.dero.juststudykorean.ui.games.stage.riveCast
+import com.dero.juststudykorean.ui.games.stage.riveFull
 import com.dero.juststudykorean.ui.games.stage.streakEvents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,5 +87,53 @@ class RiveStageTest {
         val recall = riveLanterns(5 to 5)
         assertTrue(Num("lanterns", 5f) in recall && Flag("l5/lit", true) in recall && Flag("l1/last", false) in recall)
         assertTrue(Num("lanterns", 0f) in riveLanterns(null))
+    }
+
+    /** D19-20: ready within ~300 ms → A8; later (or not yet at 300 ms) → asleep, then awake. Never both. */
+    @Test
+    fun theOpeningDecidesAtThreeHundredMilliseconds() {
+        assertEquals(null, opening(readyMs = null, nowMs = 120)) // too soon to say
+        assertEquals(Opening.Enter, opening(readyMs = 80, nowMs = 80))
+        assertEquals(Opening.Enter, opening(readyMs = 300, nowMs = 300))
+        assertEquals(Opening.Asleep, opening(readyMs = null, nowMs = 300))
+        assertEquals(Opening.Asleep, opening(readyMs = 301, nowMs = 301))
+        assertEquals(Opening.Asleep, opening(readyMs = 2_000, nowMs = 2_000))
+
+        fun flags(cast: Opening?, entering: Boolean, ready: Boolean) = riveCast(cast, entering, ready).associate { (it as Flag).path to it.value }
+        val away = flags(Opening.Enter, entering = true, ready = true)
+        assertEquals(false, away["beom/present"]); assertEquals(true, away["beom/awake"]) // off stage until A8, never asleep
+        val a8 = flags(Opening.Enter, entering = false, ready = true)
+        assertEquals(true, a8["beom/present"]); assertEquals(true, a8["deung/present"])
+        val asleep = flags(Opening.Asleep, entering = true, ready = false)
+        assertEquals(true, asleep["beom/present"]); assertEquals(false, asleep["beom/awake"]); assertEquals(false, asleep["dal/awake"])
+        val awake = flags(Opening.Asleep, entering = false, ready = true) // present all along: A8 never plays
+        assertEquals(true, awake["beom/present"]); assertEquals(true, awake["deung/awake"]); assertEquals(true, awake["dal/awake"])
+        val undecided = flags(null, entering = true, ready = false) // not shown yet: on stage, so going asleep never plays A8
+        assertTrue(undecided.values.all { it })
+        val noOpening = flags(Opening.Enter, entering = false, ready = false)
+        assertTrue(noOpening.values.all { it })
+    }
+
+    /** D19-16: ≥ 60 % won, fewer, and no rounds each get their own A10; motion off only keeps Dal's face. */
+    @Test
+    fun theEndPicksOneOfThreeEndings() {
+        assertEquals(1, ending(rounds = 10, won = 6))
+        assertEquals(1, ending(rounds = 5, won = 5))
+        assertEquals(2, ending(rounds = 10, won = 5))
+        assertEquals(2, ending(rounds = 1, won = 0))
+        assertEquals(3, ending(rounds = 0, won = 0))
+        // State, not an event: a scene that loads with the summary open plays it too.
+        assertTrue(riveInputs(StageEvent.SessionEnded(10, 7), still = false).isEmpty())
+        assertEquals(
+            listOf(Num("full", 2f), Num("beom/ending", 1f), Fire("beom/sessionEnd"), Num("deung/ending", 1f), Fire("deung/sessionEnd"), Num("dal/mood", 3f)),
+            riveFull(2, ending(10, 7)),
+        )
+        assertTrue(Num("beom/ending", 2f) in riveFull(2, ending(10, 2)))
+        val zero = riveFull(2, ending(0, 0))
+        assertTrue(Num("beom/ending", 3f) in zero && Fire("dal/bye") in zero && Num("dal/mood", 3f) !in zero)
+        assertEquals(listOf(Num("full", 2f), Num("dal/mood", 3f)), riveFull(2, ending(10, 7), still = true))
+        assertEquals(listOf(Num("full", 2f)), riveFull(2, ending(0, 0), still = true))
+        assertEquals(listOf(Num("full", 2f)), riveFull(2))
+        assertTrue(Num("beom/ending", 0f) in riveFull(0) && Num("deung/ending", 0f) in riveFull(0)) // the tails rest after Play again
     }
 }

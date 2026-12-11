@@ -1,7 +1,7 @@
 <Rive version="1" kind="fragment">
     <!-- 19A-4: the whole screen (the Scene's own sky hides while scene/full is not 0; this one, taller, shows) (411 x 905 dp at 2x). The Scene sits at the bottom; above it, more sky and a second moon (Dal),
          high up, while scene/full is not 0. scene/full: 0 the game (the app shows the bottom 168 dp), 1 the opening,
-         2 the summary (the scene grows 1.6x around Beom's feet). The app writes everything else through scene/... -->
+         2 the summary (the scene grows 1.6x around Beom's feet). The app writes everything else through scene/... Phase 19C-2: the tall sky hides in the game (nothing of it is on screen then). -->
     <Artboard viewModelId="10:200" viewModelInstanceId="10:201" defaultStateMachineId="10:100" styleId="10:2" x="0" y="3000" width="822" height="1810" name="Tall" id="10:1">
         <LayoutComponentStyle name="Artboard Style" id="10:2"/>
         <NestedArtboard artboardId="5:1" dataBindPathIds="10:200-10:210" x="0" y="1418" scaleX="0.5" scaleY="0.5" name="scene" id="10:10"><NestedStateMachine animationId="5:100" name="sceneSM" id="10:20"/></NestedArtboard>
@@ -1778,6 +1778,7 @@
                     <KeyFrameDouble value="0" frame="0"/>
                 </KeyedProperty>
             </KeyedObject>
+            <KeyedObject objectId="10:3"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="oneShot" duration="1" name="Opening" id="10:32">
             <KeyedObject objectId="10:10">
@@ -1799,6 +1800,7 @@
                     <KeyFrameDouble value="1" frame="0"/>
                 </KeyedProperty>
             </KeyedObject>
+            <KeyedObject objectId="10:3"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="oneShot" duration="1" name="Summary" id="10:33">
             <KeyedObject objectId="10:10">
@@ -1820,6 +1822,7 @@
                     <KeyFrameDouble value="1" frame="0"/>
                 </KeyedProperty>
             </KeyedObject>
+            <KeyedObject objectId="10:3"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
     </Artboard>
     <ViewModel defaultInstanceId="10:201" name="Tall" id="10:200">

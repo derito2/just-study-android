@@ -58,6 +58,17 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.delay
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import com.dero.juststudykorean.ui.games.stage.scenePalette
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val FAILED_AFTER = 3 // a word with 3 or more failed attempts is noted as failed
 
@@ -122,19 +133,40 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     }
 }
 
-/** A card: the back (action, the taegeuk: GA-42) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y. */
+/**
+ * A card: the back (action, the taegeuk: GA-42) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y.
+ * Phase 19C-2 (D19-12, 19A-3 §8.6): the cards land in a wave ([index] × 60 ms); a lifted card (landing, or halfway through a turn) rises
+ * and casts a real shadow: a sharp contact one that fades as it lifts, and a soft one that grows and moves away from the light (top
+ * left), then shrinks just before it touches the table; warm at dusk, cold at night. A new pair lets out 12 sparkles (6 a card).
+ * Motion off: on the table, contact shadow only, no sparkles.
+ */
 @Composable
 private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boolean, matched: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = JustStudyTheme.colors
     val still = LocalFrozenMotion.current || reduceMotion()
     val turn = remember { Animatable(if (faceUp) 180f else 0f) }
     LaunchedEffect(faceUp) { val target = if (faceUp) 180f else 0f; if (still) turn.snapTo(target) else turn.animateTo(target, tween(Motion.Slow, easing = Motion.EaseInOut)) }
+    val land = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!still) { delay(index * 60L); land.animateTo(1f, tween(320, easing = Motion.EaseInOut)) } }
+    val sparkle = remember { Animatable(1f) }
+    LaunchedEffect(matched) { if (matched && !still) { sparkle.snapTo(0f); sparkle.animateTo(1f, tween(700)) } }
+    val shadow = if (scenePalette().dusk) Color(0xFF6B4226) else Color(0xFF000510) // warm at dusk, cold at night
+    val spark = c.correctDeco
     val shape = RoundedCornerShape(12.dp)
     val density = LocalDensity.current.density
     val label = when { matched -> "$text, matched"; faceUp -> if (meaning) "$text, English" else "$text, Korean"; else -> "Card ${index + 1}, face down" }
+    // How high the card is (0 on the table): halfway through a turn, or still falling into its place.
+    fun lift() = maxOf(sin(PI * turn.value / 180.0).toFloat(), 1f - land.value)
     Box(
         modifier
-            .graphicsLayer { rotationY = turn.value; cameraDistance = 12f * density }
+            .drawWithCache { val paint = android.graphics.Paint().apply { isAntiAlias = true }; onDrawBehind { drawCardShadow(lift(), shadow, 12.dp.toPx(), paint) } }
+            .drawWithContent { drawContent(); if (sparkle.value < 1f) drawPairSparkles(sparkle.value, spark) }
+            .graphicsLayer {
+                val l = lift()
+                rotationY = turn.value; cameraDistance = 12f * density
+                translationY = -l * 8.dp.toPx() - (1f - land.value) * 16.dp.toPx(); scaleX = 1f + 0.04f * l; scaleY = scaleX
+                alpha = land.value.coerceAtMost(0.25f) * 4f
+            }
             .alpha(if (matched) 0.55f else 1f)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button },
@@ -181,4 +213,37 @@ private fun Taegeuk(modifier: Modifier) = Canvas(modifier) {
     }
     drawPath(half(180f), Color.White.copy(alpha = 0.25f))
     drawPath(half(-180f), Color.White.copy(alpha = 0.12f))
+}
+
+/** The card's two shadows under it (light from the top left): contact, sharp, fading as it lifts; soft, growing and moving away. */
+private fun DrawScope.drawCardShadow(lift: Float, color: Color, corner: Float, paint: android.graphics.Paint) {
+    val l = lift.coerceIn(0f, 1f)
+    val d = density
+    if (l < 1f) drawRoundRect(color.copy(alpha = 0.45f * (1f - l)), Offset(1f * d, 2f * d), size, CornerRadius(corner))
+    if (l <= 0.01f) return
+    drawIntoCanvas { canvas ->
+        paint.color = color.copy(alpha = 0.35f * l).toArgb()
+        paint.maskFilter = android.graphics.BlurMaskFilter((3f + 12f * l) * d, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        val dx = (2f + 8f * l) * d
+        val dy = (4f + 14f * l) * d
+        val inset = 4f * d * (1f - l)
+        canvas.nativeCanvas.drawRoundRect(inset + dx, inset + dy, size.width - inset + dx, size.height - inset + dy, corner, corner, paint)
+    }
+}
+
+/** 12 sparkles for a new pair, 6 from each card: four-point stars flying out from the edges and fading (under the cap of 32). */
+private fun DrawScope.drawPairSparkles(t: Float, color: Color) {
+    val d = density
+    val c = center
+    for (k in 0 until 6) {
+        val angle = (k * 60.0 + 30.0) * PI / 180.0
+        val reach = (size.minDimension / 2f) * (0.7f + 0.6f * t)
+        val p = Offset(c.x + reach * cos(angle).toFloat(), c.y + reach * sin(angle).toFloat())
+        val r = (3f + 2f * sin(PI * t).toFloat()) * d
+        val star = Path().apply {
+            moveTo(p.x, p.y - r); lineTo(p.x + r * 0.28f, p.y - r * 0.28f); lineTo(p.x + r, p.y); lineTo(p.x + r * 0.28f, p.y + r * 0.28f)
+            lineTo(p.x, p.y + r); lineTo(p.x - r * 0.28f, p.y + r * 0.28f); lineTo(p.x - r, p.y); lineTo(p.x - r * 0.28f, p.y - r * 0.28f); close()
+        }
+        drawPath(star, color.copy(alpha = 1f - t))
+    }
 }
