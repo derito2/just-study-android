@@ -2,6 +2,26 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — 0.19.0: la fase 19 (Rive) en la app
+
+- **Versión** 0.19.0 (`versionCode` 17). El nombre bajo el icono es `JustStudy한국어` (D19-28).
+- **Lo que entra:**
+  - **19B / 19B-2 (D19-21…D19-23):** el splash en Rive, 12 escenas y 1,7 s.
+  - **19C-1 (D19-24):** la escena de Games en Rive.
+  - **19C-2 (D19-25…D19-27):** la apertura (dormidos si la carga pasa de 300 ms, si no A8), los tres finales, pétalos y vaivén, y las 5 mejoras de juegos.
+  - **19C-3 (D19-28):** el nombre de la app, la línea de Sentence Builder bajo la frase y el brillo de Word Match antes del resultado.
+  - **19D (D19-29):** Beom en Teacher y la palabra en inglés en azul en el reverso de Flashcards.
+- **Manifiesto unido:** sin `INTERNET` ni permisos nuevos frente a 0.18.1. `check_manifest` y `check_app_unchanged` pasan sin cambiar la referencia de la CI. La release va firmada con la misma clave que 0.18.1 (SHA-256 `b830e028…a551e`).
+- **Ronda en la QA con el respaldo del dueño:**
+  - el splash (varias escenas);
+  - Games en oscuro y claro: apertura, racha 15 y 16, perder en 16 con A14 y volver a 3;
+  - los faroles de Hangman y Word Recall;
+  - Teacher con Beom y el reverso de Flashcards;
+  - el nombre (`aapt`);
+  - `netstats` de la app: sin tráfico (0 B).
+  - Las aperturas rápidas, los tres finales y los 5 juegos se probaron el mismo día sobre este código (19C-2, 19C-3), en la actividad del benchmark.
+- **Pendiente (de 0.18.1, sigue igual):** en claro, las «ㅋ» de A14 en `dusk-near`.
+
 ## 2026-12-10 — Fase 19D: Beom en Teacher y el azul del reverso de Flashcards (D19-29)
 
 - **D19-29 · Así entran D19-2, D19-3 y D19-11 en la app:**
