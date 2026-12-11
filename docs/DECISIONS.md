@@ -2,6 +2,17 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19D: Beom en Teacher y el azul del reverso de Flashcards (D19-29)
+
+- **D19-29 · Así entran D19-2, D19-3 y D19-11 en la app:**
+  - Beom es el artboard `Beom` del mismo `games/scene.riv`, su número `teacher`: 0 reposo, 1 escucha, 2 piensa y 3 responde.
+  - Va de cuerpo entero, sin círculo, solo en la **última** pregunta. Está sentado sobre la esquina superior izquierda de su respuesta, en el hueco libre a la izquierda de la pregunta (esa burbuja ocupa como mucho el 80 % del ancho).
+  - No ocupa sitio en la lista, así que no mueve nada, y nunca tapa texto. Mide 84 dp, con la figura de unos 57 dp, como en la vista previa.
+  - *Piensa* sustituye a la línea «Thinking… N s», y TalkBack la sigue leyendo. *Escucha* sale mientras hay texto en el campo. *Responde* dura 3 s al llegar la respuesta.
+  - Si Rive no arranca, Teacher se ve como antes.
+- **Flashcards:** en el reverso, la traducción va en `BrandText`. El resto de la tarjeta no cambia.
+- **Por qué así:** el hueco a la izquierda de tu pregunta siempre está libre, de modo que Beom no necesita subir por encima de la burbuja.
+
 ## 2026-12-10 — Fase 19C-3: nombre de la app y dos cierres de juegos (D19-28)
 
 - **D19-28 · El nombre bajo el icono es `JustStudy한국어`**, todo junto (`app_name`). El título del splash («Just Study Korean», «by DERO») no cambia. La build QA y la de benchmark ya usaban el mismo `app_name`, sin nombre propio (se distinguen por el id), y ningún test ni captura usaba el nombre viejo.

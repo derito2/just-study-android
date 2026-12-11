@@ -57,6 +57,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -97,11 +100,13 @@ fun TeacherScreen(coachAsks: Int, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit
     LaunchedEffect(coachAsks) { if (coachAsks > 0) vm.setMode(TeacherMode.Coach) }
     val ui by vm.state.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf(TextFieldValue()) }
+    val rive = rememberBeomRive()
     TeacherContent(
         ui, input, onInput = { input = it.copy(text = cut(it.text)) }, onSend = { vm.send(input.text); input = TextFieldValue() },
         onMode = vm::setMode, onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
         onStartQuiz = { id, p -> vm.startQuiz(id, p, onOpenQuiz) }, onCreateDeck = vm::createDeck, onOpenFlashcards = onOpenFlashcards,
         keyboard = WindowInsets.isImeVisible,
+        beom = rive?.let { r -> { mood, m -> TeacherBeom(r, mood, m) } },
     )
 }
 
@@ -121,8 +126,18 @@ fun TeacherContent(
     onOpenFlashcards: () -> Unit,
     openAll: Boolean = false, // screenshot tests: sources and "How I decided" already open
     keyboard: Boolean = false, // design/teacher.md 6: with the keyboard open, room for the conversation
+    beom: (@Composable (BeomMood, Modifier) -> Unit)? = null, // phase 19D (D19-11): Beom on the last answer; null (Rive did not start): as before
 ) {
     val colors = JustStudyTheme.colors
+    val lastId = ui.exchanges.lastOrNull()?.id
+    val lastPending = ui.exchanges.lastOrNull()?.pending == true
+    var justAnswered by remember { mutableStateOf(false) }
+    var wasPending by remember { mutableStateOf(lastPending) }
+    LaunchedEffect(lastId, lastPending) {
+        if (wasPending && !lastPending) { justAnswered = true; kotlinx.coroutines.delay(BEOM_ANSWER_MS); justAnswered = false }
+        wasPending = lastPending
+    }
+    val mood = beomMood(lastPending, input.text.isNotBlank(), justAnswered)
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val list = rememberLazyListState()
     LaunchedEffect(ui.exchanges.size, ui.exchanges.lastOrNull()?.pending, keyboard) { if (ui.exchanges.isNotEmpty()) list.animateScrollToItem(ui.exchanges.size) }
@@ -149,12 +164,23 @@ fun TeacherContent(
                 }
             }
             items(ui.exchanges, key = { it.id }) { e ->
+                val slot = beom?.takeIf { e.id == lastId }
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space4)) {
-                    Mine(e.question)
+                    if (slot == null || e.pending) Mine(e.question) else Box {
+                        Mine(e.question)
+                        // Beom sits on the answer's top-left corner, in the free space left of your question (it is at most 80 % wide):
+                        // it takes no room, so nothing moves, and it never covers text.
+                        Box(Modifier.matchParentSize()) {
+                            slot(mood, Modifier.align(Alignment.BottomStart).wrapContentHeight(Alignment.Bottom, unbounded = true).offset(y = Tokens.Space4 + BEOM_FEET_DP.dp).testTag("beom"))
+                        }
+                    }
                     Rising(e.id) {
+                        val thinking = "Thinking… ${ui.thinkingSeconds} s"
                         when {
                             e.failed -> ErrorState("Teacher couldn't answer that.", onRetry = { onRetry(e.id) })
-                            e.pending -> Text("Thinking… ${ui.thinkingSeconds} s", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                            // Beom thinking takes the place of the line; TalkBack still hears it.
+                            e.pending && slot != null -> Box(Modifier.clearAndSetSemantics { contentDescription = thinking }) { slot(mood, Modifier.testTag("beom")) }
+                            e.pending -> Text(thinking, style = MaterialTheme.typography.bodySmall, color = colors.muted)
                             e.notes != null -> AnswerCard(e.question, e.notes, openAll)
                             e.coach != null -> CoachCard(e, e.coach, onStartQuiz, onCreateDeck, onOpenFlashcards, openAll)
                         }
