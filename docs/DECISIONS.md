@@ -2,6 +2,11 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-10 — Fase 19C-3: nombre de la app y dos cierres de juegos (D19-28)
+
+- **D19-28 · El nombre bajo el icono es `JustStudy한국어`**, todo junto (`app_name`). El título del splash («Just Study Korean», «by DERO») no cambia. La build QA y la de benchmark ya usaban el mismo `app_name`, sin nombre propio (se distinguen por el id), y ningún test ni captura usaba el nombre viejo.
+- Sentence Builder: la línea de victoria va solo bajo la frase, de la primera ficha a la última. Word Match: el brillo de cada pareja acaba antes del resultado; en las últimas filas es más corto en vez de salir tarde. No cambió ninguna captura.
+
 ## 2026-12-10 — Fase 19C-2: apertura, fin de sesión, pétalos, vaivén y las 5 mejoras de juegos (D19-25…D19-27)
 
 - **D19-25 · Faroles:** se quedan donde los puso la 19C-1 (a la derecha de Deung, bajo la luna, hasta 5). Si el dueño los quiere mover, será en otra fase.

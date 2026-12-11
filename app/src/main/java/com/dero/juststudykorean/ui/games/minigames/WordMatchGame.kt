@@ -102,7 +102,9 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
         if (!done) return@LaunchedEffect
         for (row in spec.koreanOrder.indices) {
             shown += row
-            if (!still && row in pairs && right(row)) launch { animate(0f, 1f, animationSpec = tween(GLINT_MS, easing = Motion.EaseInOut)) { v, _ -> glints[row] = v } }
+            // It ends before the result (and its ribbon): late rows get a shorter glint rather than a late one.
+            val glintMs = minOf(GLINT_MS, ((spec.koreanOrder.size - row) * WAVE_MS + 300).toInt())
+            if (!still && row in pairs && right(row)) launch { animate(0f, 1f, animationSpec = tween(glintMs, easing = Motion.EaseInOut)) { v, _ -> glints[row] = v } }
             delay(WAVE_MS)
         }
         delay(300)

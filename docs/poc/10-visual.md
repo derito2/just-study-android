@@ -391,3 +391,12 @@ Cada escena se compiló sola. Las 13 juntas pesan **2 248 272 bytes**.
   - Probado en la actividad del benchmark (palabras inventadas): el final ≥ 60 % y < 60 %, los 5 juegos mejorados, Hangman (los faroles se apagan como vidas) y Word Recall (5 faroles).
   - «Quitar animaciones» no se probó en el teléfono, porque cambiar ese ajuste requiere permiso; lo cubren las capturas con `LocalFrozenMotion`.
   - La actividad admite además `game` (`memory`, `builder`, `path`, `sentence`, `hangman`, `recall`).
+
+## 14 · Fase 19C-3: nombre y cierres
+
+- **D19-28** en `docs/DECISIONS.md`: el nombre `JustStudy한국어`.
+- La línea de Sentence Builder va solo bajo la frase. El brillo de Word Match termina antes de que suba la cinta del resultado: dura `min(450 ms, lo que falta hasta el resultado)`.
+- **Repetido en el OPPO tras los arreglos de la 19C-2:**
+  - `RiveGamesSceneTest` y `RiveSplashTest` en la QA: 4 pruebas OK.
+  - A mano en la QA, la apertura lenta: dormidos, una luna y sin A8; luego despiertan. En la QA la carga con tus datos siempre pasa de 300 ms, así que la segunda entrada también sale dormida.
+  - En la actividad del benchmark (palabras inventadas): la apertura rápida (una luna y A8), el fin con la escena cargando con el resumen ya abierto (A10 se reproduce), Sentence Builder y Word Match.

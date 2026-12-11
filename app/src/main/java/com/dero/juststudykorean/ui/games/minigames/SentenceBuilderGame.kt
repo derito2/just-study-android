@@ -36,6 +36,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -105,6 +109,7 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
     val wave = remember { Animatable(0f) }
     LaunchedEffect(outcome) { if (outcome == Outcome.WON) { if (still) wave.snapTo(1f) else wave.animateTo(1f, tween(waveMs.toInt(), easing = LinearEasing)) } }
     val underline = c.correctDeco
+    val spans = remember { mutableStateMapOf<Int, Rect>() } // each tile's box in the row, for a line only under the sentence
 
     val drag = rememberDragBoard()
     val canMove = !paused && outcome == null
@@ -118,16 +123,18 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
                 .drawWithContent {
                     drawContent()
                     val f = ((wave.value * waveMs - 150f) / (waveMs - 150f)).coerceIn(0f, 1f)
-                    if (f > 0f) {
-                        val y = size.height - 5.dp.toPx(); val x0 = 12.dp.toPx()
-                        drawLine(underline, Offset(x0, y), Offset(x0 + (size.width - 2 * x0) * f, y), 2.dp.toPx(), StrokeCap.Round)
+                    if (f > 0f && spans.isNotEmpty()) {
+                        val pad = 8.dp.toPx() // the row's padding: the tiles' boxes are measured inside it
+                        val x0 = spans.values.minOf { it.left } + pad; val x1 = spans.values.maxOf { it.right } + pad
+                        val y = minOf(spans.values.maxOf { it.bottom } + pad + 3.dp.toPx(), size.height - 3.dp.toPx())
+                        drawLine(underline, Offset(x0, y), Offset(x0 + (x1 - x0) * f, y), 2.dp.toPx(), StrokeCap.Round)
                     }
                 }
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             line.forEachIndexed { i, tile ->
-                Box(Modifier.dropTarget(drag, i).graphicsLayer {
+                Box(Modifier.dropTarget(drag, i).onPlaced { spans[i] = it.boundsInParent() }.graphicsLayer {
                     val local = ((wave.value * waveMs - i * 70f) / 300f).coerceIn(0f, 1f)
                     translationY = -6.dp.toPx() * sin(PI * local).toFloat()
                 }) {
