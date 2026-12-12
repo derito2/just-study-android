@@ -39303,12 +39303,23 @@
         <StateMachine name="Beom" id="0:100">
             <!-- Phase 20: the tail's own layer, first, so a Body animation that keys the tail wins over it. -->
             <StateMachineLayer name="Tail" id="0:441">
-                <AnyState x="0" y="-160"/>
-                <ExitState x="400" y="-160"/>
+                <AnyState x="0" y="-160">
+                    <StateTransition stateToId="0:445" duration="250"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:200-0:212" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="0:445" duration="250"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:200-0:214" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="0:445" duration="250"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:200-0:215" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="0:446" duration="200"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:200-0:213" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnyState>
+                <ExitState x="600" y="-160"/>
                 <EntryState x="0" y="0">
                     <StateTransition stateToId="0:442"/>
                 </EntryState>
                 <AnimationState x="200" y="0" animationId="0:440" id="0:442"/>
+                <AnimationState x="400" y="-80" animationId="0:443" reset="true" id="0:445">
+                    <StateTransition stateToId="0:442" duration="500" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="400" y="80" animationId="0:444" reset="true" id="0:446">
+                    <StateTransition stateToId="0:442" duration="400"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:200-0:217" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
             </StateMachineLayer>
             <StateMachineLayer name="Breath" id="0:455">
                 <AnyState x="0" y="-160"/>
@@ -39842,6 +39853,99 @@
                 <KeyFrameDouble value="0.1946" frame="1106" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
                 <KeyFrameDouble value="-0.1583" frame="1214" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.7" y2="0.71"/></KeyFrameDouble>
                 <KeyFrameDouble value="0.1908" frame="1296"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- Phase 20 (§7, D19-9): the happy tail after a right answer, a streak or a level: a 1200 ms wave at 1.4x the idle
+             size, 40 ms per bone, that dies down over 4.8 s and lands on the rest pose, where TailIdle takes over. -->
+        <LinearAnimation fps="120" duration="595" name="TailHappy" id="0:443">
+            <KeyedObject objectId="0:421"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.2802" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2069" frame="36" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3535" frame="108" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2069" frame="180" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3498" frame="252" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2142" frame="324" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3351" frame="396" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2435" frame="468" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2985" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2802" frame="576"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:422"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.7589" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6367" frame="41" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8811" frame="113" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6367" frame="185" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8750" frame="257" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6490" frame="329" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8505" frame="401" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6978" frame="473" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.7895" frame="545" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.7589" frame="581"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:423"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.1456" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.0254" frame="46" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3167" frame="118" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.0254" frame="190" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3081" frame="262" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.0083" frame="334" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2739" frame="406" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.0601" frame="478" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.1884" frame="550" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.1456" frame="586"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:424"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.5809" frame="14" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3610" frame="50" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8008" frame="122" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3610" frame="194" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.7898" frame="266" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3830" frame="338" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.7459" frame="410" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.4710" frame="482" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6359" frame="554" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.5809" frame="590"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:425"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0.0527" frame="19" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.3215" frame="55" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2161" frame="127" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.3215" frame="199" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2027" frame="271" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.2946" frame="343" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.1489" frame="415" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.1871" frame="487" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.0145" frame="559" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.0527" frame="595"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- Phase 20 (§9 Wrong): the tail drops 6 deg a bone, base first and the tip last, goes 15% past and settles;
+             the last frame holds until next. -->
+        <LinearAnimation fps="120" duration="98" name="TailDroop" id="0:444">
+            <KeyedObject objectId="0:421"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.2802" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.4006" frame="48" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.3849" frame="72"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:422"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.7589" frame="7" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8793" frame="55" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.8636" frame="79"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:423"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.1456" frame="13" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2661" frame="61" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.2504" frame="85"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:424"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.5809" frame="20" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.7014" frame="68" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.6856" frame="92"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:425"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0.0527" frame="26" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.0677" frame="74" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="-0.0520" frame="98"/>
             </KeyedProperty></KeyedObject>
         </LinearAnimation>
         <!-- Phase 20 (§8): the idle in independent layers. Periods 2.4, 5.3, 7.1, 11.3 and 15.1 s share no multiple,
