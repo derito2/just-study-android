@@ -444,10 +444,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionS
                 Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     Box(Modifier.fillMaxWidth().heightIn(min = area), contentAlignment = Alignment.Center) {
                         Box(Modifier.fillMaxWidth().testTag("game-content")) {
-                            // A new round starts from scratch; its state lives as long as the round.
-                            androidx.compose.runtime.key(round) {
+                            // A new round starts from scratch; its state lives as long as the round. D0201-1: keyed by its text, whose
+                            // hash is the same in a new process (the spec's enums' are not), so its saved state comes back.
+                            val isAnswered by androidx.compose.runtime.rememberUpdatedState(answered)
+                            androidx.compose.runtime.key(round.toString()) {
                                 val clock = rememberRoundClock(paused || answered)
-                                GameRound(round, paused || answered, stage, typingTimer && !talkBackOn()) { r -> onResult(r.copy(responseMs = clock())) }
+                                // A round restored after its result (the activity recreated) does not report it twice.
+                                GameRound(round, paused || answered, stage, typingTimer && !talkBackOn()) { r -> if (!isAnswered) onResult(r.copy(responseMs = clock())) }
                             }
                         }
                     }
@@ -487,14 +490,13 @@ private fun rememberRoundClock(paused: Boolean): () -> Long {
 
 /**
  * 7.2 and games-characters.md 6 (LearnCard): the card over the board's bottom. It names the word of the round, and 200 ms after it
- * appears the Korean voice says it once (never a notice if it cannot). GA-03: it stays until Next (or a tap on the ribbon, not
- * before 350 ms), which cuts the voice; a lost round lists every wrong piece ([RoundResult.errors]).
+ * appears the Korean voice says it once (never a notice if it cannot). GA-03: it stays until Next, which cuts the voice (D0201-2:
+ * only the arrow moves on, and there is no voice button); a lost round lists every wrong piece ([RoundResult.errors]).
  */
 @Composable
 private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: SessionCounts, onDone: () -> Unit, maxHeight: Dp, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     val talkBack = talkBackOn()
-    val shownAt = remember(result) { System.nanoTime() }
     val won = result.outcome == Outcome.WON
     val progressOf = LocalItemProgress.current
     val learnState = produceState(initialValue = learnOf(round, result), round, result) { value = learnOf(round, result, runCatching { progressOf() }.getOrDefault(emptyMap())) }
@@ -504,7 +506,6 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val voice = LocalKoreanVoice.current
     val speakSetting = LocalSpeakWord.current.on
     val voiceState = voice?.state?.collectAsStateWithLifecycle()?.value
-    val scope = rememberCoroutineScope()
     var speaking by remember { mutableStateOf(false) }
     val still = LocalFrozenMotion.current || reduceMotion()
     // Each syllable block pops in turn while the word sounds (a block every 280 ms: this voice does not report ranges).
@@ -528,7 +529,6 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     }
     DisposableEffect(result) { onDispose { voice?.stop() } }
     val next = { voice?.stop(); onDone() }
-    val tap = { if (System.nanoTime() - shownAt >= 350_000_000L) next() }
     val (tone, _) = when {
         result.timedOut -> BannerTone.Wrong to Lucide.Clock
         won -> BannerTone.Correct to Lucide.Check
@@ -546,13 +546,12 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     val answer = if (result.outcome == Outcome.WON) null else answerOf(round)
     // Neutral (Sentence Builder) shows the order of your notes under its text.
     // A tap outside the ribbon does nothing (the board can be looked at calmly); it is not passed to the board either.
+    // D0201-2: a tap inside the ribbon (other than the arrow) does nothing either: it falls through to this box.
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
-    val replay = !talkBack && learn != null && voice != null && speakSetting && voiceState == VoiceState.Ready
-    // The voice icon takes the round's colour: correct when won, wrong when lost.
-    val voiceTint = when { won -> c.correct; result.outcome == Outcome.LOST -> c.wrong; else -> c.action }
-    Box(modifier) {
+    // D0201-2: every word of the round (several: two columns, scrolling inside the ribbon).
+    val words = remember(round, result) { wordsOf(round, result) }
     ResultBanner(
-        tone, title, Modifier.heightIn(min = 64.dp, max = maxHeight).clickable(remember { MutableInteractionSource() }, null, onClick = tap).semantics { liveRegion = LiveRegionMode.Polite },
+        tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         // GA-23: the title's Korean on its right (an exception to GA-02). Owner, after playing it: no ✓ / ✗ icon, and only the
         // arrow, without its circle, in the top-right corner.
         ko = ko, icon = null, cornerRadius = 16.dp, koBeside = 8.dp, actionOnTop = true,
@@ -566,18 +565,7 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                 }
             }
         },
-        body = if (wordMatch != null && result.outcome == Outcome.LOST) ({
-            // Every right pair, one per row (한국어 = English), in the board's order; the ones you missed marked with x.
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                wordMatch.koreanOrder.map { wordMatch.items[it] }.forEach { item ->
-                    val missed = item.key in result.failedKeys
-                    Row(Modifier.semantics(mergeDescendants = true) { if (missed) contentDescription = "${item.korean} = ${item.meaning}, missed" }, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${item.korean} = ${item.meaning}", Modifier.weight(1f, fill = false), style = JustStudyTheme.korean.koBody, color = c.fillInk)
-                        if (missed) { Spacer(Modifier.width(8.dp)); LucideIcon(Lucide.X, contentDescription = null, size = 16.dp, tint = c.warn) }
-                    }
-                }
-            }
-        }) else if (result.errors.isNotEmpty()) ({
+        body = if (result.errors.isNotEmpty()) ({
             // Every wrong piece, one row each; past 40 % of the board the list scrolls inside the ribbon.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 result.errors.forEach { (yours, answer) -> ErrorRow(yours, answer) }
@@ -587,6 +575,17 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("Answer: ", fontSize = 14.sp, color = c.fillMuted)
                     Text(answer, style = JustStudyTheme.korean.koBody, color = MaterialTheme.colorScheme.onSurface)
+                }
+            })
+            words.size > 1 -> ({
+                // D0201-2/3: every word, two columns; a missed one only in the wrong colour (no ✗), TalkBack says "missed".
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    words.chunked(2).forEach { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            pair.forEach { w -> RoundWord(w, w.key != null && w.key in result.failedKeys, Modifier.weight(1f)) }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
                 }
             })
             learn == null -> null
@@ -607,10 +606,15 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
             })
         },
     )
-    // GA-37: the voice in the bottom-right corner, its 20 dp icon 8 dp from the edges (the 40 dp target 2 dp past them), in the round's colour.
-    if (replay) IconButton({ scope.launch { speaking = true; runCatching { voice!!.speak(learn!!.korean) }; speaking = false } }, Modifier.align(Alignment.BottomEnd).offset(2.dp, 2.dp).size(40.dp)) { // plays again, as often as you like; counts for nothing
-        LucideIcon(Lucide.Volume2, contentDescription = "Say the word again", size = 20.dp, tint = voiceTint)
-    }
+}
+
+/** D0201-2: one word of the round in the result card: the Korean in bold, its meaning under it; a missed one in the wrong colour. */
+@Composable
+private fun RoundWord(word: Learn, missed: Boolean, modifier: Modifier = Modifier) {
+    val c = JustStudyTheme.colors
+    Column(modifier.semantics(mergeDescendants = true) { if (missed) contentDescription = "${word.korean}, ${word.meaning}, missed" }) {
+        Text(word.korean, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = if (missed) c.wrongInk else c.fillInk)
+        Text(word.meaning, fontSize = 14.sp, color = if (missed) c.wrongInk else c.fillMuted, maxLines = 2)
     }
 }
 

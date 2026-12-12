@@ -83,6 +83,8 @@ fun Tile(
     highlight: Boolean = false,
     /** A border of this colour only (GA-29: a wrong Hangman key while it shakes). */
     outline: androidx.compose.ui.graphics.Color? = null,
+    /** D0201-4: the colour of the piece's shadow (Word Match: right or wrong); null keeps the field's. */
+    shadow: androidx.compose.ui.graphics.Color? = null,
 ) {
     val c = JustStudyTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -107,7 +109,7 @@ fun Tile(
             .offset { IntOffset((dx.value * density).roundToInt(), if (edge == 0.dp) 3.dp.roundToPx() else 0) }
             .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .alpha(if (state == TileState.Used) 0.35f else 1f)
-            .drawBehind { if (edge > 0.dp) drawRoundRect(c.field, topLeft = androidx.compose.ui.geometry.Offset(0f, 3.dp.toPx()), size = size, cornerRadius = CornerRadius(12.dp.toPx())) }
+            .drawBehind { if (edge > 0.dp) drawRoundRect(shadow ?: c.field, topLeft = androidx.compose.ui.geometry.Offset(0f, 3.dp.toPx()), size = size, cornerRadius = CornerRadius(12.dp.toPx())) }
             .background(fill, TILE_SHAPE)
             .border(2.dp, border, TILE_SHAPE)
             .then(if (onClick != null) Modifier.selectable(state == TileState.Selected, interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
@@ -121,12 +123,7 @@ fun Tile(
             color = if (state == TileState.Correct || state == TileState.Wrong) c.fillInk else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         )
-        if (state == TileState.Correct || state == TileState.Wrong) {
-            LucideIcon(
-                if (state == TileState.Correct) Lucide.Check else Lucide.X, contentDescription = null, size = 14.dp,
-                tint = if (state == TileState.Correct) c.correctInk else c.wrongInk, modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp),
-            )
-        }
+        // D0201-3: right or wrong shows only in the fill and border colours (no ✓ / ✗); TalkBack still says it.
     }
 }
 

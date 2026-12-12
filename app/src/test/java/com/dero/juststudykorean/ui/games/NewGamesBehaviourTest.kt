@@ -91,6 +91,36 @@ class NewGamesBehaviourTest {
         org.junit.Assert.assertEquals(listOf("교사" to "교실"), result?.errors)
     }
 
+    /** D0201-1: the letters survive the activity being recreated (screen off, ColorOS): the grid is still full and is checked. */
+    @Test
+    fun crosswordLettersSurviveRecreation() {
+        var result: com.dero.juststudykorean.korean.games.RoundResult? = null
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
+        listOf("히읗", "아", "기역", "기역", "요").forEach(::key)
+        compose.onNodeWithText("2. Classroom").performClick()
+        listOf("시옷", "아", "니은").forEach(::key) // 산: the grid is full
+        restore.emulateSavedInstanceStateRestore()
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(listOf("교산" to "교실"), result?.errors)
+    }
+
+    /** D0201-1: a checked Wordle guess survives the activity being recreated. */
+    @Test
+    fun wordleGuessesSurviveRecreation() {
+        val spec = RoundSpec.HangulWordle(2, GameFixtures.school, wordleJamo("학교", 5)!!, 6, null)
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { HangulWordleGame(spec, false, {}, StageScope()) } } }
+        listOf("기역", "아", "기역", "니은", "아").forEach(::key)
+        compose.onNodeWithText("CHECK", substring = true, ignoreCase = true).performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        val marked = listOf("in place", "elsewhere", "not in the word").sumOf { compose.onAllNodesWithContentDescription(it, substring = true).fetchSemanticsNodes().size }
+        org.junit.Assert.assertEquals(5, marked)
+    }
+
     /** Owner, PR 10, point 5: the tip hides behind the lightbulb ("Show tip") and stays once shown; no tip, no button. */
     @Test
     fun theTipShowsOnlyWhenAsked() {

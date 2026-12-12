@@ -50,8 +50,6 @@ import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
-import com.dero.juststudykorean.ui.components.Lucide
-import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
@@ -183,7 +181,6 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
                 .padding(6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (matched) LucideIcon(Lucide.Check, contentDescription = null, size = 14.dp, tint = c.correctInk, modifier = Modifier.align(Alignment.TopEnd))
             Text(
                 text, style = if (meaning) JustStudyTheme.korean.bodyBold.copy(fontSize = 13.sp) else JustStudyTheme.korean.koTitle,
                 color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,

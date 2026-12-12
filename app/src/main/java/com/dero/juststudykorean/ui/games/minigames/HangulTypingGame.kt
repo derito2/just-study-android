@@ -40,7 +40,6 @@ import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
-import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.games.stage.StageScope
 import com.dero.juststudykorean.ui.games.talkBackOn
@@ -56,10 +55,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     val c = JustStudyTheme.colors
-    val ime = remember { HangulIme() }
-    var text by remember { mutableStateOf("") }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
-    var timedOut by remember { mutableStateOf(false) }
+    // D0201-1: what was typed is saved state, so it outlives the activity; the IME is rebuilt from it.
+    var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val ime = remember { com.dero.juststudykorean.ui.games.imeWith(text) }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+    var timedOut by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val expected = spec.item.blocks.size
     val clocked = timer && spec.level >= 2 && !talkBackOn() // GA-13: no clock on level 1
     val left = remember { Animatable(1f) }

@@ -49,7 +49,6 @@ import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
-import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.ui.games.LocalSpeakWord
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.games.pieces.LocalKoreanVoice
@@ -73,16 +72,23 @@ private const val QUIET_MS = 1_000L
 fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope, initial: Map<Int, String> = emptyMap()) {
     val c = JustStudyTheme.colors
     val solution = remember(spec) { spec.solution() }
-    val filled = remember { mutableStateMapOf<Int, String>().apply { spec.givens.forEach { put(it, solution.getValue(it)) }; putAll(initial) } }
+    // D0201-1: the letters are saved state (cell, letter, cell, letter…), so they outlive the activity; `done` is rebuilt from them.
+    val filled = androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.runtime.saveable.listSaver<androidx.compose.runtime.snapshots.SnapshotStateMap<Int, String>, Any>(
+            { m -> m.flatMap { listOf(it.key, it.value) } },
+            { l -> mutableStateMapOf<Int, String>().apply { l.chunked(2).forEach { (k, v) -> put(k as Int, v as String) } } },
+        ),
+    ) { mutableStateMapOf<Int, String>().apply { spec.givens.forEach { put(it, solution.getValue(it)) }; putAll(initial) } }
     // Level 1 shows a syllable of each word: a short word may have all its cells shown; it counts as solved from the start.
     val done = remember { mutableStateMapOf<CrossEntry, Boolean>().apply { spec.entries.filter { e -> Evaluators.crossWord(e, spec, filled) }.forEach { put(it, true) } } }
-    var entry by remember { mutableStateOf(spec.entries.firstOrNull { it !in done } ?: spec.entries.first()) }
+    var entryAt by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(spec.entries.indexOfFirst { it !in done }.coerceAtLeast(0)) }
+    var entry by remember { mutableStateOf(spec.entries[entryAt]) }
     fun locked(i: Int) = i in spec.givens || done.keys.any { i in it.cells(spec.cols) }
-    var cell by remember { mutableIntStateOf(entry.cells(spec.cols).let { all -> all.firstOrNull { it !in filled && !locked(it) } ?: all.first() }) }
-    val ime = remember { HangulIme() }
-    var text by remember { mutableStateOf("") }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
-    var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
+    var cell by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(entry.cells(spec.cols).let { all -> all.firstOrNull { it !in filled && !locked(it) } ?: all.first() }) }
+    var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val ime = remember { com.dero.juststudykorean.ui.games.imeWith(text) }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+    var errors by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<Pair<String, String>>()) }
     var said by remember { mutableStateOf("") }
     var typedAt by remember { mutableIntStateOf(0) }
     val voice = LocalKoreanVoice.current
@@ -112,6 +118,7 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
         if (paused || outcome != null) return
         commit()
         entry = e
+        entryAt = spec.entries.indexOf(e)
         cell = at?.takeIf { !locked(it) } ?: e.cells(spec.cols).firstOrNull { it !in filled && !locked(it) } ?: e.cells(spec.cols).firstOrNull { !locked(it) } ?: cell
     }
     fun key(action: () -> Unit) {

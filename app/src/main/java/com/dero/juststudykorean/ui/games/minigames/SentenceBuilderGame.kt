@@ -35,13 +35,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
@@ -103,13 +96,11 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
         onResult(RoundResult(o, if (o == Outcome.LOST) 1 else 0, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), errors = errors))
     }
 
-    // Phase 19C-2 (D19-12): a win sends a soft wave across the tiles (70 ms apart) and draws a line under the sentence.
+    // Phase 19C-2 (D19-12): a win sends a soft wave across the tiles (70 ms apart). D0201-5: no line under the sentence.
     val still = LocalFrozenMotion.current || reduceMotion()
     val waveMs = n * 70f + 300f
     val wave = remember { Animatable(0f) }
     LaunchedEffect(outcome) { if (outcome == Outcome.WON) { if (still) wave.snapTo(1f) else wave.animateTo(1f, tween(waveMs.toInt(), easing = LinearEasing)) } }
-    val underline = c.correctDeco
-    val spans = remember { mutableStateMapOf<Int, Rect>() } // each tile's box in the row, for a line only under the sentence
 
     val drag = rememberDragBoard()
     val canMove = !paused && outcome == null
@@ -120,21 +111,11 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
         )
         FlowRow(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).border(2.dp, c.line, RoundedCornerShape(12.dp))
-                .drawWithContent {
-                    drawContent()
-                    val f = ((wave.value * waveMs - 150f) / (waveMs - 150f)).coerceIn(0f, 1f)
-                    if (f > 0f && spans.isNotEmpty()) {
-                        val pad = 8.dp.toPx() // the row's padding: the tiles' boxes are measured inside it
-                        val x0 = spans.values.minOf { it.left } + pad; val x1 = spans.values.maxOf { it.right } + pad
-                        val y = minOf(spans.values.maxOf { it.bottom } + pad + 3.dp.toPx(), size.height - 3.dp.toPx())
-                        drawLine(underline, Offset(x0, y), Offset(x0 + (x1 - x0) * f, y), 2.dp.toPx(), StrokeCap.Round)
-                    }
-                }
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             line.forEachIndexed { i, tile ->
-                Box(Modifier.dropTarget(drag, i).onPlaced { spans[i] = it.boundsInParent() }.graphicsLayer {
+                Box(Modifier.dropTarget(drag, i).graphicsLayer {
                     val local = ((wave.value * waveMs - i * 70f) / 300f).coerceIn(0f, 1f)
                     translationY = -6.dp.toPx() * sin(PI * local).toFloat()
                 }) {

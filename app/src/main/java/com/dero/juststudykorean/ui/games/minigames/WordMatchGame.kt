@@ -113,8 +113,10 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
         onResult(RoundResult(if (wrongRows.isEmpty()) Outcome.WON else Outcome.LOST, wrongRows.size, 0, spec.targets, failed))
     }
 
-    // A joined tile: brand until the check's wave reaches its row, then right or wrong.
-    fun outlineOf(l: Int): Color? = if (l !in pairs) null else if (l !in shown) c.brand else if (right(l)) c.correctDeco else c.wrongBorder
+    // A joined tile: a brand border until the check's wave reaches its row; then (D0201-4) right or wrong fill, border and shadow.
+    fun outlineOf(l: Int): Color? = if (l in pairs && l !in shown) c.brand else null
+    fun checked(l: Int?): TileState? = if (l == null || l !in pairs || l !in shown) null else if (right(l)) TileState.Correct else TileState.Wrong
+    fun shadowOf(l: Int?): Color? = when (checked(l)) { TileState.Correct -> c.correctDeco; TileState.Wrong -> c.wrongBorder; else -> null }
 
     fun anchor(meaningSide: Boolean, row: Int): Offset? = bounds[meaningSide to row]?.let { if (meaningSide) Offset(it.left, it.center.y) else Offset(it.right, it.center.y) }
 
@@ -171,7 +173,7 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                     Tile(
                         items[i].korean, { tap(false, row) },
                         Modifier.fillMaxWidth().onGloballyPositioned { bounds[false to row] = it.boundsInRoot().translate(-origin) },
-                        state = if (left == row) TileState.Selected else TileState.Normal, outline = outlineOf(row), minHeight = 56.dp, maxLines = 2, description = description,
+                        state = if (left == row) TileState.Selected else checked(row) ?: TileState.Normal, outline = outlineOf(row), shadow = shadowOf(row), minHeight = 56.dp, maxLines = 2, description = description,
                     )
                 }
             }
@@ -182,7 +184,7 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                     Tile(
                         items[i].meaning, { tap(true, row) },
                         Modifier.fillMaxWidth().onGloballyPositioned { bounds[true to row] = it.boundsInRoot().translate(-origin) },
-                        korean = false, state = if (right == row) TileState.Selected else TileState.Normal, outline = l?.let(::outlineOf), minHeight = 56.dp, maxLines = 2,
+                        korean = false, state = if (right == row) TileState.Selected else checked(l) ?: TileState.Normal, outline = l?.let(::outlineOf), shadow = shadowOf(l), minHeight = 56.dp, maxLines = 2,
                         description = if (l != null) "${items[i].meaning}, joined" else "${items[i].meaning}, not joined",
                     )
                 }
