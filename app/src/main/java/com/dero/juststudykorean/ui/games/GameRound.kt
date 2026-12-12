@@ -2,6 +2,7 @@ package com.dero.juststudykorean.ui.games
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.toMutableStateList
 import com.dero.juststudykorean.korean.games.GameBank
 import com.dero.juststudykorean.korean.games.GameType
 import com.dero.juststudykorean.korean.games.RoundResult
@@ -107,4 +108,23 @@ fun neutralText(spec: RoundSpec, result: RoundResult? = null): String = when (sp
     is RoundSpec.SentenceBuilder -> "Your notes say it this way:"
     is RoundSpec.SpeakIt -> if (result?.failedKeys.isNullOrEmpty()) "You said it!" else "Here it is:"
     else -> "Almost."
+}
+
+/**
+ * D0201-1: what a round's player did lives in saved state, so it outlives the activity (screen off, ColorOS recreating or
+ * killing it, rotation). The session itself is in the ViewModel and its SavedStateHandle; these keep the round's lists.
+ */
+@Composable
+fun <T : Any> rememberSavedList(init: () -> List<T> = { emptyList() }): androidx.compose.runtime.snapshots.SnapshotStateList<T> =
+    androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.runtime.saveable.listSaver({ ArrayList(it) }, { it.toMutableStateList() }),
+    ) { init().toMutableStateList() }
+
+/** D0201-1: an IME holding [text] again (only the typed text is saved, the IME is rebuilt from it). */
+fun imeWith(text: String) = com.dero.juststudykorean.korean.hangul.HangulIme().apply {
+    for (ch in text) when (ch) {
+        ' ' -> space()
+        in '가'..'힣' -> com.dero.juststudykorean.korean.hangul.jamoOf(ch, splitVowel = true).forEach(::input)
+        else -> input(ch)
+    }
 }

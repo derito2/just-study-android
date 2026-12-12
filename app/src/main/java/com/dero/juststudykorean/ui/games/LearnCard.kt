@@ -54,6 +54,28 @@ fun learnOf(round: RoundSpec, result: RoundResult, progress: Map<String, ItemSta
     return if (learn != null && result.outcome == Outcome.WON && streak == 3L) learn.copy(mastered = true) else learn
 }
 
+/**
+ * D0201-2: every word of the round, for the result card (won: the ones you got; lost: the right answers, the missed ones
+ * marked by [RoundResult.failedKeys]). One-word and sentence rounds give their single [learnOf] word.
+ */
+fun wordsOf(round: RoundSpec, result: RoundResult): List<Learn> {
+    val items = when (round) {
+        is RoundSpec.WordMatch -> round.koreanOrder.map { round.items[it] }
+        is RoundSpec.MemoryFlip -> round.items
+        is RoundSpec.WordSort -> round.tiles.map { it.first }
+        is RoundSpec.ListenGuess -> round.played.ifEmpty { round.cards }
+        is RoundSpec.WordRecall -> round.sequence
+        is RoundSpec.SoundDetective.CameTwice -> round.words
+        is RoundSpec.SoundDetective.WhatOrder -> round.order
+        is RoundSpec.SoundDetective.SameOrDifferent ->
+            return listOf(round.first, round.second).distinctBy { it.korean }.map { Learn(it.korean, it.meaning, key = it.key) }
+        is RoundSpec.Crossword -> round.entries.sortedBy { it.number }.map { it.item }
+        is RoundSpec.ConjugationRunner -> round.questions.map { it.item }
+        else -> return listOfNotNull(learnOf(round, result))
+    }
+    return items.distinctBy { it.key }.map { it.word() }
+}
+
 /** The listening games (6 and 13): when you win you already heard the word, so it is not said again; when you lose, it is. */
 fun isListening(round: RoundSpec) = round is RoundSpec.ListenGuess || round is RoundSpec.SoundDetective
 

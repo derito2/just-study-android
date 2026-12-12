@@ -99,14 +99,17 @@ class GamesBehaviourTest {
         until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
     }
 
-    /** GA-03: a tap on the ribbon itself moves on too. */
+    /** D0201-2: a tap on the ribbon does nothing; only the arrow moves on. */
     @Test
-    fun aTapOnTheRibbonMovesOn() {
+    fun onlyTheArrowMovesOn() {
         show()
         val first = playing()
         win(first)
-        Thread.sleep(400) // the ribbon ignores taps in its first 350 ms (real time), against a double tap from the board
+        Thread.sleep(400)
         compose.onNodeWithText("정답!").performClick()
+        compose.waitForIdle()
+        org.junit.Assert.assertTrue(vm.state.value is SessionState.Feedback)
+        compose.onNodeWithContentDescription("Next").performClick()
         until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
     }
 

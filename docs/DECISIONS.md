@@ -2,6 +2,22 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-12 — 0.20.1, PR A: reglas comunes de los juegos y el fallo de Crossword (D0201-1…D0201-5)
+
+- **D0201-1 · Lo escrito sobrevive a la recreación.** Causa: cada juego guardaba lo escrito en `remember`, pero la sesión (con el resultado) vive en el ViewModel y su `SavedStateHandle`. Al recrearse la actividad (pantalla apagada, ColorOS), el cuadro volvía y las letras no.
+  - Crossword (letras, celda, palabra y lo que se está escribiendo), Hangman (teclas y fallos), Hangul Typing y Wordle (intentos y texto) guardan su estado con `rememberSaveable`; el IME se reconstruye desde el texto (`imeWith`).
+  - La ronda se identifica por su texto (`key(round.toString())`): su hash no cambia en un proceso nuevo (el de los enums sí).
+  - Una ronda restaurada después de su resultado no lo envía dos veces (contaría doble la racha).
+  - Los juegos de piezas (Word Scramble, Hangul Builder, Sentence Builder, Word Path…) tienen el mismo patrón, pero no llevan texto escrito: quedan para otra PR si se ve el fallo.
+- **D0201-2 · El cuadro de resultado.**
+  - Solo la flecha avanza: tocar dentro o fuera del cuadro no hace nada.
+  - Muestra siempre las palabras de la ronda (`wordsOf`): una (palabra o frase) como antes; varias en 2 columnas, con desplazamiento dentro del cuadro. Al fallar: las correctas, las falladas en rojo (TalkBack: «missed»); los juegos con piezas mal puestas siguen con «Yours → Answer».
+  - Word Match ganado ya no muestra solo el ánimo (GA-31 queda sustituida): muestra los pares.
+  - Sin el botón del altavoz; el ajuste de decir la palabra (`LocalSpeakWord`) funciona igual.
+- **D0201-3 · Sin ✓ ni ✗.** Fuera de las piezas (`Tile`), Memory Flip, Wordle y la lista de Word Match. Bien o mal solo por el color del marco y del relleno; TalkBack sigue diciéndolo. El • de Wordle («en otro sitio») se queda: no es ✓ ni ✗.
+- **D0201-4 · Word Match:** al llegar la ola de la comprobación, el par toma relleno, marco y sombra de acierto (`correct*`) o fallo (`wrong*`), en claro y oscuro.
+- **D0201-5 · Sentence Builder:** sin la línea bajo la frase; la ola de las fichas al ganar se queda.
+
 ## 2026-12-12 — Fase 20: el Beom oficial en Rive, con un cuerpo vivo (D20-1…D20-9)
 
 - **D20-1 · El arte.** Entra el de `design/rive/characters/beom-final-v3/` por `rive svg`, sin retocarlo (Inkscape y Krita no hacen falta).

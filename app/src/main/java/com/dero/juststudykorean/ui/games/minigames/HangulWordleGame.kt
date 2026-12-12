@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,10 +37,7 @@ import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
 import com.dero.juststudykorean.korean.games.wordleJamo
-import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.korean.hangul.jamoOf
-import com.dero.juststudykorean.ui.components.Lucide
-import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.games.pieces.JAMO_NAMES
 import com.dero.juststudykorean.ui.games.stage.StageScope
@@ -50,16 +48,21 @@ private val CELL = RoundedCornerShape(8.dp)
 
 /**
  * Hangul Wordle (design/beta.md 7, F7): the word's jamo in a grid of [RoundSpec.HangulWordle.attempts] rows; each guess is
- * whole syllables. In place: correct fill with ✓; elsewhere: warn fill with •; not in it: canvas with a line border.
+ * whole syllables. In place: correct fill; elsewhere: warn fill with •; not in it: canvas with a line border.
  * [initial]: guesses already made (screenshot tests).
  */
 @Composable
 fun HangulWordleGame(spec: RoundSpec.HangulWordle, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope, initial: List<String> = emptyList()) {
     val n = spec.jamo.size
-    val guesses = remember { mutableStateListOf<List<Char>>().apply { addAll(initial.mapNotNull { wordleJamo(it, n) }) } }
-    val ime = remember { HangulIme() }
-    var text by remember { mutableStateOf("") }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
+    // D0201-1: the guesses (as jamo strings) and what is being typed are saved state, so they outlive the activity.
+    val guesses = androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.runtime.saveable.listSaver<androidx.compose.runtime.snapshots.SnapshotStateList<List<Char>>, String>(
+            { l -> l.map { it.joinToString("") } }, { l -> l.map { it.toList() }.toMutableStateList() },
+        ),
+    ) { mutableStateListOf<List<Char>>().apply { addAll(initial.mapNotNull { wordleJamo(it, n) }) } }
+    var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val ime = remember { com.dero.juststudykorean.ui.games.imeWith(text) }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
     var said by remember { mutableStateOf("") }
     LaunchedEffect(spec) { stage.clear() }
 
@@ -121,9 +124,8 @@ private fun JamoCell(jamo: Char?, mark: JamoMark?) {
         contentAlignment = Alignment.Center,
     ) {
         if (jamo != null) Text(jamo.toString(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (mark == JamoMark.Hit || mark == JamoMark.Present) c.fillInk else MaterialTheme.colorScheme.onSurface)
-        // Never by colour alone: ✓ in place, • elsewhere.
+        // D0201-3: in place shows only by colour (no ✓); elsewhere keeps its • (it is not a ✓ / ✗).
         when (mark) {
-            JamoMark.Hit -> LucideIcon(Lucide.Check, contentDescription = null, size = 12.dp, tint = c.correctInk, modifier = Modifier.align(Alignment.TopEnd).offset((-2).dp, 2.dp))
             JamoMark.Present -> Box(Modifier.align(Alignment.TopEnd).offset((-5).dp, 5.dp).size(6.dp).background(c.fillWarn, CircleShape))
             else -> Unit
         }

@@ -67,11 +67,12 @@ private val JAMO_ROWS: List<List<Char?>> = run {
 @Composable
 fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     val c = JustStudyTheme.colors
-    val revealed = remember { mutableStateListOf<Int>() }
-    val used = remember { mutableStateListOf<String>() }
-    var misses by remember { mutableIntStateOf(0) }
+    // D0201-1: the keys pressed are saved state, so they outlive the activity.
+    val revealed = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
+    val used = com.dero.juststudykorean.ui.games.rememberSavedList<String>()
+    var misses by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var said by remember { mutableStateOf("") }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
     // GA-29: a wrong key shakes with a wrong border for the Shake, then is normal again and can be pressed again.
     val shakes = remember { mutableStateMapOf<String, Int>() }
     val flashing = remember { mutableStateMapOf<String, Int>() }

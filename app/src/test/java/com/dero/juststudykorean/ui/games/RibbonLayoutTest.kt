@@ -57,23 +57,17 @@ class RibbonLayoutTest {
         assertEquals(4f, dp(next.top - ribbon.top), 1f)
     }
 
-    /** GA-37: the voice icon in the bottom-right corner, 8 dp from the edges; the arrow stays at the top. */
+    /** D0201-2: no voice button in the ribbon (the setting still says the word); only the arrow, in the top-right corner. */
     @Test
-    fun theVoiceIconSitsInTheBottomRightCorner() {
+    fun noVoiceButtonInTheRibbon() {
         val hangman = RoundSpec.Hangman(1, GameFixtures.library, false, GameFixtures.library.blocks, listOf("도", "서", "관"))
         compose.setContent {
             CompositionLocalProvider(LocalFrozenMotion provides true, LocalTalkBack provides false, LocalKoreanVoice provides FakeKoreanVoice()) {
                 JustStudyTheme { GamesContent(SessionState.Feedback(GamesScreenshotTest.REF, hangman, RoundResult(Outcome.LOST, 3, 900, hangman.targets, hangman.targets)), SessionCounts(), false, {}, {}, {}, {}, {}, {}, {}, {}, {}, openingAtStart = false) }
             }
         }
-        val ribbon = compose.onNodeWithText("Not quite").fetchSemanticsNode().boundsInRoot
-        val voice = compose.onNodeWithContentDescription("Say the word again").fetchSemanticsNode().boundsInRoot
-        // the 20 dp icon is centred in its 40 dp target: 8 dp to the edge is 18 dp to the centre
-        assertEquals(18f, dp(ribbon.right - voice.center.x), 1f)
-        assertEquals(18f, dp(ribbon.bottom - voice.center.y), 1f)
-        val next = compose.onNodeWithContentDescription("Next").fetchSemanticsNode().boundsInRoot
-        assertEquals(4f, dp(next.top - ribbon.top), 1f)
-        assertTrue("no overlap", next.bottom <= voice.top)
+        compose.onAllNodesWithContentDescription("Say the word again").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Next").assertExists()
     }
 
     /** GA-38: the board starts 20 dp higher under the status bar, but never closer than 6 dp to Beom's feet (y 166). */
@@ -89,27 +83,26 @@ class RibbonLayoutTest {
         }
     }
 
-    /** GA-31: Word Match won, only the cheer: no word, no meaning. */
+    /** D0201-2: Word Match won shows every word of the round (the board has them too). */
     @Test
-    fun wordMatchWonShowsOnlyTheCheer() {
+    fun wordMatchWonShowsEveryWord() {
         val items = GameFixtures.WORDS.take(3)
         val spec = RoundSpec.WordMatch(1, items, listOf(2, 0, 1), listOf(1, 2, 0))
         ribbon(RoundResult(Outcome.WON, 0, 900, spec.targets), spec)
         compose.onNodeWithText("Correct!", useUnmergedTree = true).assertExists()
-        for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(1) // only on the board
-        compose.onAllNodesWithText("Answer:", substring = true, useUnmergedTree = true).assertCountEquals(0)
-        compose.onAllNodesWithText(" = ", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(2) // board and ribbon
+        compose.onAllNodesWithContentDescription("missed", substring = true, useUnmergedTree = true).assertCountEquals(0)
     }
 
-    /** GA-31: Word Match lost, a yellow ribbon: Not quite 아쉬워요 and every right pair, the missed ones marked with x. */
+    /** GA-31 / D0201-2/3: Word Match lost, a yellow ribbon: Not quite 아쉬워요 and every word, the missed ones by colour (TalkBack: missed). */
     @Test
-    fun wordMatchLostListsEveryRightPair() {
+    fun wordMatchLostListsEveryWord() {
         val items = GameFixtures.WORDS.take(3)
         val spec = RoundSpec.WordMatch(1, items, listOf(2, 0, 1), listOf(1, 2, 0))
         ribbon(RoundResult(Outcome.LOST, 1, 900, spec.targets, listOf(items[0].key, items[2].key)), spec)
         compose.onNodeWithText("Not quite", useUnmergedTree = true).assertExists() // not "Almost. Keep going." in Word Match
         compose.onNodeWithText("아쉬워요", useUnmergedTree = true).assertExists()
-        for (it in items) compose.onNodeWithText("${it.korean} = ${it.meaning}", substring = true, useUnmergedTree = true).assertExists()
+        for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(2)
         compose.onAllNodesWithContentDescription("missed", substring = true, useUnmergedTree = true).assertCountEquals(2)
     }
 }
