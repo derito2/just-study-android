@@ -71,6 +71,13 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
     - la zancada de 300 ms va en una capa propia, `RunStride`, después de Fire;
     - `Soaked` devuelve el cuerpo sentado.
   - El resto conserva sus tiempos de D20 sobre el rig nuevo.
+- **D20-16 · Las reglas del §5 en el resto de animaciones.**
+  - Hay codo y pata de goma (§5.1, 50 / 100 ms) en todos los brazos que movían solo el hombro: StreakTail, LevelUpTail, SessionEnd, EndLose(+Tail), EndZero(+Tail), Enter, Wake y Answer.
+  - Hay puntas de oreja con 60 ms de retraso (§5.3) en Attention, Streak, LevelUp, EnterTail, Wake, GlanceDal, Soaked y Fire16In.
+  - Los valores salen de la curva del hombro o de la oreja con la fórmula del §5. Se escriben como claves lineales en los puntos donde la curva se aparta más de 1,5°.
+  - Dos fallos heredados, por la IK activa:
+    - el estiramiento de `Wake` y el gesto del brazo izquierdo de `Answer` no se veían; ahora la IK se apaga mientras duran;
+    - `Wake` empezaba con los brazos cruzados de una postura de dormir antigua; ahora empieza en reposo.
 - **D20-15 · Error heredado corregido:** `OverNone` (capa Overlay, la última) ponía `eyesHalf` a 0 en cada fotograma, así que los ojos de sueño nunca se veían. Se quitó esa clave. `ModeNone` pone a 0 los nuevos `eyesLookUp` y `mouthFlat`.
 - **Memoria:**
   - `scene.riv` pasa de 1,29 MB a 2,86 MB; 2,4 MB son las 41 texturas PNG.
