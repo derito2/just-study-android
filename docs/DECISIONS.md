@@ -75,7 +75,19 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **Memoria:**
   - `scene.riv` pasa de 1,29 MB a 2,86 MB; 2,4 MB son las 41 texturas PNG.
   - Decodificadas en RGBA ocupan unos 9,6 MB, dentro del presupuesto de unos 10 MB de `beom-3d.md`.
-  - **Falta medir en el OPPO** `dumpsys meminfo` y el tiempo de fotograma (Macrobenchmark), con el mismo método que D20. Esta fase se cerró sin el teléfono conectado.
+  - **Medido en el OPPO** (2026-12-12, build `benchmark`, sin modo avión, igual que D20):
+    - **Fotograma** (Macrobenchmark, CPU por fotograma P50 / P90 / P99):
+      - racha 15: 4,1 / 5,5 / 7,4 ms;
+      - racha 16: 3,8 / 5,4 / 7,3 ms;
+      - racha 16 clara: 4,1 / 5,5 / 7,1 ms.
+
+      D20 daba 3,9 / 5,7 de P90 / P99. Sube algo, pero sigue dentro del límite de 8,4 / 13,5.
+    - **Memoria** (`dumpsys meminfo`, 8 s después de abrir, comparada con el `scene.riv` de D20 en la misma app):
+      - Graphics: racha 15, 106,5 MB frente a 95,9 MB (+10,6 MB, las texturas); racha 16, 97,8 MB frente a 95,9 MB;
+      - TOTAL PSS: racha 15, 217,9 MB frente a 210,5 MB; racha 16, 197,8 MB frente a 205,6 MB.
+
+      La diferencia queda dentro del ruido entre medidas, salvo las texturas en Graphics.
+    - **Comprobado en el teléfono** con una captura: el runtime de Android dibuja las texturas y las mallas igual que el CLI.
 - **Descartado:**
   - la pata en la barbilla en `Think`: el brazo chibi se queda corto unos 170 px y doblarlo más pliega la malla;
   - reescribir las claves densas del recorrido de `Run16`: la capa `RunStride` las tapa.
