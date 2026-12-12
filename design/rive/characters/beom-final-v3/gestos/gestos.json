@@ -1,0 +1,160 @@
+{
+ "senalar": {
+  "nombre": "Señalar la respuesta",
+  "pose": {
+   "arm_R": [
+    -120,
+    -6,
+    0
+   ],
+   "pads_R": true,
+   "head": [
+    5,
+    0,
+    0
+   ],
+   "eyes": "Open",
+   "look": [
+    14,
+    -6
+   ],
+   "ears": [
+    0,
+    8
+   ],
+   "tail": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ]
+  }
+ },
+ "escuchar": {
+  "nombre": "Escuchar (pata junto a la cara)",
+  "pose": {
+   "arm_R": [
+    -160,
+    60,
+    15
+   ],
+   "pads_R": true,
+   "head": [
+    8,
+    0,
+    0
+   ],
+   "eyes": "Happy",
+   "ears": [
+    -4,
+    16
+   ],
+   "tail": [
+    -2,
+    -3,
+    -4,
+    -5,
+    -6
+   ]
+  }
+ },
+ "brazos_arriba": {
+  "nombre": "Brazos arriba (¡tachán!)",
+  "pose": {
+   "arm_R": [
+    -150,
+    -10,
+    0
+   ],
+   "arm_L": [
+    150,
+    10,
+    0
+   ],
+   "pads_R": true,
+   "pads_L": true,
+   "eyes": "Happy",
+   "mouth": "Open",
+   "squash": [
+    0.97,
+    1.03
+   ],
+   "ears": [
+    -10,
+    10
+   ],
+   "tail": [
+    3,
+    5,
+    7,
+    9,
+    12
+   ],
+   "extras": [
+    "sparkles"
+   ]
+  }
+ },
+ "bostezo": {
+  "nombre": "Bostezo (fin sin rondas)",
+  "pose": {
+   "arm_R": [
+    -150,
+    -10,
+    0
+   ],
+   "arm_L": [
+    150,
+    10,
+    0
+   ],
+   "pads_R": true,
+   "pads_L": true,
+   "eyes": "Shut",
+   "mouth": "Open",
+   "squash": [
+    0.98,
+    1.02
+   ],
+   "ears": [
+    8,
+    -8
+   ],
+   "tail": [
+    -2,
+    -3,
+    -4,
+    -5,
+    -6
+   ]
+  }
+ },
+ "reverencia": {
+  "nombre": "Reverencia",
+  "pose": {
+   "head": [
+    0,
+    0,
+    40
+   ],
+   "eyes": "Happy",
+   "mouth": "Smile",
+   "squash": [
+    1.03,
+    0.96
+   ],
+   "ears": [
+    12,
+    -12
+   ],
+   "tail": [
+    -2,
+    -4,
+    -6,
+    -8,
+    -10
+   ]
+  }
+ }
+}
