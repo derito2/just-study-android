@@ -2,6 +2,50 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-12 — Fase 20: el Beom oficial en Rive, con un cuerpo vivo (D20-1…D20-9)
+
+- **D20-1 · El arte.** Entra el de `design/rive/characters/beom-final-v3/` por `rive svg`, sin retocarlo (Inkscape y Krita no hacen falta).
+  - Se conservan los ids de la máquina de estados, así que la app no cambia.
+  - Las envolturas `headDp`, `eyesDp` y `FX`, escaladas 16,39882 / 0,06098, mantienen válidas en dp las claves viejas de cabeza y ojos.
+  - `eyesSleepy` es una copia de `Eyes_Shut`, porque el arte no trae ojos de sueño propios.
+  - Se pierde el tinte en degradado del pelo (el SVG importado lo trae plano).
+- **D20-2 · La cola: 5 huesos.** Una cadena FK (`tail1`…`tail5`) con desfase de 55 ms por tramo y amplitud que crece hacia la punta.
+  - La llama tiene una `RotationConstraint` hacia el arte, así que apunta siempre hacia arriba.
+  - `TailIdle` es un solo bucle de 10,8 s con ondas desiguales y un latigazo de la punta. Las capas de Rive se sustituyen y no se suman, y así no se ve el ciclo.
+  - La deriva lenta dura 5400 ms (no 4700) para que el bucle cierre.
+- **D20-3 · La cola reacciona en su propia capa.** La capa `Tail` tiene tres estados:
+  - `TailIdle`;
+  - `TailHappy`, con `correct`, `streak` y `levelUp`;
+  - `TailDroop`, con `wrong`, que vuelve con `next`.
+  
+  Las animaciones del cuerpo ya no tocan la cola.
+- **D20-4 · El reposo en capas independientes:** `Breath`, `HeadTilt`, `Weight`, `Ears` y `Blink`, cada una con su periodo (no múltiplos), para que nunca se repita igual.
+- **D20-5 · El cuerpo no es rígido.**
+  - `torso` gira desde la cadera (540, 1300) y lleva los brazos, la cabeza y el pecho. Las patas traseras y la cola quedan en el suelo.
+  - Las patas delanteras son huesos: hombro, codo y muñeca.
+  - Un `IKConstraint` (2 huesos) hacia `pawTargetL/R` mantiene las patas apoyadas mientras el torso se mueve, y una `RotationConstraint` deja las manos planas.
+  - El `strength` vale 1 en las animaciones tranquilas y 0 cuando el brazo hace un gesto.
+- **D20-6 · `lean` sobre `torso`.** El reposo (`Breath`, `Weight`) mueve `lean` y las reacciones mueven `torso`, así que se suman sin saltos. `Idle` devuelve `torso`, `squash` y las palmas a su sitio.
+- **D20-7 · `flip` en el centro del cuerpo.** La voltereta de `Streak` gira sobre sí misma, no sobre los pies. El pico baja a −56 con un recogido de 0,86 para no salirse del artboard (la vieja ya se cortaba).
+- **D20-8 · Reacciones rehechas con el rig nuevo (§9):**
+  - `Correct`, `CorrectTail`, `Wrong`, `PointAtAnswer`, `Attention`, `Streak` y `LevelUp`;
+  - en `SessionEnd` y `EndWin`, el saludo sube a 125–150°;
+  - en `GlanceDal`/`GlanceTail`, patas apoyadas e inclinación hacia Dal;
+  - `bristleHead` y `Wet_Body_Hang` siguen a `bristle` y `wetHead`.
+  
+  `Enter`, `Sleep`/`Wake`, Teacher, `EndLose`, `EndZero` y la racha 16 siguen con sus claves (revisadas en captura).
+- **D20-9 · `FX` no sigue a la cabeza.** Polvo, chispas y brillos van en el marco del cuerpo. El polvo tiene ahora su pivote en los pies y los brillos en el centro de la cabeza.
+- **Medidas** (OPPO, build `benchmark`, Macrobenchmark, CPU por fotograma P90/P99):
+  - racha 15: 3,9 / 5,7 ms;
+  - racha 16: 4,0 / 5,7 ms.
+  
+  El límite es 8,4 / 13,5. Se midió **sin** modo avión, porque CLAUDE.md no lo permite fuera de la PoC 2.
+- **Tamaño:** `scene.riv` pasa de 312 KB a 1,29 MB (el arte vectorial nuevo).
+- **Descartado:**
+  - mallas o deformadores en el cuerpo: más coste y el arte no lo pide;
+  - IK en las patas traseras: no se separan del suelo;
+  - un `.riv` aparte para Beom: la app ya lo carga como artboard del mismo archivo.
+
 ## 2026-12-10 — 0.19.0: la fase 19 (Rive) en la app
 
 - **Versión** 0.19.0 (`versionCode` 17). El nombre bajo el icono es `JustStudy한국어` (D19-28).

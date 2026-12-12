@@ -1,0 +1,43 @@
+{
+ "pivotes": {
+  "Head_Rig": [
+   635,
+   769
+  ],
+  "Ear_L": [
+   305,
+   384
+  ],
+  "Ear_R": [
+   434,
+   191
+  ],
+  "Eye_L": [
+   635,
+   305
+  ],
+  "Mouth": [
+   869,
+   356
+  ]
+ },
+ "orden": [
+  "Ear_L",
+  "Body",
+  "Ear_R",
+  "Head",
+  "Eye_L",
+  "Nose",
+  "Mouth"
+ ],
+ "efectos": [],
+ "tamano": [
+  1020,
+  1540
+ ],
+ "origen_en_hoja": [
+  1242,
+  89
+ ],
+ "escala": 4
+}
