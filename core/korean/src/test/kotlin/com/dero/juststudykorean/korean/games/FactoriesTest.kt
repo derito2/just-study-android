@@ -191,11 +191,19 @@ class FactoriesTest {
         if (level < 3) assertEquals(ItemKind.WORD, spec.item.kind)
     }
 
+    /** D0201-7: the neighbours are the 4 sides only (a corner has 2, an edge 3, the middle 4). */
+    @Test fun wordPathHasNoDiagonals() {
+        assertEquals(setOf(1, 3), neighbours(0, 3).toSet())
+        assertEquals(setOf(1, 3, 5, 7), neighbours(4, 3).toSet())
+        assertEquals(setOf(0, 2, 5), neighbours(1, 4).toSet())
+    }
+
     @Test fun wordPath() = each(GameType.WordPath) { spec, level ->
         spec as RoundSpec.WordPath
         assertEquals(if (level == 1) 3 else 4, spec.size)
         assertEquals(1, countPaths(spec.grid, spec.size, spec.item.blocks))
-        spec.path.zipWithNext().forEach { (a, b) -> assertTrue(b in neighbours(a, spec.size)) }
+        // D0201-7: every step is up, down, left or right (never diagonal).
+        spec.path.zipWithNext().forEach { (a, b) -> assertEquals(1, kotlin.math.abs(a / spec.size - b / spec.size) + kotlin.math.abs(a % spec.size - b % spec.size)) }
         assertEquals(spec.path.size, spec.path.toSet().size)
         assertEquals(Evaluators.PathCheck.Target, Evaluators.path(spec, spec.path, BANK))
     }
@@ -261,7 +269,7 @@ class FactoriesTest {
             assertTrue("level $level: most seeds fit (${made.size})", made.size >= SEEDS.count() * 9 / 10)
             for (spec in made) {
                 assertEquals(level, spec.level)
-                assertEquals(when (level) { 1 -> 4; 2 -> 5; else -> 7 }, spec.entries.size)
+                assertTrue("D0201-10: 3 to 6 words (${spec.entries.size})", spec.entries.size in 3..6)
                 assertTrue(spec.rows <= 7 && spec.cols <= 7)
                 noSharedSense(spec.entries.map { it.item })
                 val cells = spec.solution() // every crossing agrees, no word overwrites another
@@ -270,6 +278,7 @@ class FactoriesTest {
                 assertEquals(if (level == 1) spec.entries.size else 0, spec.givens.size)
                 assertEquals(spec.entries.map { it.number }.distinct().sorted(), spec.entries.map { it.number }.distinct())
             }
+            assertTrue("D0201-10: the number of words varies (${made.map { it.entries.size }.toSet()})", made.map { it.entries.size }.toSet().size >= 3)
             assertEquals(made.first(), FACTORIES.getValue(GameType.Crossword).build(ctx(level, SEEDS.first { s -> FACTORIES.getValue(GameType.Crossword).build(ctx(level, s, CROSS_BANK)) != null }, CROSS_BANK)))
         }
         assertNull(FACTORIES.getValue(GameType.Crossword).build(ctx(1, 0, GameBank(emptyList(), emptyList()))))

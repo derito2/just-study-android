@@ -105,4 +105,14 @@ class RibbonLayoutTest {
         for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(2)
         compose.onAllNodesWithContentDescription("missed", substring = true, useUnmergedTree = true).assertCountEquals(2)
     }
+
+    /** D0201-13: Hangul Typing lost: the word and its meaning, and what you typed in a small red line under them. */
+    @Test
+    fun typingLostShowsWhatYouTyped() {
+        val spec = RoundSpec.HangulTyping(1, GameFixtures.library)
+        ribbon(RoundResult(Outcome.LOST, 1, 900, spec.targets, spec.targets, errors = listOf("도서간" to "도서관")), spec)
+        compose.onAllNodesWithText("Library", useUnmergedTree = true).assertCountEquals(2) // the board and the ribbon
+        compose.onNodeWithText("도서간", useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithText("Yours:", substring = true, useUnmergedTree = true).assertCountEquals(0)
+    }
 }

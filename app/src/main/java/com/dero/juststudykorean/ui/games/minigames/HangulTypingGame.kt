@@ -82,7 +82,9 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
     LaunchedEffect(outcome) {
         val o = outcome ?: return@LaunchedEffect
         delay(if (o == Outcome.WON) 400 else 900)
-        onResult(RoundResult(o, if (o == Outcome.WON) 0 else 1, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), timedOut = timedOut))
+        // D0201-13: lost, what you typed goes with the answer (the ribbon shows it under the word, in red).
+        val yours = text.trim().takeIf { o == Outcome.LOST && it.isNotEmpty() }
+        onResult(RoundResult(o, if (o == Outcome.WON) 0 else 1, 0, spec.targets, if (o == Outcome.LOST) spec.targets else emptyList(), timedOut = timedOut, errors = listOfNotNull(yours?.let { it to spec.item.korean })))
     }
 
     fun key(action: () -> Unit) { if (paused || outcome != null) return; action(); text = ime.text }

@@ -2,6 +2,30 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-12 — 0.20.1, PR B: cambios por juego (D0201-6…D0201-14)
+
+- **D0201-6 · Faroles para los intentos.** Word Path, Hangul Builder y Word Scramble cuentan sus 3 intentos con los faroles de la escena (`stage.lanterns`, como Hangman), con las mismas animaciones de Rive. Fuera los puntos.
+- **D0201-7 · Korean Word Path.**
+  - **Sin diagonales:** `neighbours` da solo arriba, abajo, izquierda y derecha; el generador mantiene la garantía de un único camino (`countPaths == 1`) o descarta la palabra.
+  - **En las doradas:** 0 de 67 pares (palabra, nivel) se pierden (`WordPathGoldenTest`).
+  - **Solo arrastrando:** fuera el modo de toques; volver a la celda anterior sigue deshaciendo un paso.
+  - **TalkBack:** las celdas siguen diciendo su bloque, fila y columna, pero ya no tienen acción. Quien no puede arrastrar no puede jugar Word Path (no arreglado, a decisión del dueño).
+- **D0201-8 · Word Scramble.**
+  - Al ganar, el significado va arriba de la palabra armada.
+  - Debajo de la palabra va el primer ejemplo de las notas (`GameItem.examples`, solo el coreano, `ko-body`, hasta 2 líneas). Sin ejemplo, nada.
+- **D0201-9 · Sound Detective, Same or different:** dos tarjetas redondeadas (radio 16) de igual ancho y del mismo alto (el del texto más largo). La palabra va en hasta 2 líneas y el significado en hasta 3, y la letra baja hasta 12 sp.
+- **D0201-10 · Crossword:** de 3 a 6 palabras al azar; si no caben, una menos (hasta 3). La rejilla nunca pasa de 7 × 7, así que siempre cabe en el ancho del OPPO.
+- **D0201-10b · La barra de pista.**
+  - Sustituye a la lista: una fila encima del teclado (`tint`, borde `tint-border`, radio 12) con «3 ↓», la pista (14 sp, hasta 2 líneas, mínimo 12 sp) y ‹ › (48 dp, en orden de número, saltando las ya acertadas).
+  - **Al tocar la rejilla:** en un cruce, primero la horizontal y, con un segundo toque, la vertical. La casilla de inicio salta a su palabra.
+  - Una palabra llena pasa sola a la siguiente con hueco.
+  - **Animación:** fundido de 150 ms con 8 dp de desplazamiento desde la flecha; sin animaciones, cambio directo.
+  - **TalkBack:** «Clue 3 down: …», «Previous clue» y «Next clue». Los números de la rejilla, a 9 sp.
+  - La flecha › es el icono ‹ reflejado (el set no trae la de la derecha).
+- **D0201-12 · Estado guardado en los demás juegos:** Word Scramble, Hangul Builder, Sentence Builder, Word Path, Memory Flip, Word Sort, Word Match, Grammar Fixer, Word Recall, Sound Detective y Listen & Guess (`rememberSaveable`, `rememberSavedList`, `rememberSavedMap`). Conjugation Runner y Speak It no: van contra reloj o con el micrófono.
+- **D0201-13 · Hangul Typing al fallar:** la palabra con su significado (que se reduce hasta 12 sp si no cabe) y, debajo, lo que escribiste en una línea pequeña roja (`wrong-ink`).
+- **D0201-14 · Wordle sin el •:** «en otro sitio» ya tiene su color (`warn-fill`, amarillo), distinto del acierto (verde) y del fallo (`canvas`).
+
 ## 2026-12-12 — 0.20.1, PR A: reglas comunes de los juegos y el fallo de Crossword (D0201-1…D0201-5)
 
 - **D0201-1 · Lo escrito sobrevive a la recreación.** Causa: cada juego guardaba lo escrito en `remember`, pero la sesión (con el resultado) vive en el ViewModel y su `SavedStateHandle`. Al recrearse la actividad (pantalla apagada, ColorOS), el cuadro volvía y las letras no.

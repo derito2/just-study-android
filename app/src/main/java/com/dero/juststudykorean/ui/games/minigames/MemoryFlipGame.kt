@@ -77,12 +77,13 @@ private const val FAILED_AFTER = 3 // a word with 3 or more failed attempts is n
 @Composable
 fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     LaunchedEffect(spec) { stage.clear() }
-    val open = remember { mutableStateListOf<Int>() } // cards turned and waiting
-    val matched = remember { mutableStateListOf<Int>() } // card indexes
-    val misses = remember { mutableStateMapOf<Int, Int>() } // item → failed attempts
-    var attempts by remember { mutableIntStateOf(0) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val open = com.dero.juststudykorean.ui.games.rememberSavedList<Int>() // cards turned and waiting
+    val matched = com.dero.juststudykorean.ui.games.rememberSavedList<Int>() // card indexes
+    val misses = com.dero.juststudykorean.ui.games.rememberSavedMap<Int, Int>() // item → failed attempts
+    var attempts by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var shownAt by remember { mutableLongStateOf(0L) }
-    var done by remember { mutableStateOf(false) }
+    var done by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val big = LocalDensity.current.fontScale >= 1.3f
     val columns = if (big) 3 else spec.columns
 

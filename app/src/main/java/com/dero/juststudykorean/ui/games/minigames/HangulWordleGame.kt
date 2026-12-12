@@ -124,10 +124,6 @@ private fun JamoCell(jamo: Char?, mark: JamoMark?) {
         contentAlignment = Alignment.Center,
     ) {
         if (jamo != null) Text(jamo.toString(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (mark == JamoMark.Hit || mark == JamoMark.Present) c.fillInk else MaterialTheme.colorScheme.onSurface)
-        // D0201-3: in place shows only by colour (no ✓); elsewhere keeps its • (it is not a ✓ / ✗).
-        when (mark) {
-            JamoMark.Present -> Box(Modifier.align(Alignment.TopEnd).offset((-5).dp, 5.dp).size(6.dp).background(c.fillWarn, CircleShape))
-            else -> Unit
-        }
+        // D0201-3/14: by colour only: in place correct (green), elsewhere warn (yellow), not in it canvas; no ✓ and no •.
     }
 }

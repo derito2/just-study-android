@@ -56,11 +56,14 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
     val still = LocalFrozenMotion.current || reduceMotion()
     val block = decompose(spec.item.blocks[spec.missing].single())!!
     val vowelCells = spec.pieces.size - 1 - block.tail.length // 2 when a compound vowel is two pieces (level 3)
-    val cells = remember { mutableStateListOf<Int?>().apply { repeat(spec.pieces.size) { add(null) } } } // tray index per cell
-    var wrongTries by remember { mutableIntStateOf(0) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val cells = com.dero.juststudykorean.ui.games.rememberSavedList<Int?> { List(spec.pieces.size) { null } } // tray index per cell
+    var wrongTries by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var shake by remember { mutableIntStateOf(0) }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
-    var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03: the last try's wrong pieces
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+    var errors by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03: the last try's wrong pieces
+    // D0201-6: the tries are the scene's lanterns (they go out on a wrong try; the last one trembles).
+    LaunchedEffect(wrongTries) { stage.lanterns = TRIES to (TRIES - wrongTries) }
 
     fun isVowelCell(i: Int) = i in 1..vowelCells
 

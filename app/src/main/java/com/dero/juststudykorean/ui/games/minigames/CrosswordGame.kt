@@ -7,6 +7,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +66,7 @@ private const val QUIET_MS = 1_000L
 
 /**
  * Crossword (design/beta.md 7, F7, GA-32): a grid of syllables drawn in ONE Canvas (never a Box per cell), up to 7 × 7;
- * under it every clue (number and text), always there, and the Hangul keys. A syllable goes into the selected cell as
+ * D0201-10b: no clue list; one clue bar over the Hangul keys (number and direction, the clue, ‹ › for the other words). A syllable goes into the selected cell as
  * it is typed; starting the next one moves to the next cell of the word (⌫ on an empty cell goes back one). A right
  * full word turns green and sounds (D10-3). No Check or Done: when every cell has a letter and a second passes with
  * no key, the grid is checked: all right wins; one wrong word loses and the ribbon lists it with its answer.
@@ -114,12 +118,28 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
         clearIme()
         markDone()
     }
+    // D0201-10b: which way the clue bar's text slides when the word changes (‹ -1, › +1, a tap 0).
+    var slide by remember { mutableIntStateOf(0) }
+    val ordered = remember(spec) { spec.entries.sortedWith(compareBy({ it.number }, { !it.across })) }
     fun select(e: CrossEntry, at: Int? = null) {
         if (paused || outcome != null) return
         commit()
         entry = e
         entryAt = spec.entries.indexOf(e)
         cell = at?.takeIf { !locked(it) } ?: e.cells(spec.cols).firstOrNull { it !in filled && !locked(it) } ?: e.cells(spec.cols).firstOrNull { !locked(it) } ?: cell
+    }
+    /** The next word (by number) with an empty cell becomes the chosen one; returns its first empty cell, or null. */
+    fun advance(): Int? {
+        val from = ordered.indexOf(entry)
+        val e = (1..ordered.size).map { ordered[(from + it) % ordered.size] }.firstOrNull { o -> o !in done && o.cells(spec.cols).any { it !in filled && !locked(it) } } ?: return null
+        slide = 1; entry = e; entryAt = spec.entries.indexOf(e)
+        return e.cells(spec.cols).first { it !in filled && !locked(it) }
+    }
+    /** ‹ › on the clue bar: the previous or next word by number (words already right are skipped). */
+    fun step(by: Int) {
+        if (paused || outcome != null) return
+        val from = ordered.indexOf(entry)
+        (1 until ordered.size).map { ordered[Math.floorMod(from + by * it, ordered.size)] }.firstOrNull { it !in done }?.let { slide = by; select(it) }
     }
     fun key(action: () -> Unit) {
         if (paused || outcome != null || locked(cell)) return
@@ -130,12 +150,13 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
             filled[cell] = t[0].toString()
             clearIme()
             val rest = t.substring(1)
-            val next = nextCell(cell)
+            markDone()
+            // D0201-10b: the word's last cell is full: the bar moves on by itself to the next word with an empty cell.
+            val next = nextCell(cell) ?: if (entry.cells(spec.cols).all { it in filled }) advance() else null
             if (next != null) {
                 cell = next
                 for (ch in rest) if (ch in '가'..'힣') jamoOf(ch).forEach(ime::input) else ime.input(ch)
             }
-            markDone()
         }
         text = ime.text
         typedAt++
@@ -182,8 +203,12 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
                     detectTapGestures { p ->
                         val i = (p.y / CELL.toPx()).toInt() * spec.cols + (p.x / CELL.toPx()).toInt()
                         if (i !in solution || paused || outcome != null) return@detectTapGestures
-                        val mine = spec.entries.filter { i in it.cells(spec.cols) && it !in done }.ifEmpty { return@detectTapGestures }
-                        select(if (i == cell && mine.size > 1) mine.first { it != entry } else mine.firstOrNull { it == entry } ?: mine.first(), i)
+                        // D0201-10b: a crossing cell gives the across word first and, tapped again, the down one; a word's
+                        // first cell jumps to that word.
+                        val mine = spec.entries.filter { i in it.cells(spec.cols) && it !in done }.sortedBy { !it.across }.ifEmpty { return@detectTapGestures }
+                        val starting = mine.filter { it.cells(spec.cols).first() == i }
+                        slide = 0
+                        select(when { i == cell && mine.size > 1 -> mine.first { it != entry }; starting.isNotEmpty() -> starting.firstOrNull { it == entry } ?: starting.first(); else -> mine.firstOrNull { it == entry } ?: mine.first() }, i)
                     }
                 },
         ) {
@@ -197,7 +222,7 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
                 drawRoundRect(fill, at, size, CornerRadius(6.dp.toPx()))
                 drawRoundRect(if (editing && i == cell) c.brand else if (right) c.correctDeco else c.line, at, size, CornerRadius(6.dp.toPx()), style = Stroke(2.dp.toPx()))
                 spec.entries.firstOrNull { it.cells(spec.cols).first() == i }?.let { e ->
-                    drawText(measurer, "${e.number}", at + Offset(3.dp.toPx(), 1.dp.toPx()), TextStyle(fontSize = 10.sp, color = c.muted, fontWeight = FontWeight.Bold))
+                    drawText(measurer, "${e.number}", at + Offset(3.dp.toPx(), 1.dp.toPx()), TextStyle(fontSize = 9.sp, color = c.muted, fontWeight = FontWeight.Bold))
                 }
                 val syllable = if (editing && i == cell && text.isNotEmpty()) text.last().toString() else shown[i]
                 if (syllable != null) {
@@ -206,30 +231,66 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
                 }
             }
         }
-        // Every clue, always: number and text (body, 14 sp), no Across / Down; the chosen word's with tint and a brand border.
-        // They scroll inside the space left between the grid and the keys.
-        Column(
-            Modifier.fillMaxWidth().heightIn(max = (area - CELL * spec.rows - 12.dp).coerceAtLeast(96.dp)).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            spec.entries.sortedBy { it.number }.forEach { e ->
-                val chosen = e == entry && outcome == null
-                Text(
-                    "${e.number}. ${e.item.meaning}",
-                    Modifier.fillMaxWidth()
-                        .then(if (chosen) Modifier.background(c.tint, RoundedCornerShape(8.dp)).border(2.dp, c.brand, RoundedCornerShape(8.dp)) else Modifier)
-                        .selectable(chosen, enabled = outcome == null && !paused && e !in done, role = Role.Button) { select(e) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    fontSize = 14.sp, color = if (e in done) c.correctInk else ink, maxLines = 2,
-                )
-            }
-        }
         com.dero.juststudykorean.ui.games.DockedKeyboard { // GA-15
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ClueBar(entry, slide, enabled = outcome == null && !paused, onPrevious = { step(-1) }, onNext = { step(1) })
             HangulKeyboard(
                 onJamo = { j -> key { ime.input(j) } }, onSpace = {}, onDelete = { delete() },
                 onCheck = {}, checkEnabled = false, enabled = !paused && outcome == null, bottomRow = false,
                 docked = true,
             )
+          }
         }
+    }
+}
+
+/**
+ * D0201-10b: the clue bar over the keys, one row high (two when the clue is long, its type down to 12 sp, never cut):
+ * tint with a tint-border, radius 12. ‹ and › (48 dp) go to the previous or next word; the number and direction (3 ↓)
+ * on the left of the clue. A new word cross-fades in 150 ms, sliding 8 dp from the arrow's side (motion off: at once).
+ */
+@Composable
+private fun ClueBar(entry: CrossEntry, slide: Int, enabled: Boolean, onPrevious: () -> Unit, onNext: () -> Unit) {
+    val c = JustStudyTheme.colors
+    val still = com.dero.juststudykorean.ui.theme.LocalFrozenMotion.current || com.dero.juststudykorean.ui.theme.reduceMotion()
+    val shape = RoundedCornerShape(12.dp)
+    val dir = if (entry.across) "across" else "down"
+    val shift = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).background(c.tint, shape).border(1.dp, c.tintBorder, shape),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Arrow(false, "Previous clue", enabled, onPrevious)
+        androidx.compose.animation.AnimatedContent(
+            entry, Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "Clue ${entry.number} $dir: ${entry.item.meaning}"; liveRegion = LiveRegionMode.Polite },
+            transitionSpec = {
+                if (still) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                else (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)) +
+                    androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(150)) { shift * slide }) togetherWith
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(150))
+            },
+            label = "clue",
+        ) { e ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${e.number} ${if (e.across) "→" else "↓"}", style = JustStudyTheme.korean.bodyBold, color = c.brandText)
+                androidx.compose.foundation.layout.Spacer(Modifier.size(10.dp))
+                androidx.compose.foundation.text.BasicText(
+                    e.item.meaning, Modifier.padding(vertical = 6.dp), style = TextStyle(fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface), maxLines = 2,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp),
+                )
+            }
+        }
+        Arrow(true, "Next clue", enabled, onNext)
+    }
+}
+
+@Composable
+private fun Arrow(next: Boolean, label: String, enabled: Boolean, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(48.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { // › is ‹ mirrored (the icon set has no right chevron)
+        com.dero.juststudykorean.ui.components.LucideIcon(com.dero.juststudykorean.ui.components.Lucide.ChevronLeft, contentDescription = null, size = 20.dp, tint = JustStudyTheme.colors.brandText,
+            modifier = Modifier.graphicsLayer { if (next) scaleX = -1f })
     }
 }

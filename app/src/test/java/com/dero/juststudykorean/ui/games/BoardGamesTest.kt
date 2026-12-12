@@ -13,6 +13,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.performTouchInput
+import com.dero.juststudykorean.ui.games.minigames.WordScrambleGame
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.games.GameBank
 import com.dero.juststudykorean.korean.games.Outcome
@@ -118,13 +122,40 @@ class BoardGamesTest {
         assertEquals(Outcome.WON, finished().outcome)
     }
 
+    /** D0201-7: only by dragging; a tap on a cell does nothing. */
     @Test
-    fun wordPathByTapsAndTheLastCellAgain() {
+    fun wordPathTapsDoNothing() {
         show { WordPathGame(path, false, it, StageScope()) }
         for (cell in listOf("도", "서", "관", "관")) compose.onNodeWithContentDescription("$cell, row", substring = true).performClick()
-        val r = finished()
-        assertEquals(Outcome.WON, r.outcome)
-        assertEquals(0, r.mistakes)
+        compose.mainClock.advanceTimeBy(2500)
+        compose.waitForIdle()
+        assertEquals(null, result)
+        compose.onAllNodesWithContentDescription("in path", substring = true).assertCountEquals(0)
+    }
+
+    private fun drag(from: String, to: String) {
+        val a = compose.onNodeWithContentDescription("$from, row", substring = true).fetchSemanticsNode().boundsInRoot
+        val c = compose.onNodeWithContentDescription("$to, row", substring = true).fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithContentDescription("$from, row", substring = true).performTouchInput {
+            down(center)
+            val step = Offset((c.center.x - a.center.x) / 12f, (c.center.y - a.center.y) / 12f)
+            repeat(12) { moveBy(step) }
+            up()
+        }
+    }
+
+    /** D0201-7: no diagonal steps: 도 → 나 (down-right) does not join the path. */
+    @Test
+    fun wordPathHasNoDiagonalStep() {
+        show { WordPathGame(path, false, it, StageScope()) }
+        val a = compose.onNodeWithContentDescription("도, row", substring = true).fetchSemanticsNode().boundsInRoot
+        val d = compose.onNodeWithContentDescription("나, row", substring = true).fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithContentDescription("도, row", substring = true).performTouchInput {
+            down(center)
+            val step = Offset((d.center.x - a.center.x) / 12f, (d.center.y - a.center.y) / 12f)
+            repeat(12) { moveBy(step) }
+        }
+        compose.onAllNodesWithContentDescription("in path", substring = true).assertCountEquals(1) // only 도
     }
 
     @Test
@@ -144,10 +175,11 @@ class BoardGamesTest {
     @Test
     fun anotherWordOfYourNotesCostsNoTry() {
         val other = GameFixtures.word("가나", "Ganache")
-        show(GameBank(listOf(library, other), emptyList())) { WordPathGame(path, false, it, StageScope()) }
-        for (cell in listOf("가", "나", "나")) compose.onNodeWithContentDescription("$cell, row", substring = true).performClick()
+        val stage = StageScope()
+        show(GameBank(listOf(library, other), emptyList())) { WordPathGame(path, false, it, stage) }
+        drag("가", "나")
         compose.onNodeWithText("Ganache", substring = true).assertExists()
-        compose.onNodeWithContentDescription("3 tries left").assertExists()
+        assertEquals(3 to 3, stage.lanterns) // D0201-6: the tries are the lanterns, all still lit
     }
 
     @Test
@@ -176,5 +208,37 @@ class BoardGamesTest {
             val b = compose.onAllNodesWithText(o).fetchSemanticsNodes().last().boundsInRoot // the fix tile (the sentence may hold the same text)
             assertTrue("$o fits", b.left >= 0f && b.right <= width)
         }
+    }
+
+    /** D0201-8: won, the word's example of your notes shows under it (Korean only); without an example, nothing. */
+    @Test
+    fun wordScrambleShowsTheExampleWhenWon() {
+        val item = library.copy(examples = listOf("도서관에서 책을 읽어요" to "I read in the library"))
+        val spec = RoundSpec.WordScramble(1, item, listOf("관", "도", "서"), null)
+        show { WordScrambleGame(spec, false, it, StageScope()) }
+        for (b in listOf("도", "서", "관")) compose.onAllNodesWithText(b).onLast().performClick()
+        compose.onNodeWithText("도서관에서 책을 읽어요").assertExists()
+        compose.onAllNodesWithText("I read in the library").assertCountEquals(0)
+    }
+
+    @Test
+    fun wordScrambleWithoutAnExampleShowsNone() {
+        val spec = RoundSpec.WordScramble(1, library, listOf("관", "도", "서"), null)
+        show { WordScrambleGame(spec, false, it, StageScope()) }
+        for (b in listOf("도", "서", "관")) compose.onAllNodesWithText(b).onLast().performClick()
+        compose.onNodeWithText(library.meaning).assertExists() // the meaning, above the word
+        compose.onAllNodesWithText("에", substring = true).assertCountEquals(0)
+    }
+
+    /** D0201-12: the blocks placed survive the activity being recreated. */
+    @Test
+    fun wordScrambleSurvivesRecreation() {
+        val spec = RoundSpec.WordScramble(1, library, listOf("관", "도", "서"), null)
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides true, LocalTalkBack provides false) { JustStudyTheme { WordScrambleGame(spec, false, { result = it }, StageScope()) } } }
+        for (b in listOf("도", "서")) compose.onAllNodesWithText(b).onLast().performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onAllNodesWithText("관").onLast().performClick() // the third block completes the word only if the first two stayed
+        assertEquals(Outcome.WON, finished().outcome)
     }
 }

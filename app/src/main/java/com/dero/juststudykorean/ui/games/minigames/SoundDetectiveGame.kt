@@ -1,5 +1,14 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -69,10 +78,11 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
             is SoundDetective.WhatOrder -> spec.order.map { it.korean }
         }
         val scope = rememberCoroutineScope()
-        var sounded by remember { mutableStateOf(false) }
-        var replays by remember { mutableIntStateOf(1) }
-        var outcome by remember { mutableStateOf<Outcome?>(null) }
-        var errors by remember { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03
+        // D0201-12: the round's state is saved (it outlives the activity).
+        var sounded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        var replays by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(1) }
+        var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+        var errors by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03
         LaunchedEffect(paused) {
             if (paused || sounded) return@LaunchedEffect
             delay(400); sounded = true
@@ -102,20 +112,26 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
 }
 
 @Composable
-private fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speaker, answered: Boolean, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
+internal fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speaker, answered: Boolean, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
     val c = JustStudyTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+    // D0201-9: rounded cards (not circles) that grow with the text: up to 3 lines, the type down to 12 sp, never cut; both
+    // as tall as the taller one.
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         listOf(spec.first, spec.second).forEachIndexed { i, w ->
             val on = speaker.current == i
             Box(
-                Modifier.size(96.dp).graphicsLayer { if (on) { scaleX = 1.06f; scaleY = 1.06f } }
-                    .background(c.tint, CircleShape).border(2.dp, c.tintBorder, CircleShape)
-                    .semantics { contentDescription = if (answered) "${w.korean}, ${w.meaning}" else "Sound ${i + 1}" },
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).graphicsLayer { if (on) { scaleX = 1.06f; scaleY = 1.06f } }
+                    .background(c.tint, RoundedCornerShape(16.dp)).border(2.dp, c.tintBorder, RoundedCornerShape(16.dp))
+                    .semantics { contentDescription = if (answered) "${w.korean}, ${w.meaning}" else "Sound ${i + 1}" }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 if (answered) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(w.korean, style = JustStudyTheme.korean.koPrompt, color = MaterialTheme.colorScheme.onSurface)
-                    Text(w.meaning, fontSize = 11.sp, color = c.muted, maxLines = 1)
+                    val ko = JustStudyTheme.korean.koPrompt
+                    BasicText(w.korean, style = ko.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center), maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = ko.fontSize))
+                    BasicText(w.meaning, style = TextStyle(fontSize = 13.sp, color = c.muted, textAlign = TextAlign.Center), maxLines = 3,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 13.sp))
                 } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${i + 1}", fontWeight = FontWeight.Bold, color = c.brandText)
                     VoiceBars(on)
@@ -153,7 +169,7 @@ private fun SoundDots(count: Int, speaker: Speaker, words: List<String>?) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CameTwice(spec: SoundDetective.CameTwice, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
-    var picked by remember { mutableStateOf<Int?>(null) }
+    var picked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
     SoundDots(spec.played.size, speaker, if (outcome != null) spec.played.map { spec.words[it].korean } else null)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         spec.words.forEachIndexed { i, w ->
@@ -167,7 +183,7 @@ private fun CameTwice(spec: SoundDetective.CameTwice, speaker: Speaker, outcome:
 @Composable
 private fun WhatOrder(spec: SoundDetective.WhatOrder, speaker: Speaker, outcome: Outcome?, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
     val n = spec.order.size
-    val slots = remember { mutableStateListOf<Int?>().apply { repeat(n) { add(null) } } } // the tile in each numbered slot
+    val slots = com.dero.juststudykorean.ui.games.rememberSavedList<Int?> { List(n) { null } } // the tile in each numbered slot
     val drag = rememberDragBoard()
     // GA-04: onto a slot (the word there goes back to the tray), from slot to slot (they swap), onto the tray (back).
     fun put(tile: Int, target: Int) {

@@ -63,7 +63,8 @@ private val BIN_KO = mapOf(
 fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
-    val placed = remember { mutableStateMapOf<Int, Int>() } // tile → bin
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val placed = com.dero.juststudykorean.ui.games.rememberSavedMap<Int, Int>() // tile → bin
     var selected by remember { mutableStateOf<Int?>(null) }
     val drag = com.dero.juststudykorean.ui.games.pieces.rememberDragBoard()
     val done = placed.size == spec.tiles.size

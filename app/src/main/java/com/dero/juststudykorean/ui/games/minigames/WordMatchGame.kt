@@ -65,12 +65,13 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
     val items = spec.items
     var left by remember { mutableStateOf<Int?>(null) } // a row of the Korean column
     var right by remember { mutableStateOf<Int?>(null) } // a row of the meaning column
-    val pairs = remember { mutableStateMapOf<Int, Int>() } // Korean row → meaning row
-    val shown = remember { mutableStateListOf<Int>() } // Korean rows the check's wave has reached
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val pairs = com.dero.juststudykorean.ui.games.rememberSavedMap<Int, Int>() // Korean row → meaning row
+    val shown = com.dero.juststudykorean.ui.games.rememberSavedList<Int>() // Korean rows the check's wave has reached
     val bounds = remember { mutableStateMapOf<Pair<Boolean, Int>, Rect>() } // (meaning side, row) → bounds in the board
     var drag by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) } // the box in the root: tiles' bounds are kept relative to it
-    var done by remember { mutableStateOf(false) }
+    var done by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Phase 19C-2 (D19-12): when the check reaches a right pair, a glint runs along its line and both ends ring (motion off: none).
     val still = LocalFrozenMotion.current || reduceMotion()
     val glints = remember { mutableStateMapOf<Int, Float>() } // Korean row → the glint's way along its line (0…1)

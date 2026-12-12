@@ -115,7 +115,7 @@ fun neutralText(spec: RoundSpec, result: RoundResult? = null): String = when (sp
  * killing it, rotation). The session itself is in the ViewModel and its SavedStateHandle; these keep the round's lists.
  */
 @Composable
-fun <T : Any> rememberSavedList(init: () -> List<T> = { emptyList() }): androidx.compose.runtime.snapshots.SnapshotStateList<T> =
+fun <T> rememberSavedList(init: () -> List<T> = { emptyList() }): androidx.compose.runtime.snapshots.SnapshotStateList<T> =
     androidx.compose.runtime.saveable.rememberSaveable(
         saver = androidx.compose.runtime.saveable.listSaver({ ArrayList(it) }, { it.toMutableStateList() }),
     ) { init().toMutableStateList() }
@@ -128,3 +128,14 @@ fun imeWith(text: String) = com.dero.juststudykorean.korean.hangul.HangulIme().a
         else -> input(ch)
     }
 }
+
+/** D0201-12: a saved map (key, value, key, value… in the saved state). Keys and values must be savable (Int, String…). */
+@Suppress("UNCHECKED_CAST")
+@Composable
+fun <K, V> rememberSavedMap(init: () -> Map<K, V> = { emptyMap() }): androidx.compose.runtime.snapshots.SnapshotStateMap<K, V> =
+    androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.runtime.saveable.listSaver<androidx.compose.runtime.snapshots.SnapshotStateMap<K, V>, Any?>(
+            { m -> m.flatMap { listOf(it.key, it.value) } },
+            { l -> androidx.compose.runtime.mutableStateMapOf<K, V>().apply { l.chunked(2).forEach { (k, v) -> put(k as K, v as V) } } },
+        ),
+    ) { androidx.compose.runtime.mutableStateMapOf<K, V>().apply { putAll(init()) } }
