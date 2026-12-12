@@ -27,6 +27,7 @@ import kotlinx.coroutines.delay
  * Phase 19C-2: extra "opening" (ms): the opening plays and the session is ready after that long (0: at once, A8; 1000: asleep, then
  * awake). Extra "ended" ("won", "fewer" or "zero"): the summary of 10 rounds with 7 or 3 won, or of none. Extra "game" ("memory",
  * "builder", "path", "sentence", "hangman" or "recall"; Word Match by default): that round, with invented words, to see the 5 touches of D19-12.
+ * 0.20.1 (D0201-6…13): also "scramble", "crossword", "same", "typing" and "wordle", to check those games on the phone.
  */
 class CampfireBenchActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +50,15 @@ class CampfireBenchActivity : ComponentActivity() {
             "sentence" -> RoundSpec.SentenceBuilder(1, sentence, listOf("가요", "저는", "학교에"), listOf("저는", "학교에", "가요"), ".", emptyList())
             "hangman" -> RoundSpec.Hangman(1, school, false, school.blocks, listOf("학", "교", "사", "과", "우", "유"))
             "recall" -> RoundSpec.WordRecall(1, words.take(5), words.take(5).reversed())
+            "scramble" -> RoundSpec.WordScramble(1, school.copy(examples = listOf("저는 학교에 가요." to "I go to school")), listOf("교", "학"), null)
+            "crossword" -> RoundSpec.Crossword(2, 3, 3, listOf(
+                com.dero.juststudykorean.korean.games.CrossEntry(school, 0, 0, true, 1),
+                com.dero.juststudykorean.korean.games.CrossEntry(GameItem("w:교실", ItemKind.WORD, "교실", listOf("교실"), "Classroom", listOf("교", "실"), 1, "bench", 1), 0, 1, false, 2),
+                com.dero.juststudykorean.korean.games.CrossEntry(GameItem("w:실수", ItemKind.WORD, "실수", listOf("실수"), "To make a small mistake without meaning to", listOf("실", "수"), 1, "bench", 1), 1, 1, true, 3),
+            ), emptySet())
+            "same" -> RoundSpec.SoundDetective.SameOrDifferent(1, com.dero.juststudykorean.korean.games.SoundWord("조심스럽다", "To be careful about something and pay close attention", null, true), com.dero.juststudykorean.korean.games.SoundWord("풀", "Grass", null, true), "the first sound", 0.85f, 700)
+            "typing" -> RoundSpec.HangulTyping(1, school)
+            "wordle" -> RoundSpec.HangulWordle(1, school, com.dero.juststudykorean.korean.games.wordleJamo("학교", 5)!!, 6, null)
             else -> round
         }
         val playing = SessionState.Playing(SessionRef(1, 1, 3), picked)
