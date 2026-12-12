@@ -99,6 +99,17 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
   - la pata en la barbilla en `Think`: el brazo chibi se queda corto unos 170 px y doblarlo más pliega la malla;
   - reescribir las claves densas del recorrido de `Run16`: la capa `RunStride` las tapa.
 
+## 2026-12-12 — 0.20.0: Beom 3D (fase 20 y 20C) en la app
+
+- **Versión** 0.20.0 (`versionCode` 18).
+- **Lo que entra:**
+  - **Fase 20 (D20-1…D20-9):** el Beom oficial en Rive, con un cuerpo vivo.
+  - **Fase 20C (D20-10…D20-16):** las texturas 3D sobre mallas con pesos, las animaciones del §6 y las reglas del §5 en el resto.
+  - El código de la app no cambia; solo cambia `games/scene.riv`.
+- **Manifiesto unido:** sin `INTERNET` ni permisos nuevos frente a 0.19.0. `check_manifest` y `check_app_unchanged` pasan.
+- **Firma:** la release va firmada con la misma clave (SHA-256 `b830e028…a551e`).
+- **Instalación:** `install -r` sobre 0.19.0 con el OK del dueño. `firstInstallTime` sigue igual, así que los datos se conservan. La app abre `MainActivity` sin errores en el buffer `crash`.
+
 ## 2026-12-10 — 0.19.0: la fase 19 (Rive) en la app
 
 - **Versión** 0.19.0 (`versionCode` 17). El nombre bajo el icono es `JustStudy한국어` (D19-28).
