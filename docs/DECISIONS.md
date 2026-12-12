@@ -46,6 +46,40 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
   - IK en las patas traseras: no se separan del suelo;
   - un `.riv` aparte para Beom: la app ya lo carga como artboard del mismo archivo.
 
+### Fase 20C (2026-12-12) — Beom 3D: texturas sobre mallas con pesos (`design/beom-3d.md`)
+
+- **D20-10 · El RML admite imágenes y mallas con pesos (Paso 1).** Los elementos son `ImageAsset`, `Image` > `Mesh` > `MeshVertex`/`ContourMeshVertex`, `Skin` > `Tendon` y `Weight`.
+  - Los vértices van en px de la textura, con el centro como origen; `u`/`v` van de 0 a 1.
+  - Los pesos se empaquetan igual que `beom3d_mallas.json`: 4 bytes, índice = tendón + 1 y valores que suman 255.
+  - `Skin` y `Tendon` se escriben en px del rig: el marco se cancela.
+  - Prueba: con `chest` a 6°, el cuello se dobla sin romperse.
+- **D20-11 · Esqueleto de columna.** `hip` > `spine1` > `chest` > `neck` > `head` (0:16, ahora hueso) > `headTop`.
+  - Nodos de contramarco (rotación −θ, posición R(−θ)(−P)) dejan a sus hijos en px del rig. Así siguen valiendo los ids y las claves de la cara, las palmas y los brazos D20.
+  - Un hueso no tiene `y`: se quitaron las claves `y` de la cabeza.
+  - Los brazos de goma cuelgan de `chest`; las orejas tienen dos huesos cada una y la cola siete.
+- **D20-12 · La pata se ata en reposo.** El tendón de la pata usa el ángulo del antebrazo; la rotación relativa de la pata es 0.
+- **D20-13 · Lo que queda vectorial:** agua, hollín, polvo, chispas, zzz, gotas y la llama. `Soot_Paw` y las piezas de brazo D20 se quitaron. `Dazed` y `Scared` son texturas fijas: los nodos de giro y de pupila quedan vacíos.
+- **D20-14 · Animaciones (§6):**
+  - **Idle** en capas de 4800 ms: cola de 7 huesos, columna en S, respiración en los huesos, orejas con la punta retrasada y parpadeo.
+  - **Correct** en 960 ms, con hombro, codo y pata a 0 / 50 / 100 ms (§5.1).
+  - **Wrong** en 1960 ms (susto, desinflado de abajo arriba, resorte de cabeza y señalar), después el vaivén de `PointAtAnswer`.
+  - **EndWin:** baile de 2400 ms y reverencia.
+  - **Think** (LookUp/Flat, tres toques) y **Sleep** (3400 ms) van en la capa Mode.
+  - **Racha 16:**
+    - las texturas `Run_A`/`Run_B` entran en el aire a los 450 ms de `Fire16In`;
+    - la cadera baja 101 px para que la cabeza encaje en el cuello del dibujo, y la cola se refleja detrás;
+    - la zancada de 300 ms va en una capa propia, `RunStride`, después de Fire;
+    - `Soaked` devuelve el cuerpo sentado.
+  - El resto conserva sus tiempos de D20 sobre el rig nuevo.
+- **D20-15 · Error heredado corregido:** `OverNone` (capa Overlay, la última) ponía `eyesHalf` a 0 en cada fotograma, así que los ojos de sueño nunca se veían. Se quitó esa clave. `ModeNone` pone a 0 los nuevos `eyesLookUp` y `mouthFlat`.
+- **Memoria:**
+  - `scene.riv` pasa de 1,29 MB a 2,86 MB; 2,4 MB son las 41 texturas PNG.
+  - Decodificadas en RGBA ocupan unos 9,6 MB, dentro del presupuesto de unos 10 MB de `beom-3d.md`.
+  - **Falta medir en el OPPO** `dumpsys meminfo` y el tiempo de fotograma (Macrobenchmark), con el mismo método que D20. Esta fase se cerró sin el teléfono conectado.
+- **Descartado:**
+  - la pata en la barbilla en `Think`: el brazo chibi se queda corto unos 170 px y doblarlo más pliega la malla;
+  - reescribir las claves densas del recorrido de `Run16`: la capa `RunStride` las tapa.
+
 ## 2026-12-10 — 0.19.0: la fase 19 (Rive) en la app
 
 - **Versión** 0.19.0 (`versionCode` 17). El nombre bajo el icono es `JustStudy한국어` (D19-28).
