@@ -1,0 +1,315 @@
+{
+ "escala_svg_a_dp": 0.06098,
+ "origen_pies_svg": [
+  540,
+  1368
+ ],
+ "pivotes": {
+  "Head_Rig": {
+   "svg": [
+    540,
+    790
+   ],
+   "dp": [
+    0.0,
+    -35.24
+   ]
+  },
+  "Ear_L": {
+   "svg": [
+    297,
+    280
+   ],
+   "dp": [
+    -14.82,
+    -66.34
+   ]
+  },
+  "Ear_R": {
+   "svg": [
+    783,
+    280
+   ],
+   "dp": [
+    14.82,
+    -66.34
+   ]
+  },
+  "Eye_L": {
+   "svg": [
+    378,
+    503
+   ],
+   "dp": [
+    -9.88,
+    -52.74
+   ]
+  },
+  "Eye_R": {
+   "svg": [
+    699,
+    503
+   ],
+   "dp": [
+    9.7,
+    -52.74
+   ]
+  },
+  "Mouth": {
+   "svg": [
+    540,
+    645
+   ],
+   "dp": [
+    0.0,
+    -44.09
+   ]
+  },
+  "Feet": {
+   "svg": [
+    540,
+    1368
+   ],
+   "dp": [
+    0.0,
+    0.0
+   ]
+  },
+  "Arm_L": {
+   "svg": [
+    370,
+    1000
+   ],
+   "dp": [
+    -10.37,
+    -22.44
+   ]
+  },
+  "Fore_L": {
+   "svg": [
+    396,
+    1165
+   ],
+   "dp": [
+    -8.78,
+    -12.38
+   ]
+  },
+  "Paw_L": {
+   "svg": [
+    416,
+    1252
+   ],
+   "dp": [
+    -7.56,
+    -7.07
+   ]
+  },
+  "Arm_R": {
+   "svg": [
+    710,
+    1000
+   ],
+   "dp": [
+    10.37,
+    -22.44
+   ]
+  },
+  "Fore_R": {
+   "svg": [
+    684,
+    1165
+   ],
+   "dp": [
+    8.78,
+    -12.38
+   ]
+  },
+  "Paw_R": {
+   "svg": [
+    664,
+    1252
+   ],
+   "dp": [
+    7.56,
+    -7.07
+   ]
+  },
+  "Tail_1": {
+   "svg": [
+    830.0,
+    1255.0
+   ],
+   "dp": [
+    17.68,
+    -6.89
+   ]
+  },
+  "Tail_2": {
+   "svg": [
+    936.7,
+    1224.3
+   ],
+   "dp": [
+    24.19,
+    -8.76
+   ]
+  },
+  "Tail_3": {
+   "svg": [
+    950.7,
+    1200.5
+   ],
+   "dp": [
+    25.04,
+    -10.21
+   ]
+  },
+  "Tail_4": {
+   "svg": [
+    978.3,
+    1132.6
+   ],
+   "dp": [
+    26.73,
+    -14.35
+   ]
+  },
+  "Tail_5": {
+   "svg": [
+    957.4,
+    1026.7
+   ],
+   "dp": [
+    25.45,
+    -20.81
+   ]
+  },
+  "Tail_Tip": {
+   "svg": [
+    950,
+    975
+   ],
+   "dp": [
+    25.0,
+    -23.97
+   ],
+   "nota": "hijo de tail5; aquí cuelgan tailFlame (llama de siempre), Steam, Smoke_Tail y Spark"
+  },
+  "Eye_L_Dazed_spin": {
+   "svg": [
+    378,
+    503
+   ],
+   "dp": [
+    -9.88,
+    -52.75
+   ],
+   "nota": "centro de giro de la espiral (gira 360° cada 700 ms; L horario, R antihorario)"
+  },
+  "Eye_R_Dazed_spin": {
+   "svg": [
+    699,
+    503
+   ],
+   "dp": [
+    9.7,
+    -52.75
+   ],
+   "nota": "centro de giro de la espiral (gira 360° cada 700 ms; L horario, R antihorario)"
+  }
+ },
+ "version": "v3 (2026-12-11): + estados especiales, carrera Run16, caras Scared/Dazed",
+ "carrera_Run16": {
+  "nodos": {
+   "run": "Run (Run_A, Run_B): cuerpo, patas y brazo bajo; detrás de la cabeza",
+   "runFront": "Run_Front (Run_A_arm, Run_B_arm): brazo levantado, delante de la cabeza"
+  },
+  "ocultar_durante_la_carrera": [
+   "body",
+   "legBackR",
+   "legBackL",
+   "armR",
+   "armL",
+   "Bristle_Body",
+   "Wet_Body_Hang"
+  ],
+  "dibujos_ya_colocados": "Run_A/Run_B ya están en su sitio dentro de art (los pies tocan el suelo). No se mueven.",
+  "cabeza": {
+   "y_svg": -101,
+   "y_dp": -6.16,
+   "rotacion_A_grados": -14,
+   "rotacion_B_grados": 14
+  },
+  "cola": {
+   "raiz_svg": [
+    500,
+    1139
+   ],
+   "raiz_dp": [
+    -2.44,
+    -13.96
+   ],
+   "rotacion_grados": -30,
+   "scaleX": -1,
+   "tramos_base_grados": [
+    0,
+    0,
+    25,
+    30,
+    20
+   ],
+   "ola_amplitud_grados": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ],
+   "ola_periodo_ms": 300,
+   "retraso_por_tramo_ms": 45
+  },
+  "paso_ms": 150,
+  "zancada_ms": 300,
+  "claves_por_paso_ms": {
+   "0": "contacto: squash (1.06, 0.94), polvo",
+   "40": "impulso: (1,1), sube 45 px",
+   "75": "arriba: (0.96, 1.05), sube 95 px",
+   "110": "cae: (1,1), 50 px",
+   "150": "contacto del otro dibujo"
+  }
+ },
+ "capas_nuevas": {
+  "Bristle_Head": "Head_Rig, detrás de Head",
+  "Bristle_Body": "art, detrás de todo el cuerpo",
+  "Wet_Head_Hang": "Head_Rig, detrás de Head (mechones mojados que cuelgan)",
+  "Wet_Head": "Head_Rig, encima de Head y debajo de Face (brillos + Drop_1…7)",
+  "Wet_Body_Hang": "art, detrás de Body",
+  "Wet_Body": "dentro de Body (brillos + Drop_8…11)",
+  "Puddle": "Beom, encima de Shadow",
+  "Splash": "Head_Rig > Extras (Splash_sheet + Splash_drop_1…8)",
+  "Soot_Head": "Head_Rig, encima de Head y debajo de Face",
+  "Singed": "Head_Rig, encima de Head (rizos chamuscados)",
+  "Soot_Ear_L/R": "dentro de Ear_L/R",
+  "Soot_Body": "dentro de Body",
+  "Soot_Leg_L/R": "dentro de Leg_Back_L/R",
+  "Soot_Paw_L/R": "dentro de Paw_L/R",
+  "Soot_Tail": "dentro de tail4 (cubre la punta de tail5)",
+  "Smoke_Head": "Head_Rig > Extras (Smoke_Head_1/2)",
+  "Smoke_Tail": "Tail_Tip (Smoke_Tail_1/2)",
+  "Steam": "Tail_Tip (Steam_1…3)",
+  "Spark": "Tail_Tip",
+  "FX": "Beom (no sigue a la cabeza): Dust_1…3, Soot_Puff_1/2, Soot_Flecks (Fleck_1…10), Speed_Lines (Speed_1…3)",
+  "caras": "Eyes_Scared (Eye_L/R_Scared_pupil: tiembla) y Eyes_Dazed (Eye_L/R_Dazed_spin: gira)"
+ },
+ "nombres_rive_nuevos": {
+  "Eyes_Scared": "eyesScared",
+  "Eyes_Dazed": "eyesDazed",
+  "Bristle_Head + Bristle_Body": "bristle (2 nodos)",
+  "Wet_Head": "wetHead",
+  "Soot_Head": "sootHead",
+  "Soot_Body": "sootBody",
+  "Smoke_Tail": "tailSmoke",
+  "Dust": "dust"
+ }
+}

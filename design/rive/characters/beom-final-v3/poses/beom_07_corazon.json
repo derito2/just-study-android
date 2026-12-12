@@ -1,0 +1,69 @@
+{
+ "pivotes": {
+  "Head_Rig": [
+   610,
+   768
+  ],
+  "Ear_L": [
+   421,
+   298
+  ],
+  "Ear_R": [
+   927,
+   440
+  ],
+  "Arm_L": [
+   205,
+   1102
+  ],
+  "Arm_R": [
+   955,
+   1018
+  ],
+  "Foot_L": [
+   421,
+   1319
+  ],
+  "Foot_R": [
+   848,
+   1311
+  ],
+  "Eye_L": [
+   458,
+   504
+  ],
+  "Eye_R": [
+   805,
+   591
+  ],
+  "Mouth": [
+   610,
+   674
+  ]
+ },
+ "orden": [
+  "Body",
+  "Heart",
+  "Foot_L",
+  "Foot_R",
+  "Arm_L",
+  "Arm_R",
+  "Ear_L",
+  "Ear_R",
+  "Head",
+  "Eye_L",
+  "Eye_R",
+  "Nose",
+  "Mouth"
+ ],
+ "efectos": [],
+ "tamano": [
+  1152,
+  1568
+ ],
+ "origen_en_hoja": [
+  345,
+  535
+ ],
+ "escala": 4
+}
