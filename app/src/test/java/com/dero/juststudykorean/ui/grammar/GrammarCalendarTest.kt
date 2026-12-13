@@ -72,6 +72,19 @@ class GrammarCalendarTest {
     }
 
     @Test
+    fun grammarNeverReachesGeminiNano() { // D0202-10: no NanoGate (or anything holding one) in Grammar; the message is immediate
+        val params = GrammarViewModel::class.java.constructors.flatMap { it.parameterTypes.toList() }
+        assertEquals(listOf(GrammarRepository::class.java), params)
+        val vm = GrammarViewModel(GrammarRepository(app.db))
+        val job = watch(vm.state)
+        idleUntil { !vm.state.value.points.isNullOrEmpty() }
+        val id = vm.state.value.points!!.first().id
+        vm.askClaude(id); idleUntil { id in vm.state.value.claude }
+        assertEquals(setOf(id), vm.state.value.claude)
+        job.cancel()
+    }
+
+    @Test
     fun nextMonthDisabledOnCurrentMonth() {
         val vm = CalendarViewModel(app.progress, app.clock)
         val job = watch(vm.state)

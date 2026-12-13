@@ -12,7 +12,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.dero.juststudykorean.MainActivity
 import com.dero.juststudykorean.data.ai.CoachAi
-import com.dero.juststudykorean.data.ai.GrammarAi
 import com.dero.juststudykorean.data.ai.MessyNotes
 import com.dero.juststudykorean.data.ai.QuizAi
 import com.dero.juststudykorean.data.backup.BackupFormat
@@ -21,8 +20,6 @@ import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.ProcessingJobsEntity
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
-import com.dero.juststudykorean.data.grammar.GrammarFilter
-import com.dero.juststudykorean.data.grammar.GrammarRepository
 import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.quiz.QuizRepository
@@ -33,7 +30,6 @@ import com.dero.juststudykorean.korean.ai.inventedKorean
 import com.dero.juststudykorean.korean.teacher.formatSources
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,13 +118,7 @@ class AiCheckTest {
                 val sandboxFiles = com.dero.juststudykorean.data.documents.DocumentFiles(sandbox)
                 val messy = MessyNotes(gate, db, sandboxNotes, sandboxFiles, com.dero.juststudykorean.data.documents.DocumentIndexer(db, clock, progress, sandboxNotes, sandboxFiles))
                 measure("6 messy notes", gate) { messy.readReady() }
-                // Use 7 (use 8, the Dashboard's week, was removed: AJ-10).
-                val grammarAi = GrammarAi(gate, db, notes)
-                for (p in GrammarRepository(db).points(GrammarFilter.All, "").first().take(3)) {
-                    val s = measure("7a simpler", gate) { grammarAi.simpler(p) }
-                    if (s != null && inventedKorean(s, (listOf(p.pattern, p.meaning) + p.structure + p.explanation + p.examples.map { "${it.first} ${it.second}" } + p.notes).joinToString("\n")).isNotEmpty()) inventedShown++
-                    measure("7b practice", gate) { grammarAi.practice(p) }
-                }
+                // Use 7 (Grammar) left Gemini Nano: D0202-10; use 8, the Dashboard's week, was removed: AJ-10.
 
                 // Leaving the app with a call in progress: no crash, and the next call works again.
                 val pending = async { runCatching { quizAi.explainMistake("Pick one: 책___", "이", "가", "이/가 = subject marker") } }

@@ -2,6 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-13 — 0.20.2, PR C: Grammar sin Nano; AI Explain y Practice sentence pasan a la fase 13 (D0202-8…D0202-10)
+
+Decisión del dueño (2026-12-13), por las PoC 10 y 11 (`docs/poc/10-grammar-simpler.md`, `docs/poc/11-grammar-practice.md`, medidas en el OPPO): Nano escribía coreano mal conjugado que pasaba el validador (마세요, 춥는데) y 3 de 20 explicaciones mostradas eran incorrectas. Esta PR sustituye a la C anterior (`fix-0202/grammar`) y a la D (`fix/grammar-simpler`), que no se mergean.
+
+- **D0202-8 · Fuera la sección «Meaning»** de la tarjeta abierta: el subtítulo ya enseña el significado completo.
+- **D0202-9 · «Explain it simpler» → «AI Explain»** (texto y TalkBack; color y tamaño igual).
+- **D0202-10 · Sin Nano en Grammar.** Fuera el uso 7: `GrammarAi`, `GrammarPrompts.kt` (simpler/practice, validadores y versiones) y sus pruebas; `GrammarViewModel` solo recibe `GrammarRepository`. `NanoGate` y los demás usos no cambian; la caché de Nano no se toca. Los dos botones salen siempre; cualquiera muestra al instante la marca **AI (Claude)** (`AiMark(claude = true)`) y *AI (Claude) hasn't written this point yet.* (región viva para TalkBack). *Export it for Enrichment to add it.* llega con la fase 13 (D13-10), que conectará los botones al paquete; aquí no se adelanta nada. Pruebas: `GrammarClaudeTest` (botones sin Nano, mensaje con cualquiera de los dos, sin Meaning), `GrammarCalendarTest.grammarNeverReachesGeminiNano`. Capturas: `grammar_open(_dark)`, `grammar_open_claude(_dark)`. `docs/FASE_13_PLAN.md` copiado de `qa/inbox/fase13/`.
 ## 2026-12-13 — 0.20.2, PR E: decks sin marco, fondo tint y Beom asomándose (D0202-12…D0202-14)
 
 Del lienzo `qa/inbox/v0202/DECKS_OPCIONES.md`: colores y Beom de la opción 6, poses de la opción 7.

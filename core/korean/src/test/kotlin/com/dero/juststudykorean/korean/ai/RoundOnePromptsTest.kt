@@ -25,19 +25,9 @@ class RoundOnePromptsTest {
     }
 
     @Test
-    fun thePracticeSentenceHasNoTranslation() {
-        assertFalse(practicePrompt("-아서/어서", listOf("가다")).contains("ENGLISH"))
-        val notes = "가다 = to go\n밥 = rice, meal\n먹다 = to eat\n학교 = school"
-        assertEquals("학교에 가서 밥을 먹어요.", validPractice("KOREAN: 학교에 가서 밥을 먹어요.", "-아서/어서", notes))
-        assertEquals("학교에 가서 밥을 먹어요.", validPractice("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I know it.", "-아서/어서", notes))
-    }
-
-    @Test
-    fun mistakeAndSimplerKeepTheRuleAndAllItsUses() {
+    fun aMistakeKeepsTheRuleAndAllItsUses() { // the simpler explanation left Gemini Nano (D0202-10)
         val mistake = mistakePrompt(mistakeInput("What particle marks the subject?", "이/가", "coffee", "이/가 = subject; 이 after a consonant, 가 after a vowel"))
         assertTrue(mistake, "rule" in mistake && "every use" in mistake)
-        val simpler = simplerPrompt("-거든(요) = because (giving a reason); also objecting to what someone said")
-        assertTrue(simpler, "every use" in simpler)
     }
 
     @Test
