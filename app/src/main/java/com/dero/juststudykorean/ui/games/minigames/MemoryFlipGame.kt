@@ -47,7 +47,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.korean.games.Evaluators
-import com.dero.juststudykorean.korean.games.Outcome
+import com.dero.juststudykorean.korean.games.beomQuestionCount
+import com.dero.juststudykorean.korean.games.beomQuestions
+import com.dero.juststudykorean.korean.games.beomResult
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
 import com.dero.juststudykorean.ui.games.stage.StageScope
@@ -72,7 +76,8 @@ private const val FAILED_AFTER = 3 // a word with 3 or more failed attempts is n
 
 /**
  * Memory Flip (games-minigames.md 4): cards face down; turn two, a pair stays, else they turn back after 1000 ms
- * (level 3: 700). A tap on any card closes them sooner (seen at least 300 ms). Always won when complete.
+ * (level 3: 700). A tap on any card closes them sooner (seen at least 300 ms). D0201-11: the last pair opens Beom's question
+ * ([BeomQuestionCard]) over the dimmed board: 1 question (2 with a streak of 10 or more); all right wins, a wrong one loses.
  */
 @Composable
 fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
@@ -84,6 +89,16 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     var attempts by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var shownAt by remember { mutableLongStateOf(0L) }
     var done by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // D0201-11: how many questions Beom asks (0: not yet), from the streak before this round; the picks so far; the shown one.
+    val streak = com.dero.juststudykorean.ui.games.LocalStreak.current
+    var quizCount by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    val picks = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
+    var chosen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
+    // The same questions after a recreation: seeded by the round's text (its hash is stable across processes, unlike the spec's).
+    val questions = remember(spec, quizCount) { if (quizCount == 0) emptyList() else beomQuestions(spec, quizCount, kotlin.random.Random(spec.toString().hashCode())) }
+    // Loaded with the round, so the card's cast is ready when it opens.
+    val beom = com.dero.juststudykorean.ui.teacher.rememberBeomRive("Beom", "memory")
+    val deung = com.dero.juststudykorean.ui.teacher.rememberBeomRive("Deung", "memory")
     val big = LocalDensity.current.fontScale >= 1.3f
     val columns = if (big) 3 else spec.columns
 
@@ -107,16 +122,28 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
 
     LaunchedEffect(shownAt) { if (shownAt != 0L && open.size == 2) { delay(spec.shownMs.toLong()); if (open.size == 2) close() } }
     LaunchedEffect(matched.size) {
-        if (matched.size == spec.cards.size && !done) {
+        if (matched.size == spec.cards.size && quizCount == 0) { // also after a recreation inside the 400 ms
             done = true
             delay(400)
-            val failed = misses.filterValues { it >= FAILED_AFTER }.keys.map { spec.items[it].key }
-            onResult(RoundResult(Outcome.WON, attempts, 0, spec.targets, failed))
+            quizCount = beomQuestionCount(streak)
         }
+    }
+    fun failed() = misses.filterValues { it >= FAILED_AFTER }.keys.map { spec.items[it].key }
+    fun pick(option: Int) { if (!paused && chosen == null && questions.isNotEmpty()) chosen = option }
+    // ~600 ms of the option's colours, then the next question or the result (a wrong answer ends the round there).
+    LaunchedEffect(chosen) {
+        val p = chosen ?: return@LaunchedEffect
+        val q = questions.getOrNull(picks.size) ?: return@LaunchedEffect
+        delay(600)
+        picks += p
+        if (p != q.item || picks.size >= questions.size) onResult(beomResult(spec, attempts, failed(), questions, picks.toList()))
+        else chosen = null
     }
 
     val (w, h) = if (columns == 3) 118.dp to 96.dp else 88.dp to 88.dp
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val quiz = questions.getOrNull(picks.size.coerceAtMost(questions.size - 1))
+    Box(Modifier.fillMaxWidth().heightIn(min = com.dero.juststudykorean.ui.games.LocalGameArea.current), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxWidth().then(if (quiz != null) Modifier.clearAndSetSemantics { } else Modifier), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         spec.cards.indices.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { i ->
@@ -129,6 +156,12 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
                 }
             }
         }
+    }
+    if (quiz != null) {
+        // The board dimmed under the card; a tap on it does nothing.
+        Box(Modifier.matchParentSize().background(JustStudyTheme.colors.scrim).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { })
+        BeomQuestionCard(spec.items, quiz, picks.size.coerceAtMost(questions.size - 1), chosen, beom, deung, ::pick, Modifier.padding(horizontal = 8.dp))
+    }
     }
 }
 

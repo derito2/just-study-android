@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Motion
@@ -34,7 +36,7 @@ enum class OptionState { Open, Correct, Chosen, Other }
  * After answering: the right one in `correct-fill` with `check` (pop), the wrong choice in `wrong-fill` with `x` (shake).
  */
 @Composable
-fun QuizOption(number: Int, text: String, state: OptionState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuizOption(number: Int, text: String, state: OptionState, onClick: () -> Unit, modifier: Modifier = Modifier, marks: Boolean = true) {
     val c = JustStudyTheme.colors
     val reduce = reduceMotion()
     val scale = remember { Animatable(1f) }
@@ -59,13 +61,15 @@ fun QuizOption(number: Int, text: String, state: OptionState, onClick: () -> Uni
             .then(if (state == OptionState.Open || state == OptionState.Other) Modifier.softBox() else Modifier.background(bg, MaterialTheme.shapes.medium))
             .then(if (frame != null) Modifier.border(2.dp, frame, MaterialTheme.shapes.medium) else Modifier)
             .clickable(enabled = state == OptionState.Open, role = Role.Button, onClick = onClick)
+            // [marks] false (D0201-3, games): no check / x nor its word, only the colours; TalkBack still says it.
+            .then(if (!marks && frame != null) Modifier.semantics { stateDescription = if (state == OptionState.Correct) "correct" else "your answer" } else Modifier)
             .padding(horizontal = Tokens.Space4, vertical = Tokens.Space3),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.Space3),
     ) {
         Text("$number", style = MaterialTheme.typography.bodySmall, color = numberInk)
         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = ink)
-        when (state) {
+        if (marks) when (state) {
             OptionState.Correct -> { LucideIcon(Lucide.Check, contentDescription = null, size = 18.dp, tint = c.correctInk); Text("correct", style = MaterialTheme.typography.bodySmall, color = c.correctInk) }
             OptionState.Chosen -> { LucideIcon(Lucide.X, contentDescription = null, size = 18.dp, tint = c.wrongInk); Text("your answer", style = MaterialTheme.typography.bodySmall, color = c.wrongInk) }
             else -> Unit

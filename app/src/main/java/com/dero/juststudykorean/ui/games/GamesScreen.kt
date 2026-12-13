@@ -150,6 +150,9 @@ import kotlin.random.Random
 /** The height of the space under the instruction, for the games that fill it (Word Sort, G-2). */
 val LocalGameArea = androidx.compose.runtime.compositionLocalOf { 0.dp }
 
+/** D0201-11: the session's streak while a round is played (the round's result is not in it yet). */
+val LocalStreak = androidx.compose.runtime.compositionLocalOf { 0 }
+
 val LocalTalkBack = staticCompositionLocalOf<Boolean?> { null }
 
 @Composable
@@ -357,7 +360,7 @@ fun GamesContent(
                 // across the whole width with 4 dp at the sides; the board takes the space above it.
                 val keys = keyboard.content
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (keys == null) 16.dp + bottom else 12.dp)) {
-                    CompositionLocalProvider(LocalKeyboardSlot provides keyboard) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
+                    CompositionLocalProvider(LocalKeyboardSlot provides keyboard, LocalStreak provides counts.streak) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
                 }
                 if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom + 16.dp)) { keys() } // GA-25: 16 dp above the inset
             }

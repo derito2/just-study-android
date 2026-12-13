@@ -2,6 +2,17 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-12 — 0.20.1, PR C: la pregunta de Beom en Memory Flip (D0201-11)
+
+- **D0201-11 · «Let's see if you learned» · 배운 걸 확인해 볼까요?** Al encontrar la última pareja de Memory Flip ya no se gana sin más: sale una tarjeta centrada sobre el tablero atenuado (`scrim`) con Beom y Deung (Rive, artboards `Beom` y `Deung` de `games/scene.riv`) y una pregunta sobre una palabra de la ronda.
+  - **Dirección al azar:** la palabra en coreano con 3 significados, o el significado con 3 palabras en coreano. Las opciones son la correcta y 2 de otras parejas de la ronda (ya sin sentidos repetidos) y nunca dos con el mismo texto. Botones `QuizOption` sin ✓ ni ✗ (`marks = false`, D0201-3); TalkBack dice «correct» / «your answer».
+  - **Cuántas:** 2 preguntas (palabras distintas) si la racha antes de la ronda es 10 o más; si no, 1 (`beomQuestionCount`). La racha llega al juego por `LocalStreak`.
+  - **Acertar todas:** *won*; la cinta de correcto enseña la palabra o palabras de la pregunta (`RoundResult.asked`). **Fallar una:** *lost* en ese momento (racha rota, con lo de siempre al perder); la cinta dice «Yours → Answer» (tu opción y «coreano — significado»).
+  - **Lo que se guarda (sin migraciones ni cambio del respaldo v1):** `game_rounds` (una fila *lost* o *won*, como cualquier ronda), `game_sessions` (rondas, ganadas, mejor racha) y `game_item_progress` (como en toda ronda perdida, todas las palabras de la ronda cuentan como fallo; la de la pregunta va la primera en `failedKeys`, que también alimenta el repaso de falladas de la sesión). `RoundResult.asked` solo vive en memoria.
+  - **Animación:** entrada de la cinta (8 dp y fundido, 240 ms). Beom piensa mientras pregunta (`teacher` = think, `attention`), `correct` / `wrong` con la respuesta y `next` entre dos preguntas; Deung atento, `correct` con el acierto y `nervous` + `wrong` con el fallo. ~600 ms de colores y luego la siguiente pregunta o la cinta. Sin vibración ni tiempo límite; con *Quitar animaciones*, un solo cuadro fijo por cambio.
+  - **Estado guardado:** número de preguntas, respuestas y opción elegida en `rememberSaveable`; las preguntas salen de una semilla con el texto de la ronda, así que vuelven iguales tras recrear la actividad.
+- **D0201-8 (cierre) · Word Scramble:** el significado va arriba de los huecos **durante toda la ronda**, no solo al ganar; por eso se quita la pista de la bombilla en Word Scramble (repetía lo mismo).
+
 ## 2026-12-12 — 0.20.1, PR B: cambios por juego (D0201-6…D0201-14)
 
 - **D0201-6 · Faroles para los intentos.** Word Path, Hangul Builder y Word Scramble cuentan sus 3 intentos con los faroles de la escena (`stage.lanterns`, como Hangman), con las mismas animaciones de Rive. Fuera los puntos.

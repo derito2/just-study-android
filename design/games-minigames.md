@@ -158,7 +158,8 @@ Descubre la palabra antes de que se apaguen los tres faroles.
 
 **Cómo se juega:** tocar una carta la gira; tocar la segunda la gira. Si son pareja se quedan; si no, se ven **1000 ms** (nivel 3: **700 ms**) y vuelven. Durante esa espera no se puede tocar otra carta; tocar la pantalla las cierra antes (mínimo 300 ms vistas).
 
-**Resultado:** siempre *won* al completar. Se guardan los intentos fallidos; una palabra con 3 o más intentos fallidos se apunta como fallada.
+**Resultado (D0201-11):** al completar, la pregunta de Beom (*Let's see if you learned* · 배운 걸 확인해 볼까요?): una tarjeta centrada sobre el tablero atenuado, con Beom y Deung (Rive) arriba, la pregunta (`ko-title` si es coreano, `body-bold` si es el significado) y 3 `QuizOption` sin ✓ ni ✗. La palabra es de la ronda; la dirección, al azar (coreano → 3 significados o significado → 3 palabras); las otras 2 opciones, de otras parejas de la ronda. 1 pregunta, o 2 (palabras distintas) con racha de 10 o más antes de la ronda. Tras ~600 ms con los colores: acertar todas → *won* (la cinta enseña la palabra preguntada); fallar una → *lost* en ese momento (la cinta: «Yours → Answer»). Se guardan los intentos fallidos; una palabra con 3 o más intentos fallidos, o la fallada en la pregunta, se apunta como fallada.
+- **Beom:** piensa mientras pregunta; `Correct` / `Wrong` con la respuesta; `next` entre 2 preguntas. **Deung:** atento; contento con el acierto; preocupado con el fallo. Sin vibración ni tiempo límite; sin movimiento con *Quitar animaciones*. TalkBack: la tarjeta se anuncia (`paneTitle`), la pregunta se lee y las opciones son botones.
 
 **Animaciones:**
 - **Entrada:** las cartas caen boca abajo en ola por filas (`Enter` + `Stagger` de 24 ms).
@@ -174,7 +175,7 @@ Descubre la palabra antes de que se apaguen los tres faroles.
 ## 5 · Word Scramble · 음절 섞기
 
 - **Contenido:** una palabra de tus notas de 2–5 bloques (nivel 1: 2–3; 2: 3–4; 3: 4–5 **más un bloque de sobra** que no pertenece). No vale una palabra cuyos bloques, en otro orden, formen otra palabra de tus notas, ni una con todos los bloques iguales.
-- **Instrucción:** *Put the syllables in order.* · 음절을 순서대로 놓으세요. Pista: el significado.
+- **Instrucción:** *Put the syllables in order.* · 음절을 순서대로 놓으세요. El significado va arriba de los huecos toda la ronda (D0201-8), sin bombilla.
 
 **Pantalla:** arriba, una fila de Slots de 56 dp (uno por bloque de la palabra), centrada. Debajo, a 32 dp, la fila de bloques barajados (nunca en el orden correcto).
 

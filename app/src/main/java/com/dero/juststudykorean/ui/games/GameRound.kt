@@ -74,12 +74,11 @@ fun instructionOf(spec: RoundSpec, text: GameText): Pair<String, String> = when 
 
 /**
  * The round's tip (owner, PR 10): hidden behind the lightbulb until asked; null where the level gives none (then no
- * button). Hangman, Word Scramble, Hangul Builder and Word Path: the meaning; Hangul Wordle: its first syllable (level 1);
+ * button). Hangman, Hangul Builder and Word Path: the meaning (Word Scramble shows it above its slots, D0201-8); Hangul Wordle: its first syllable (level 1);
  * Hangul Typing: how it starts (GA-14).
  */
 fun tipOf(spec: RoundSpec): String? = when (spec) {
     is RoundSpec.Hangman -> spec.item.meaning
-    is RoundSpec.WordScramble -> spec.item.meaning
     is RoundSpec.HangulBuilder -> spec.item.meaning
     is RoundSpec.WordPath -> spec.item.meaning
     is RoundSpec.HangulWordle -> spec.firstSyllable?.let { "Starts with $it" }

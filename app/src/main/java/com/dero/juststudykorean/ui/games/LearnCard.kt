@@ -37,7 +37,7 @@ fun learnOf(round: RoundSpec, result: RoundResult, progress: Map<String, ItemSta
         is RoundSpec.SentenceBuilder -> Learn(round.item.korean, round.item.meaning, sentence = true, key = round.item.key)
         is RoundSpec.GrammarFixer -> Learn(round.item.korean, round.item.meaning, sentence = true, key = round.item.key)
         is RoundSpec.WordMatch -> many(round.items)
-        is RoundSpec.MemoryFlip -> many(round.items)
+        is RoundSpec.MemoryFlip -> many(round.items.filter { it.key in result.asked }.ifEmpty { round.items }) // D0201-11: Beom's word
         is RoundSpec.WordSort -> many(round.tiles.map { it.first })
         is RoundSpec.ListenGuess -> many(round.played.ifEmpty { round.cards })
         is RoundSpec.WordRecall -> many(round.sequence)
@@ -61,7 +61,8 @@ fun learnOf(round: RoundSpec, result: RoundResult, progress: Map<String, ItemSta
 fun wordsOf(round: RoundSpec, result: RoundResult): List<Learn> {
     val items = when (round) {
         is RoundSpec.WordMatch -> round.koreanOrder.map { round.items[it] }
-        is RoundSpec.MemoryFlip -> round.items
+        // D0201-11: won, the words of Beom's question; lost, the ribbon lists your pick and the answer instead
+        is RoundSpec.MemoryFlip -> round.items.filter { it.key in result.asked }.ifEmpty { round.items }
         is RoundSpec.WordSort -> round.tiles.map { it.first }
         is RoundSpec.ListenGuess -> round.played.ifEmpty { round.cards }
         is RoundSpec.WordRecall -> round.sequence

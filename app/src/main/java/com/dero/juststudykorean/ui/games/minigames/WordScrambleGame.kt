@@ -103,8 +103,8 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     val drag = rememberDragBoard()
     val canMove = !paused && outcome == null
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // D0201-8: the English meaning above the word being built (won), not under it.
-        if (outcome == Outcome.WON) { Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted); Spacer(Modifier.height(12.dp)) }
+        // D0201-8: the English meaning above the slots the whole round (the word is built under it), not only when won.
+        Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until n) {
                 val tile = slots[i]

@@ -58,11 +58,44 @@ class TileGamesTest {
             compose.onNodeWithContentDescription("Card ${b + 1}, face down").performClick()
             compose.mainClock.advanceTimeBy(100)
         }
+        compose.onAllNodesWithText("EN").assertCountEquals(0) // GA-11: no language label on a face
+        compose.onAllNodesWithText("한").assertCountEquals(0) // nor the old 한 on the backs (GA-10: the logo)
+        // D0201-11: the last pair opens Beom's question; the right option wins.
+        val q = com.dero.juststudykorean.korean.games.beomQuestions(spec, 1, kotlin.random.Random(spec.toString().hashCode())).single()
+        answerBeom(items, q, q.item)
         val r = finished()
         assertEquals(Outcome.WON, r.outcome)
         assertEquals(0, r.mistakes)
-        compose.onAllNodesWithText("EN").assertCountEquals(0) // GA-11: no language label on a face
-        compose.onAllNodesWithText("한").assertCountEquals(0) // nor the old 한 on the backs (GA-10: the logo)
+        assertEquals(listOf(items[q.item].key), r.asked)
+    }
+
+    private fun answerBeom(items: List<com.dero.juststudykorean.korean.games.GameItem>, q: com.dero.juststudykorean.korean.games.BeomQuestion, pick: Int) {
+        compose.waitForIdle(); compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithText("Let's see if you learned").assertExists()
+        compose.onNodeWithText(if (q.koreanAsks) items[pick].meaning else items[pick].korean).performClick()
+        compose.mainClock.advanceTimeBy(700)
+    }
+
+    @Test
+    fun memoryFlipBeomAsksTwiceFromStreakTenAndAWrongAnswerLoses() {
+        val items = WORDS.take(6)
+        val cards = items.indices.flatMap { listOf(it to false, it to true) }
+        val spec = RoundSpec.MemoryFlip(1, items, cards, 3, 1000)
+        show { CompositionLocalProvider(LocalStreak provides 10) { MemoryFlipGame(spec, false, it, StageScope()) } }
+        for (i in cards.indices step 2) {
+            compose.onNodeWithContentDescription("Card ${i + 1}, face down").performClick()
+            compose.onNodeWithContentDescription("Card ${i + 2}, face down").performClick()
+            compose.mainClock.advanceTimeBy(100)
+        }
+        val qs = com.dero.juststudykorean.korean.games.beomQuestions(spec, 2, kotlin.random.Random(spec.toString().hashCode()))
+        assertEquals(2, qs.size)
+        answerBeom(items, qs[0], qs[0].item)
+        assertEquals(null, result) // a second question
+        val wrong = qs[1].options.first { it != qs[1].item }
+        answerBeom(items, qs[1], wrong)
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(items[qs[1].item].key, r.failedKeys.first())
     }
 
     @Test
