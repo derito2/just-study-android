@@ -29,10 +29,13 @@ fun koreanStems(word: String): List<String> {
 
 private const val END = "\\s*[\"'”’]?\\s*[?.!]*\\s*$"
 private val WORD_QUESTIONS = listOf(
-    py("\\bhow\\s+(?:do|would|can|should)\\s+(?:i|you|we)\\s+say\\s+(.+?)(?:\\s+in\\s+korean)?$END", ignoreCase = true),
+    py("\\bhow\\s+(?:(?:do|would|can|should)\\s+(?:i|you|we)\\s+|to\\s+)say\\s+(.+?)(?:\\s+in\\s+korean)?$END", ignoreCase = true),
     py("\\bwhat(?:\\s+is|'s|\\s+does)\\s+(.+?)\\s+(?:mean|in\\s+korean|in\\s+english)$END", ignoreCase = true),
     py("\\b(?:korean|english)\\s+(?:word\\s+)?for\\s+(.+?)$END", ignoreCase = true),
     py("\\bmeaning\\s+of\\s+(.+?)$END", ignoreCase = true),
+    // 0.20.2 point 1: "What is 우유?" and a Korean word alone ("우유", "우유?")
+    py("^\\s*what(?:\\s+is|'s)\\s+([가-힣]+)$END", ignoreCase = true),
+    py("^\\s*([가-힣]+)$END"),
     py("\\btranslate\\s+(.+?)(?:\\s+(?:in)?to\\s+(?:korean|english))?$END", ignoreCase = true),
     py("^\\s*(.+?)\\s+in\\s+korean$END", ignoreCase = true),
     py("^\\s*([가-힣]+?)(?:은|는|이|가)?\\s*(?:무슨\\s*뜻|뜻이\\s*뭐|뭐예요|뭐야)"),
@@ -156,7 +159,7 @@ fun uses(line: String, core: String, grammar: Boolean, aeo: Set<String> = emptyS
 }
 
 private val SAY_PHRASE = py(
-    "\\bhow\\s+(?:do|can|would)\\s+(?:i|you)\\s+say\\s+[\"'“‘]?(.+?)[\"'”’]?\\s*(?:in\\s+korean)?\\s*[?.!]*\\s*$", ignoreCase = true,
+    "\\bhow\\s+(?:(?:do|can|would)\\s+(?:i|you)\\s+|to\\s+)say\\s+[\"'“‘]?(.+?)[\"'”’]?\\s*(?:in\\s+korean)?\\s*[?.!]*\\s*$", ignoreCase = true,
 )
 
 /** The English phrase of "How do I say …?" (up to 12 words), or null. */
