@@ -56,9 +56,10 @@ internal const val BEOM_DP = 84
 /** The artboard's empty margin under Beom's feet: it overlaps the answer's top edge by this much, so the feet stand on it (its padding: no text). */
 internal const val BEOM_FEET_DP = 9
 
-/** Beom alone (the Beom artboard of assets/games/scene.riv); closed by its owner. */
+/** Beom alone (the Beom artboard of assets/games/scene.riv), or another cast artboard of it (Deung, D0201-11); closed by its owner. */
 internal class BeomRive(
     private val worker: RiveWorker,
+    private val tag: String,
     val file: RiveFile,
     val artboard: Artboard,
     val stateMachine: StateMachine,
@@ -72,38 +73,38 @@ internal class BeomRive(
 
     override fun close() {
         vm.close(); palette.close(); stateMachine.close(); artboard.close(); file.close()
-        worker.release("teacher", "gone")
+        worker.release(tag, "gone")
     }
 }
 
-/** Null when Rive cannot start or the file is broken: Teacher looks as it did before (no Beom). */
-internal suspend fun loadBeomRive(context: Context, asset: String = "games/scene.riv"): BeomRive? {
+/** Null when Rive cannot start or the file is broken: Teacher looks as it did before (no Beom). [name]: the artboard, its machine and view model. */
+internal suspend fun loadBeomRive(context: Context, asset: String = "games/scene.riv", name: String = "Beom", tag: String = "teacher"): BeomRive? {
     val worker = startRive(context) ?: return null
     var file: RiveFile? = null
     val opened = mutableListOf<AutoCloseable>()
     return try {
         val bytes = withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }
         file = RiveFile.load(RiveFileSource.Bytes(bytes), worker)
-        val artboard = Artboard.create(file, "Beom").also(opened::add)
-        val sm = StateMachine.create(artboard, "Beom").also(opened::add)
-        val vm = ViewModelInstance.create(file, ViewModelSource.Named("Beom").defaultInstance()).also(opened::add)
+        val artboard = Artboard.create(file, name).also(opened::add)
+        val sm = StateMachine.create(artboard, name).also(opened::add)
+        val vm = ViewModelInstance.create(file, ViewModelSource.Named(name).defaultInstance()).also(opened::add)
         val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
-        BeomRive(worker, file, artboard, sm, vm, palette)
+        BeomRive(worker, tag, file, artboard, sm, vm, palette)
     } catch (e: CancellationException) {
-        opened.asReversed().forEach { it.close() }; file?.close(); worker.release("teacher", "cancelled")
+        opened.asReversed().forEach { it.close() }; file?.close(); worker.release(tag, "cancelled")
         throw e
     } catch (e: Throwable) {
-        Log.w("JustStudy", "Teacher: Rive did not load (${e.javaClass.simpleName}), no Beom")
-        opened.asReversed().forEach { runCatching { it.close() } }; runCatching { file?.close() }; worker.release("teacher", "failed")
+        Log.w("JustStudy", "$tag: Rive did not load (${e.javaClass.simpleName}), no $name")
+        opened.asReversed().forEach { runCatching { it.close() } }; runCatching { file?.close() }; worker.release(tag, "failed")
         null
     }
 }
 
 /** Loads Beom for the screen's life; null until it loads, and if it cannot. */
 @Composable
-internal fun rememberBeomRive(): BeomRive? {
+internal fun rememberBeomRive(name: String = "Beom", tag: String = "teacher"): BeomRive? {
     val context = LocalContext.current
-    val beom by produceState<BeomRive?>(null) { value = loadBeomRive(context) }
+    val beom by produceState<BeomRive?>(null) { value = loadBeomRive(context, name = name, tag = tag) }
     val loaded = beom // this effect closes its own value, not the one that replaces it
     DisposableEffect(loaded) { onDispose { loaded?.close() } }
     return loaded

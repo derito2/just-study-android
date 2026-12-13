@@ -91,6 +91,8 @@ data class RoundResult(
     val timedOut: Boolean = false,
     /** GA-03: each piece you got wrong, as (yours, the answer); the ribbon lists them, one row each. */
     val errors: List<Pair<String, String>> = emptyList(),
+    /** D0201-11: the words Beom asked about after Memory Flip's last pair (the won ribbon shows them). */
+    val asked: List<String> = emptyList(),
 )
 
 /** Chooses [n] of [candidates] (ItemPicker weighs them by your results; the default: a uniform draw without repeats). */
