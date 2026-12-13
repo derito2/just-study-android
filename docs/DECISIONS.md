@@ -2,6 +2,18 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-12 — 0.20.1: arreglos de los juegos (PR A, B y C)
+
+- **Versión** 0.20.1 (`versionCode` 19).
+- **Lo que entra:**
+  - **PR A** (#148, D0201-1…5): reglas comunes de los juegos y el fallo de Crossword.
+  - **PR B** (#149, D0201-6…14): cambios por juego.
+  - **PR C** (#150, D0201-11): la pregunta de Beom en Memory Flip y el cierre de D0201-8 (Word Scramble).
+- **Manifiesto unido:** sin `INTERNET` ni permisos nuevos frente a 0.20.0; el manifiesto no cambió. `check_manifest` pasa.
+- **Auditoría de seguridad:** el código nuevo no añade Intents, receptores, proveedores, IPC ni permisos, y ningún log lleva texto de las notas.
+- **Firma:** la misma clave (SHA-256 `b830e028…a551e`).
+- **Instalación:** `install -r` sobre 0.20.0, con el OK del dueño y tras su respaldo. `firstInstallTime` sigue igual, así que los datos se conservan. La app abre `MainActivity` y el buffer `crash` está vacío.
+
 ## 2026-12-12 — 0.20.1, PR C: la pregunta de Beom en Memory Flip (D0201-11)
 
 - **D0201-11 · «Let's see if you learned» · 배운 걸 확인해 볼까요?** Al encontrar la última pareja de Memory Flip ya no se gana sin más: sale una tarjeta centrada sobre el tablero atenuado (`scrim`) con Beom y Deung (Rive, artboards `Beom` y `Deung` de `games/scene.riv`) y una pregunta sobre una palabra de la ronda.
