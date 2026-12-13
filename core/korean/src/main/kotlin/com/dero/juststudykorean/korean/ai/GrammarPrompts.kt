@@ -48,8 +48,8 @@ fun validSimpler(output: String, point: String, meaning: String, watchOut: Boole
 /** 7b (D0202-10): ONE short sentence with the pattern and only [words] of your notes, and its literal English. */
 fun practicePrompt(pattern: String, words: List<String>) =
     "Write ONE short Korean sentence for a beginner that uses the grammar pattern $pattern and only these Korean words " +
-        "(you may conjugate them): ${words.joinToString(", ")}. Then translate exactly that sentence into simple English, " +
-        "word for word, adding no other action. Answer in exactly this format and nothing else:\nKOREAN: <sentence>\nENGLISH: <translation>"
+        "(you may conjugate them): ${words.joinToString(", ")}. Then translate exactly that sentence into simple, natural English, " +
+        "adding no other action. Answer in exactly this format and nothing else:\nKOREAN: <sentence>\nENGLISH: <translation>"
 
 /**
  * The practice sentence if every Korean word is in [notes] (as written, or a conjugation of one of its words) and it
@@ -104,7 +104,9 @@ private val PARTICLES = linkedMapOf(
 private fun pieces(ko: String, pairs: List<VocabPair>): List<Piece> {
     val verbs = pairs.map { it.korean }.filter { it.endsWith("다") && it.length >= 2 }.toSet()
     return ko.split(" ").map { it.trim('.', ',', '!', '?', '"', ' ') }.filter { it.isNotEmpty() }.map { w ->
+        // A stem of 2+ syllables with an ending the conjugation rules don't list (마시러) is still that verb.
         val verb = verbs.firstOrNull { it == w } ?: lemmas(w, verbs).firstOrNull()
+            ?: verbs.filter { it.length >= 3 && w.startsWith(it.dropLast(1)) }.maxByOrNull { it.length }
         if (verb != null) return@map Piece(w, pairs.first { it.korean == verb }, null)
         val noun = pairs.filter { !it.korean.endsWith("다") && w.startsWith(it.korean) }.maxByOrNull { it.korean.length }
         val rest = noun?.let { w.removePrefix(it.korean) }

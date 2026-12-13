@@ -97,6 +97,15 @@ class GrammarPromptsTest {
     }
 
     @Test
+    fun aVerbWithAnEndingTheRulesDontListIsStillItsVerb() { // measured on the OPPO: 마시러 was not 마시다, so "drink" looked like a verb too many
+        val mine = pairs + VocabPair("마시다", "to drink") + VocabPair("커피", "coffee")
+        val p = practiceSentence("KOREAN: 커피를 마시러 가요.\nENGLISH: I go to drink coffee.", "-(으)러 가다", "to go in order to", allowed + "\n마시다 = to drink\n커피 = coffee", mine, null)!!
+        assertTrue(p.built.any { it.label == "Verb" && it.bold == "마시러" })
+        assertEquals("I go to drink coffee.", p.english)
+        assertFalse(practicePrompt("-아서/어서", listOf("학교")).contains("word for word"))
+    }
+
+    @Test
     fun aVerbIsNeverSplitIntoAParticle() { // 가다: 가 is not "가 = subject" here
         val built = v3("KOREAN: 가서 자요.\nENGLISH: I go and then I sleep.")!!.built
         assertFalse(built.any { it.label == "Particle" })
