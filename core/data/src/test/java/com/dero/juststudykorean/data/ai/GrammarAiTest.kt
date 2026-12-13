@@ -46,7 +46,7 @@ class GrammarAiTest : GoldenDb() {
     @Test
     fun simplerQuotesOnlyThePoint() = runBlocking {
         val p = point()
-        assertNotNull(ai(Fake { "This pattern ${p.pattern} is simple: it is used as in your notes, nothing more to it." }).simpler(p))
+        assertNotNull(ai(Fake { "When: in everyday speech, to link one idea to the next one.\nHow: put ${p.pattern} after the word, as your notes show." }).simpler(p))
         assertNull(ai(Fake { "It works like 포도를 먹었어요, a very common sentence in daily life." }).simpler(p.copy(id = p.id + 1000)))
     }
 

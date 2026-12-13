@@ -36,7 +36,7 @@ class RoundOnePromptsTest {
     fun mistakeAndSimplerKeepTheRuleAndAllItsUses() {
         val mistake = mistakePrompt(mistakeInput("What particle marks the subject?", "이/가", "coffee", "이/가 = subject; 이 after a consonant, 가 after a vowel"))
         assertTrue(mistake, "rule" in mistake && "every use" in mistake)
-        val simpler = simplerPrompt("-거든(요) = because (giving a reason); also objecting to what someone said")
+        val simpler = simplerPrompt("-거든(요) = because (giving a reason); also objecting to what someone said", "because (giving a reason)")
         assertTrue(simpler, "every use" in simpler)
     }
 

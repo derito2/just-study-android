@@ -33,7 +33,8 @@ class GrammarAi @Inject constructor(private val gate: NanoGate, private val db: 
     /** 7a: a simpler explanation; null → your notes' explanation (already on the card). */
     suspend fun simpler(p: GrammarPointUi): String? {
         val point = text(p)
-        return gate.ask(AiRequest(AiUse.Grammar, SIMPLER_VERSION, simplerPrompt(point), point, 200, cache = true)) { validSimpler(it, point) }
+        val watch = p.explanation.isNotEmpty() || p.notes.isNotEmpty()
+        return gate.ask(AiRequest(AiUse.Grammar, SIMPLER_VERSION, simplerPrompt(point, p.meaning), point, 200, cache = true)) { validSimpler(it, point, p.meaning, watch) }
     }
 
     /** 7b (D0202-10): a practice sentence with the pattern and only words of that document's notes, its English and how it's built; null → your examples. */

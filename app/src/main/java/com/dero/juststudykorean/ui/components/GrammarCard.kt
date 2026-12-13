@@ -103,9 +103,13 @@ private fun Written(ai: GrammarCardAi) {
         Modifier.fillMaxWidth().background(c.canvas, MaterialTheme.shapes.medium).padding(Tokens.Space3),
         verticalArrangement = Arrangement.spacedBy(Tokens.Space2),
     ) {
-        AiMark()
-        w.simpler?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = ink) }
+        // GS-1: the simpler explanation comes from your grammar point; the practice sentence does not.
+        w.simpler?.let {
+            AiMark(fromNotes = true)
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = ink)
+        }
         w.practice?.let { p ->
+            AiMark()
             Text(
                 "PRACTICE", style = MaterialTheme.typography.labelMedium, color = c.brandText,
                 modifier = Modifier.background(c.tint, CircleShape).padding(horizontal = Tokens.Space2, vertical = 2.dp), // badge-tint, as NEW on a card

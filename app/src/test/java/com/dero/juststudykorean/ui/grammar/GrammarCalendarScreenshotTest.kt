@@ -74,7 +74,7 @@ class GrammarCalendarScreenshotTest {
     )
 
     private fun ai(practice: PracticeSentence) = GrammarUi(points = points, open = 1, ai = true, written = mapOf(1L to com.dero.juststudykorean.ui.grammar.GrammarWritten(
-        simpler = "Use it to say something happened before something else, like in your example.", practice = practice,
+        simpler = "When: to give the reason that leads to what you say next.\nHow: add 아서/어서 after the stem, as in 바빠서.\nWatch out: past goes on the second verb.", practice = practice,
     )))
 
     /** Phase 6, use 7: with Nano, AI Explain and Practice sentence, and what the model wrote (AiMark, PRACTICE). */

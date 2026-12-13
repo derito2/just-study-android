@@ -7,19 +7,43 @@ import com.dero.juststudykorean.korean.teacher.patternForms
 
 // Phase 6, task 6: Grammar (use 7: a simpler explanation and a practice sentence).
 
-const val SIMPLER_VERSION = "grammar.simpler.v2"
+const val SIMPLER_VERSION = "grammar.simpler.v3"
 const val PRACTICE_VERSION = "grammar.practice.v3"
 
 private val HANGUL_WORD = Regex("[가-힣]+")
 
-/** 7a: in plain English for a beginner; Korean only from the point itself. */
-fun simplerPrompt(point: String) =
-    "Explain this Korean grammar point from the learner's notes to a beginner, more simply, in 2 or 3 short English " +
-        "sentences. Keep the rule as the point gives it and every use it lists (if it has two uses, explain both). " +
-        "Quote Korean only from the point below; write no other Korean.\n\nGrammar point:\n$point"
+/** 7a, GS-2 (grammar.simpler.v3): labelled lines that say what the meaning, already on the card, doesn't. */
+fun simplerPrompt(point: String, meaning: String) =
+    "The learner already sees this meaning on the card: \"$meaning\". Do not repeat it. Using only the grammar point " +
+        "below, write for a beginner in simple English 2 or 3 short lines, each starting with its label:\n" +
+        "When: the situation it is used in, what it is for when speaking.\n" +
+        "How: how it attaches to the word, in simple words from its Structure.\n" +
+        "Watch out: a difference or a common mistake, only if the point mentions one; otherwise leave this line out.\n" +
+        "Keep every use it lists. You may quote one of its examples exactly. Quote Korean only from the point below; " +
+        "write no other Korean.\n\nGrammar point:\n$point"
 
-fun validSimpler(output: String, point: String): String? =
-    output.trim().takeIf { it.length in 10..500 && isEnglish(it, minWords = 5) && koreanOnlyFrom(it, point) }
+private val SIMPLER_LABEL = Regex("^(When|How|Watch out):\\s*(.+)$", RegexOption.IGNORE_CASE)
+private val SIMPLER_STOP = "the a an to of and or in on at for with is are be it its you your that this what when how".split(" ").toSet()
+
+/**
+ * GS-3: When: and How: (Watch out: only if the point has an Explanation or Notes, [watchOut]); lines up to 160
+ * characters and 420 in all; When: not mostly the [meaning]; Korean only from the point; no hedges.
+ */
+fun validSimpler(output: String, point: String, meaning: String, watchOut: Boolean): String? {
+    val text = output.trim()
+    if (text.length !in 10..420 || !isEnglish(text, minWords = 5) || !koreanOnlyFrom(text, point)) return null
+    if (Regex("\\b(maybe|probably|i think)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) return null
+    val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    if (lines.any { it.length > 160 }) return null
+    val labelled = lines.mapNotNull { SIMPLER_LABEL.find(it) }.associate { it.groupValues[1].lowercase() to it.groupValues[2] }
+    val whenLine = labelled["when"] ?: return null
+    if ("how" !in labelled || ("watch out" in labelled && !watchOut)) return null
+    fun words(t: String) = t.lowercase().split(Regex("[^a-z]+")).filter { it.length >= 2 && it !in SIMPLER_STOP }
+    val content = words(whenLine)
+    val inMeaning = words(meaning).toSet()
+    if (content.isEmpty() || content.count { it in inMeaning } * 10 > content.size * 6) return null
+    return text
+}
 
 /** 7b (D0202-10): ONE short sentence with the pattern and only [words] of your notes, and its literal English. */
 fun practicePrompt(pattern: String, words: List<String>) =

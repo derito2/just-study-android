@@ -13,10 +13,36 @@ class GrammarPromptsTest {
     private val point = "-아서/어서 = because, so\n밥을 먹어서 배불러요. = I ate, so I'm full."
     private val notes = "먹다 = to eat\n배부르다 = to be full\n밥 = rice, meal\n가다 = to go\n학교 = school"
 
+    // GS-2/GS-3 (grammar.simpler.v3), with a made-up point: labelled lines that say what the Meaning doesn't.
+    private val meaning = "because, so"
+    private fun simpler(out: String, watch: Boolean = true) = validSimpler(out, point, meaning, watch)
+    private val good = "When: to give the reason that leads to what you say next.\nHow: add 어서 after the stem, as in 먹어서.\nWatch out: no commands after it."
+
     @Test
-    fun simplerQuotesOnlyThePoint() {
-        assertNotNull(validSimpler("Use -어서 to say why something happens, like 먹어서 in your example.", point))
-        assertNull(validSimpler("Use -어서 to say why, like 자서 or 학교에 가서.", point))
+    fun simplerNeedsWhenAndHow() {
+        assertNotNull(simpler(good))
+        assertNotNull(simpler(good.lines().take(2).joinToString("\n")))
+        assertNull(simpler("How: add 어서 after the stem, as in 먹어서.")) // no When:
+        assertNull(simpler("Use -어서 to say why something happens, like 먹어서 in your example.")) // no labels
+        assertTrue(simplerPrompt(point, meaning).let { "When:" in it && "How:" in it && "Watch out:" in it && meaning in it })
+    }
+
+    @Test
+    fun simplerThatRepeatsTheMeaningIsRejected() {
+        assertNull(simpler("When: because, so.\nHow: add 어서 after the stem, as in 먹어서."))
+    }
+
+    @Test
+    fun watchOutOnlyWhenThePointHasExplanationOrNotes() {
+        assertNull(simpler(good, watch = false))
+        assertNotNull(simpler(good.lines().take(2).joinToString("\n"), watch = false))
+    }
+
+    @Test
+    fun simplerQuotesOnlyThePointAndNeverHedges() {
+        assertNull(simpler("When: to give the reason that leads to what you say next.\nHow: add 어서, like 자서 or 학교에 가서."))
+        assertNull(simpler("When: maybe to give the reason that leads to the next part.\nHow: add 어서 after the stem."))
+        assertNull(simpler("When: " + "a reason that leads to the next thing ".repeat(5) + "\nHow: add 어서 after the stem.")) // a line over 160
     }
 
     @Test
