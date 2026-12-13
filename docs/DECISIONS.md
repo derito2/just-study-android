@@ -2,6 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-13 — Entrega 0.20.2
+
+- **Versión** 0.20.2 (`versionCode` 20), rama `release/0.20.2` desde `main` con A (#152), B (#153), E (#154) y C (#155). La D (Explain it simpler v3) se canceló: Grammar sin Nano (D0202-10).
+- **Manifiesto unido (release):** sin `INTERNET` ni permisos nuevos (los mismos de 0.20.1: `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` + `_DATA_SYNC`, `RECORD_AUDIO`, el de AICore y el `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` de firma). Solo la actividad principal es `exported`; servicios, receptores y proveedores, `exported="false"`. `allowBackup="false"`.
+- **Skills de permisos e Intents:** sin hallazgos. Ningún cambio de manifiesto ni de Intents desde 0.20.1; los tres `PendingIntent` son `FLAG_IMMUTABLE` y explícitos; sin `FLAG_MUTABLE`, broadcasts pegajosos ni Intents anidados.
+- **Pendiente (📱):** la ronda en la app QA y la instalación en tu teléfono con tu respaldo y tu OK.
+
 ## 2026-12-13 — 0.20.2, PR C: Grammar sin Nano; AI Explain y Practice sentence pasan a la fase 13 (D0202-8…D0202-10)
 
 Decisión del dueño (2026-12-13), por las PoC 10 y 11 (`docs/poc/10-grammar-simpler.md`, `docs/poc/11-grammar-practice.md`, medidas en el OPPO): Nano escribía coreano mal conjugado que pasaba el validador (마세요, 춥는데) y 3 de 20 explicaciones mostradas eran incorrectas. Esta PR sustituye a la C anterior (`fix-0202/grammar`) y a la D (`fix/grammar-simpler`), que no se mergean.
