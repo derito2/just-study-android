@@ -76,7 +76,7 @@ class TeacherBeomTest {
         compose.setContent {
             JustStudyTheme(darkTheme = true) {
                 TeacherContent(
-                    ui, TextFieldValue(input), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = keyboard,
+                    ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = keyboard,
                     beom = { m, modifier -> mood = m; Box(modifier.size((BEOM_DP * 400 / 520).dp, BEOM_DP.dp).background(Color.Red)) },
                 )
             }
@@ -105,7 +105,7 @@ class TeacherBeomTest {
         compose.setContent {
             JustStudyTheme(darkTheme = true) {
                 TeacherContent(
-                    TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean?")), thinkingSeconds = 2), TextFieldValue(), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {},
+                    TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean?")), thinkingSeconds = 2), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {},
                     beom = { _, modifier -> Box(modifier.size((BEOM_DP * 400 / 520).dp, BEOM_DP.dp)) },
                 )
             }
@@ -117,7 +117,7 @@ class TeacherBeomTest {
 
     @Test fun withoutRiveTeacherIsAsBefore() {
         compose.setContent {
-            JustStudyTheme { TeacherContent(TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean?"))), TextFieldValue(), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) }
+            JustStudyTheme { TeacherContent(TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean?"))), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) }
         }
         compose.onNodeWithTag("beom", useUnmergedTree = true).assertDoesNotExist()
         assertTrue(texts().any { it.first == "Thinking… 0 s" })

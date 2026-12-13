@@ -76,7 +76,6 @@ import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsTopBar
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
-import com.dero.juststudykorean.ui.components.SelectedGroup
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -93,17 +92,18 @@ internal val TEMPLATES = listOf(
 /** A template's text with its gap selected, so typing fills it. */
 internal fun template(text: String) = TextFieldValue(text, TextRange(text.indexOf("___"), text.indexOf("___") + 3))
 
-/** Teacher (design/teacher.md): [coachAsks] grows when the Dashboard's "Ask what to do" opens it in the coach's mode. */
+/** Teacher (design/teacher.md): [coachAsks] grows when the Dashboard's "Ask what to do" opens it; it asks the coach once, then [onCoachAsked] resets it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TeacherScreen(coachAsks: Int, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
-    LaunchedEffect(coachAsks) { if (coachAsks > 0) vm.setMode(TeacherMode.Coach) }
+fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
+    // D0202-6: the Dashboard's "Ask what to do" sends the coach's question by itself, once.
+    LaunchedEffect(coachAsks) { if (coachAsks > 0) { vm.send("What should I study?", TeacherMode.Coach); onCoachAsked() } }
     val ui by vm.state.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf(TextFieldValue()) }
     val rive = rememberBeomRive()
     TeacherContent(
         ui, input, onInput = { input = it.copy(text = cut(it.text)) }, onSend = { vm.send(input.text); input = TextFieldValue() },
-        onMode = vm::setMode, onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
+        onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
         onStartQuiz = { id, p -> vm.startQuiz(id, p, onOpenQuiz) }, onCreateDeck = vm::createDeck, onOpenFlashcards = onOpenFlashcards,
         keyboard = WindowInsets.isImeVisible,
         beom = rive?.let { r -> { mood, m -> TeacherBeom(r, mood, m) } },
@@ -117,7 +117,6 @@ fun TeacherContent(
     input: TextFieldValue,
     onInput: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
-    onMode: (TeacherMode) -> Unit,
     onClear: () -> Unit,
     onRetry: (Long) -> Unit,
     onMore: () -> Unit,
@@ -143,15 +142,9 @@ fun TeacherContent(
     LaunchedEffect(ui.exchanges.size, ui.exchanges.lastOrNull()?.pending, keyboard) { if (ui.exchanges.isNotEmpty()) list.animateScrollToItem(ui.exchanges.size) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         JsTopBar(
-            "Teacher", "선생님", "Your teacher answers from your own notes first. For anything else, AI is used.".takeIf { !keyboard },
-            "선생님은 먼저 네 노트로 대답해. 나머지는 AI를 사용해.".takeIf { !keyboard }, scroll, onMore = onMore, onBack = null, forceFolded = keyboard,
+            "Teacher", "선생님", "Your teacher answers from your own notes first. For anything else, GNano is used.".takeIf { !keyboard },
+            "선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.".takeIf { !keyboard }, scroll, onMore = onMore, onBack = null, forceFolded = keyboard,
         )
-        Back(!keyboard) {
-            SelectedGroup(
-                listOf("Ask my notes", "What should I study?"), ui.mode.ordinal, { onMode(TeacherMode.entries[it]) },
-                Modifier.padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space2), checkChosen = true,
-            )
-        }
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().nestedScroll(scroll.nestedScrollConnection).testTag("conversation"),
             state = list,
@@ -160,7 +153,10 @@ fun TeacherContent(
         ) {
             if (ui.exchanges.isNotEmpty() && !keyboard) item(key = "clear") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    StickerButton("Clear answers", onClear, ko = "답변 지우기", color = StickerColor.Gray, size = StickerSize.Small)
+                    var swept by remember { mutableStateOf(0) }
+                    IconButton(onClick = { swept++; onClear() }, Modifier.size(48.dp)) { // D0202-7: the broom, no dialog
+                        LucideIcon(Lucide.BrushCleaning, contentDescription = "Clear answers", tint = colors.control, animateKey = swept)
+                    }
                 }
             }
             items(ui.exchanges, key = { it.id }) { e ->

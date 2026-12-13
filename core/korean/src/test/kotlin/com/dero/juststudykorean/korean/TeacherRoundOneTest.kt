@@ -41,6 +41,17 @@ class TeacherRoundOneTest {
     }
 
     @Test
+    fun everyWayOfAskingForAWordFindsItsEntry() { // 0.20.2 point 1, measured on the OPPO: these went to the model or "not in your notes"
+        for (q in listOf("How to say milk in Korean", "how to say milk in korean?", "What is 우유?", "우유", "우유?", "How do you say milk in Korean?")) {
+            val a = teacher.ask(q)
+            assertEquals(q, "entry.v1", a.promptVersion)
+            assertTrue(q, "우유 = Milk" in a.answer)
+        }
+        assertEquals(null, com.dero.juststudykorean.korean.teacher.askedWord("What is the difference between 은 and 는?"))
+        assertEquals(null, com.dero.juststudykorean.korean.teacher.askedWord("도서관이 집 근처에 있어요."))
+    }
+
+    @Test
     fun aWordInNoSentenceIsLeftForTheModel() {
         assertNotEquals("answered", teacher.ask("how do I say submarine").status)
     }

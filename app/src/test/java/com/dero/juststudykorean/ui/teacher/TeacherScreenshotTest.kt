@@ -50,11 +50,11 @@ class TeacherScreenshotTest {
         DeckProposal("Your mistakes", listOf("빠르다", "거울", "가방", "근처")), fallback = false,
     )
 
-    private fun snap(name: String, ui: TeacherUi, input: String = "", fontScale: Float = 1f, openAll: Boolean = false) =
+    private fun snap(name: String, ui: TeacherUi, input: String = "", fontScale: Float = 1f, openAll: Boolean = false, dark: Boolean = false) =
         captureRoboImage("src/test/screenshots/$name.png") {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                JustStudyTheme(darkTheme = false) {
+                JustStudyTheme(darkTheme = dark) {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) { Content(ui, input, openAll) }
                         JsBottomBar(current = TopLevel.Teacher, onSelect = {})
@@ -65,13 +65,18 @@ class TeacherScreenshotTest {
 
     @Composable
     private fun Content(ui: TeacherUi, input: String, openAll: Boolean) =
-        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll)
+        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll)
 
-    private fun one(e: Exchange, mode: TeacherMode = TeacherMode.Notes) = TeacherUi(mode, listOf(e))
+    private fun one(e: Exchange) = TeacherUi(listOf(e))
 
     @Test fun teacherEmpty() = snap("teacher_empty", TeacherUi())
 
     @Test fun answerFromNotes() = snap("teacher_answer", one(Exchange(0, "What does 근처 mean?", notes = entry)))
+
+    // D0202-6/7: no modes, and the broom for Clear answers; dark, without and with answers.
+    @Test fun teacherEmptyDark() = snap("teacher_empty_dark", TeacherUi(), dark = true)
+
+    @Test fun answerFromNotesDark() = snap("teacher_answer_dark", one(Exchange(0, "What does 근처 mean?", notes = entry)), dark = true)
 
     @Test fun answerWithSourcesOpen() = snap("teacher_answer_sources", one(Exchange(0, "What does 근처 mean?", notes = entry)), openAll = true)
 
@@ -83,14 +88,14 @@ class TeacherScreenshotTest {
 
     @Test fun notCovered() = snap("teacher_not_covered", one(Exchange(0, "How do I say spaceship?", notes = notCovered)))
 
-    @Test fun coachWithQuizAndDeck() = snap("teacher_coach", one(Exchange(0, "Quiz on my mistakes", coach = coach), TeacherMode.Coach))
+    @Test fun coachWithQuizAndDeck() = snap("teacher_coach", one(Exchange(0, "Quiz on my mistakes", coach = coach)))
 
     /** Use 5 (phase 6): the model wrote the coach's text from the rules' facts (AiMark); the proposals are the rules'. */
     @Test fun coachWrittenByTheModel() = snap("teacher_coach_ai", one(Exchange(0, "Quiz on my mistakes", coach = coach.copy(
         text = "You keep missing a few words: 빠르다, 거울, 가방 and 근처. Press Start quiz and fix them now.", ai = true,
-    )), TeacherMode.Coach))
+    ))))
 
-    @Test fun howIDecidedOpen() = snap("teacher_coach_decided", one(Exchange(0, "Quiz on my mistakes", coach = coach), TeacherMode.Coach), openAll = true)
+    @Test fun howIDecidedOpen() = snap("teacher_coach_decided", one(Exchange(0, "Quiz on my mistakes", coach = coach)), openAll = true)
 
     /** Robolectric has no keyboard: the composer with a question typed and Send enabled. */
     @Test fun composerKeyboard() = snap("teacher_composer", TeacherUi(), input = "How do I say school in Korean?")

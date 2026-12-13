@@ -267,7 +267,7 @@ internal fun OnDeviceAiRow(status: NanoStatus, onDownload: () -> Unit) {
     val colors = JustStudyTheme.colors
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SettingsRow(Lucide.Sparkles, "On-device AI", "Gemini Nano runs on your phone. No internet.", animateKey = null) }
+            Box(Modifier.weight(1f)) { SettingsRow(Lucide.Sparkles, "GNano", "Gemini Nano runs on your phone. No internet.", animateKey = null) }
             Box(Modifier.padding(end = Tokens.Space6)) {
                 when (status) {
                     NanoStatus.Available -> Pill("Ready", PillTone.Correct)

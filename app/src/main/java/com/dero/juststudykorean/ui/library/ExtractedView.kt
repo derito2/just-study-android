@@ -53,7 +53,7 @@ internal fun ExtractedView(state: ExtractedState?, modifier: Modifier = Modifier
                 // design/library.md E (phase 7): the model's pairs first; they are yours only once you add them.
                 if (ai.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                        Text("Found by AI in messy notes", Modifier.weight(1f), style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = ink)
+                        Text("Found by GNano in messy notes", Modifier.weight(1f), style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = ink)
                         AiMark(short = true)
                     }
                     StickerButton("Add all", { onAdd(ai) }, color = StickerColor.Action, size = StickerSize.Small)

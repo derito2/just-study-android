@@ -94,6 +94,12 @@ internal val Lucide.paths: List<String>
             "M18 6 6 18",
             "m6 6 12 12",
         )
+        Lucide.BrushCleaning -> listOf( // lucide brush-cleaning (ISC)
+            "m16 22-1-4",
+            "M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1",
+            "M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z",
+            "m8 22 1-4",
+        )
         Lucide.SquarePen -> listOf(
             "M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7",
             "M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z",

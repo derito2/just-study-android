@@ -82,9 +82,9 @@ fun ResultsContent(rows: List<ResultRow>?, onClose: () -> Unit, onNewQuiz: () ->
                 val byAi = rows.count { it.question.id < 0 } // R1-07 (design/quiz.md A.4): the model's questions live in memory only
                 if (byAi > 0) Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2), verticalAlignment = Alignment.CenterVertically) {
                     AiMark(short = true)
-                    Text("$byAi of these ${if (byAi == 1) "was" else "were"} written by AI and ${if (byAi == 1) "isn't" else "aren't"} saved in your history.", fontSize = 12.sp, color = c.muted)
+                    Text("$byAi of these ${if (byAi == 1) "was" else "were"} written by GNano and ${if (byAi == 1) "isn't" else "aren't"} saved in your history.", fontSize = 12.sp, color = c.muted)
                 }
-                if (aiFailed > 0) Text("$aiFailed AI ${if (aiFailed == 1) "question" else "questions"} couldn't be written this time.", fontSize = 12.sp, color = c.muted) // A.3
+                if (aiFailed > 0) Text("$aiFailed GNano ${if (aiFailed == 1) "question" else "questions"} couldn't be written this time.", fontSize = 12.sp, color = c.muted) // A.3
                 Column(Modifier.fillMaxWidth().border(Tokens.Border, c.line, MaterialTheme.shapes.medium)) {
                     rows.forEachIndexed { i, r ->
                         if (i > 0) HorizontalDivider(thickness = Tokens.Border, color = c.line)

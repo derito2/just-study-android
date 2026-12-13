@@ -153,7 +153,7 @@ fun QuestionContent(
                 val done = ui.answers.size + spokenBefore
                 ProgressBar(done.toFloat() / total, Modifier.fillMaxWidth().padding(horizontal = Tokens.Space4).height(6.dp))
                 if (ui.pendingAi > 0) Row(Modifier.padding(horizontal = Tokens.Space4, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                    Text("Writing ${ui.pendingAi} more with AI…", fontSize = 12.sp, color = c.muted)
+                    Text("Writing ${ui.pendingAi} more with GNano…", fontSize = 12.sp, color = c.muted)
                     AiMark(short = true)
                 }
                 StatStrip(

@@ -110,7 +110,7 @@ fun AppScaffold(
                             onGoLibrary = { nav.select(TopLevel.Library) }, onStartQuiz = { nav.select(TopLevel.Quiz) },
                         )
                         route == Route(TopLevel.Teacher) -> TeacherScreen(
-                            coachAsks, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
+                            coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
                             onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
                         )
                         route == Route(TopLevel.Grammar) -> GrammarScreen(onMore = more, onBack = null, onLibrary = { nav.select(TopLevel.Library) })

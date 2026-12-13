@@ -188,7 +188,7 @@ private fun <T> Grid(items: List<T>, item: @Composable (T) -> Unit) {
 }
 
 /** A checkbox row: the 18 dp box, the name (`body-bold`), its Korean (11 sp) and the hint (12 sp, `muted`). The whole row toggles. */
-private const val NEEDS_AI = "Needs on-device AI"
+private const val NEEDS_AI = "Needs GNano"
 private const val NEEDS_SPEECH = "Needs offline Korean speech"
 
 /** [unavailable]: it does not answer to touch, and TalkBack says why. */
@@ -196,7 +196,7 @@ private const val NEEDS_SPEECH = "Needs offline Korean speech"
 private fun CheckItem(name: String, ko: String, hint: String?, checked: Boolean, modifier: Modifier = Modifier, unavailable: Boolean = false, onToggle: () -> Unit) {
     val c = JustStudyTheme.colors
     val touch = if (unavailable) {
-        Modifier.clearAndSetSemantics { contentDescription = "$name, ${hint?.lowercase() ?: "needs on-device AI"}, unavailable"; role = Role.Checkbox; disabled() }
+        Modifier.clearAndSetSemantics { contentDescription = "$name, ${hint?.replaceFirstChar { it.lowercase() } ?: "needs GNano"}, unavailable"; role = Role.Checkbox; disabled() }
     } else Modifier.toggleable(checked, role = Role.Checkbox) { onToggle() }
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).then(touch).padding(vertical = Tokens.Space1),

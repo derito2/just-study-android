@@ -2,6 +2,29 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-13 — 0.20.2, PR B: Teacher sin modos, la escoba y GNano en los textos (D0202-6, D0202-7, D0202-15)
+
+- **Punto 1 · Por qué la misma pregunta tomó dos caminos (medido en el OPPO, app QA, tu respaldo, modo avión).** No era el modo ni el índice en frío: `TeacherService` da siempre lo mismo. **Era un fallo de las reglas**: «How **to** say X in Korean», «What is 가게?» y una palabra coreana sola («가게», «가게?») no se reconocían como pregunta de palabra (`askedWord`). Las reglas tenían la entrada y no la daban: la pregunta caía en Nano (una respuesta redactada) o en «not in your notes». Además, con los modos, una pregunta que no estaba clara iba al modo elegido: en *What should I study?*, al Coach, que también muestra «AI · from your notes» (uso 5). Arreglo: `WORD_QUESTIONS` y `SAY_PHRASE` aceptan «how to say», «what is <coreano>» y la palabra coreana sola. Prueba: `TeacherRoundOneTest.everyWayOfAskingForAWordFindsItsEntry`; las doradas siguen pasando.
+
+  Palabra inventada en un fragmento de prueba (borrado al acabar) y tu pregunta del prompt; 5 veces cada una. Frío = servicio nuevo (su primera pregunta construye el índice); caliente = el mismo servicio tras `warmUp()`.
+
+  | Pregunta | Antes: status · path | Después: status · path | ms frío | ms caliente |
+  |---|---|---|---|---|
+  | How do you say ‹inventada› in Korean? | answered · entry.v1 | igual | 3–27 | 3–10 |
+  | how do you say ‹inventada› in korean | answered · entry.v1 | igual | 3–9 | 3–9 |
+  | What does ‹coreano inventado› mean? | answered · entry.v1 | igual | 2076–2375 | 6–19 |
+  | ‹inventada› in Korean | answered · entry.v1 | igual | 5–13 | 4–11 |
+  | How do you say store in Korean? (con y sin «?») | answered · entry.v1 | igual | 49–84 | 43–63 |
+  | **How to say ‹inventada› in Korean** | answered · **teacher.nano.v1** (Nano) | answered · entry.v1 | 3423 → 7–12 | 10–12 → 8–9 |
+  | **What is ‹coreano inventado›?** | **not_found** · tutor.v1 (Nano rechazado) | answered · entry.v1 | 1263–3252 → 2078–2119 | 1256–3258 → 11–21 |
+  | **‹coreano inventado›** (sola) | **not_found** · tutor.v1 | answered · entry.v1 | 3464–3477 → 2173–2213 | 1491–3475 → 10–17 |
+  | **How to say store in Korean** | answered · **teacher.nano.v1** | answered · entry.v1 | 4024 → 60–84 | 45–63 → 42–57 |
+
+  La pregunta en coreano tarda ~2.1 s en frío: es la primera, que construye el índice de verbos; la pantalla lo calienta al abrirse (`warmUp`). El log solo lleva `status`, `path` y ms; nunca el texto.
+- **D0202-6 · Teacher sin modos.** Fuera el selector *Ask my notes / What should I study?*. `route(question)`: una pregunta clara va a su sitio (notas o Coach) y una que no está clara, a **tus notas**. *Ask what to do* del Dashboard abre Teacher y envía sola «What should I study?» al Coach (`coachAsks`). `TeacherUi.mode` y `setMode` desaparecen. Pruebas: `TeacherBehaviourTest` (plantillas, «How do you say store in Korean?», «What should I study?», «Quiz on my mistakes», «hello»).
+- **D0202-7 · La escoba.** «Clear answers» pasa de botón con texto a `IconButton` de 48 dp con Lucide `brush-cleaning` (ISC), tint `control`, TalkBack *Clear answers*, vaivén de ±12° en 500 ms al tocarla (quieta sin animaciones). Capturas nuevas en oscuro: `teacher_empty_dark`, `teacher_answer_dark`.
+- **D0202-15 · «AI» → «GNano» en los textos visibles que hablan de Gemini Nano.** Teacher (subtítulo «…GNano is used» / «GNano를 사용해»), Quiz («Writing {n} more with GNano…», «written by GNano», «{n} GNano question(s)», «Needs GNano», guía: pastilla «GNano», «GNano ready», «when GNano is ready»), Library («Found by GNano in messy notes»), Music («GNano isn't ready…», «GNano is busy…»), Notes («GNano isn't available right now…»), Settings (fila «GNano»), `PlaceholderScreen`. Se quedan: el botón «AI Explain» de Grammar (pedido así) y los nombres internos (`AiMark`, `AiUse`).
+
 ## 2026-12-13 — 0.20.2, PR A: navegación, Flashcards, Quiz, Games y la marca GNano (D0202-1…D0202-5)
 
 - **D0202-1 · Al volver a una pestaña se ve su pantalla.** Causa: `open(section)` metía Settings, Calendar o Quiz guide en la pila de la pestaña y `select(tab)` la conservaba. Ahora, al cambiar de pestaña con la barra, la que **dejas** corta su pila en la primera sección de More (vuelve a su raíz), Dashboard incluido. Back dentro de Settings, tocar la pestaña activa y las pantallas completas (`Screen.*`) siguen igual. Prueba: `AppNavStateTest` (también tras `saver`).

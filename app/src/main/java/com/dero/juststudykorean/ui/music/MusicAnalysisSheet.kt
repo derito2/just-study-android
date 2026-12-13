@@ -79,10 +79,10 @@ fun AnalysisSheet(an: AnalysisUi, a: AnalysisActions) {
                 StickerButton("Cancel", a.onCancel, size = StickerSize.Small, color = StickerColor.Gray)
             }
             TabState.NoNano -> {
-                Text("On-device AI isn't ready. The rules and your own translation still work.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
+                Text("GNano isn't ready. The rules and your own translation still work.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
                 StickerButton("Open Settings", a.onSettings, size = StickerSize.Small)
             }
-            TabState.Busy -> Retry("On-device AI is busy. Try again in a moment.", a.onRetry)
+            TabState.Busy -> Retry("GNano is busy. Try again in a moment.", a.onRetry)
             TabState.Failed -> ResultBanner(
                 BannerTone.Wrong, "Couldn't analyze this text. Try a shorter selection.", Modifier.fillMaxWidth(),
                 action = { StickerButton("Retry", a.onRetry, size = StickerSize.Small, color = StickerColor.Gray) },

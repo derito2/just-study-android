@@ -76,12 +76,15 @@ class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate
                 if (cold) { teacher.invalidate(); seen = version }
                 teacher.ask(asked).also {
                     // times and paths only, never the question or the answer
-                    Log.i("JustStudy", "teacher_answer ms=${(System.nanoTime() - start) / 1_000_000} index=$cold path=${it.promptVersion}")
+                    Log.i("JustStudy", "teacher_answer ms=${(System.nanoTime() - start) / 1_000_000} index=$cold status=${it.status} path=${it.promptVersion}")
                 }
             }
         }
         if (rules.status !in MODEL_STATUSES || gate?.ready() != true) return rules
-        return modelAnswer(asked, rules, gate) ?: rules
+        val start = System.nanoTime()
+        return (modelAnswer(asked, rules, gate) ?: rules).also {
+            Log.i("JustStudy", "teacher_model ms=${(System.nanoTime() - start) / 1_000_000} path=${it.promptVersion}") // never the text
+        }
     }
 
     private suspend fun modelAnswer(question: String, rules: TeacherAnswer, gate: NanoGate): TeacherAnswer? {
