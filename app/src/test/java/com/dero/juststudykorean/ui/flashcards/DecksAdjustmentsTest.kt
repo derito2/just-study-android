@@ -128,10 +128,10 @@ class DecksAdjustmentsTest {
     @Test
     fun editModeHasTheCornerCrossAndNoLineOrContinue() {
         show()
-        compose.onAllNodesWithText("Continue", substring = true, ignoreCase = true).assertCountEquals(2)
+        compose.onAllNodesWithText("Continue", substring = true, ignoreCase = true).assertCountEquals(0) // D0202-13
         compose.onNodeWithContentDescription("Edit decks").performClick()
         compose.onNodeWithText("Drag to move", substring = true).assertDoesNotExist()
-        compose.onAllNodesWithText("Continue", substring = true, ignoreCase = true).assertCountEquals(0)
+        compose.onNodeWithContentDescription("Open Unit 3").assertDoesNotExist() // while editing it does not open
         compose.onNodeWithContentDescription("Delete Unit 3").performClick()
         compose.onNodeWithText("Yes, delete", ignoreCase = true, substring = true).assertExists()
     }
@@ -155,6 +155,19 @@ class DecksAdjustmentsTest {
         compose.onNodeWithContentDescription("Open Unit 3").assertDoesNotExist()
         compose.onNodeWithContentDescription("Delete Unit 3").assertExists()
         assertEquals(emptyList<String>(), studied)
+    }
+
+    // D0202-13: the grid deck opens like the row, and says "Nothing due" the same way.
+    @Test
+    fun gridDeckOpensAsAButtonOrSaysNothingDue() {
+        show()
+        compose.onNodeWithContentDescription("Open Unit 3")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performClick()
+        assertEquals(listOf("Unit 3"), studied)
+        compose.onNodeWithContentDescription("Open Nothing today").performClick()
+        compose.onNodeWithText("Nothing due in this deck.").assertExists()
+        assertEquals(listOf("Unit 3"), studied)
     }
 
     @Test
@@ -189,7 +202,7 @@ class DecksAdjustmentsTest {
     }
 
     @Test
-    fun gridDecksHaveOneFixedHeight() = heights(asRow = false).let { h -> h.forEach { assertEquals(h.toString(), 230f, it, 0.5f) } }
+    fun gridDecksHaveOneFixedHeight() = heights(asRow = false).let { h -> h.forEach { assertEquals(h.toString(), 186f, it, 0.5f) } }
 
     @Test
     fun listRowsHaveOneFixedHeight() = heights(asRow = true).forEach { assertEquals(72f, it, 0.5f) }

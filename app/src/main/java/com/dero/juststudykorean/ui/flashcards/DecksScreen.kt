@@ -182,8 +182,8 @@ fun DecksContent(
         DeckCard(
             deck,
             onContinue = {
-                if (!asRow || deck.availableNow > 0) onStudy(deck)
-                else scope.launch { snackbar.showSnackbar("Nothing due in this deck.") } // AJ-27: the row stays tappable
+                if (deck.availableNow > 0) onStudy(deck)
+                else scope.launch { snackbar.showSnackbar("Nothing due in this deck.") } // AJ-27, D0202-13: the deck stays tappable
             },
             onDelete = { over = Over.Delete(deck) },
             modifier = Modifier
