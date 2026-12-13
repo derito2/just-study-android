@@ -15,7 +15,7 @@ Base: `design/shell.md`. Valores en `design/tokens.json`. Pantalla de 411 × 905
 2. **Resumen:** cuatro Card en una fila, con 8 dp entre ellas y relleno de 10 × 4 dp. Etiqueta `label-caps` de 11 sp en `muted` y valor de 24 sp (800): *New · Due now · Learned · Total*.
 3. **Encabezado:** *Continue flashcards* · 단어 카드 계속하기 (`section-title`) y, a la derecha, el lápiz `square-pen` (24 dp, `control`, zona táctil de 48 dp, `aria-label` *Edit decks*). En modo edición, el lápiz pasa a `check` (*Done editing decks*).
 4. **Mazos:** cuadrícula de **2 columnas** de 183 dp, con 12 dp entre ellas. Es el componente DeckCard del sistema:
-   - **Card:** relleno de 12 dp y 8 dp entre partes, todo centrado.
+   - **Card:** relleno de 12 dp y 8 dp entre partes, todo centrado. **Sin marco y con fondo `tint`** (#E6F0FE / #2A2D52; D0202-12); al soltar otro deck encima, el borde de 4 dp `brand` sigue saliendo.
    - **Fila superior:**
      - a la izquierda, la papelera `trash-2` (20 dp, `danger`, zona táctil de 48 dp, *Delete {mazo}*);
      - a la derecha, el icono de Teacher si el mazo lo creó el Coach (`graduation-cap` de 16 dp en un círculo `tint` de 24 dp, color `brand-text`, *Made by Teacher*);
@@ -26,7 +26,8 @@ Base: `design/shell.md`. Valores en `design/tokens.json`. Pantalla de 411 × 905
      - Study: `fix`;
      - Due: `wrong`.
    - **Palabra:** la última palabra estudiada o la siguiente que toca, en coreano, a 24 sp (800), una línea. **Sin traducción.** Si el mazo no se ha estudiado: *Not studied yet.* (14 sp, `muted`).
-   - **Botón:** StickerButton Small de ancho completo, **Continue** · 계속하기. Sin tarjetas para hoy: *Nothing due* · 복습 없음, deshabilitado.
+   - **Sin botón (D0202-13):** toda la tarjeta abre el mazo (se hunde 2 dp al pulsar; TalkBack *Open {mazo}*). Sin nada disponible, snackbar *Nothing due in this deck.* En edición no abre. En la lista (AJ-27), sin la flecha.
+   - **Beom se asoma (D0202-14):** pose oficial v3 (WebP fijo, sin Rive) abajo a la derecha, cortada por el borde de abajo: 64 dp en la cuadrícula (unos 22 dp fuera) y 40 dp en la lista (donde iba la flecha). Detrás del texto, que nunca tapa (la palabra deja su hueco). Decorativo, sin TalkBack. Pose: nunca estudiado → sentado (`beom_03`); con *Due* → saluda (`beom_10`); solo New/Study → al acecho (`beom_08`); nada ahora → acostado guiñando (`beom_04`). Fundido de 240 ms al cambiar; sin animaciones, directo.
 5. **Debajo de los mazos:**
    - *Create flashcards* · 단어 카드 만들기: Card con el selector *Documents* (que abre una hoja con casillas, como en Quiz), **Create cards** · 카드 만들기 (`Go`) y **Settings** · 설정 (Gray, Small), que abre las opciones de repaso en una hoja.
    - **Historial de repasos** (*Review history* · 복습 기록). Vacío: *No reviews yet. Open a deck.*

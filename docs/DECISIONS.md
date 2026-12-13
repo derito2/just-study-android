@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-13 — 0.20.2, PR E: decks sin marco, fondo tint y Beom asomándose (D0202-12…D0202-14)
+
+Del lienzo `qa/inbox/v0202/DECKS_OPCIONES.md`: colores y Beom de la opción 6, poses de la opción 7.
+
+- **D0202-12 · Fondo y marco.** Cuadrícula y lista sin el borde `line` de 2 dp; fondo `surface` → `tint` (#E6F0FE / #2A2D52, token existente). El borde de 4 dp `brand` al soltar sobre otro deck (`DropMark.On`) se queda: es un aviso. Textos, pastilla, colores New/Study/Due, último término, marca de Teacher, esquinas y edición no cambian.
+- **D0202-13 · Sin Continue ni flecha.** En la cuadrícula, fuera el `StickerButton` Continue / Nothing due: toda la tarjeta abre el deck (se hunde 2 dp; TalkBack «Open {name}»); sin nada disponible, snackbar «Nothing due in this deck.» (AJ-27). `DeckGridHeight` baja a 186 dp. En edición no abre. En la lista, fuera la flecha y su hueco.
+- **D0202-14 · Beom se asoma, con su pose según el deck.** Poses oficiales v3 como WebP sin pérdida en `res/drawable-nodpi` (192 px de ancho, 3× de 64 dp), sin Rive ni `ImageVector`. Los PNG de `beom-final-v3/poses/` no tienen transparencia (fondo azul marino), así que se renderizaron desde sus SVG (`rsvg-convert` + `cwebp -lossless`). Pose (`deckPose`, en este orden): nunca estudiado → `beom_03_sentado_neutral`; `due > 0` → `beom_10_saludo`; `availableNow > 0` → `beom_08_al_acecho`; nada → `beom_04_acostado_guino`. Cuadrícula: 64 dp, unos 22 dp fuera por abajo; lista: 40 dp, 14 dp fuera. Decorativo (sin TalkBack), detrás del texto: la palabra deja 56 dp a la derecha. Fundido de 240 ms al cambiar; sin animaciones, directo. Pruebas: `DeckPoseTest`, `DecksAdjustmentsTest`; capturas de decks regrabadas (4 poses, edición, nombre largo al 130 %).
+  - ⚠️ Al 130 % en la lista, la pastilla «STUDY» se corta en «STUD» (ancho fijo de 44 dp). Ya pasaba antes; no se tocó.
+
 ## 2026-12-13 — 0.20.2, PR B: Teacher sin modos, la escoba y GNano en los textos (D0202-6, D0202-7, D0202-15)
 
 - **Punto 1 · Por qué la misma pregunta tomó dos caminos (medido en el OPPO, app QA, tu respaldo, modo avión).** No era el modo ni el índice en frío: `TeacherService` da siempre lo mismo. **Era un fallo de las reglas**: «How **to** say X in Korean», «What is 가게?» y una palabra coreana sola («가게», «가게?») no se reconocían como pregunta de palabra (`askedWord`). Las reglas tenían la entrada y no la daban: la pregunta caía en Nano (una respuesta redactada) o en «not in your notes». Además, con los modos, una pregunta que no estaba clara iba al modo elegido: en *What should I study?*, al Coach, que también muestra «AI · from your notes» (uso 5). Arreglo: `WORD_QUESTIONS` y `SAY_PHRASE` aceptan «how to say», «what is <coreano>» y la palabra coreana sola. Prueba: `TeacherRoundOneTest.everyWayOfAskingForAWordFindsItsEntry`; las doradas siguen pasando.

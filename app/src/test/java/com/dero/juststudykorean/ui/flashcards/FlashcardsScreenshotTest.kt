@@ -44,9 +44,10 @@ class FlashcardsScreenshotTest {
     private fun deck(id: Long, name: String, total: Int, new: Int, learning: Int, due: Int, word: String?, custom: Boolean = false) =
         Deck(id, custom, false, emptyList(), name, total, new, learning, due, new + due, null, word?.let { LastCard(it, "") }, null)
 
+    // D0202-14: Beom's four poses, one per deck: due (waves), never studied (curious), only New (lurks), nothing (rests).
     private val decks = listOf(
         deck(1, "Unit 3 · At school", 120, 12, 5, 8, "도서관"),
-        deck(2, "Lesson 5 · Verbs", 86, 30, 2, 4, "바쁘다"),
+        deck(2, "Lesson 5 · Verbs", 86, 30, 2, 4, null),
         deck(-1, "Practice: -아서/어서", 10, 10, 0, 0, "바빠서", custom = true),
         deck(3, "Café and food", 64, 0, 0, 0, "메뉴판"),
     )
@@ -187,6 +188,18 @@ class FlashcardsScreenshotTest {
 
     @Test
     fun decksAt130Percent() = snap("flashcards_decks_130", fontScale = 1.3f) { Decks(ui) }
+
+    // D0202-14: the longest name and word at 130 %: Beom never covers the text.
+    private val longest = DecksUi(listOf(
+        deck(1, "A very long deck name that never fits on one line", 120, 12, 5, 8, "아르바이트생이었어요"),
+        deck(2, "Another long name for a deck of verbs", 86, 0, 0, 0, "기다리겠습니다"),
+    ), FlashcardStats(206, 12, 8, 5, 100, null))
+
+    @Test
+    fun decksLongAt130() = snap("flashcards_decks_long_130", fontScale = 1.3f) { Decks(longest) }
+
+    @Test
+    fun decksListLongAt130() = snap("flashcards_decks_list_long_130", fontScale = 1.3f) { Decks(longest, layout = DecksLayout.List) }
 
     @Test
     fun front() = snap("flashcards_front", bar = false) {

@@ -9,6 +9,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.dero.juststudykorean.R
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,20 +72,69 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.Tokens
 
-/** design/ajustes.md AJ-28: every deck has one height (measured in flashcards_decks: a deck with a one-line name). */
-internal val DeckGridHeight = 230.dp
+/** design/ajustes.md AJ-28: every deck has one height (measured in flashcards_decks: a deck with a one-line name; D0202-13: no Continue). */
+internal val DeckGridHeight = 186.dp
 internal val DeckRowHeight = 72.dp
 
 /** AJ-28: from 130 % text the fixed height grows in the same proportion, so nothing is cut. */
 @Composable
 private fun fixedHeight(base: Dp): Dp = LocalDensity.current.fontScale.let { if (it >= 1.3f) base * it else base }
 
+/** D0202-14: Beom's pose on a deck (official v3 poses, still WebP). */
+enum class DeckPose(@DrawableRes val res: Int) {
+    Curious(R.drawable.beom_03_sentado_neutral), Wave(R.drawable.beom_10_saludo), Lurk(R.drawable.beom_08_al_acecho), Rest(R.drawable.beom_04_acostado_guino),
+}
+
+/** Never studied → curious; something due → waves you over; only New/Study → lurks; nothing now → rests. */
+fun deckPose(deck: Deck): DeckPose = when {
+    deck.lastCard == null -> DeckPose.Curious
+    deck.due > 0 -> DeckPose.Wave
+    deck.availableNow > 0 -> DeckPose.Lurk
+    else -> DeckPose.Rest
+}
+
+/** Beom peeks in from the bottom edge, behind the text; decorative (the numbers already say the state). 240 ms between poses. */
+@Composable
+private fun PeekingBeom(deck: Deck, width: Dp, outside: Dp, modifier: Modifier) {
+    val reduce = reduceMotion()
+    Crossfade(deckPose(deck), modifier.width(width).offset(y = outside), animationSpec = if (reduce) snap() else tween(240), label = "beom") { pose ->
+        Image(painterResource(pose.res), contentDescription = null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
+    }
+}
+
+/** D0202-12/13: the whole deck opens it and sinks 2 dp while pressed; `tint`, no frame (a 4 dp `brand` ring only to combine). */
+@Composable
+private fun Modifier.deckShell(deck: Deck, onOpen: () -> Unit, editing: Boolean, dragged: Boolean, mark: DropMark, height: Dp): Modifier {
+    val colors = JustStudyTheme.colors
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val reduce = reduceMotion()
+    val sink by animateDpAsState(if (pressed && !editing) 2.dp else 0.dp, if (reduce) snap() else tween(90), label = "sink")
+    return this
+        .offset { IntOffset(0, sink.roundToPx()) }
+        .alpha(if (dragged) 0.5f else 1f)
+        .drawBehind {
+            if (mark == DropMark.Before || mark == DropMark.After) {
+                val x = if (mark == DropMark.Before) -6.dp.toPx() else size.width + 6.dp.toPx()
+                drawLine(colors.brand, Offset(x, 0f), Offset(x, size.height), 4.dp.toPx())
+            }
+        }
+        .height(fixedHeight(height))
+        .clip(MaterialTheme.shapes.large) // what does not fit is cut (Beom too), never grows the deck
+        .background(colors.tint, MaterialTheme.shapes.large)
+        .then(if (mark == DropMark.On) Modifier.border(4.dp, colors.brand, MaterialTheme.shapes.large) else Modifier)
+        .then(
+            if (editing) Modifier
+            else Modifier.clickable(source, indication = null, role = Role.Button, onClick = onOpen).semantics { contentDescription = "Open ${deck.name}" },
+        )
+}
+
 /** Where a dragged deck would land on this one: on it (combine) or at its start/end edge (move). */
 enum class DropMark { None, On, Before, After }
 
 /**
  * DeckCard (design/flashcards.md A.4): trash, Teacher mark and "{n} cards"; the name; New · Study · Due; the last
- * word in Korean; Continue. In edit mode the card wiggles, the name is a field and Continue is off.
+ * word in Korean; Beom peeking in. The whole deck opens it. In edit mode the card wiggles and the name is a field.
  */
 @Composable
 fun DeckCard(
@@ -109,7 +164,7 @@ fun DeckCard(
 }
 
 /**
- * AJ-27: one deck as a full-width row: name and size, New · Study · Due, (the last word from 560 dp), an arrow.
+ * AJ-27: one deck as a full-width row: name and size, New · Study · Due, (the last word from 560 dp), Beom.
  * The whole row opens the deck ([onOpen]) and sinks 2 dp while pressed; while editing it does not open.
  */
 @Composable
@@ -124,29 +179,8 @@ private fun DeckRowBody(
     onRename: (String) -> Unit,
 ) {
     val colors = JustStudyTheme.colors
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val reduce = reduceMotion()
-    val sink by animateDpAsState(if (pressed && !editing) 2.dp else 0.dp, if (reduce) snap() else tween(90), label = "sink")
-    Box(
-        modifier
-            .offset { IntOffset(0, sink.roundToPx()) }
-            .alpha(if (dragged) 0.5f else 1f)
-            .drawBehind {
-                if (mark == DropMark.Before || mark == DropMark.After) {
-                    val x = if (mark == DropMark.Before) -6.dp.toPx() else size.width + 6.dp.toPx()
-                    drawLine(colors.brand, Offset(x, 0f), Offset(x, size.height), 4.dp.toPx())
-                }
-            }
-            .height(fixedHeight(DeckRowHeight))
-            .clip(MaterialTheme.shapes.large)
-            .border(if (mark == DropMark.On) 4.dp else Tokens.Border, if (mark == DropMark.On) colors.brand else colors.line, MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
-            .then(
-                if (editing) Modifier
-                else Modifier.clickable(source, indication = null, role = Role.Button, onClick = onOpen).semantics { contentDescription = "Open ${deck.name}" },
-            ),
-    ) {
+    Box(modifier.deckShell(deck, onOpen, editing, dragged, mark, DeckRowHeight)) {
+        PeekingBeom(deck, 40.dp, 14.dp, Modifier.align(Alignment.BottomEnd).padding(end = Tokens.Space3))
         BoxWithConstraints(Modifier.fillMaxSize().padding(Tokens.Space3)) {
             val wide = maxWidth >= 560.dp
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -172,10 +206,7 @@ private fun DeckRowBody(
                         color = if (word != null) MaterialTheme.colorScheme.onSurface else colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                // The arrow is only a sign (the row is the target); while editing it hides and keeps its room.
-                Box(Modifier.width(32.dp), contentAlignment = Alignment.Center) {
-                    if (!editing) LucideIcon(Lucide.ChevronLeft, contentDescription = null, size = 24.dp, tint = if (deck.availableNow > 0) colors.control else colors.disabledInk, modifier = Modifier.rotate(180f))
-                }
+                Spacer(Modifier.width(40.dp)) // D0202-13: no arrow; Beom's room, so he never covers the text
             }
         }
         if (editing) DeleteCorner(deck, onDelete, Modifier.align(Alignment.TopEnd), mark = false)
@@ -215,21 +246,8 @@ private fun DeckCardBody(
     onRename: (String) -> Unit,
 ) {
     val colors = JustStudyTheme.colors
-    val ring = when (mark) { DropMark.On -> colors.brand; else -> colors.line }
-    Box(
-        modifier
-            .alpha(if (dragged) 0.5f else 1f)
-            .drawBehind {
-                if (mark == DropMark.Before || mark == DropMark.After) {
-                    val x = if (mark == DropMark.Before) -6.dp.toPx() else size.width + 6.dp.toPx()
-                    drawLine(colors.brand, Offset(x, 0f), Offset(x, size.height), 4.dp.toPx())
-                }
-            }
-            .height(fixedHeight(DeckGridHeight))
-            .clip(MaterialTheme.shapes.large) // what does not fit is cut, never grows the deck
-            .border(if (mark == DropMark.On) 4.dp else Tokens.Border, ring, MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large),
-    ) {
+    Box(modifier.deckShell(deck, onContinue, editing, dragged, mark, DeckGridHeight)) {
+        PeekingBeom(deck, 64.dp, 22.dp, Modifier.align(Alignment.BottomEnd).padding(end = Tokens.Space2))
         Column(
             Modifier.fillMaxWidth().padding(Tokens.Space3),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -255,19 +273,14 @@ private fun DeckCardBody(
                 Box(Modifier.width(2.dp).fillMaxHeight().background(colors.line))
                 Count(deck.due, "Due", colors.wrongInk, Modifier.weight(1f))
             }
+            // D0202-14: the last word keeps clear of Beom's corner (shortened, never covered).
             val word = deck.lastCard?.koreanWord
+            val clear = Modifier.padding(top = Tokens.Space1, end = 56.dp)
             if (word != null) {
-                Text(word, style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(word, clear, style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
-                Text("Not studied yet.", Modifier.padding(vertical = 5.dp), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                Text("Not studied yet.", clear.padding(vertical = 5.dp), style = MaterialTheme.typography.bodyMedium, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // AJ-26: while editing, Continue is hidden but keeps its room, so the deck does not change size.
-            val ready = deck.availableNow > 0
-            StickerButton(
-                if (ready) "Continue" else "Nothing due", if (editing) ({}) else onContinue,
-                Modifier.fillMaxWidth().then(if (editing) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier),
-                ko = if (ready) "계속하기" else "복습 없음", size = StickerSize.Small, enabled = ready && !editing,
-            )
         }
         if (editing) DeleteCorner(deck, onDelete, Modifier.align(Alignment.TopEnd))
     }
