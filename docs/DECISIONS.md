@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-13 — 0.20.2, PR A: navegación, Flashcards, Quiz, Games y la marca GNano (D0202-1…D0202-5)
+
+- **D0202-1 · Al volver a una pestaña se ve su pantalla.** Causa: `open(section)` metía Settings, Calendar o Quiz guide en la pila de la pestaña y `select(tab)` la conservaba. Ahora, al cambiar de pestaña con la barra, la que **dejas** corta su pila en la primera sección de More (vuelve a su raíz), Dashboard incluido. Back dentro de Settings, tocar la pestaña activa y las pantallas completas (`Screen.*`) siguen igual. Prueba: `AppNavStateTest` (también tras `saver`).
+- **D0202-2 · Flashcards: «Create flashcards» plegado arriba de los decks.** Con decks: KPIs → Create flashcards (`FoldSection`, resumen «{n} documents selected» / «1 document selected» / «No documents selected») → «Decks Created» → decks → historial. Empieza cerrado al entrar (`remember`, no se guarda); si creas cartas con él abierto sigue abierto mientras sigas en la pantalla. En lista (sin KPIs) va el primero. Sin decks, como antes.
+- **D0202-3 · Quiz: Question types y Difficulty siempre cerrados** al entrar, también la primera vez y tras recrear la actividad (`remember`). Se quita P-30: fuera `quizFormCollapsed` (la clave guardada queda sin leer, sin migración). `openAtStart` solo para las capturas que enseñan las casillas.
+- **D0202-4 · Games:** «Not quite» → **«Not quite!!»** (아쉬워요 igual). Listening, Grammar Lab y `Feedback.kt` no cambian.
+- **D0202-5 · La marca de Gemini Nano: GNano.** `AiMark`: «GNano · from your notes» / «GNano · not from your notes» / «GNano»; TalkBack «Gemini Nano, …». Music: «GNano translation · may be wrong». Cuándo sale no cambia.
+  - **Otros textos de Nano sin cambiar** (para decidir): Quiz «Writing {n} more with AI…» (`QuestionScreen`), «{n} … written by AI and … saved in your history» (`ResultsScreen`), Library «Found by AI in messy notes» (`ExtractedView`), la pastilla «On-device AI» de la guía del Quiz (`QuizGuide`) y el subtítulo de Teacher «…AI is used».
+
 ## 2026-12-12 — 0.20.1: arreglos de los juegos (PR A, B y C)
 
 - **Versión** 0.20.1 (`versionCode` 19).

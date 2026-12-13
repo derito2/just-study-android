@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 
 /**
- * AiMark (design/shell.md): on everything that doesn't come from your notes. [short]: only "AI" (the quiz judge and
+ * AiMark (design/shell.md): on everything that doesn't come from your notes. [short]: only "GNano" (D0202-5) (the quiz judge and
  * Words detected). [fromNotes]: the model wrote it from your notes and cites them (R1-11). Not animated, no new colors.
  */
 @Composable
@@ -29,7 +29,7 @@ fun AiMark(modifier: Modifier = Modifier, short: Boolean = false, fromNotes: Boo
     val colors = JustStudyTheme.colors
     Row(
         modifier
-            .clearAndSetSemantics { contentDescription = "AI, $label" }
+            .clearAndSetSemantics { contentDescription = "Gemini Nano, $label" }
             .background(colors.canvas, CircleShape)
             .border(1.dp, colors.line, CircleShape)
             .padding(horizontal = 8.dp, vertical = 2.dp),
@@ -37,6 +37,6 @@ fun AiMark(modifier: Modifier = Modifier, short: Boolean = false, fromNotes: Boo
     ) {
         LucideIcon(Lucide.Sparkles, contentDescription = null, size = 12.dp, tint = colors.muted)
         Spacer(Modifier.width(4.dp))
-        Text(if (short) "AI" else "AI · $label", style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.muted)
+        Text(if (short) "GNano" else "GNano · $label", style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.muted)
     }
 }

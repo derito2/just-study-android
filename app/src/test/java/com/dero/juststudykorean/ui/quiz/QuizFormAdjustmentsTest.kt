@@ -9,6 +9,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -68,6 +70,23 @@ class QuizFormAdjustmentsTest {
                 QuizHomeContent(QuizForm(documentIds = selected), listOf(longName), emptyList(), emptyList(), SnackbarHostState(), {}, {}, {}, {}, {}, {})
             }
         }
+    }
+
+    // D0202-3: Question types and Difficulty always start closed, also after the activity is recreated.
+    @Test
+    fun typesAndDifficultyStartClosedEvenAfterRecreation() {
+        val restore = StateRestorationTester(compose)
+        restore.setContent {
+            JustStudyTheme(darkTheme = false) {
+                QuizHomeContent(QuizForm(types = setOf("ko_to_en", "short_answer")), emptyList(), emptyList(), emptyList(), SnackbarHostState(), {}, {}, {}, {}, {}, {}, ai = true)
+            }
+        }
+        compose.onNodeWithText("Write in Korean").assertDoesNotExist()
+        compose.onNodeWithText("Only questions written by the model", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Question types").performClick()
+        compose.onNodeWithText("Write in Korean").assertExists()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Write in Korean").assertDoesNotExist()
     }
 
     // AJ-30

@@ -113,7 +113,7 @@ private fun Result(an: AnalysisUi, text: String, onSaveWord: (String, String?, S
     when (an.tab) {
         MusicAction.Meaning -> { AiMark(); meaningSections(text).forEach { (h, t) -> Title(h); Body(t) } }
         MusicAction.Translation -> {
-            Pill("AI translation · may be wrong", PillTone.Warn)
+            Pill("GNano translation · may be wrong", PillTone.Warn)
             AiMark()
             val (literal, natural, note) = translationParts(text)
             Title("Literal"); Body(literal)

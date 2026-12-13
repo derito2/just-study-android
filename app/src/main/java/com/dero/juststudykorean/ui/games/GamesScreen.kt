@@ -544,7 +544,7 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
         won -> when (counts.streak) { 3 -> "Three in a row!"; 5 -> "On fire!"; 10 -> "Unstoppable!"; else -> "Correct!" } to "정답!"
         result.outcome == Outcome.NEUTRAL -> neutralText(round, result) to null
         counts.lostInARow > 2 && wordMatch == null -> "Almost. Keep going." to "아쉬워요"
-        else -> "Not quite" to "아쉬워요"
+        else -> "Not quite!!" to "아쉬워요" // D0202-4
     }
     val answer = if (result.outcome == Outcome.WON) null else answerOf(round)
     // Neutral (Sentence Builder) shows the order of your notes under its text.

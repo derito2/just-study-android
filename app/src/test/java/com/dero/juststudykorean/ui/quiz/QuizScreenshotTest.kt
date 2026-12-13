@@ -75,7 +75,7 @@ class QuizScreenshotTest {
         }
 
     @Composable
-    private fun Home() = QuizHomeContent(QuizForm(), emptyList(), mistakes, history, remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {})
+    private fun Home(open: Boolean = false) = QuizHomeContent(QuizForm(), emptyList(), mistakes, history, remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, openAtStart = open)
 
     // design/ajustes.md AJ-40: the Quiz Guide at the top and scrolled to Difficulty, light and dark (opened over a tab: no bar).
     @Composable
@@ -98,7 +98,7 @@ class QuizScreenshotTest {
 
     @Test
     @Config(qualifiers = "w411dp-h2300dp-420dpi")
-    fun homeFull() = snap("quiz_home_full") { Home() }
+    fun homeFull() = snap("quiz_home_full") { Home(open = true) }
 
     @Test
     fun homeAt130Percent() = snap("quiz_home_130", fontScale = 1.3f) { Home() }
@@ -132,7 +132,7 @@ class QuizScreenshotTest {
 
     /** design/quiz.md A.2 with Gemini Nano Available: Short answer and Difficulty can be used. */
     @Test
-    fun homeWithNano() = snap("quiz_home_ai") { QuizHomeContent(QuizForm(), emptyList(), mistakes, history, remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, ai = true) }
+    fun homeWithNano() = snap("quiz_home_ai") { QuizHomeContent(QuizForm(), emptyList(), mistakes, history, remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, ai = true, openAtStart = true) }
 
     /** A.2: a typed answer the meaning judge accepted, and a wrong one with the model's explanation (AiMark). */
     @Test

@@ -2,6 +2,7 @@ package com.dero.juststudykorean.ui.flashcards
 
 import com.dero.juststudykorean.ui.components.displayName
 import com.dero.juststudykorean.ui.components.StatStrip
+import com.dero.juststudykorean.ui.components.FoldSection
 import com.dero.juststudykorean.ui.components.Stat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -149,12 +150,14 @@ fun DecksContent(
     mergeNameAtStart: String = "",
     layout: DecksLayout = DecksLayout.Grid,
     onLayout: (DecksLayout) -> Unit = {},
+    createOpenAtStart: Boolean = false,
 ) {
     val colors = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var editing by rememberSaveable { mutableStateOf(editingAtStart) }
     var over by remember { mutableStateOf<Over?>(mergeAtStart?.let { (t, d) -> ui.decks?.let { Over.Merge(it[t], it[d]) } }) }
     var selectedDocs by rememberSaveable { mutableStateOf(emptySet<Long>()) }
+    var createOpen by remember { mutableStateOf(createOpenAtStart) } // D0202-2: closed every time you enter Flashcards
     val reduce = reduceMotion()
     // Drag: the dragged deck, how far it moved, and where each deck is on screen.
     val bounds = remember { mutableStateMapOf<Long, Rect>() }
@@ -243,6 +246,13 @@ fun DecksContent(
                     }
                     else -> {
                         if (!editing && layout == DecksLayout.Grid) ui.stats?.let { s -> full("stats") { StatsRow(listOf("New" to s.new, "Due now" to s.dueNow, "Learned" to s.learned, "Total" to s.total)) } }
+                        // D0202-2: with decks, Create flashcards folds and sits above "Decks Created".
+                        full("create") {
+                            CreateCard(
+                                selectedDocs, ui, onDocuments = { over = Over.Documents }, onCreate = { onCreate(selectedDocs.toList()) },
+                                onOptions = { over = Over.Options }, open = createOpen, onToggle = { createOpen = !createOpen },
+                            )
+                        }
                         full("header") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Row(Modifier.weight(1f).semantics { heading() }, verticalAlignment = Alignment.Bottom) {
@@ -272,7 +282,7 @@ fun DecksContent(
                     }
                 }
                 if (ui.decks != null && !ui.error) {
-                    full("create") {
+                    if (ui.decks.isEmpty()) full("create") {
                         CreateCard(
                             selectedDocs, ui, onDocuments = { over = Over.Documents }, onCreate = { onCreate(selectedDocs.toList()) },
                             onOptions = { over = Over.Options },
@@ -330,19 +340,38 @@ private fun SectionTitle(text: String, ko: String) {
     }
 }
 
-/** Create flashcards: Documents, Create cards (Go) and Settings (Gray, Small). */
+/** Create flashcards: Documents, Create cards (Go) and Settings (Gray, Small). [open] not null: it folds (D0202-2). */
 @Composable
-private fun CreateCard(selected: Set<Long>, ui: DecksUi, onDocuments: () -> Unit, onCreate: () -> Unit, onOptions: () -> Unit) {
+private fun CreateCard(
+    selected: Set<Long>, ui: DecksUi, onDocuments: () -> Unit, onCreate: () -> Unit, onOptions: () -> Unit,
+    open: Boolean? = null, onToggle: () -> Unit = {},
+) {
+    if (open != null) {
+        val summary = when (selected.size) { 0 -> "No documents selected"; 1 -> "1 document selected"; else -> "${selected.size} documents selected" }
+        Column(Modifier.fillMaxWidth().card().padding(horizontal = Tokens.Space4, vertical = Tokens.Space2)) {
+            FoldSection("Create flashcards", "단어 카드 만들기", summary, open, onToggle) {
+                Column(Modifier.padding(bottom = Tokens.Space2), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                    CreateBody(selected, ui, onDocuments, onCreate, onOptions)
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().card().padding(Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
         SectionTitle("Create flashcards", "단어 카드 만들기")
-        Text("Documents", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-        DocumentsField(selected, ui.documents, onDocuments)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            StickerButton(if (ui.creating) "Creating…" else "Create cards", onCreate, Modifier.weight(1f), ko = "카드 만들기", color = StickerColor.Go, enabled = !ui.creating)
-            StickerButton("Settings", onOptions, ko = "설정", color = StickerColor.Gray, size = StickerSize.Small)
-        }
-        ui.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted) }
+        CreateBody(selected, ui, onDocuments, onCreate, onOptions)
     }
+}
+
+@Composable
+private fun CreateBody(selected: Set<Long>, ui: DecksUi, onDocuments: () -> Unit, onCreate: () -> Unit, onOptions: () -> Unit) {
+    Text("Documents", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+    DocumentsField(selected, ui.documents, onDocuments)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+        StickerButton(if (ui.creating) "Creating…" else "Create cards", onCreate, Modifier.weight(1f), ko = "카드 만들기", color = StickerColor.Go, enabled = !ui.creating)
+        StickerButton("Settings", onOptions, ko = "설정", color = StickerColor.Gray, size = StickerSize.Small)
+    }
+    ui.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted) }
 }
 
 private val reviewedFormat = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(Locale.US)
