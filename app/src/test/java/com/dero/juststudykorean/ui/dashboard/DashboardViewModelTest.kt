@@ -35,7 +35,7 @@ class DashboardViewModelTest {
     @Test
     fun theWeekIsNotAskedOfTheModel() { // design/ajustes.md AJ-10: no weekly summary, so Gemini Nano is not even reachable from here
         val params = DashboardViewModel::class.java.constructors.flatMap { it.parameterTypes.toList() }
-        assertFalse(params.any { it == com.dero.juststudykorean.data.ai.GrammarAi::class.java })
+        assertFalse(params.any { it == com.dero.juststudykorean.ai.NanoGate::class.java })
         assertFalse(DashboardUi::class.java.declaredFields.any { it.name == "week" })
     }
 

@@ -40,10 +40,10 @@ class GrammarCalendarScreenshotTest {
         CalendarDay(LocalDate.of(2026, 11, d), s != "none", if (s == "none") 0 else 25, if (s == "none") 0 else 15, if (s == "red") 5 else 12, if (s == "none") null else if (s == "red") 1 / 3.0 else 0.8, if (s == "none") emptyList() else listOf("particles", "-아서/어서"), s)
     })
 
-    private fun snap(name: String, fontScale: Float = 1f, content: @Composable () -> Unit) =
+    private fun snap(name: String, fontScale: Float = 1f, dark: Boolean = false, content: @Composable () -> Unit) =
         captureRoboImage("src/test/screenshots/$name.png") {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { JustStudyTheme(darkTheme = false) { content() } }
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { JustStudyTheme(darkTheme = dark) { content() } }
         }
 
     @Composable
@@ -58,14 +58,17 @@ class GrammarCalendarScreenshotTest {
     @Test
     fun grammarOpen() = snap("grammar_open") { Grammar(GrammarUi(points = points, open = 1)) }
 
-    /** Phase 6, use 7: with Nano, Explain it simpler and Practice sentence, and what the model wrote (AiMark, PRACTICE). */
     @Test
-    fun grammarOpenAi() = snap("grammar_open_ai") {
-        Grammar(GrammarUi(points = points, open = 1, ai = true, written = mapOf(1L to com.dero.juststudykorean.ui.grammar.GrammarWritten(
-            simpler = "Use it to say something happened before something else, like in your example.",
-            practice = "학교에 가서 공부해요.",
-        ))))
-    }
+    fun grammarOpenDark() = snap("grammar_open_dark", dark = true) { Grammar(GrammarUi(points = points, open = 1)) }
+
+    /** D0202-10: AI Explain or Practice sentence tapped: the AI (Claude) message (phase 13 writes it). */
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-420dpi")
+    fun grammarOpenClaude() = snap("grammar_open_claude") { Grammar(GrammarUi(points = points, open = 1, claude = setOf(1L))) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-420dpi")
+    fun grammarOpenClaudeDark() = snap("grammar_open_claude_dark", dark = true) { Grammar(GrammarUi(points = points, open = 1, claude = setOf(1L))) }
 
     @Test
     fun grammarEmpty() = snap("grammar_empty") { Grammar(GrammarUi(points = emptyList(), any = false)) }

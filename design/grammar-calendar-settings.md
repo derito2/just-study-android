@@ -11,13 +11,13 @@ Sin capturas propias. Usan los componentes del Design System: FilterPill, Gramma
 3. **Buscador:** TextField *Search in Korean or English*, con `search` a la izquierda y `x` (*Clear search*) a la derecha cuando hay texto. Filtra mientras escribes, sobre el filtro elegido.
 4. **Lista:** GrammarCard en LazyColumn, con 12 dp entre ellas.
    - **Cerrada:** el patrón (`ko-title`, 18 sp, 800) y el significado (14 sp, una línea con elipsis), con `chevron-left` de 20 dp en `muted`.
-   - **Abierta:** fondo `tint`, borde `tint-border` (en oscuro, `line`) y el chevron girado −90°; el cuerpo baja animando la altura (240 ms). Dentro, las secciones que existan, cada una con su título (`body-bold`): *Meaning · Structure · Explanation · Examples · Notes*. El coreano va con `font-hangul` y las traducciones en `muted`.
+   - **Abierta:** fondo `tint`, borde `tint-border` (en oscuro, `line`) y el chevron girado −90°; el cuerpo baja animando la altura (240 ms). Dentro, las secciones que existan, cada una con su título (`body-bold`): *Structure · Explanation · Examples · Notes* (sin *Meaning*: el subtítulo ya lo enseña entero; D0202-8). El coreano va con `font-hangul` y las traducciones en `muted`.
    - Solo hay una abierta a la vez.
-5. **Fase 6**, dentro de la tarjeta abierta y bajo un divisor, dos botones Small:
-   - **Explain it simpler** (`Action`): una explicación más sencilla, en inglés.
-   - **Practice sentence** (`Go`): una frase de práctica que usa solo palabras de tus notas.
+5. **Dentro de la tarjeta abierta**, bajo un divisor, dos botones Small que **salen siempre** (no dependen de Gemini Nano; D0202-10):
+   - **AI Explain** (`Action`; D0202-9);
+   - **Practice sentence** (`Go`).
 
-   Lo que crea el modelo sale debajo, en un recuadro `canvas`, con **AiMark**. La frase de práctica lleva además la etiqueta *PRACTICE* (`badge-tint`, MAYÚSCULAS) y nunca se guarda. Sin modelo, los botones no aparecen.
+   Grammar ya no usa Nano: los escribirá **Claude en la fase 13** (`.jspack`, D13-10). Hasta entonces, al tocar cualquiera de los dos sale al instante, en un recuadro `canvas`, la marca **AI (Claude)** (como AiMark: `sparkles` y el texto) y *AI (Claude) hasn't written this point yet.* (TalkBack lo lee). *Export it for Enrichment to add it.* se añade cuando exista (fase 13).
 6. **Estados:**
    - cargando: *Loading grammar…*;
    - error: *Could not load grammar.* con *Try again*;

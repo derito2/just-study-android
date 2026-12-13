@@ -24,6 +24,7 @@
 | D13-7 | **Prioridad:** si para una misma selección hay contenido del paquete, se muestra ese. Si no lo hay (otra combinación de líneas, una canción nueva, una palabra nueva), se usa **Nano como hoy**. |
 | D13-8 | **Uso de la cuenta Pro:** Code trabaja por tandas, guarda el progreso en disco y sigue donde lo dejó cuando se reinicia el límite de uso. Si el límite corta una tanda, la retoma; nunca deja un paquete a medias como si estuviera terminado. |
 | D13-9 | **Paquetes incrementales:** si más adelante el dueño añade contenido, una nueva exportación solo incluye lo que no tenga paquete, y Code genera un paquete pequeño que se suma al anterior. |
+| D13-10 | **Grammar sin Nano (dueño, 2026-12-13):** *AI Explain* y *Practice sentence* salen **solo del paquete** (*AI (Claude) · not from your notes*), porque Nano no dio coreano fiable (PoC 10 y 11, 0.20.2). En Grammar, D13-7 no aplica: un punto sin paquete (uno nuevo, añadido después de importar) **no usa Nano**; al tocar el botón sale *AI (Claude) hasn't written this point yet. Export it for Enrichment to add it.* y nada más. Practice va rotando sus 3 frases con cada toque. |
 
 ---
 
@@ -33,7 +34,7 @@
 |---|---|---|
 | **Music Study** | *Meaning, Tone, How Korean and English Combine* (si mezcla), *Certainty*, *Other readings* (ahora sí, solo si hay ambigüedad real), *Literal / Natural* y *Explain* (con ejemplos coreanos nuevos que pasan las reglas) | cada **línea**, cada **estrofa** y la **canción entera** |
 | **Flashcards / Words** | 2 ejemplos (coreano + inglés) para cada palabra **sin ejemplos** en tus notas, y 1 más para las que tienen solo uno | palabra (`norm(coreano)`) |
-| **Grammar** | una explicación sencilla y 2–3 ejemplos por punto | punto (`norm(patrón)`) |
+| **Grammar** | **AI Explain:** `When:` (cuándo se usa) · `How:` (cómo se pega, desde *Structure*) · `Watch out:` (un error común, solo si es real y está comprobado en las fuentes). **Practice sentence:** 3 frases por punto, cada una con coreano, inglés natural y *How it's built* (la forma del patrón, verbos con su forma de diccionario, partículas con su función y un error común con esa frase). Ver D13-10. | punto (`norm(patrón)`) |
 
 - En **Music Study**, si la selección coincide con una línea, una estrofa o la canción entera, se usa el paquete. Para cualquier otra selección, Nano.
 - Como el paquete lo genera Claude con fuentes, en lo que viene del paquete la etiqueta *may be wrong* de Translation se cambia por *AI (Claude)*. Si la muestra contra fuentes no llega al 90 %, la etiqueta se queda.
@@ -46,7 +47,7 @@
   - versión del formato;
   - las canciones elegidas (líneas y estrofas);
   - las palabras con su número de ejemplos (coreano, significado y tu nota si la hay);
-  - los puntos de gramática (patrón, significado y estructura).
+  - los puntos de gramática (patrón, significado, estructura, explicación y notas; los ejemplos no), para que *Watch out* y *How:* se apoyen en lo que ya tienes.
 
   Nada más. El dueño elige en la app qué entra y ve un resumen con cifras antes de guardar.
 - **Paquete** (`.jspack`, JSON + sha256):
@@ -65,7 +66,7 @@
 | 0 | `docs/fase-13` | Este plan y D13-1…9 en DECISIONS | NO | — |
 | 1 | `fase-13/exportar` | *Export for Enrichment* en Settings: elegir qué entra, resumen y guardar por SAF | SÍ | — |
 | 2 | `fase-13/importar` | *Import Enrichment Pack* en Settings: validar, tablas e informe. Con un paquete de prueba **inventado** | SÍ | v8 → v9 |
-| 3 | `fase-13/uso` | Music Study, Flashcards y Grammar usan el paquete (D13-7); Nano sigue para lo demás | SÍ | — |
+| 3 | `fase-13/uso` | Music Study y Flashcards usan el paquete (D13-7) y Nano sigue para lo demás; Grammar usa **solo** el paquete (D13-10) | SÍ | — |
 | 4 | `fase-13/herramientas` | `tools/enrich/`: lee el `.jsexport`, prepara las tandas, valida lo que Code escribe con las reglas de la app (las mismas funciones de `:core:korean`, desde una prueba JVM o un pequeño ejecutable) y monta el `.jspack`. Sin red | NO | — |
 | 5 | (sin PR) **Generación** | Con la exportación real del dueño: Code redacta tanda a tanda, valida, comprueba la muestra con fuentes y deja el `.jspack` en `qa/private/enrich/` (fuera de git). Informe con cifras | NO | — |
 | 6 | `fase-13/entrega` | 1.0.0: el dueño importa el paquete en la app QA para la ronda, y luego en su app con su OK | SÍ | — |

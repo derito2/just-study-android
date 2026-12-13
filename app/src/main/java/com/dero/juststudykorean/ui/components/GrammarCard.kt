@@ -1,10 +1,8 @@
 package com.dero.juststudykorean.ui.components
 
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
-import com.dero.juststudykorean.ui.grammar.GrammarWritten
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -27,6 +25,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -38,10 +38,11 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 /**
  * GrammarCard (design/grammar-calendar-settings.md): closed, the pattern (18 sp, 800) and the meaning in one line;
- * open, `tint` with `tint-border` (dark: `line`) and Meaning · Structure · Explanation · Examples · Notes.
+ * open, `tint` with `tint-border` (dark: `line`) and Structure · Explanation · Examples · Notes (D0202-8: no Meaning, the
+ * subtitle shows it whole), then AI Explain and Practice sentence.
  */
 @Composable
-fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme(), ai: GrammarCardAi? = null) {
+fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme(), claude: Boolean = false, onClaude: () -> Unit = {}) {
     val c = JustStudyTheme.colors
     val ink = MaterialTheme.colorScheme.onSurface
     val turn by animateFloatAsState(if (open) 90f else -90f, tween(Motion.Base), label = "chevron")
@@ -69,7 +70,6 @@ fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modi
                 Text(title, style = JustStudyTheme.korean.bodyBold, color = ink)
                 body()
             }
-            section("Meaning") { Text(point.meaning, style = MaterialTheme.typography.bodyMedium, color = ink) }
             if (point.structure.isNotEmpty()) section("Structure") { point.structure.forEach { Text("• $it", style = ko, color = ink) } }
             if (point.explanation.isNotEmpty()) section("Explanation") { point.explanation.forEach { Text(it, style = ko, color = ink) } }
             if (point.examples.isNotEmpty()) section("Examples") {
@@ -79,37 +79,29 @@ fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modi
                 }
             }
             if (point.notes.isNotEmpty()) section("Notes") { point.notes.forEach { Text(it, style = ko, color = ink) } }
-            if (ai != null) Written(ai)
+            Claude(claude, onClaude)
         }
     }
 }
 
-/** Phase 6, use 7 (design/grammar-calendar-settings.md 5): only when Gemini Nano is Available. */
-data class GrammarCardAi(val written: GrammarWritten, val onSimpler: () -> Unit, val onPractice: () -> Unit)
-
+/**
+ * D0202-9/10: the two buttons always show (no Gemini Nano in Grammar). Claude writes these in phase 13 (D13-10); until
+ * then, either one shows that it hasn't yet, at once. "Export it for Enrichment…" is added when phase 13 brings it.
+ */
 @Composable
-private fun Written(ai: GrammarCardAi) {
+private fun Claude(shown: Boolean, onClaude: () -> Unit) {
     val c = JustStudyTheme.colors
-    val ink = MaterialTheme.colorScheme.onSurface
     Box(Modifier.fillMaxWidth().height(2.dp).background(c.line))
     Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-        StickerButton("Explain it simpler", ai.onSimpler, color = StickerColor.Action, size = StickerSize.Small, enabled = !ai.written.busy)
-        StickerButton("Practice sentence", ai.onPractice, color = StickerColor.Go, size = StickerSize.Small, enabled = !ai.written.busy)
+        StickerButton("AI Explain", onClaude, color = StickerColor.Action, size = StickerSize.Small)
+        StickerButton("Practice sentence", onClaude, color = StickerColor.Go, size = StickerSize.Small)
     }
-    val w = ai.written
-    if (w.simpler != null || w.practice != null) Column(
-        Modifier.fillMaxWidth().background(c.canvas, MaterialTheme.shapes.medium).padding(Tokens.Space3),
+    if (shown) Column(
+        Modifier.fillMaxWidth().background(c.canvas, MaterialTheme.shapes.medium).padding(Tokens.Space3)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(Tokens.Space2),
     ) {
-        AiMark()
-        w.simpler?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = ink) }
-        w.practice?.let { ko ->
-            Text(
-                "PRACTICE", style = MaterialTheme.typography.labelMedium, color = c.brandText,
-                modifier = Modifier.background(c.tint, CircleShape).padding(horizontal = Tokens.Space2, vertical = 2.dp), // badge-tint, as NEW on a card
-            )
-            Text(ko, style = JustStudyTheme.korean.koBody, color = ink) // R1-18: no translation
-        }
+        AiMark(claude = true)
+        Text("AI (Claude) hasn't written this point yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
-
