@@ -408,7 +408,7 @@ class ResultsViewModel @Inject constructor(private val quiz: QuizRepository) : V
     private val _spoken = MutableStateFlow<List<SpokenItem>>(emptyList())
     val spoken = _spoken.asStateFlow()
     private val _aiFailed = MutableStateFlow(0)
-    /** A.3: "{k} AI questions couldn't be written this time." */
+    /** A.3: "{k} GNano questions couldn't be written this time." */
     val aiFailed = _aiFailed.asStateFlow()
     private var opened = false
 

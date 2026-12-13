@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Ask my notes (Teacher) or What should I study? (the coach). */
+/** Where a question goes: your notes (Teacher) or the coach (What should I study?). */
 enum class TeacherMode { Notes, Coach }
 
 /** A deck the coach proposed: not created yet, being created, created (its id) or failed (the web's text). */
@@ -60,7 +60,6 @@ data class Exchange(
 }
 
 data class TeacherUi(
-    val mode: TeacherMode = TeacherMode.Notes,
     val exchanges: List<Exchange> = emptyList(),
     val thinkingSeconds: Int = 0,
 ) {
@@ -73,11 +72,8 @@ fun canSend(text: String) = text.trim().length >= QUESTION_MIN
 /** The field keeps at most the web's 500 characters. */
 fun cut(text: String) = text.take(QUESTION_MAX)
 
-/**
- * Where a question goes: a clear one goes to its place whatever the mode (design/teacher.md, 2); the mode only
- * decides when it is not clear, or when it looks like both.
- */
-fun route(question: String, mode: TeacherMode): TeacherMode {
+/** Where a question goes (design/teacher.md, 2): a clear one to its place; one that is not clear, or looks like both, to your notes (D0202-6). */
+fun route(question: String): TeacherMode {
     val forCoach = FORCED.containsKey(question.lowercase().trim().trimEnd('.', '!', '?')) || GRAMMAR_QUIZ.containsMatchIn(question) ||
         TIME_BUDGET.containsMatchIn(question) || intent(question) != null || plannedTools(question).isNotEmpty()
     val forNotes = askedWord(question) != null || comparedWords(question) != null || checkedSentence(question) != null ||
@@ -85,7 +81,7 @@ fun route(question: String, mode: TeacherMode): TeacherMode {
     return when {
         forCoach && !forNotes -> TeacherMode.Coach
         forNotes && !forCoach -> TeacherMode.Notes
-        else -> mode
+        else -> TeacherMode.Notes
     }
 }
 
@@ -104,19 +100,17 @@ class TeacherViewModel @Inject constructor(
 
     init { viewModelScope.launch { runCatchingCancellable { teacher.warmUp() } } } // point 6: the first question is not cold
 
-    fun setMode(mode: TeacherMode) = _state.update { it.copy(mode = mode) }
-
     fun clear() = _state.update { it.copy(exchanges = emptyList()) }
 
     private fun change(id: Long, block: (Exchange) -> Exchange) =
         _state.update { s -> s.copy(exchanges = s.exchanges.map { if (it.id == id) block(it) else it }) }
 
-    /** Sends a question (once it has 2 characters); answers come in order, one at a time. */
-    fun send(text: String) {
+    /** Sends a question (once it has 2 characters); answers come in order, one at a time. [to]: forces where it goes. */
+    fun send(text: String, to: TeacherMode? = null) {
         val question = cut(text.trim())
         if (!canSend(question) || _state.value.busy) return
         val id = nextId++
-        val mode = route(question, _state.value.mode)
+        val mode = to ?: route(question)
         val history = _state.value.exchanges.map { it.question }
         _state.update { it.copy(exchanges = it.exchanges + Exchange(id, question), thinkingSeconds = 0) }
         ticker?.cancel()

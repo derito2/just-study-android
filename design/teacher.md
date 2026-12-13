@@ -4,9 +4,9 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 
 ## Estructura (destino Teacher)
 
-1. **JsTopBar:** Teacher · 선생님; *Your teacher answers from your own notes first. For anything else, AI is used.* · *선생님은 먼저 네 노트로 대답해. 나머지는 AI를 사용해.* Al desplazar la conversación, se pliega a 64 dp.
-2. **Modo:** SelectedGroup Small de dos opciones: **Ask my notes** · **What should I study?** Solo ayuda cuando la intención no está clara: una pregunta clara va sola a su sitio. *Ask what to do* del Dashboard abre Teacher en el segundo modo.
-3. **Conversación:** columna con 16 dp entre mensajes; los más nuevos, abajo. Si hay mensajes, arriba a la derecha aparece **Clear answers** · 답변 지우기 (Gray, Small), que la vacía.
+1. **JsTopBar:** Teacher · 선생님; *Your teacher answers from your own notes first. For anything else, GNano is used.* · *선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.* (D0202-15) Al desplazar la conversación, se pliega a 64 dp.
+2. **Sin modos (D0202-6):** ya no hay selector. Cada pregunta va a donde diga `route()`: una clara, a su sitio (tus notas o el Coach); una que no está clara, a **tus notas**. *Ask what to do* del Dashboard abre Teacher y envía sola *What should I study?* al Coach.
+3. **Conversación:** columna con 16 dp entre mensajes; los más nuevos, abajo. Si hay mensajes, arriba a la derecha aparece la **escoba** (D0202-7): `IconButton` de 48 dp con Lucide `brush-cleaning`, tint `control`, TalkBack *Clear answers*, vaivén de ±12° en 500 ms (sin animaciones, quieta). La vacía sin diálogo.
 4. **Plantillas**, encima del composer, en una fila que se desplaza en horizontal (Chip), cada una con su coreano debajo:
    - *How do I say…?* · …을 어떻게 말해요?
    - *What does … mean?* · …은 무슨 뜻이에요?
@@ -19,7 +19,7 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
    - Debajo, *Answers come from all your documents.* (12 sp, `muted`).
 6. **Con el teclado abierto**, para que la conversación tenga sitio (hoy quedan 26 px):
    - JsTopBar plegado a 64 dp, sin subtítulos, mientras el teclado esté abierto;
-   - se ocultan el selector de modo (2), *Clear answers* (3) y la línea *Answers come from all your documents.* (5);
+   - se ocultan la escoba (3) y la línea *Answers come from all your documents.* (5);
    - también se ocultan las plantillas (4) mientras el teclado esté abierto: se eligen antes de abrirlo. Al tocar una, se abre el teclado con su texto en el campo;
    - el composer y el TextField de 1 a 4 líneas no cambian de tamaño;
    - al cerrar el teclado, todo vuelve como estaba, sin animación de salto (fundido de 150 ms; con *Quitar animaciones*, al instante);

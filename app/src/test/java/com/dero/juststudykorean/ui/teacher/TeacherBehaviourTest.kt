@@ -84,7 +84,7 @@ class TeacherBehaviourTest {
     fun sendDisabledUnderTwoChars() {
         assertTrue(!canSend("") && !canSend(" a ") && canSend("ab"))
         var text by mutableStateOf("a")
-        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(text), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(text), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
         compose.onNodeWithText("SEND").assertIsNotEnabled()
         text = "ab"
         compose.onNodeWithText("SEND").assertIsEnabled()
@@ -94,7 +94,7 @@ class TeacherBehaviourTest {
 
     @Test
     fun noDocumentsLineUnderTheComposer() { // design/ajustes.md AJ-35
-        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
         compose.onNodeWithText("Answers come from all your documents.").assertDoesNotExist()
     }
 
@@ -115,7 +115,7 @@ class TeacherBehaviourTest {
         compose.setContent {
             val ui by vm.state.collectAsState()
             JustStudyTheme(darkTheme = false) {
-                if (tab == 0) TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) else Text("Dashboard")
+                if (tab == 0) TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) else Text("Dashboard")
             }
         }
         compose.onAllNodesWithText("What does 근처 mean?").assertCountEquals(2) // your bubble and the card's header
@@ -131,17 +131,18 @@ class TeacherBehaviourTest {
 
     @Test
     fun clearQuestionsGoToTheirPlace() {
-        assertEquals(TeacherMode.Notes, route("What does 근처 mean?", TeacherMode.Coach))
-        assertEquals(TeacherMode.Coach, route("Quiz on my mistakes", TeacherMode.Notes))
-        assertEquals(TeacherMode.Coach, route("I have 20 minutes", TeacherMode.Notes))
-        assertEquals(TeacherMode.Notes, route("hello", TeacherMode.Notes))
-        assertEquals(TeacherMode.Coach, route("hello", TeacherMode.Coach))
+        assertEquals(TeacherMode.Coach, route("I have 20 minutes"))
+        // D0202-6: no modes. The three templates go to your notes, the coach's questions to the coach, an unclear one to your notes.
+        TEMPLATES.forEach { (_, _, t) -> assertEquals(t, TeacherMode.Notes, route(t.replace("___", "근처"))) }
+        assertEquals(TeacherMode.Notes, route("How do you say store in Korean?"))
+        assertEquals(TeacherMode.Coach, route("What should I study?"))
+        assertEquals(TeacherMode.Coach, route("Quiz on my mistakes"))
+        assertEquals(TeacherMode.Notes, route("hello"))
     }
 
     @Test
     fun coachDeckIsCreatedAndOpens() {
-        vm.setMode(TeacherMode.Coach)
-        vm.send("Deck from my mistakes")
+        vm.send("Deck from my mistakes", TeacherMode.Coach)
         idleUntil { answered() }
         val e = vm.state.value.exchanges.single()
         assertTrue(e.coach!!.deck != null)
@@ -149,7 +150,7 @@ class TeacherBehaviourTest {
         idleUntil { vm.state.value.exchanges.single().deck is DeckState.Created }
         compose.setContent {
             val ui by vm.state.collectAsState()
-            JustStudyTheme(darkTheme = false) { TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) }
+            JustStudyTheme(darkTheme = false) { TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) }
         }
         compose.onNodeWithText("OPEN FLASHCARDS").performScrollTo().assertExists().performClick()
     }
@@ -169,13 +170,12 @@ class TeacherBehaviourTest {
             val ui by vm.state.collectAsState()
             JustStudyTheme(darkTheme = false) {
                 Box(Modifier.size(411.dp, 526.dp)) {
-                    TeacherContent(ui, TextFieldValue(text), {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = true)
+                    TeacherContent(ui, TextFieldValue(text), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = true)
                 }
             }
         }
         compose.onNodeWithTag("conversation").assertHeightIsAtLeast(300.dp)
-        compose.onNodeWithText("Ask my notes").assertDoesNotExist()
-        compose.onNodeWithText("Answers come from all your documents.").assertDoesNotExist()
+                compose.onNodeWithText("Answers come from all your documents.").assertDoesNotExist()
         compose.onNodeWithText("What does … mean?").assertDoesNotExist()
         text = "What does"
         compose.waitForIdle()
@@ -187,7 +187,7 @@ class TeacherBehaviourTest {
     @Test
     fun templateFocusesTheField() {
         var value by mutableStateOf(TextFieldValue())
-        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), value, { value = it }, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), value, { value = it }, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
         compose.onNodeWithText("What does … mean?").performClick()
         compose.onNode(hasSetTextAction()).assertIsFocused()
         assertTrue(value.text, value.text.startsWith("What does"))

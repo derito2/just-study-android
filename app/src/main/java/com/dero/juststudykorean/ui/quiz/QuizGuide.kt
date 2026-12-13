@@ -34,7 +34,7 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 /** Who makes a question type (design/ajustes.md AJ-40): its Pill on the Quiz Guide. */
 enum class GuidePill(val label: String, val tone: PillTone) {
-    Rules("By rules", PillTone.Neutral), AI("On-device AI", PillTone.Info), Practice("Practice · not scored", PillTone.Warn),
+    Rules("By rules", PillTone.Neutral), AI("GNano", PillTone.Info), Practice("Practice · not scored", PillTone.Warn),
 }
 
 data class TypeGuide(val pill: GuidePill, val text: String)
@@ -44,7 +44,7 @@ val QUIZ_GUIDE = linkedMapOf(
     "ko_to_en" to TypeGuide(
         GuidePill.Rules,
         "Shows a Korean word from your notes; you type its English meaning. Made by rules from your word pairs, so Difficulty doesn't change it. " +
-            "With On-device AI ready, an answer the rules reject but that means the same also counts.",
+            "With GNano ready, an answer the rules reject but that means the same also counts.",
     ),
     "write_ko" to TypeGuide(
         GuidePill.Rules,
@@ -67,7 +67,7 @@ val QUIZ_GUIDE = linkedMapOf(
     "multiple_choice" to TypeGuide(
         GuidePill.Rules,
         "4 options about your notes: mostly what a grammar pattern or particle means, or which sentence means something; when there aren't enough, " +
-            "what one of your words means. With On-device AI ready, the model also writes some (up to 3 per quiz, shared with Short answer); " +
+            "what one of your words means. With GNano ready, the model also writes some (up to 3 per quiz, shared with Short answer); " +
             "only those follow Difficulty.",
     ),
     "grammar_selection" to TypeGuide(
@@ -78,7 +78,7 @@ val QUIZ_GUIDE = linkedMapOf(
     "short_answer" to TypeGuide(
         GuidePill.AI,
         "A short question about your notes; you type a short answer (a few words), in English or in Korean, as the question asks. The answer is always " +
-            "in your notes. Only the model writes it (up to 3 per quiz, shared with Multiple choice), so it needs On-device AI ready and follows Difficulty.",
+            "in your notes. Only the model writes it (up to 3 per quiz, shared with Multiple choice), so it needs GNano ready and follows Difficulty.",
     ),
     SPEAK to TypeGuide(
         GuidePill.Practice,
@@ -88,7 +88,7 @@ val QUIZ_GUIDE = linkedMapOf(
 )
 
 const val DIFFICULTY_GUIDE = "Difficulty only changes the questions the model writes (some Multiple choice and all Short answer), so it only shows up " +
-    "when On-device AI is ready and one of those types is checked. Pick one or more levels; with several, they take turns. Everything else is made " +
+    "when GNano is ready and one of those types is checked. Pick one or more levels; with several, they take turns. Everything else is made " +
     "by rules from your notes and stays the same."
 
 val LEVEL_GUIDE = linkedMapOf(

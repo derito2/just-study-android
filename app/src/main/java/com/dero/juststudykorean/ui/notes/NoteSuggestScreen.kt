@@ -165,7 +165,7 @@ private fun NoteCard(item: NoteItem, heading: String?, i: Int, a: SuggestActions
         Field(if (g) "Pattern" else "Korean", item.korean, korean = true) { v -> set { it.copy(korean = v) } }
         if (!hasHangul(item.korean)) Text("Write the Korean you found.", style = MaterialTheme.typography.bodyMedium, color = c.wrong)
         if (item.thinking) LoadingState("Thinking…")
-        if (item.aiOff) Text("AI help isn't available right now. Fill in the meaning yourself.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
+        if (item.aiOff) Text("GNano isn't available right now. Fill in the meaning yourself.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
         val meaning = if (item.kind == NoteKind.Sentence) "Translation" else "Meaning"
         if (AiField.Meaning in item.ai) Proposed(meaning, item.meaning, { a.onDecide(i, AiField.Meaning, false) }, { a.onDecide(i, AiField.Meaning, true) })
         else Field(meaning, item.meaning) { v -> set { it.copy(meaning = v) } }

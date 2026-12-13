@@ -45,6 +45,7 @@ enum class Lucide(internal val durationMs: Int) {
     Music(0), Star(0), EllipsisVertical(0), Bookmark(0), Clipboard(0), File(0), AArrowDown(0), AArrowUp(0), // design/music.md: still
     StickyNote(0), // design/notes.md 1: still
     ArrowRight(0), // design/games-ajustes-2.md GA-24: still
+    BrushCleaning(500), // D0202-7: Teacher's Clear answers, swings like SquarePen
 }
 
 /** How one part of an icon moves at progress t (0..1). Pivot in icon units (24 × 24). */
@@ -75,6 +76,7 @@ private fun Lucide.pose(part: Int, t: Float): PartPose = when (this) {
     Lucide.TrendingUp, Lucide.TrendingDown -> PartPose(trimEnd = t)
     Lucide.Minus, Lucide.Check, Lucide.X, Lucide.Plus -> PartPose(trimEnd = t)
     Lucide.SquarePen -> PartPose(rotation = 10f * swing(t), pivot = Offset(4f, 20f))
+    Lucide.BrushCleaning -> PartPose(rotation = 12f * swing(t), pivot = Offset(12f, 2f))
     Lucide.Trash2 -> PartPose(rotation = 8f * swing(t) * (1f - t))
     Lucide.Search -> PartPose(scale = 1f + 0.1f * wave(t))
     Lucide.CalendarDays -> if (part < 4) PartPose() else PartPose(alpha = 1f - 0.8f * wave(((t * 6f) - (part - 4)).coerceIn(0f, 1f)))

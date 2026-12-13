@@ -49,8 +49,8 @@ private val Route.text: ScreenText
             TopLevel.Grammar -> ScreenText("Grammar", "문법", "Explore Korean grammar with clear explanations and examples.", null, Lucide.Languages)
             TopLevel.Teacher -> ScreenText(
                 "Teacher", "선생님",
-                "Your teacher answers from your own notes first. For anything else, AI is used.",
-                "선생님은 먼저 네 노트로 대답해. 나머지는 AI를 사용해.", Lucide.GraduationCap,
+                "Your teacher answers from your own notes first. For anything else, GNano is used.",
+                "선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.", Lucide.GraduationCap,
             )
         }
     }
