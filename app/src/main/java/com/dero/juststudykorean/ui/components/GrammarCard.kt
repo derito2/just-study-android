@@ -28,6 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +41,7 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 /**
  * GrammarCard (design/grammar-calendar-settings.md): closed, the pattern (18 sp, 800) and the meaning in one line;
- * open, `tint` with `tint-border` (dark: `line`) and Meaning · Structure · Explanation · Examples · Notes.
+ * open, `tint` with `tint-border` (dark: `line`) and Structure · Explanation · Examples · Notes (no Meaning: the subtitle shows it, D0202-8).
  */
 @Composable
 fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme(), ai: GrammarCardAi? = null) {
@@ -69,7 +72,6 @@ fun GrammarCard(point: GrammarPointUi, open: Boolean, onToggle: () -> Unit, modi
                 Text(title, style = JustStudyTheme.korean.bodyBold, color = ink)
                 body()
             }
-            section("Meaning") { Text(point.meaning, style = MaterialTheme.typography.bodyMedium, color = ink) }
             if (point.structure.isNotEmpty()) section("Structure") { point.structure.forEach { Text("• $it", style = ko, color = ink) } }
             if (point.explanation.isNotEmpty()) section("Explanation") { point.explanation.forEach { Text(it, style = ko, color = ink) } }
             if (point.examples.isNotEmpty()) section("Examples") {
@@ -93,7 +95,7 @@ private fun Written(ai: GrammarCardAi) {
     val ink = MaterialTheme.colorScheme.onSurface
     Box(Modifier.fillMaxWidth().height(2.dp).background(c.line))
     Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-        StickerButton("Explain it simpler", ai.onSimpler, color = StickerColor.Action, size = StickerSize.Small, enabled = !ai.written.busy)
+        StickerButton("AI Explain", ai.onSimpler, color = StickerColor.Action, size = StickerSize.Small, enabled = !ai.written.busy)
         StickerButton("Practice sentence", ai.onPractice, color = StickerColor.Go, size = StickerSize.Small, enabled = !ai.written.busy)
     }
     val w = ai.written
@@ -103,12 +105,27 @@ private fun Written(ai: GrammarCardAi) {
     ) {
         AiMark()
         w.simpler?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = ink) }
-        w.practice?.let { ko ->
+        w.practice?.let { p ->
             Text(
                 "PRACTICE", style = MaterialTheme.typography.labelMedium, color = c.brandText,
                 modifier = Modifier.background(c.tint, CircleShape).padding(horizontal = Tokens.Space2, vertical = 2.dp), // badge-tint, as NEW on a card
             )
-            Text(ko, style = JustStudyTheme.korean.koBody, color = ink) // R1-18: no translation
+            // D0202-10: the sentence, its English (if it passed its check) and how it's built (the rules), read in that order.
+            Text(p.korean, style = JustStudyTheme.korean.koTitle, color = ink)
+            p.english?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.muted) }
+            if (p.built.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("How it's built", style = JustStudyTheme.korean.bodyBold, color = ink)
+                p.built.forEach { b ->
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = c.brandText, fontWeight = FontWeight.Bold)) { append(b.label + ": ") }
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(b.bold) }
+                            append(b.rest)
+                        },
+                        style = JustStudyTheme.korean.koBody, color = ink,
+                    )
+                }
+            }
         }
     }
 }

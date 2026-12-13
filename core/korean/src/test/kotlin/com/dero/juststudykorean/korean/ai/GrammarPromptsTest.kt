@@ -1,6 +1,9 @@
 package com.dero.juststudykorean.korean.ai
 
+import com.dero.juststudykorean.korean.VocabPair
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -22,6 +25,78 @@ class GrammarPromptsTest {
         assertNull(validPractice("KOREAN: 커피를 마셔서 좋아요.\nENGLISH: I drank coffee, so it's good.", "-아서/어서", notes)) // 커피, 마시다: not in your notes
         assertNull(validPractice("KOREAN: 학교에 가요.\nENGLISH: I go to school.", "-아서/어서", notes)) // no -어서
         assertNull(validPractice("학교에 가서 밥을 먹어요.", "-아서/어서", notes))
+    }
+
+    // D0202-10: Practice sentence v3, with made-up points and words.
+    private val pairs = listOf(VocabPair("먹다", "to eat"), VocabPair("배부르다", "to be full"), VocabPair("밥", "rice, meal"), VocabPair("가다", "to go"), VocabPair("학교", "school"), VocabPair("자다", "to sleep"))
+    private val allowed = point + "\n" + notes + "\n자다 = to sleep"
+    private fun v3(out: String, watchOut: String? = null) = practiceSentence(out, "-아서/어서", "because, so", allowed, pairs, watchOut)
+
+    @Test
+    fun v3ReadsKoreanAndEnglish() {
+        val p = v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I go to school and eat rice.")!!
+        assertEquals("학교에 가서 밥을 먹어요.", p.korean)
+        assertEquals("I go to school and eat rice.", p.english)
+        assertTrue(practicePrompt("-아서/어서", listOf("학교")).contains("ENGLISH:"))
+    }
+
+    @Test
+    fun badEnglishKeepsTheSentence() {
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: 학교 go.")!!.english) // hangul
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: Go.")!!.english) // under 3 words
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: Maybe I go to school and eat rice.")!!.english)
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.")!!.english) // no ENGLISH line
+    }
+
+    @Test
+    fun r118GuardRejectsAVerbTheSentenceDoesNotHave() {
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I go to school, eat rice and sleep.")!!.english) // 자다: not in the sentence
+        assertNull(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I study at school and have rice.")!!.english) // no "go", no "eat"
+        assertEquals("I went to school and ate a meal.", v3("KOREAN: 학교에 가서 밥을 먹었어요.\nENGLISH: I went to school and ate a meal.")!!.english)
+    }
+
+    @Test
+    fun builtHasGrammarVerbWordAndParticle() {
+        val lines = v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I go to school and eat rice.")!!.built.map { "${it.label}: ${it.bold}${it.rest}" }
+        assertEquals(
+            listOf(
+                "Grammar: 가서 (-아서/어서) → because, so",
+                "Word: 학교에 ← 학교 · school", "Particle: 에 → time/place",
+                "Verb: 가서 ← 가다 · to go",
+                "Word: 밥을 ← 밥 · rice, meal", "Particle: 을 → object",
+                "Verb: 먹어요 ← 먹다 · to eat",
+            ),
+            lines,
+        )
+    }
+
+    @Test
+    fun aVerbIsNeverSplitIntoAParticle() { // 가다: 가 is not "가 = subject" here
+        val built = v3("KOREAN: 가서 자요.\nENGLISH: I go and then I sleep.")!!.built
+        assertFalse(built.any { it.label == "Particle" })
+        assertEquals(listOf("Verb", "Verb"), built.filter { it.label != "Grammar" }.map { it.label })
+    }
+
+    @Test
+    fun particleMeaningComesFromYourNotesFirst() {
+        val mine = pairs + VocabPair("을/를", "object marker (made up)")
+        val built = practiceSentence("KOREAN: 밥을 먹어서 배불러요.\nENGLISH: I eat rice, so I am full.", "-아서/어서", "because, so", allowed + "\n을/를 = object marker", mine, null)!!.built
+        assertEquals(" → object marker (made up)", built.first { it.label == "Particle" }.rest)
+    }
+
+    @Test
+    fun watchOutOnlyWithNotesOrExplanation() {
+        assertEquals("Not with past tense before it.", v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I go to school and eat rice.", "Not with past tense before it.")!!.built.last().let { it.bold + it.rest })
+        assertFalse(v3("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I go to school and eat rice.")!!.built.any { it.label == "Watch out" })
+        assertEquals("Not with past tense.", watchOut(listOf("Not with past tense.", "second"), listOf("Explanation first line")))
+        assertEquals("Explanation first line", watchOut(emptyList(), listOf("Explanation first line", "x")))
+        assertNull(watchOut(emptyList(), emptyList()))
+    }
+
+    @Test
+    fun foreignKoreanIsRejected() {
+        assertNull(v3("KOREAN: 커피를 마셔서 좋아요.\nENGLISH: I drank coffee, so it is good."))
+        assertNull(v3("KOREAN: 학교에 가요.\nENGLISH: I go to school."))
     }
 
     @Test

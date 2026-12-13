@@ -14,6 +14,8 @@ import com.dero.juststudykorean.ui.calendar.CalendarContent
 import com.dero.juststudykorean.ui.calendar.CalendarUi
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.dero.juststudykorean.korean.ai.Built
+import com.dero.juststudykorean.korean.ai.PracticeSentence
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -40,10 +42,10 @@ class GrammarCalendarScreenshotTest {
         CalendarDay(LocalDate.of(2026, 11, d), s != "none", if (s == "none") 0 else 25, if (s == "none") 0 else 15, if (s == "red") 5 else 12, if (s == "none") null else if (s == "red") 1 / 3.0 else 0.8, if (s == "none") emptyList() else listOf("particles", "-아서/어서"), s)
     })
 
-    private fun snap(name: String, fontScale: Float = 1f, content: @Composable () -> Unit) =
+    private fun snap(name: String, fontScale: Float = 1f, dark: Boolean = false, content: @Composable () -> Unit) =
         captureRoboImage("src/test/screenshots/$name.png") {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { JustStudyTheme(darkTheme = false) { content() } }
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { JustStudyTheme(darkTheme = dark) { content() } }
         }
 
     @Composable
@@ -58,14 +60,35 @@ class GrammarCalendarScreenshotTest {
     @Test
     fun grammarOpen() = snap("grammar_open") { Grammar(GrammarUi(points = points, open = 1)) }
 
-    /** Phase 6, use 7: with Nano, Explain it simpler and Practice sentence, and what the model wrote (AiMark, PRACTICE). */
     @Test
-    fun grammarOpenAi() = snap("grammar_open_ai") {
-        Grammar(GrammarUi(points = points, open = 1, ai = true, written = mapOf(1L to com.dero.juststudykorean.ui.grammar.GrammarWritten(
-            simpler = "Use it to say something happened before something else, like in your example.",
-            practice = "학교에 가서 공부해요.",
-        ))))
-    }
+    fun grammarOpenDark() = snap("grammar_open_dark", dark = true) { Grammar(GrammarUi(points = points, open = 1)) }
+
+    // D0202-10: Practice sentence v3 (made-up sentence): with English and Watch out, and without both.
+    private val v3 = PracticeSentence(
+        "학교에 가서 공부해요.", "I go to school and study.",
+        listOf(
+            Built("Grammar", "가서", " (-아서/어서) → because, so"), Built("Word", "학교에", " ← 학교 · school"),
+            Built("Particle", "에", " → time/place"), Built("Verb", "가서", " ← 가다 · to go"), Built("Verb", "공부해요", " ← 공부하다 · to study"),
+            Built("Watch out", "", "Not with past tense before it."),
+        ),
+    )
+
+    private fun ai(practice: PracticeSentence) = GrammarUi(points = points, open = 1, ai = true, written = mapOf(1L to com.dero.juststudykorean.ui.grammar.GrammarWritten(
+        simpler = "Use it to say something happened before something else, like in your example.", practice = practice,
+    )))
+
+    /** Phase 6, use 7: with Nano, AI Explain and Practice sentence, and what the model wrote (AiMark, PRACTICE). */
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-420dpi")
+    fun grammarOpenAi() = snap("grammar_open_ai") { Grammar(ai(v3)) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-420dpi")
+    fun grammarOpenAiDark() = snap("grammar_open_ai_dark", dark = true) { Grammar(ai(v3)) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-420dpi")
+    fun grammarPracticeBare() = snap("grammar_practice_bare") { Grammar(ai(v3.copy(english = null, built = v3.built.dropLast(1)))) }
 
     @Test
     fun grammarEmpty() = snap("grammar_empty") { Grammar(GrammarUi(points = emptyList(), any = false)) }

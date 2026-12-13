@@ -11,11 +11,12 @@ Sin capturas propias. Usan los componentes del Design System: FilterPill, Gramma
 3. **Buscador:** TextField *Search in Korean or English*, con `search` a la izquierda y `x` (*Clear search*) a la derecha cuando hay texto. Filtra mientras escribes, sobre el filtro elegido.
 4. **Lista:** GrammarCard en LazyColumn, con 12 dp entre ellas.
    - **Cerrada:** el patrón (`ko-title`, 18 sp, 800) y el significado (14 sp, una línea con elipsis), con `chevron-left` de 20 dp en `muted`.
-   - **Abierta:** fondo `tint`, borde `tint-border` (en oscuro, `line`) y el chevron girado −90°; el cuerpo baja animando la altura (240 ms). Dentro, las secciones que existan, cada una con su título (`body-bold`): *Meaning · Structure · Explanation · Examples · Notes*. El coreano va con `font-hangul` y las traducciones en `muted`.
+   - **Abierta:** fondo `tint`, borde `tint-border` (en oscuro, `line`) y el chevron girado −90°; el cuerpo baja animando la altura (240 ms). Dentro, las secciones que existan, cada una con su título (`body-bold`): *Structure · Explanation · Examples · Notes* (sin *Meaning*: el subtítulo abierto ya enseña el significado entero, D0202-8). El coreano va con `font-hangul` y las traducciones en `muted`.
    - Solo hay una abierta a la vez.
 5. **Fase 6**, dentro de la tarjeta abierta y bajo un divisor, dos botones Small:
-   - **Explain it simpler** (`Action`): una explicación más sencilla, en inglés.
+   - **AI Explain** (`Action`, D0202-9): una explicación más sencilla, en inglés.
    - **Practice sentence** (`Go`): una frase de práctica que usa solo palabras de tus notas.
+     - **v3 (D0202-10):** dentro del recuadro van PRACTICE y la marca; la frase en coreano (`ko-title`, de Nano); su inglés (`body`, `muted`, de Nano, solo si pasa su validador: sin hangul, 3–20 palabras, ≤ 140 caracteres, sin «maybe», «I think» ni «probably», con el significado de cada palabra de tus notas que usa la frase y sin otro verbo de tus notas); y **How it's built**, que arman las reglas sin Nano: *Grammar* (la palabra con el patrón en negrita → el significado), *Verb* / *Word* (como sale ← como está en tus notas · su significado), *Particle* (la de tus notas si está en su tabla; si no, una lista fija) y *Watch out* (la primera línea de *Notes* o, si no hay, de *Explanation*; sin ninguna, no sale). Etiquetas en `brandText`. TalkBack lee frase, inglés y cada línea.
 
    Lo que crea el modelo sale debajo, en un recuadro `canvas`, con **AiMark**. La frase de práctica lleva además la etiqueta *PRACTICE* (`badge-tint`, MAYÚSCULAS) y nunca se guarda. Sin modelo, los botones no aparecen.
 6. **Estados:**

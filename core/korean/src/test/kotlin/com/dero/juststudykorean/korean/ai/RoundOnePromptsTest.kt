@@ -25,8 +25,8 @@ class RoundOnePromptsTest {
     }
 
     @Test
-    fun thePracticeSentenceHasNoTranslation() {
-        assertFalse(practicePrompt("-아서/어서", listOf("가다")).contains("ENGLISH"))
+    fun aBadTranslationNeverDropsThePracticeSentence() { // R1-18, replaced by D0202-10: the English is checked on its own
+        assertTrue(practicePrompt("-아서/어서", listOf("가다")).contains("ENGLISH:"))
         val notes = "가다 = to go\n밥 = rice, meal\n먹다 = to eat\n학교 = school"
         assertEquals("학교에 가서 밥을 먹어요.", validPractice("KOREAN: 학교에 가서 밥을 먹어요.", "-아서/어서", notes))
         assertEquals("학교에 가서 밥을 먹어요.", validPractice("KOREAN: 학교에 가서 밥을 먹어요.\nENGLISH: I know it.", "-아서/어서", notes))

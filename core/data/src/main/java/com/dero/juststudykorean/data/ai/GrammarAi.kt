@@ -10,7 +10,9 @@ import com.dero.juststudykorean.korean.ai.PRACTICE_VERSION
 import com.dero.juststudykorean.korean.ai.SIMPLER_VERSION
 import com.dero.juststudykorean.korean.ai.practicePrompt
 import com.dero.juststudykorean.korean.ai.simplerPrompt
-import com.dero.juststudykorean.korean.ai.validPractice
+import com.dero.juststudykorean.korean.ai.PracticeSentence
+import com.dero.juststudykorean.korean.ai.practiceSentence
+import com.dero.juststudykorean.korean.ai.watchOut
 import com.dero.juststudykorean.korean.ai.validSimpler
 import com.dero.juststudykorean.korean.extractPairs
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +36,8 @@ class GrammarAi @Inject constructor(private val gate: NanoGate, private val db: 
         return gate.ask(AiRequest(AiUse.Grammar, SIMPLER_VERSION, simplerPrompt(point), point, 200, cache = true)) { validSimpler(it, point) }
     }
 
-    /** 7b: a practice sentence with the pattern and only words of that document's notes; null → your examples. */
-    suspend fun practice(p: GrammarPointUi): String? {
+    /** 7b (D0202-10): a practice sentence with the pattern and only words of that document's notes, its English and how it's built; null → your examples. */
+    suspend fun practice(p: GrammarPointUi): PracticeSentence? {
         val pairs = withContext(Dispatchers.Default) {
             val doc = db.documentsDao().all().firstOrNull { it.id == p.source.documentId } ?: return@withContext emptyList()
             notes.chunks(doc).flatMap(::extractPairs).distinctBy { it.korean }
@@ -43,8 +45,9 @@ class GrammarAi @Inject constructor(private val gate: NanoGate, private val db: 
         if (pairs.isEmpty()) return null
         val words = pairs.take(30)
         val allowed = text(p) + "\n" + words.joinToString("\n") { "${it.korean} = ${it.english}" }
-        return gate.ask(AiRequest(AiUse.Grammar, PRACTICE_VERSION, practicePrompt(p.pattern, words.map { it.korean }), allowed, 96, 0.7f)) {
-            validPractice(it, p.pattern, allowed)
+        val watch = watchOut(p.notes, p.explanation)
+        return gate.ask(AiRequest(AiUse.Grammar, PRACTICE_VERSION, practicePrompt(p.pattern, words.map { it.korean }), allowed, 160, 0.7f)) {
+            practiceSentence(it, p.pattern, p.meaning, allowed, words, watch)
         }
     }
 
