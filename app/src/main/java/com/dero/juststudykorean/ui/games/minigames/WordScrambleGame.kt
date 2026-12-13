@@ -1,6 +1,5 @@
 package com.dero.juststudykorean.ui.games.minigames
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
@@ -54,12 +52,15 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
     val n = spec.item.blocks.size
-    val slots = remember { mutableStateListOf<Int?>().apply { repeat(n) { add(null) } } } // tile index in each slot
-    val locked = remember { mutableStateListOf<Int>() } // slot indexes right after a check
-    var wrongTries by remember { mutableIntStateOf(0) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val slots = com.dero.juststudykorean.ui.games.rememberSavedList<Int?> { List(n) { null } } // tile index in each slot
+    val locked = com.dero.juststudykorean.ui.games.rememberSavedList<Int>() // slot indexes right after a check
+    var wrongTries by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var shake by remember { mutableIntStateOf(0) }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
-    var last by remember { mutableStateOf(emptyList<String>()) } // the last try, as placed
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+    var last by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<String>()) } // the last try, as placed
+    // D0201-6: the tries are the scene's lanterns (no dots).
+    LaunchedEffect(wrongTries) { stage.lanterns = TRIES to (TRIES - wrongTries) }
 
     fun check() {
         val placed = slots.map { spec.tiles[it!!] }
@@ -102,6 +103,8 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     val drag = rememberDragBoard()
     val canMove = !paused && outcome == null
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // D0201-8: the English meaning above the word being built (won), not under it.
+        if (outcome == Outcome.WON) { Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted); Spacer(Modifier.height(12.dp)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until n) {
                 val tile = slots[i]
@@ -114,12 +117,12 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
                 ) } }
             }
         }
-        // Three dots: the tries left (6 dp, field; spent: wrong-border), 16 dp under the slots and centred (GA-09).
-        Spacer(Modifier.height(16.dp))
-        Row(Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(TRIES - wrongTries, "try", "tries")} left" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(TRIES) { Box(Modifier.size(6.dp).background(if (it < wrongTries) c.wrongBorder else c.field, CircleShape)) }
+        // D0201-8: won, the word's first example of your notes under it (Korean only, ko-body, up to 2 lines); none, nothing.
+        val example = spec.item.examples.firstOrNull()?.first
+        if (outcome == Outcome.WON && example != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(example, style = JustStudyTheme.korean.koBody, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
-        if (outcome == Outcome.WON) Text(spec.item.meaning, style = MaterialTheme.typography.bodyMedium, color = c.muted)
         Spacer(Modifier.height(32.dp))
         FlowRow(Modifier.dropTarget(drag, DragBoard.TRAY), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.tiles.forEachIndexed { t, block ->

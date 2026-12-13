@@ -59,6 +59,30 @@ class NewGamesScreenshotTest {
     @Test fun crosswordOpenDark() = snap("games_crossword_open_dark", dark = true) { Board { CrosswordGame(cross, false, {}, StageScope(), initial = mapOf(0 to "학")) } }
     @Test fun crosswordFilledDark() = snap("games_crossword_filled_dark", dark = true) { Board { CrosswordGame(cross, false, {}, StageScope(), initial = mapOf(0 to "학", 1 to "교", 4 to "실")) } }
 
+    // D0201-10: six words (the most), with the longest clue of the goldens' length (invented text), light, dark and at 130 %.
+    private val longClue = "To be careful about something and pay close attention"
+    private val six: RoundSpec.Crossword = run {
+        val bank = com.dero.juststudykorean.korean.games.GameBank(listOf(
+            "가방" to "Bag", "가수" to "Singer", "가구" to "Furniture", "수박" to "Watermelon", "박수" to "Applause", "수영" to "Swimming",
+            "영어" to "English", "어머니" to "Mother", "머리" to "Head", "리본" to "Ribbon", "사자" to "Lion", "자리" to "Seat",
+            "기차" to "Train", "차표" to "Ticket", "표지" to "Cover", "지도" to "Map", "도시" to "City", "시계" to "Clock",
+        ).map { (k, m) -> GameFixtures.word(k, m) }, emptyList())
+        val spec = (0 until 500).firstNotNullOf { seed ->
+            (com.dero.juststudykorean.korean.games.rounds.CrosswordRounds.build(com.dero.juststudykorean.korean.games.RoundContext(bank, 2, kotlin.random.Random(seed))) as RoundSpec.Crossword?)
+                ?.takeIf { it.entries.size == 6 }
+        }
+        spec.copy(entries = spec.entries.mapIndexed { i, e -> if (i == 0) e.copy(item = e.item.copy(meaning = longClue)) else e })
+    }
+    @Test fun crosswordSix() = snap("games_crossword_six") { Games(SessionState.Playing(REF, six)) }
+    @Test fun crosswordSixDark() = snap("games_crossword_six_dark", dark = true) { Games(SessionState.Playing(REF, six)) }
+    @Test fun crosswordSix130() = snap("games_crossword_six_130", fontScale = 1.3f) { Games(SessionState.Playing(REF, six)) }
+
+    // D0201-9: Same or different, answered, with a long word and the longest meaning: cards that grow, never cut.
+    private val sameLong = RoundSpec.SoundDetective.SameOrDifferent(1, com.dero.juststudykorean.korean.games.SoundWord("조심스럽다", longClue, null, true), com.dero.juststudykorean.korean.games.SoundWord("풀", "Grass", null, true), "the first sound", 0.85f, 700)
+    @Test fun soundSameAnswered() = snap("games_sound_same_answered") { Board { androidx.compose.foundation.layout.Column { com.dero.juststudykorean.ui.games.minigames.SameOrDifferent(sameLong, com.dero.juststudykorean.ui.games.pieces.Speaker(null), true, false) { _, _ -> } } } }
+    @Test fun soundSameAnswered130() = snap("games_sound_same_answered_130", fontScale = 1.3f) { Board { androidx.compose.foundation.layout.Column { com.dero.juststudykorean.ui.games.minigames.SameOrDifferent(sameLong, com.dero.juststudykorean.ui.games.pieces.Speaker(null), true, false) { _, _ -> } } } }
+    @Test fun soundSameAnsweredDark() = snap("games_sound_same_answered_dark", dark = true) { Board { androidx.compose.foundation.layout.Column { com.dero.juststudykorean.ui.games.minigames.SameOrDifferent(sameLong, com.dero.juststudykorean.ui.games.pieces.Speaker(null), true, false) { _, _ -> } } } }
+
     private val runner = RoundSpec.ConjugationRunner(1, listOf(RunnerQuestion(GameFixtures.word("먹다", "To eat"), Ending.PoliteAeo, listOf("먹아요", "먹어요", "먹었어요", "먹고", "먹으면"), "먹어요")), 7000) // GA-41: 5 options
     private val speak = RoundSpec.SpeakIt(1, school)
 

@@ -58,14 +58,15 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
     val c = JustStudyTheme.colors
     val n = spec.sequence.size
     val talkBack = talkBackOn()
-    var phase by remember { mutableStateOf(Phase.Show) }
-    var shown by remember { mutableIntStateOf(0) }
-    var next by remember { mutableIntStateOf(0) }
-    var mistakes by remember { mutableIntStateOf(0) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    var phase by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Phase.Show) }
+    var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    var next by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    var mistakes by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var wrongTile by remember { mutableStateOf<Int?>(null) }
     var start by remember { mutableIntStateOf(0) } // grows when a pause replays the start
-    val failed = remember { mutableListOf<String>() }
-    val errors = remember { mutableListOf<Pair<String, String>>() } // GA-03: each wrong tap, (tapped, expected)
+    val failed = com.dero.juststudykorean.ui.games.rememberSavedList<String>()
+    val errors = com.dero.juststudykorean.ui.games.rememberSavedList<Pair<String, String>>() // GA-03: each wrong tap, (tapped, expected)
     val left = remember { Animatable(1f) } // the moon's clock while memorizing
 
     LaunchedEffect(paused) { if (paused && (phase == Phase.Show || phase == Phase.Memorize)) { phase = Phase.Show; shown = 0; start++ } }

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,17 +49,27 @@ class NewGamesBehaviourTest {
 
     private val cross2 = RoundSpec.Crossword(2, 2, 2, listOf(CrossEntry(GameFixtures.school, 0, 0, true, 1), CrossEntry(GameFixtures.word("교실", "Classroom"), 0, 1, false, 2)), emptySet())
 
-    /** GA-32: no Check or Done; every clue always there (number and text, no Across / Down) with the keys under them. */
+    /** D0201-10b: no clue list and no Check or Done: one clue bar ("Clue 1 across: School") with ‹ › for the other words. */
     @Test
-    fun crosswordShowsEveryClueAndNoButtons() {
+    fun crosswordShowsOneClueBar() {
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, {}, StageScope()) } } }
-        compose.onNodeWithText("1. School").assertExists()
-        compose.onNodeWithText("2. Classroom").assertExists()
-        compose.onAllNodesWithText("Across").assertCountEquals(0)
-        compose.onAllNodesWithText("Down").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Clue 1 across: School").assertExists()
+        compose.onAllNodesWithText("2. Classroom").assertCountEquals(0)
         compose.onAllNodesWithText("DONE", ignoreCase = true).assertCountEquals(0)
         compose.onAllNodesWithText("CHECK", ignoreCase = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Next clue").onLast().performClick()
+        compose.onNodeWithContentDescription("Clue 2 down: Classroom").assertExists()
+        compose.onAllNodesWithContentDescription("Previous clue").onLast().performClick()
+        compose.onNodeWithContentDescription("Clue 1 across: School").assertExists()
         compose.onAllNodesWithContentDescription("Delete").assertCountEquals(1) // the keys, always
+    }
+
+    /** D0201-10b: a full word moves the bar on by itself to the next word with an empty cell. */
+    @Test
+    fun crosswordMovesToTheNextWordWhenOneIsFull() {
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, {}, StageScope()) } } }
+        listOf("히읗", "아", "기역", "기역", "요", "시옷", "이").forEach(::key) // 학교, and 시 starts the next word's cell
+        compose.onNodeWithContentDescription("Clue 2 down: Classroom").assertExists()
     }
 
     /** GA-32: a syllable goes into its cell as it is typed and the next one moves on; full grid, 1 s with no key: checked. */
@@ -67,7 +78,6 @@ class NewGamesBehaviourTest {
         var result: com.dero.juststudykorean.korean.games.RoundResult? = null
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
         listOf("히읗", "아", "기역", "기역", "요").forEach(::key) // 학교 across
-        compose.onNodeWithText("2. Classroom").performClick()
         listOf("시옷", "이", "리을").forEach(::key) // 실: the grid is full
         org.junit.Assert.assertEquals(null, result) // not before a second with no key
         compose.mainClock.advanceTimeBy(1_200)
@@ -82,7 +92,6 @@ class NewGamesBehaviourTest {
         var result: com.dero.juststudykorean.korean.games.RoundResult? = null
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
         listOf("히읗", "아", "기역", "기역", "요").forEach(::key)
-        compose.onNodeWithText("2. Classroom").performClick()
         listOf("시옷", "아").forEach(::key) // 사, not 실
         compose.mainClock.advanceTimeBy(1_200)
         compose.mainClock.advanceTimeBy(2_000)
@@ -98,7 +107,6 @@ class NewGamesBehaviourTest {
         val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
         restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, { result = it }, StageScope()) } } }
         listOf("히읗", "아", "기역", "기역", "요").forEach(::key)
-        compose.onNodeWithText("2. Classroom").performClick()
         listOf("시옷", "아", "니은").forEach(::key) // 산: the grid is full
         restore.emulateSavedInstanceStateRestore()
         compose.mainClock.advanceTimeBy(1_200)
@@ -145,9 +153,8 @@ class NewGamesBehaviourTest {
         val spec = RoundSpec.Crossword(1, 2, 2, listOf(CrossEntry(GameFixtures.school, 0, 0, true, 1), CrossEntry(GameFixtures.word("교실", "Classroom"), 0, 1, false, 2)), setOf(0, 1))
         var result: com.dero.juststudykorean.korean.games.RoundResult? = null
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(spec, false, { result = it }, StageScope()) } } }
-        compose.onNodeWithText("1. School").assertExists() // all its syllables shown: solved from the start (no ✓, GA-32)
+        compose.onNodeWithContentDescription("Clue 2 down: Classroom").assertExists() // word 1 is all shown: solved from the start
         // The other word only lacks 실: writing it wins the round (the cursor never sits on a shown cell).
-        compose.onNodeWithText("2. Classroom").performClick()
         listOf("시옷", "이", "리을").forEach(::key)
         compose.mainClock.advanceTimeBy(1_200) // GA-32: no Check, a second with no key
         compose.mainClock.advanceTimeBy(2_000)

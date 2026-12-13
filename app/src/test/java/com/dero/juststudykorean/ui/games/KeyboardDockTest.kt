@@ -79,7 +79,6 @@ class KeyboardDockTest {
             emptySet(),
         )
         show(cross)
-        compose.onNodeWithText("1. ${GameFixtures.school.meaning}", substring = true).performClick()
         val row4 = compose.onNodeWithTag("keyboard-row4").fetchSemanticsNode().boundsInRoot
         assertEquals(ROW4_DP, dp(row4.height), 0.5f)
         compose.onNodeWithContentDescription("Space").assertDoesNotExist()

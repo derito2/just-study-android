@@ -45,16 +45,17 @@ fun ListenGuessGame(spec: RoundSpec.ListenGuess, paused: Boolean, onResult: (Rou
     LaunchedEffect(spec) { stage.clear() }
     Restartable(paused) { speaker ->
         val scope = rememberCoroutineScope()
-        var target by remember { mutableIntStateOf(0) }
-        var tries by remember { mutableIntStateOf(0) }
-        var replays by remember { mutableIntStateOf(REPLAYS) }
-        var firstTry by remember { mutableIntStateOf(0) }
+        // D0201-12: the round's state is saved (it outlives the activity).
+        var target by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+        var tries by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+        var replays by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(REPLAYS) }
+        var firstTry by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
         var wrong by remember { mutableStateOf<Int?>(null) }
         var shake by remember { mutableIntStateOf(0) }
-        var soundedFor by remember { mutableIntStateOf(-1) }
-        val solved = remember { mutableStateListOf<Int>() }
-        val pointed = remember { mutableStateListOf<Int>() }
-        val failed = remember { mutableStateListOf<String>() }
+        var soundedFor by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(-1) }
+        val solved = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
+        val pointed = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
+        val failed = com.dero.juststudykorean.ui.games.rememberSavedList<String>()
         val done = target >= spec.played.size
 
         LaunchedEffect(target, paused) {

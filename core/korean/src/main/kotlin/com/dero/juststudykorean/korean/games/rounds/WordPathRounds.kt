@@ -6,11 +6,11 @@ import kotlin.random.Random
 
 private const val TRIES = 20
 
-/** The cells next to [cell] in the 8 directions. */
-internal fun neighbours(cell: Int, size: Int): List<Int> {
+/** The cells next to [cell]: up, down, left and right (D0201-7: no diagonals). */
+fun neighbours(cell: Int, size: Int): List<Int> {
     val r = cell / size
     val c = cell % size
-    return (-1..1).flatMap { dr -> (-1..1).map { dc -> dr to dc } }.filter { it != 0 to 0 }
+    return listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
         .map { (dr, dc) -> (r + dr) to (c + dc) }.filter { (y, x) -> y in 0 until size && x in 0 until size }.map { (y, x) -> y * size + x }
 }
 
@@ -41,7 +41,8 @@ private fun randomPath(length: Int, size: Int, random: Random): List<Int>? {
 
 /**
  * 4.7. Level 1: 3 × 3, a word of 3 blocks; 2: 4 × 4, 3–4 blocks; 3: 4 × 4, 4–5 blocks with look-alike fillers.
- * The word is spelt by exactly one path; else another derived seed (up to 20), then null.
+ * The word is spelt by exactly one path of up/down/left/right steps (D0201-7); else another derived seed (up to 20), then
+ * null: a word that cannot get a single path is left out of the round.
  */
 val WordPathRounds = RoundFactory { ctx ->
     val size = if (ctx.level == 1) 3 else 4

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +29,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -50,13 +48,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
-import kotlin.math.abs
 
 private const val TRIES = 3
 
 /**
- * Korean Word Path (games-minigames.md 12): trace the word through the grid, 8 directions, no cell twice. Drag and
- * release to check, or tap neighbouring cells and the last one again. Going back to the previous cell undoes a step.
+ * Korean Word Path (games-minigames.md 12): trace the word through the grid, up, down, left or right (D0201-7), no cell
+ * twice. Drag and release to check (no taps); going back to the previous cell undoes a step.
  * Another word of your notes costs no try; a third wrong path loses and lights the right one.
  */
 @Composable
@@ -64,9 +61,12 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
     val bank = LocalGameBank.current
-    val path = remember { mutableStateListOf<Int>() }
-    var tries by remember { mutableIntStateOf(TRIES) }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val path = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
+    var tries by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(TRIES) }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
+    // D0201-6: the tries are the scene's lanterns (no dots).
+    LaunchedEffect(tries) { stage.lanterns = TRIES to tries }
     var other by remember { mutableStateOf<String?>(null) }
     var flash by remember { mutableIntStateOf(0) }
     // Phase 19C-2 (D19-12): a wrong path rewinds, red, to its first cell (motion off: it just goes).
@@ -77,7 +77,7 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
     val cellDp = if (n == 3) 80.dp else 76.dp
     val gapDp = 12.dp
 
-    fun adjacent(a: Int, b: Int) = a != b && abs(a / n - b / n) <= 1 && abs(a % n - b % n) <= 1
+    fun adjacent(a: Int, b: Int) = b in com.dero.juststudykorean.korean.games.rounds.neighbours(a, n)
 
     fun step(cell: Int) {
         when {
@@ -94,12 +94,6 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
             is PathCheck.OtherWord -> { other = r.item.meaning; flash++; path.clear() }
             PathCheck.Wrong -> { tries--; if (tries > 0 && !still) failed = path.toList(); path.clear(); if (tries == 0) outcome = Outcome.LOST }
         }
-    }
-
-    fun tap(cell: Int) {
-        if (paused || outcome != null) return
-        failed = emptyList()
-        if (path.isNotEmpty() && cell == path.last()) check() else step(cell)
     }
 
     LaunchedEffect(flash) { if (flash > 0) { delay(1200); other = null } }
@@ -167,7 +161,6 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
                         .size(cellDp)
                         .background(if (inPath) c.tint else c.canvas, CircleShape)
                         .border(2.dp, if (inPath) lineColor else if (rewinding) c.wrongBorder else c.line, CircleShape)
-                        .selectable(false, enabled = !paused && outcome == null, role = Role.Button) { tap(i) }
                         .semantics { contentDescription = "$block, row ${i / n + 1}, column ${i % n + 1}" + if (inPath) ", in path, step ${order + 1}" else "" },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -175,9 +168,6 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
                     if (inPath) Text("${order + 1}", fontSize = 10.sp, color = c.brandText, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 12.dp))
                 }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics { contentDescription = "${com.dero.juststudykorean.ui.components.plural(tries, "try", "tries")} left" }) {
-            repeat(TRIES) { Box(Modifier.size(10.dp).background(if (it < tries) c.brand else c.field, CircleShape)) }
         }
         other?.let { Text("That's a word from your notes ($it), but not this one.", style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.Center) }
     }

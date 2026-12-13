@@ -61,8 +61,9 @@ fun SentenceBuilderGame(spec: RoundSpec.SentenceBuilder, paused: Boolean, onResu
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
     val n = spec.answer.size
-    val line = remember { mutableStateListOf<Int?>().apply { repeat(n) { add(null) } } }
-    var outcome by remember { mutableStateOf<Outcome?>(null) }
+    // D0201-12: the round's state is saved (it outlives the activity).
+    val line = com.dero.juststudykorean.ui.games.rememberSavedList<Int?> { List(n) { null } }
+    var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
     var shake by remember { mutableIntStateOf(0) }
 
     fun check() {

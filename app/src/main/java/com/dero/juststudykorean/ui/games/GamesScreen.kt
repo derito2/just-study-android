@@ -550,6 +550,8 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
     // D0201-2: every word of the round (several: two columns, scrolling inside the ribbon).
     val words = remember(round, result) { wordsOf(round, result) }
+    // D0201-13: Hangul Typing shows the word with its meaning, and what you typed under it (not the Yours → Answer rows).
+    val typed = (round as? RoundSpec.HangulTyping)?.let { result.errors.firstOrNull()?.first }
     ResultBanner(
         tone, title, modifier.heightIn(min = 64.dp, max = maxHeight).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         // GA-23: the title's Korean on its right (an exception to GA-02). Owner, after playing it: no ✓ / ✗ icon, and only the
@@ -565,7 +567,7 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                 }
             }
         },
-        body = if (result.errors.isNotEmpty()) ({
+        body = if (result.errors.isNotEmpty() && round !is RoundSpec.HangulTyping) ({
             // Every wrong piece, one row each; past 40 % of the board the list scrolls inside the ribbon.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 result.errors.forEach { (yours, answer) -> ErrorRow(yours, answer) }
@@ -601,7 +603,13 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
                     }
                     if (learn.mastered && !still) MasteredSparkle(Modifier.matchParentSize())
                 }
-                Text(learn.meaning, fontSize = 14.sp, color = c.fillMuted)
+                if (typed == null) Text(learn.meaning, fontSize = 14.sp, color = c.fillMuted)
+                else {
+                    // If it does not fit, the meaning gets smaller (down to 12 sp); it never goes.
+                    androidx.compose.foundation.text.BasicText(learn.meaning, style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.fillMuted), maxLines = 2,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp))
+                    Text(typed, Modifier.semantics { contentDescription = "You typed $typed" }, style = JustStudyTheme.korean.koBody.copy(fontSize = 12.sp), color = c.wrongInk, maxLines = 1)
+                }
                 if (learn.mastered) Pill("★ Mastered", PillTone.Correct)
             })
         },

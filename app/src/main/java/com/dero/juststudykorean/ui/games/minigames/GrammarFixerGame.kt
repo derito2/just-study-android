@@ -45,11 +45,11 @@ import kotlinx.coroutines.delay
 fun GrammarFixerGame(spec: RoundSpec.GrammarFixer, paused: Boolean, onResult: (RoundResult) -> Unit, stage: StageScope) {
     LaunchedEffect(spec) { stage.clear() }
     val c = JustStudyTheme.colors
-    var misses by remember { mutableIntStateOf(0) }
-    var missed by remember { mutableStateOf<Int?>(null) }
+    var misses by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    var missed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
     var shake by remember { mutableIntStateOf(0) }
-    var found by remember { mutableStateOf(false) }
-    var picked by remember { mutableStateOf<String?>(null) }
+    var found by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var picked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     val fixed = picked != null
     val badParticle = spec.words[spec.wrong].removePrefix(spec.noun)
 
