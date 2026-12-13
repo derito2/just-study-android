@@ -65,7 +65,7 @@ class SpeakingScreenshotTest {
     @Composable
     private fun Form(speech: Boolean, checked: Boolean) = QuizHomeContent(
         QuizForm(types = if (checked) setOf("write_ko", SPEAK) else setOf("write_ko")), emptyList(), emptyList(), emptyList(), remember { SnackbarHostState() },
-        {}, {}, {}, {}, {}, {}, photo = false, speech = speech,
+        {}, {}, {}, {}, {}, {}, photo = false, speech = speech, openAtStart = true,
     )
 
     @Test fun formCheckbox() = listOf(false, true).forEach { dark ->

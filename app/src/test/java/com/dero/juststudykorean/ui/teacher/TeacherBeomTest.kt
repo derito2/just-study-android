@@ -94,7 +94,7 @@ class TeacherBeomTest {
         "long", TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean, and when do I use it instead of 옆 or 가까이 in a sentence?", notes = long))),
     )
 
-    @Test fun aiNotFromYourNotes() = check("AI", TeacherUi(exchanges = listOf(Exchange(0, "When do I use 근처?", notes = ai))))
+    @Test fun aiNotFromYourNotes() = check("GNano", TeacherUi(exchanges = listOf(Exchange(0, "When do I use 근처?", notes = ai))))
 
     @Test fun keyboardOpenWhileTyping() = check(
         "keyboard", TeacherUi(exchanges = listOf(Exchange(0, "What does 근처 mean?", notes = one), Exchange(1, "And 근처에서?", notes = one))),

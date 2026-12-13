@@ -95,9 +95,10 @@ class FlashcardsScreenshotTest {
         }
 
     @Composable
-    private fun Decks(ui: DecksUi, editing: Boolean = false, merge: Pair<Int, Int>? = null, layout: DecksLayout = DecksLayout.Grid) = DecksContent(
+    private fun Decks(ui: DecksUi, editing: Boolean = false, merge: Pair<Int, Int>? = null, layout: DecksLayout = DecksLayout.Grid, createOpen: Boolean = false) = DecksContent(
         ui, Scheduling(), remember { SnackbarHostState() }, {}, {}, {}, {}, { _, _ -> }, {}, { _, _ -> true }, {}, { null },
         editingAtStart = editing, mergeAtStart = merge, mergeNameAtStart = if (merge != null) "School + -아서" else "", layout = layout,
+        createOpenAtStart = createOpen,
     )
 
     @Composable
@@ -161,6 +162,19 @@ class FlashcardsScreenshotTest {
 
     @Test
     fun decksListDark() = snap("flashcards_decks_list_dark", dark = true) { Decks(ui, layout = DecksLayout.List) }
+
+    // D0202-2: Create flashcards folded above the decks (the four above), and open, in the grid and the list.
+    @Test
+    fun decksCreateOpen() = snap("flashcards_decks_create_open") { Decks(ui, createOpen = true) }
+
+    @Test
+    fun decksCreateOpenDark() = snap("flashcards_decks_create_open_dark", dark = true) { Decks(ui, createOpen = true) }
+
+    @Test
+    fun decksListCreateOpen() = snap("flashcards_decks_list_create_open") { Decks(ui, layout = DecksLayout.List, createOpen = true) }
+
+    @Test
+    fun decksListCreateOpenDark() = snap("flashcards_decks_list_create_open_dark", dark = true) { Decks(ui, layout = DecksLayout.List, createOpen = true) }
 
     @Test
     fun decksListEdit() = snap("flashcards_decks_list_edit", options = koreanAlphaTolerance) { Decks(ui, editing = true, layout = DecksLayout.List) }

@@ -118,9 +118,14 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
     /** Dashboard's stack, plus the current tab's stack on top. */
     val visibleTabs: List<TopLevel> get() = if (current == TopLevel.Dashboard) listOf(current) else listOf(TopLevel.Dashboard, current)
 
-    /** Tapping the active tab takes it back to its root; another tab keeps its own stack. */
+    /**
+     * Tapping the active tab takes it back to its root; another tab keeps its own stack, but the tab you leave
+     * drops its More sections (D0202-1), so coming back shows the tab, not Settings.
+     */
     fun select(tab: TopLevel) {
-        if (tab == current) stacks.getValue(tab).let { it.removeRange(1, it.size) } else current = tab
+        if (tab == current) { stacks.getValue(tab).let { it.removeRange(1, it.size) }; return }
+        stacks.getValue(current).let { s -> s.indexOfFirst { it.section != null }.takeIf { it > 0 }?.let { s.removeRange(it, s.size) } }
+        current = tab
     }
 
     /** Opens a More section on top of the current tab (back to it if it is already on the stack). */

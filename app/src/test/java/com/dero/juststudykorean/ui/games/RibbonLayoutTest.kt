@@ -100,7 +100,7 @@ class RibbonLayoutTest {
         val items = GameFixtures.WORDS.take(3)
         val spec = RoundSpec.WordMatch(1, items, listOf(2, 0, 1), listOf(1, 2, 0))
         ribbon(RoundResult(Outcome.LOST, 1, 900, spec.targets, listOf(items[0].key, items[2].key)), spec)
-        compose.onNodeWithText("Not quite", useUnmergedTree = true).assertExists() // not "Almost. Keep going." in Word Match
+        compose.onNodeWithText("Not quite!!", useUnmergedTree = true).assertExists() // not "Almost. Keep going." in Word Match
         compose.onNodeWithText("아쉬워요", useUnmergedTree = true).assertExists()
         for (it in items) compose.onAllNodesWithText(it.meaning, useUnmergedTree = true).assertCountEquals(2)
         compose.onAllNodesWithContentDescription("missed", substring = true, useUnmergedTree = true).assertCountEquals(2)
