@@ -11,7 +11,7 @@ STAMP=$OUT/.fetched-$V
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 URL=https://github.com/bab2min/Kiwi/releases/download/$V
-for f in "kiwi-android-$V.aar" "kiwi_model_${V}_base.tgz"; do curl -fsSL --retry 3 -o "$TMP/$f" "$URL/$f"; done
+for f in "kiwi-android-$V.aar" "kiwi_model_${V}_base.tgz"; do curl -fsSL --retry 5 --retry-all-errors --connect-timeout 30 --speed-limit 50000 --speed-time 60 --max-time 900 -o "$TMP/$f" "$URL/$f"; done
 cd "$TMP"
 sha256sum -c - 2>/dev/null <<SUMS || shasum -a 256 -c - <<SUMS2
 72a80227added45e2ad10b3436f29b2bef0beed84eac94b3f7c87f4dd572c672  kiwi-android-$V.aar

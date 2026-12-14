@@ -37,6 +37,7 @@ jobs:
           path: third_party/kiwi
           key: kiwi-${{ hashFiles('tools/kiwi/fetch_kiwi.sh') }}
       - name: Kiwi
+        timeout-minutes: 15
         run: tools/kiwi/fetch_kiwi.sh
 
       - name: Tests, screenshots, lint and builds
