@@ -245,7 +245,8 @@ fun DecksContent(
                         )
                     }
                     else -> {
-                        if (!editing && layout == DecksLayout.Grid) ui.stats?.let { s -> full("stats") { StatsRow(listOf("New" to s.new, "Due now" to s.dueNow, "Learned" to s.learned, "Total" to s.total)) } }
+                        // D021-11: the KPIs and Create flashcards stay put in the grid, the list and while editing.
+                        ui.stats?.let { s -> full("stats") { StatsRow(listOf("New" to s.new, "Due now" to s.dueNow, "Learned" to s.learned, "Total" to s.total)) } }
                         // D0202-2: with decks, Create flashcards folds and sits above "Decks Created".
                         full("create") {
                             CreateCard(
@@ -255,9 +256,16 @@ fun DecksContent(
                         }
                         full("header") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Row(Modifier.weight(1f).semantics { heading() }, verticalAlignment = Alignment.Bottom) {
+                                // D021-11: the number of decks on the right, brandText 800; TalkBack "Decks Created, 3 decks".
+                                val count = decks.size
+                                Row(
+                                    Modifier.weight(1f).semantics(mergeDescendants = true) { heading(); contentDescription = "Decks Created, $count ${if (count == 1) "deck" else "decks"}" },
+                                    verticalAlignment = Alignment.Bottom,
+                                ) {
                                     Text("Decks Created", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                                     KoSide("만든 덱", MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onBackground)
+                                    Spacer(Modifier.weight(1f))
+                                    Text("$count", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = colors.brandText)
                                 }
                                 // AJ-25: layout switch, then the pen (blue while editing; tap it again to leave). No Done.
                                 val grid = layout == DecksLayout.Grid
@@ -340,16 +348,15 @@ private fun SectionTitle(text: String, ko: String) {
     }
 }
 
-/** Create flashcards: Documents, Create cards (Go) and Settings (Gray, Small). [open] not null: it folds (D0202-2). */
+/** Create flashcards: Documents, Create cards (Go) and Settings (Gray, Small). [open] not null: it folds (D0202-2), without a summary (D021-11). */
 @Composable
 private fun CreateCard(
     selected: Set<Long>, ui: DecksUi, onDocuments: () -> Unit, onCreate: () -> Unit, onOptions: () -> Unit,
     open: Boolean? = null, onToggle: () -> Unit = {},
 ) {
     if (open != null) {
-        val summary = when (selected.size) { 0 -> "No documents selected"; 1 -> "1 document selected"; else -> "${selected.size} documents selected" }
         Column(Modifier.fillMaxWidth().card().padding(horizontal = Tokens.Space4, vertical = Tokens.Space2)) {
-            FoldSection("Create flashcards", "단어 카드 만들기", summary, open, onToggle) {
+            FoldSection("Create flashcards", "단어 카드 만들기", null, open, onToggle) { // D021-11: no summary
                 Column(Modifier.padding(bottom = Tokens.Space2), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                     CreateBody(selected, ui, onDocuments, onCreate, onOptions)
                 }

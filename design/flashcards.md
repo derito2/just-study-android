@@ -107,3 +107,9 @@ Lo mismo que la web: tarjetas por documento, SM-2 de `scheduler.py` (pruebas dor
 - **Mazo del Coach con nombre repetido (R1-28):** si ya existe *Your mistakes*, el nuevo se llama *Your mistakes · {d MMM}*; si también existe, se añade *(2)*, *(3)*…
 - **Undo al borrar un mazo (R1-26):** Snackbar con `SnackbarDuration.Long` (unos 10 s).
 - **Type the answer en tarjetas de gramática (R1-25):** el interruptor sigue funcionando. En una tarjeta de gramática, en lugar del campo sale *Typing works on word cards.* (12 sp, `muted`), y la tarjeta se estudia normal.
+
+## 0.21.0 · PR A (D021-11)
+
+- **Orden fijo:** KPIs → *Create flashcards* → *Decks Created* → decks. Los KPIs y *Create flashcards* salen igual en cuadrícula, en lista y editando.
+- **«Decks Created» · 만든 덱 con el número de decks** a la derecha del título: `titleMedium` 800, `brandText`. TalkBack: *Decks Created, 3 decks* (*1 deck* en singular). El selector de formato y el lápiz siguen a la derecha del todo.
+- **«Create flashcards» sin subtítulo:** el `FoldSection` plegado solo dice *Create flashcards* · 단어 카드 만들기 y su flecha (fuera *{n} documents selected* / *No documents selected*). `FoldSection.summary` es opcional; Quiz no cambia.

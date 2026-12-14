@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -114,13 +115,25 @@ class QuizFormAdjustmentsTest {
         compose.onNodeWithContentDescription(longName.originalName).assertHeightIsEqualTo(48.dp)
     }
 
-    // AJ-31, AJ-32
+    // AJ-31, AJ-32, D021-12: round 32 dp buttons, 48 dp touch area
     @Test
-    fun stepperGoesTo25With40DpButtons() {
+    fun stepperGoesTo25WithRound32DpButtons() {
         compose.setContent { JustStudyTheme(darkTheme = false) { Stepper(25, {}, 1..QUIZ_MAX_COUNT, "Questions") } }
         compose.onNodeWithContentDescription("Questions: 25").assertExists()
-        compose.onNodeWithContentDescription("More").assertIsNotEnabled().assertWidthIsEqualTo(40.dp)
-        compose.onNodeWithContentDescription("Fewer").assertWidthIsEqualTo(40.dp)
+        compose.onNodeWithContentDescription("More").assertIsNotEnabled().assertWidthIsEqualTo(32.dp)
+        compose.onNodeWithContentDescription("Fewer").assertIsEnabled().assertWidthIsEqualTo(32.dp)
+        val touch = compose.onNodeWithContentDescription("Fewer").fetchSemanticsNode().touchBoundsInRoot
+        val minPx = 48 * androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources.displayMetrics.density
+        assert(touch.width >= minPx - 1 && touch.height >= minPx - 1) { "touch area $touch" }
+    }
+
+    @Test
+    fun stepperStopsAt1AndCounts() {
+        val asked = mutableListOf<Int>()
+        compose.setContent { JustStudyTheme(darkTheme = false) { Stepper(1, { asked += it }, 1..QUIZ_MAX_COUNT, "Questions") } }
+        compose.onNodeWithContentDescription("Fewer").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("More").assertIsEnabled().performClick()
+        assertEquals(listOf(2), asked)
     }
 
     // AJ-32

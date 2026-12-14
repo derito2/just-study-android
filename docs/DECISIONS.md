@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-14 — 0.21.0, PR A: ajustes de UI en Flashcards, Quiz y Teacher (D021-11…D021-13)
+
+Plan de la fase: `docs/FASE_21_PLAN.md` (copiado de `qa/inbox/v021/`).
+
+- **D021-11 · Decks.** «Decks Created» · 만든 덱 lleva a la derecha el número de decks (`titleMedium` 800, `brandText`; TalkBack *Decks Created, n decks*). Los KPIs y *Create flashcards* son fijos: salen en cuadrícula, en lista y editando (antes, solo en cuadrícula fuera de edición). Orden de D0202-2. *Create flashcards* plegado ya no lleva resumen (*{n} documents selected*); `FoldSection.summary` pasa a ser opcional y Quiz no cambia.
+- **D021-12 · Stepper de Quiz.** − y + son círculos de 32 dp (`StickerButton` con un parámetro nuevo `shape`, tamaño Mini, canto Gray de 3 dp); el icono queda en 16 dp, como se veía, y la zona táctil en 48 dp. Los demás botones no cambian (sin `shape` todo es igual).
+- **D021-13 · Teacher.** Plantillas fijas también con conversación; fuera el botón del foco (`Lucide.Lightbulb`) y su estado (revierte P-35). Ayuda del campo *질문해 보세요* (`ko-body`, `faint`), muda para TalkBack; el campo se lee *Ask a question*.
+- **Pruebas:** `DecksAdjustmentsTest` (número de decks; KPIs y Create en lista y editando; sin resumen), `QuizFormAdjustmentsTest` (stepper de 32 dp con 48 dp táctiles; límites 1 y 25), `TeacherBehaviourTest.templatesStayWithAConversationAndTheHintIsKorean`. La aserción antigua `onNodeWithText("Due now").assertDoesNotExist()` nunca encontraba nada (los KPIs se leen por `contentDescription`); ahora se busca por `contentDescription`.
+- **Capturas regrabadas** (solo las que cambiaron): las de decks (cuadrícula, lista, edición, Create abierto, 130 %, combinar; claro y oscuro), `quiz_home*`, `quiz_form_speak_*` (claro y oscuro) y las de Teacher (vacío y con conversación, claro y oscuro). Nueva: `quiz_home_full_dark`.
+
 ## 2026-12-13 — Entrega 0.20.2
 
 - **Versión** 0.20.2 (`versionCode` 20), rama `release/0.20.2` desde `main` con A (#152), B (#153), E (#154) y C (#155). La D (Explain it simpler v3) se canceló: Grammar sin Nano (D0202-10).

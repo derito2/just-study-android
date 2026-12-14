@@ -89,6 +89,39 @@ class DecksAdjustmentsTest {
         compose.onNodeWithText("Decks Created").assertExists()
     }
 
+    // D021-11
+    @Test
+    fun decksCreatedShowsTheNumberOfDecks() {
+        show()
+        compose.onNodeWithContentDescription("Decks Created, 3 decks").assertExists()
+        compose.onNodeWithText("3").assertExists()
+    }
+
+    @Test
+    fun kpisAndCreateStayInTheListAndWhileEditing() {
+        show(DecksLayout.List)
+        compose.onNodeWithContentDescription("Due now:", substring = true).assertExists()
+        compose.onNodeWithText("Create flashcards").assertExists()
+        compose.onNodeWithContentDescription("Edit decks").performClick()
+        compose.onNodeWithContentDescription("Due now:", substring = true).assertExists()
+        compose.onNodeWithText("Create flashcards").assertExists()
+    }
+
+    @Test
+    fun kpisStayInTheGridWhileEditing() {
+        show()
+        compose.onNodeWithContentDescription("Edit decks").performClick()
+        compose.onNodeWithContentDescription("Due now:", substring = true).assertExists()
+    }
+
+    @Test
+    fun createFlashcardsHasNoSummary() {
+        show()
+        compose.onNodeWithText("Create flashcards").assertExists()
+        compose.onNodeWithText("documents selected", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("No documents selected").assertDoesNotExist()
+    }
+
     @Test
     fun penTogglesEditModeWithoutDone() {
         show()
@@ -140,7 +173,7 @@ class DecksAdjustmentsTest {
     @Test
     fun listRowOpensTheDeckAsAButton() {
         show(DecksLayout.List)
-        compose.onNodeWithText("Due now").assertDoesNotExist() // no summary in the list view
+        compose.onNodeWithContentDescription("Due now:", substring = true).assertExists() // D021-11: the KPIs stay in the list view
         compose.onNodeWithContentDescription("Open Unit 3")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .performClick()

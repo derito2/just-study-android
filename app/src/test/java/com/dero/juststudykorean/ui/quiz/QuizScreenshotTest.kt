@@ -101,6 +101,10 @@ class QuizScreenshotTest {
     fun homeFull() = snap("quiz_home_full") { Home(open = true) }
 
     @Test
+    @Config(qualifiers = "w411dp-h2300dp-420dpi")
+    fun homeFullDark() = snap("quiz_home_full_dark", dark = true) { Home(open = true) } // D021-12: the round stepper in dark
+
+    @Test
     fun homeAt130Percent() = snap("quiz_home_130", fontScale = 1.3f) { Home() }
 
     @Test
