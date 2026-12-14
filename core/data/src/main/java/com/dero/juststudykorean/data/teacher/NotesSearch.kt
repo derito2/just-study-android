@@ -81,7 +81,10 @@ class NotesSearch(private val db: JustStudyDatabase, private val morph: Morph = 
         val roots = keywords(question).flatMap { if (HANGUL.containsMatchIn(it)) roots(it) else setOf(it) }.distinct()
         if (roots.isEmpty()) return Retrieval(emptyList(), null, false)
         val hits = match(roots, CANDIDATES)
-            .map { h -> h to roots.count { has(h.text, it) } }.filter { it.second > 0 }
+            .map { h ->
+                val stems by lazy { HANGUL_WORD.findAll(h.text).flatMapTo(HashSet()) { koreanStems(it.value) } } // once per fragment, not per root
+                h to roots.count { if (HANGUL.containsMatchIn(it)) it in stems else has(h.text, it) }
+            }.filter { it.second > 0 }
             .sortedByDescending { it.second }.take(k + LEXICAL_K).map { it.first.copy(lexical = true) }
         return Retrieval(hits, if (hits.isEmpty()) null else 0.0, hits.isNotEmpty())
     }
