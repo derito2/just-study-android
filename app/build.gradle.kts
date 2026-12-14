@@ -77,6 +77,7 @@ android {
         sourceSets.getByName("androidTest").kotlin.srcDir("src/androidTestKiwi/java")
         sourceSets.getByName("androidTest").assets.srcDir(kiwiGoldenAssets)
         buildTypes.configureEach { proguardFiles("kiwi-rules.pro") }
+        androidResources.noCompress += listOf("mdl", "morph", "dict") // the model is read whole at start: no inflating
     }
     buildFeatures {
         compose = true

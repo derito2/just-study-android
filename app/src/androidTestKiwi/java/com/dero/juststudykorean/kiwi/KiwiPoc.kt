@@ -74,6 +74,27 @@ class KiwiPoc {
         Log.i("KiwiPoc", "load warm_up_ms=$warm cold_build_ms=$cold pss_delta_kb=${pss1 - pss0} native_delta_kb=${(native1 - native0) / 1024}")
     }
 
+    /** The same model read by path from private storage (copied once from assets) instead of through streams. */
+    @Test
+    fun loadFromFile() {
+        val dir = File(ctx.noBackupFilesDir, KiwiHolder.MODEL_DIR)
+        val c0 = SystemClock.elapsedRealtime()
+        if (!dir.resolve("cong.mdl").exists()) {
+            dir.mkdirs()
+            ctx.assets.list(KiwiHolder.MODEL_DIR)!!.forEach { n -> ctx.assets.open("${KiwiHolder.MODEL_DIR}/$n").use { i -> dir.resolve(n).outputStream().use { i.copyTo(it) } } }
+        }
+        val copy = SystemClock.elapsedRealtime() - c0
+        Runtime.getRuntime().gc()
+        val pss0 = pss()
+        val t0 = SystemClock.elapsedRealtime()
+        val kiwi = kr.pe.bab2min.KiwiBuilder(dir.absolutePath, 1, kr.pe.bab2min.KiwiBuilder.BuildOption.default_, kr.pe.bab2min.KiwiBuilder.ModelType.none).use { it.build() }
+        val build = SystemClock.elapsedRealtime() - t0
+        val pss1 = pss()
+        kiwi.close()
+        save("load_file", JSONObject().put("copy_ms", copy).put("build_ms", build).put("pss_delta_kb", pss1 - pss0))
+        Log.i("KiwiPoc", "load_file copy_ms=$copy build_ms=$build pss_delta_kb=${pss1 - pss0}")
+    }
+
     @Test
     fun speed() {
         val kiwi = ready()
