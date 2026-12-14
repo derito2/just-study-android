@@ -14,16 +14,21 @@ import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.data.quiz.Topics
 import com.dero.juststudykorean.data.time.AppClock
-import com.dero.juststudykorean.korean.CardState
+import android.util.Log
+import com.dero.juststudykorean.data.db.FsrsStateEntity
+import com.dero.juststudykorean.data.prefs.RETENTION_DEFAULT
+import com.dero.juststudykorean.korean.FsrsCard
+import com.dero.juststudykorean.korean.FsrsConfig
+import com.dero.juststudykorean.korean.FsrsPhase
 import com.dero.juststudykorean.korean.Next
 import com.dero.juststudykorean.korean.PyRandom
 import com.dero.juststudykorean.korean.Rating
-import com.dero.juststudykorean.korean.Scheduling
+import com.dero.juststudykorean.korean.fsrsReplay
+import com.dero.juststudykorean.korean.fsrsReview
 import com.dero.juststudykorean.korean.englishSenses
 import com.dero.juststudykorean.korean.extractGrammar
 import com.dero.juststudykorean.korean.extractPairs
 import com.dero.juststudykorean.korean.norm
-import com.dero.juststudykorean.korean.schedule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -37,6 +42,7 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 // Port of backend/app/services/flashcard_service.py (and reference_service's merged_words / earlier_*),
 // checked against golden/db (FlashcardGoldenTest, and the replay of ops.json in ReplayGoldenTest).
@@ -62,7 +68,24 @@ data class Deck(
 
 data class FlashcardStats(val total: Int, val new: Int, val dueNow: Int, val learning: Int, val learned: Int, val nextDueAt: ZonedDateTime?)
 
-data class StudyCard(val card: FlashcardsEntity, val isNew: Boolean, val direction: CardDirection)
+/** [fsrs]: the card's FSRS state now (D021-14), for the buttons' "10 min", "3 d"…. */
+data class StudyCard(val card: FlashcardsEntity, val isNew: Boolean, val direction: CardDirection, val fsrs: FsrsCard = FsrsCard())
+
+/**
+ * D021-14: the app's FSRS settings at [retentionPercent]. The fuzz is seeded by the card and its last review, so
+ * the button shows exactly the interval the review then gives.
+ */
+fun fsrsConfig(cardId: Long, state: FsrsCard, retentionPercent: Int) =
+    FsrsConfig(retention = retentionPercent / 100.0, fuzz = Random(cardId * 1_000_003L + (state.lastReview ?: 0L)))
+
+private fun ratingOf(s: String): Rating? = Rating.entries.firstOrNull { it.name.equals(s, ignoreCase = true) }
+
+/** A card's reviews, oldest first, as FSRS replays them (a rating it doesn't know is skipped). */
+private fun replayOf(reviews: List<FlashcardReviewsEntity>) =
+    reviews.sortedWith(compareBy({ it.reviewedAt }, { it.id })).mapNotNull { r -> ratingOf(r.rating)?.let { it to r.reviewedAt } }
+
+private fun FsrsStateEntity.card() = FsrsCard(FsrsPhase.of(state), step, stability, difficulty, lastReview)
+private fun FsrsCard.row(cardId: Long) = FsrsStateEntity(cardId, stability!!, difficulty!!, phase.code, step, lastReview!!)
 
 data class ReviewItem(
     val flashcardId: Long,
@@ -268,7 +291,10 @@ class FlashcardRepository @Inject constructor(
 
     /** A round of study for a deck (null: all), shuffled. */
     suspend fun queue(deckId: Long?, direction: CardDirection, limit: Int = 20): List<StudyCard> =
-        dueCards(limit, deckId, PyRandom(clock.now().toEpochMilli())).map { (card, isNew) -> StudyCard(card, isNew, direction) }
+        dueCards(limit, deckId, PyRandom(clock.now().toEpochMilli())).let { due ->
+            val states = fsrsStates(due.map { it.first.id })
+            due.map { (card, isNew) -> StudyCard(card, isNew, direction, states.getValue(card.id)) }
+        }
 
     suspend fun history(limit: Int, deckId: Long? = null): List<ReviewItem> = withContext(Dispatchers.IO) {
         val decks = members(deckId)
@@ -332,25 +358,61 @@ class FlashcardRepository @Inject constructor(
 
     // ---------- writes ----------
 
-    /** Applies the button, saves the review and counts it in a flashcards session. */
+    /** Applies the button (FSRS-6 at [retention] %, D021-14), saves the review and counts it in a flashcards session. */
     /** [activeMs]: the card's active time (activeCardMs), for the session's time (R1-13); null: [elapsedMs]. */
-    suspend fun review(cardId: Long, rating: Rating, elapsedMs: Long, cfg: Scheduling = Scheduling(), activeMs: Long? = null): Next = withContext(Dispatchers.IO) {
-        db.withWriteTransaction { reviewNow(cardId, rating, elapsedMs, cfg, activeMs) }
+    suspend fun review(cardId: Long, rating: Rating, elapsedMs: Long, retention: Int = RETENTION_DEFAULT, activeMs: Long? = null): Next = withContext(Dispatchers.IO) {
+        db.withWriteTransaction { reviewNow(cardId, rating, elapsedMs, retention, activeMs) }
             .also { db.hotDao().flashcard(cardId)?.let { words?.refresh(listOf(norm(it.koreanWord))) } }
     }
 
-    private suspend fun reviewNow(cardId: Long, rating: Rating, elapsedMs: Long, cfg: Scheduling, activeMs: Long?): Next {
+    /**
+     * flashcards.interval_hours / repetitions / due_at are still written, so a 0.21 backup opens in 0.20.2; ease stays.
+     * repetitions goes back to 0 while the card is on a 10 min step (as SM-2's Again did): Learning and the 20 min
+     * look-ahead keep working.
+     */
+    private suspend fun reviewNow(cardId: Long, rating: Rating, elapsedMs: Long, retention: Int, activeMs: Long?): Next {
         val now = clock.now().toEpochMilli()
         val card = db.hotDao().flashcard(cardId) ?: throw FlashcardException("Flashcard not found.")
-        val next = schedule(CardState(card.ease, card.intervalHours.toInt(), card.repetitions.toInt()), rating, cfg)
-        db.flashcardReviewsDao().insert(
-            FlashcardReviewsEntity(progress.nextId("flashcard_reviews"), card.id, rating.name.lowercase(), now, card.intervalHours, next.intervalHours.toLong()),
-        )
-        db.flashcardsDao().update(
-            card.copy(ease = next.ease, intervalHours = next.intervalHours.toLong(), repetitions = next.repetitions.toLong(), dueAt = now + next.dueInMinutes * 60_000),
-        )
+        val state = statesOf(listOf(card.id)).getValue(card.id)
+        val next = fsrsReview(state, rating, now, fsrsConfig(card.id, state, retention))
+        val hours = next.intervalMinutes / 60
+        val repetitions = if (next.card.phase == FsrsPhase.Review) card.repetitions + 1 else 0L
+        db.flashcardReviewsDao().insert(FlashcardReviewsEntity(progress.nextId("flashcard_reviews"), card.id, rating.name.lowercase(), now, card.intervalHours, hours))
+        db.flashcardsDao().update(card.copy(intervalHours = hours, repetitions = repetitions, dueAt = now + next.intervalMinutes * 60_000))
+        db.fsrsStateDao().upsert(listOf(next.card.row(card.id)))
         progress.attachSession(now, elapsedMs, card.topicId, mode = "flashcards", activeMs = activeMs)
-        return next
+        return Next(card.ease, hours.toInt(), repetitions.toInt(), next.intervalMinutes)
+    }
+
+    /** Each card's FSRS state (never reviewed: a new card). */
+    suspend fun fsrsStates(cardIds: List<Long>): Map<Long, FsrsCard> = withContext(Dispatchers.IO) { statesOf(cardIds) }
+
+    /** A row missing or behind the card's last review (decks merged or restored, an import) is replayed from its history. */
+    private suspend fun statesOf(cardIds: List<Long>): Map<Long, FsrsCard> {
+        if (cardIds.isEmpty()) return emptyMap()
+        val last = cardIds.chunked(500).flatMap { db.fsrsStateDao().lastReviews(it) }.associate { it.flashcardId to it.reviewedAt }
+        val rows = cardIds.chunked(500).flatMap { db.fsrsStateDao().of(it) }.associateBy { it.cardId }
+        val stale = cardIds.filter { id -> last[id] != null && rows[id]?.lastReview != last[id] }
+        val replayed = stale.chunked(500).flatMap { db.wordStateDao().reviewsOf(it) }.groupBy { it.flashcardId }.mapValues { fsrsReplay(replayOf(it.value)) }
+        return cardIds.associateWith { id -> replayed[id] ?: rows[id]?.takeIf { last[id] != null }?.card() ?: FsrsCard() }
+    }
+
+    /**
+     * D021-14: fsrs_state written again from every card's whole history, in order (first open on 0.21, after Import
+     * backup). due_at is not touched, so there is no flood of reviews: the next review already comes from FSRS.
+     */
+    suspend fun rebuildFsrs(): Int = withContext(Dispatchers.IO) {
+        val start = System.nanoTime()
+        val count = db.withWriteTransaction {
+            val ids = db.flashcardsDao().all().map { it.id }.toSet()
+            val rows = db.flashcardReviewsDao().all().filter { it.flashcardId in ids }.groupBy { it.flashcardId }
+                .mapNotNull { (id, reviews) -> fsrsReplay(replayOf(reviews)).takeIf { it.stability != null }?.row(id) }
+            db.fsrsStateDao().deleteAll()
+            db.fsrsStateDao().upsert(rows)
+            rows.size
+        }
+        Log.i("JustStudy", "fsrs_rebuilt cards=$count ms=${(System.nanoTime() - start) / 1_000_000}") // counts only
+        count
     }
 
     private suspend fun checkName(name: String): String {

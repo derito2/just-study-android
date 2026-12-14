@@ -37,8 +37,9 @@ import androidx.room3.RoomDatabase
         SongLinesEntity::class,
         SongAnalysesEntity::class,
         SongWordsEntity::class,
+        FsrsStateEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class JustStudyDatabase : RoomDatabase() {
@@ -73,5 +74,6 @@ abstract class JustStudyDatabase : RoomDatabase() {
     abstract fun songLinesDao(): SongLinesDao
     abstract fun songAnalysesDao(): SongAnalysesDao
     abstract fun songWordsDao(): SongWordsDao
+    abstract fun fsrsStateDao(): FsrsStateDao
     abstract fun hotDao(): HotDao
 }

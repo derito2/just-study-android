@@ -24,12 +24,12 @@ import com.dero.juststudykorean.korean.flashcards.modeFor
 import com.dero.juststudykorean.korean.norm
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
-import com.dero.juststudykorean.korean.CardState
 import com.dero.juststudykorean.korean.Rating
-import com.dero.juststudykorean.korean.Scheduling
+import com.dero.juststudykorean.data.flashcards.fsrsConfig
+import com.dero.juststudykorean.data.prefs.RETENTION_DEFAULT
+import com.dero.juststudykorean.korean.fsrsReview
 import com.dero.juststudykorean.korean.isWordCard
 import com.dero.juststudykorean.korean.label
-import com.dero.juststudykorean.korean.schedule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -76,11 +76,9 @@ fun cardMode(card: StudyCard, ui: StudyUi, gap: Boolean, listen: Boolean, voiceR
     return modeFor(card.card.id + card.card.repetitions, gap, listen, hasCloze = word && ui.clozes?.containsKey(card.card.id) == true, voice = word && voiceReady)
 }
 
-/** When the card would come back with each button ("10 min", "24 h"…), as the web's preview. */
-fun preview(card: StudyCard, cfg: Scheduling): Map<Rating, String> {
-    val state = CardState(card.card.ease, card.card.intervalHours.toInt(), card.card.repetitions.toInt())
-    return Rating.entries.associateWith { label(schedule(state, it, cfg).dueInMinutes) }
-}
+/** When the card would come back with each button ("10 min", "3 d"…): FSRS-6 at [retention] % now (D021-14). */
+fun preview(card: StudyCard, retention: Int, now: Long = System.currentTimeMillis()): Map<Rating, String> =
+    Rating.entries.associateWith { label(fsrsReview(card.fsrs, it, now, fsrsConfig(card.card.id, card.fsrs, retention)).intervalMinutes) }
 
 /** A review session (design/flashcards.md C). Each rating is saved at once; a second tap on the same card is ignored. */
 @HiltViewModel
@@ -102,7 +100,7 @@ class StudyViewModel @Inject constructor(
     private var speaking: Job? = null
     val direction: StateFlow<CardDirection> = prefs.cardDirection.stateIn(viewModelScope, SharingStarted.Eagerly, CardDirection.KoToEn)
     val typeAnswer: StateFlow<Boolean> = prefs.typeAnswer.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val scheduling: StateFlow<Scheduling> = prefs.scheduling.stateIn(viewModelScope, SharingStarted.Eagerly, Scheduling())
+    val retention: StateFlow<Int> = prefs.retention.stateIn(viewModelScope, SharingStarted.Eagerly, RETENTION_DEFAULT)
 
     private var deckId: Long? = null
     private var opened = false
@@ -197,7 +195,7 @@ class StudyViewModel @Inject constructor(
             try {
                 val now = System.nanoTime()
                 val active = activeCardMs(shownAt / 1_000_000, flippedAt?.let { it / 1_000_000 }, now / 1_000_000)
-                repo.review(card.card.id, value, (now - shownAt) / 1_000_000, scheduling.value, activeMs = active)
+                repo.review(card.card.id, value, (now - shownAt) / 1_000_000, retention.value, activeMs = active)
                 val rest = s.queue.drop(1)
                 if (rest.isNotEmpty()) {
                     _state.value = _state.value.copy(queue = rest, flipped = false, typed = "", reviewed = s.reviewed + 1, aiAccepted = null, volumeHint = false)

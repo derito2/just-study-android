@@ -2,6 +2,30 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-14 — 0.21.0, PR B: FSRS-6 al 90 % en vez de SM-2 (D021-14)
+
+- **Implementación: port propio.** `io.github.open-spaced-repetition:fsrs` 1.0.0 (java-fsrs, MIT) es FSRS-6 y sin código nativo, pero arrastra `jackson-databind` y `jackson-datatype-jsr310` (reflexión, reglas R8 y ~2 MB) y su fuzz es un `Random` por planificador. Se descartó: `korean/Fsrs.kt` porta `fsrs/scheduler.py` de **py-fsrs 6.3.0** (MIT, cita en el archivo) con sus 21 parámetros por defecto. `golden/fsrs.json` sale de `tools/golden/export_fsrs_golden.py` (py-fsrs fijado a 6.3.0, secuencias **inventadas**, sin fuzz): 360 secuencias, 2 642 pasos, a 80/90/95 %; Kotlin da el mismo estado, estabilidad y dificultad (1e-9) y el mismo intervalo (±1 min) en todos.
+- **Cómo funciona.** Again/Hard/Good/Easy → 1/2/3/4; retención 90 % por defecto; un paso de aprendizaje y uno de reaprendizaje de 10 min (Hard en el paso: 15 min); máximo 365 días; fuzz activo, con semilla `card_id` + último repaso, así que la etiqueta del botón es exactamente el intervalo que se aplica (y las pruebas son deterministas).
+- **Estado:** `fsrs_state` (`card_id`, `stability`, `difficulty`, `state`, `step`, `last_review`), solo del teléfono, base **v9** (`MIGRATION_8_9`, prueba en `MigrationTest`); `BackupSchema.kt` no cambia (18 tablas, `FsrsRebuildTest`). Se recalcula desde `flashcard_reviews` al abrir 0.21 por primera vez (`fsrs_built`) y después de *Import backup*. Una fila que falta o que va por detrás del último repaso (mazos combinados, deshacer un borrado) se rehace al momento desde el historial de esa tarjeta. **Los `due_at` no se tocan.**
+- **Columnas viejas:** cada repaso sigue escribiendo `interval_hours` (intervalo FSRS), `due_at` y `repetitions`; `ease` se queda como está. Un respaldo de 0.21 se abre en 0.20.2. ⚠️ Desvío del prompt: `repetitions` vuelve a 0 mientras la tarjeta está en un paso de 10 min (como el Again de SM-2) en vez de sumar siempre 1; si no, *Learning* y el repaso adelantado de 20 min (`LEARN_AHEAD`) dejarían de ver esas tarjetas.
+- **Settings de Flashcards:** las cuatro casillas de minutos y horas pasan a **Desired retention** · 목표 기억률: `Stepper` de 80 a 95 %, de 1 en 1, con *%* al lado (TalkBack «Desired retention, percent: 90»), guardado al momento, y «Higher = more reviews, better memory.». La preferencia `Scheduling` se queda sin leer.
+- **SM-2 se queda en el código, sin usarse**, con `Sm2GoldenTest`, por si hay que volver. `ReplayGoldenTest` (paridad con la web) compara ahora todo menos las columnas del planificador (`ease`, `interval_hours`, `repetitions`, `due_at`, `previous_interval`, `new_interval`).
+- **Rendimiento:** el estado de una tarjeta se lee con `MAX(reviewed_at)` solo de esas tarjetas (índice `flashcard_id, reviewed_at`); `HotPathScaleTest` sigue sin crecer con 50 000 repasos.
+- **Medido en el OPPO** (modo avión, puesto por el dueño; app QA con su respaldo `2026-12-02`; se simuló la subida desde 0.20.2 vaciando `fsrs_state` y su bandera; logs solo con cuentas):
+  - primer arranque: **5 tarjetas recalculadas en 31 ms** (489 tarjetas, solo 5 con repasos en ese respaldo; el de 12-13 no tiene ninguno); **`due_at` cambiados: 0**;
+  - sesión de 20 tarjetas con las cuatro notas: Again 10 min, Hard 15 min, Good 2 d, Easy 6–11 d (fuzz) en las nuevas; buffer `crash` vacío;
+  - retención: Good de la misma posición en la cola 9 d al 83 % y 24 h al 93 %.
+- **Macrobenchmark contra 0.20.2** (app benchmark con el respaldo `2026-12-02`, mismo flujo, perfil base): arranque en frío mediana **162,4 → 160,4 ms**; Flashcards (abrir la sesión y valorar 10 tarjetas) CPU por fotograma **P50/P90/P99 4,6/7,6/16,2 → 4,3/7,2/15,3 ms**. El flujo `flashcards()` tocaba *Continue*, que no existe desde D0202-13 (medía nada): ahora abre el primer deck por «Open {nombre}».
+- **Ejemplos (inventados, al 90 %, sin fuzz):**
+
+  | Tarjeta | Notas | SM-2 | FSRS-6 |
+  |---|---|---|---|
+  | A | Good ×5 | 24 h, 2 d, 6 d, 16 d, 39 d | 2 d, 11 d, 46 d, 163 d, 365 d |
+  | B | Good, Good, Again, Good, Good | 24 h, 2 d, 10 min, 24 h, 2 d | 2 d, 11 d, 10 min, 2 d, 5 d |
+  | C | Easy, Hard, Good, Easy | 2 d, 2 d, 6 d, 20 d | 8 d, 27 d, 85 d, 365 d |
+
+- **Manifiesto:** sin dependencias nuevas ni cambios de manifiesto o Intents; `check_manifest.py` OK (debug y release), sin `INTERNET`.
+
 ## 2026-12-14 — 0.21.0, PR A: ajustes de UI en Flashcards, Quiz y Teacher (D021-11…D021-13)
 
 Plan de la fase: `docs/FASE_21_PLAN.md` (copiado de `qa/inbox/v021/`).

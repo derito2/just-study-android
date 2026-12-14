@@ -7,6 +7,7 @@ import com.dero.juststudykorean.data.backup.BackupError
 import com.dero.juststudykorean.data.backup.BackupExporter
 import com.dero.juststudykorean.data.documents.DocumentIndexer
 import com.dero.juststudykorean.data.backup.BackupImporter
+import com.dero.juststudykorean.data.flashcards.FlashcardRepository
 import com.dero.juststudykorean.data.backup.ExportResult
 import com.dero.juststudykorean.data.backup.NO_SPACE
 import com.dero.juststudykorean.data.backup.ImportResult
@@ -36,6 +37,7 @@ class SettingsViewModel @Inject constructor(
     private val nanoState: NanoState,
     private val words: WordProgress,
     private val reminders: ReminderScheduler,
+    private val flashcards: FlashcardRepository,
 ) : ViewModel() {
     /** Gemini Nano (On-device AI): the download only starts with Download. */
     val nano = nanoState.status
@@ -76,6 +78,7 @@ class SettingsViewModel @Inject constructor(
             is ImportResult.Ok -> {
                 indexer.rebuildIndex() // the notes index is not in the backup: rebuilt from its extracted/
                 words.rebuildWordState() // nor is word_state: written again from the imported cards, Games and Quiz
+                flashcards.rebuildFsrs() // nor is fsrs_state (D021-14): replayed from the imported reviews
                 snackbar.send("Imported ${result.rows} rows from ${result.tables} tables.")
             }
             is ImportResult.Failed -> _error.value = result.reason.message() + " Nothing was changed."

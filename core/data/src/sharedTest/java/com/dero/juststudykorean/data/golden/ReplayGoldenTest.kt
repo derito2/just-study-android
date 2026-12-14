@@ -12,7 +12,9 @@ import com.dero.juststudykorean.data.quiz.QuizRequest
 import com.dero.juststudykorean.korean.PyRandom
 import com.dero.juststudykorean.korean.Rating
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -28,11 +30,19 @@ import java.util.zip.ZipFile
 
 /**
  * The writes: base.jsbackup.zip (after processing) + every operation of ops.json at its time, through the
- * repositories, gives the same 18 tables as fixture.jsbackup.zip (the web did the same through its services).
+ * repositories, gives the same 18 tables as fixture.jsbackup.zip (the web did the same through its services), but for
+ * the scheduling columns (FSRS since 0.21, D021-14; SM-2 keeps its own golden test, Sm2GoldenTest).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ReplayGoldenTest : GoldenDb(zip = "base") {
+    /** D021-14: the app schedules with FSRS-6, the web did with SM-2; everything but these columns must still match. */
+    private val scheduling = mapOf("flashcards" to setOf("ease", "interval_hours", "repetitions", "due_at"), "flashcard_reviews" to setOf("previous_interval", "new_interval"))
+
+    private fun unscheduled(table: String, lines: List<String>): List<String> = scheduling[table]?.let { keys ->
+        lines.map { l -> if (l.isBlank()) l else JsonObject(Json.parseToJsonElement(l).jsonObject.filterKeys { it !in keys }).toString() }
+    } ?: lines
+
     @Test
     fun replayGivesTheFixture() = runBlocking {
         val progress = ProgressRepository(db, clock)
@@ -67,8 +77,8 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
             ZipFile(out).use { got ->
                 for (table in SCHEMA.keys) {
                     val name = "tables/$table.jsonl"
-                    val w = String(want.getInputStream(want.getEntry(name)).readBytes()).lines()
-                    val g = String(got.getInputStream(got.getEntry(name)).readBytes()).lines()
+                    val w = unscheduled(table, String(want.getInputStream(want.getEntry(name)).readBytes()).lines())
+                    val g = unscheduled(table, String(got.getInputStream(got.getEntry(name)).readBytes()).lines())
                     val first = w.indices.firstOrNull { it >= g.size || w[it] != g[it] }
                     assertEquals("$table: ${w.size} vs ${g.size} lines; first difference at line $first:\n  want ${first?.let { w.getOrNull(it) }}\n  got  ${first?.let { g.getOrNull(it) }}", w, g)
                 }
