@@ -113,3 +113,9 @@ Lo mismo que la web: tarjetas por documento, SM-2 de `scheduler.py` (pruebas dor
 - **Orden fijo:** KPIs → *Create flashcards* → *Decks Created* → decks. Los KPIs y *Create flashcards* salen igual en cuadrícula, en lista y editando.
 - **«Decks Created» · 만든 덱 con el número de decks** a la derecha del título: `titleMedium` 800, `brandText`. TalkBack: *Decks Created, 3 decks* (*1 deck* en singular). El selector de formato y el lápiz siguen a la derecha del todo.
 - **«Create flashcards» sin subtítulo:** el `FoldSection` plegado solo dice *Create flashcards* · 단어 카드 만들기 y su flecha (fuera *{n} documents selected* / *No documents selected*). `FoldSection.summary` es opcional; Quiz no cambia.
+
+## 0.21.0 · PR B (D021-14)
+
+- **Settings** (la hoja del botón *Settings* de *Create flashcards*): solo **Desired retention** · 목표 기억률. `Stepper` de 80 a 95 %, de 1 en 1 (90 por defecto), con *%* a la derecha; se guarda al tocar. Debajo, en 12 sp `muted`: *Higher = more reviews, better memory.* Fuera Again/Hard/Good/Easy en minutos y horas, *Save* y *Defaults*.
+- **Botones de la sesión:** las etiquetas («10 min», «15 min», «2 d»…) salen de FSRS-6 con la retención elegida; el formato (`label()`) no cambia.
+
