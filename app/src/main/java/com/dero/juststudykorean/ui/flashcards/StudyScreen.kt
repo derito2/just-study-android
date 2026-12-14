@@ -48,7 +48,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.prefs.CardDirection
 import com.dero.juststudykorean.korean.Rating
-import com.dero.juststudykorean.korean.Scheduling
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.flashcards.CardMode
 import com.dero.juststudykorean.ui.components.Pill
@@ -82,14 +81,14 @@ fun StudyScreen(deckId: Long?, deckName: String, onBack: () -> Unit, vm: StudyVi
     val ui by vm.state.collectAsStateWithLifecycle()
     val direction by vm.direction.collectAsStateWithLifecycle()
     val typeAnswer by vm.typeAnswer.collectAsStateWithLifecycle()
-    val scheduling by vm.scheduling.collectAsStateWithLifecycle()
+    val retention by vm.retention.collectAsStateWithLifecycle()
     val gap by vm.gapCards.collectAsStateWithLifecycle()
     val listen by vm.listenCards.collectAsStateWithLifecycle()
     val voiceReady by vm.voiceReady.collectAsStateWithLifecycle()
     val voiceMissing by vm.voiceMissing.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack) // every rating is already saved
     StudyContent(
-        ui, deckName, direction, typeAnswer, scheduling, onBack = onBack, onDirection = { vm.setDirection(it) },
+        ui, deckName, direction, typeAnswer, retention, onBack = onBack, onDirection = { vm.setDirection(it) },
         onTypeAnswer = { vm.setTypeAnswer(it) }, onType = vm::type, onFlip = vm::flip, onRate = vm::rate,
         gap = gap, listen = listen, voiceReady = voiceReady, voiceMissing = voiceMissing,
         onGap = { vm.setGapCards(it) }, onListen = { vm.setListenCards(it) }, onSpeak = vm::speak,
@@ -105,7 +104,7 @@ fun StudyContent(
     deckName: String,
     direction: CardDirection,
     typeAnswer: Boolean,
-    scheduling: Scheduling,
+    retention: Int,
     onBack: () -> Unit,
     onDirection: (CardDirection) -> Unit,
     onTypeAnswer: (Boolean) -> Unit,
@@ -250,7 +249,7 @@ fun StudyContent(
                     val meaning = if (classic && typingFor(typeAnswer, card2, ui.details) && sideFor(direction, card2) != CardDirection.EnToKo) card2.card.front to card2.card.back else null
                     StickerButton("Show answer", { onFlip(meaning) }, Modifier.fillMaxWidth(), ko = "정답 보기", size = StickerSize.Large)
                 } else {
-                    RatingButtons(preview(card2, scheduling), rate, enabled = exit.value == 0f)
+                    RatingButtons(preview(card2, retention), rate, enabled = exit.value == 0f)
                 }
             }
         }

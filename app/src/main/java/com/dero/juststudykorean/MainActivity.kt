@@ -23,12 +23,14 @@ import com.dero.juststudykorean.data.documents.DocumentIndexer
 import com.dero.juststudykorean.data.processing.ProcessingQueue
 import com.dero.juststudykorean.processing.ProcessingService
 import com.dero.juststudykorean.data.prefs.UserPrefs
+import com.dero.juststudykorean.data.flashcards.FlashcardRepository
 import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.ui.navigation.AppScaffold
 import com.dero.juststudykorean.ui.splash.SplashOverlay
 import com.dero.juststudykorean.ui.splash.SplashPreload
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,6 +41,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var indexer: DocumentIndexer
     @Inject lateinit var nano: NanoState
     @Inject lateinit var words: WordProgress
+    @Inject lateinit var flashcards: FlashcardRepository
 
     /** The Daily Reminder was touched: open All decks' session once (not again when the activity is recreated). */
     private var studyAll by mutableStateOf(false)
@@ -67,7 +70,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && intent?.action == ACTION_STUDY_ALL) studyAll = true
         // A PDF left half processed (ColorOS closed the app): go on from its last saved stage.
         // Phase 11 (H-03 B): the first open on v6 writes word_state once, off the main thread (until then: on the fly).
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { words.ensureBuilt() }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            words.ensureBuilt()
+            // D021-14: the first open on 0.21 writes fsrs_state once from the whole history (due_at stays as it was).
+            if (!prefs.fsrsBuilt.first()) { flashcards.rebuildFsrs(); prefs.setFsrsBuilt(true) }
+        }
         lifecycleScope.launch {
             indexer.ensureIndex()
             if (queue.hasWork()) ProcessingService.start(this@MainActivity)

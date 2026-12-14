@@ -32,13 +32,15 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.flashcards.Deck
 import com.dero.juststudykorean.data.flashcards.FlashcardStats
 import com.dero.juststudykorean.data.flashcards.LastCard
 import com.dero.juststudykorean.data.prefs.DecksLayout
-import com.dero.juststudykorean.korean.Scheduling
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -76,7 +78,7 @@ class DecksAdjustmentsTest {
     private fun show(layout: DecksLayout = DecksLayout.Grid, onLayout: (DecksLayout) -> Unit = {}) = compose.setContent {
         JustStudyTheme(darkTheme = false) {
             DecksContent(
-                DecksUi(decks, FlashcardStats(40, 6, 2, 0, 10, null)), Scheduling(), SnackbarHostState(), {}, { studied += it.name }, {}, {}, { _, _ -> }, {},
+                DecksUi(decks, FlashcardStats(40, 6, 2, 0, 10, null)), 90, SnackbarHostState(), {}, { studied += it.name }, {}, {}, { _, _ -> }, {},
                 { _, _ -> true }, {}, { null }, layout = layout, onLayout = onLayout,
             )
         }
@@ -87,6 +89,28 @@ class DecksAdjustmentsTest {
     fun headerSaysDecksCreated() {
         show()
         compose.onNodeWithText("Decks Created").assertExists()
+    }
+
+    // D021-14: the Settings sheet is only the desired retention, 80 to 95 %.
+    @Test
+    fun settingsIsTheDesiredRetention() {
+        val asked = mutableListOf<Int>()
+        compose.setContent {
+            JustStudyTheme(darkTheme = false) {
+                DecksContent(
+                    DecksUi(decks, FlashcardStats(40, 6, 2, 0, 10, null)), 95, SnackbarHostState(), {}, {}, {}, {}, { _, _ -> }, {},
+                    { _, _ -> true }, {}, { asked += it }, createOpenAtStart = true,
+                )
+            }
+        }
+        compose.onNodeWithText("Settings", ignoreCase = true).performClick()
+        compose.onNodeWithText("Desired retention").assertExists()
+        compose.onNodeWithText("Higher = more reviews, better memory.").assertExists()
+        compose.onNodeWithContentDescription("Desired retention, percent: 95").assertExists()
+        compose.onAllNodesWithContentDescription("More").filter(isNotEnabled()).assertCountEquals(1) // the stepper's + at 95 (the top bar has its own More)
+        compose.onNodeWithContentDescription("Fewer").performClick()
+        assertEquals(listOf(94), asked)
+        compose.onNodeWithText("Again", substring = true).assertDoesNotExist() // the old minutes and hours are gone
     }
 
     // D021-11
@@ -140,7 +164,7 @@ class DecksAdjustmentsTest {
         compose.setContent {
             JustStudyTheme(darkTheme = false) {
                 DecksContent(
-                    DecksUi(decks, FlashcardStats(40, 6, 2, 0, 10, null)), Scheduling(), SnackbarHostState(), {}, {}, {}, {}, { _, _ -> }, {},
+                    DecksUi(decks, FlashcardStats(40, 6, 2, 0, 10, null)), 90, SnackbarHostState(), {}, {}, {}, {}, { _, _ -> }, {},
                     { _, _ -> true }, {}, { null }, layout = layout, onLayout = { asked += it; layout = it },
                 )
             }

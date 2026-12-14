@@ -47,7 +47,7 @@ class SettingsViewModelTest {
     private val vm = SettingsViewModel(
         app.prefs, BackupImporter(app.context, app.db), BackupExporter(app.context, app.db),
         DocumentIndexer(app.db, app.clock, app.progress, app.notes, files), NanoState(model), app.words,
-        com.dero.juststudykorean.reminders.ReminderScheduler(app.context, app.clock),
+        com.dero.juststudykorean.reminders.ReminderScheduler(app.context, app.clock), app.flashcards,
     )
     private val messages = Collections.synchronizedList(mutableListOf<String>())
     private val collector = CoroutineScope(Dispatchers.IO).launch { vm.messages.collect { messages += it } }
@@ -68,6 +68,19 @@ class SettingsViewModelTest {
         kotlinx.coroutines.runBlocking {
             assertTrue(app.prefs.wordStateBuiltV6.first())
             assertEquals(4, app.words.learned())
+        }
+    }
+
+    /** D021-14: fsrs_state is not in the backup either; the import replays it from the imported reviews. */
+    @Test
+    fun importingABackupRecalculatesFsrs() {
+        kotlinx.coroutines.runBlocking { app.db.fsrsStateDao().deleteAll() }
+        vm.import(Uri.fromFile(File("../golden/db/fixture.jsbackup.zip")))
+        done()
+        kotlinx.coroutines.runBlocking {
+            val reviewed = app.db.flashcardReviewsDao().all().map { it.flashcardId }.toSet()
+            assertTrue(reviewed.isNotEmpty())
+            assertEquals(reviewed.size, app.db.fsrsStateDao().count())
         }
     }
 

@@ -24,6 +24,8 @@ data class Reminder(val on: Boolean = false, val minuteOfDay: Int = 20 * 60)
 
 /** design/ajustes.md AJ-32: the most questions a quiz can ask for; a larger saved count reads as this. */
 const val QUIZ_MAX_COUNT = 25
+const val RETENTION_DEFAULT = 90
+val RETENTION_RANGE = 80..95
 
 /** design/ajustes.md AJ-25: how Flashcards shows the decks; stored as `grid` | `list`. */
 enum class DecksLayout { Grid, List }
@@ -114,6 +116,12 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     /** Phase 11 (H-03 B): word_state was written from the sources on v6; until then WordProgress computes on the fly. */
     val wordStateBuiltV6: Flow<Boolean> = store.data.map { it[WORD_STATE_BUILT_V6] ?: false }
     suspend fun setWordStateBuiltV6(built: Boolean) { store.edit { it[WORD_STATE_BUILT_V6] = built } }
+    /** D021-14: FSRS's desired retention in percent, 80 to 95 (90 by default). The old [scheduling] is no longer read. */
+    val retention: Flow<Int> = store.data.map { (it[FSRS_RETENTION] ?: RETENTION_DEFAULT).coerceIn(RETENTION_RANGE) }
+    suspend fun setRetention(percent: Int) { store.edit { it[FSRS_RETENTION] = percent.coerceIn(RETENTION_RANGE) } }
+    /** D021-14: fsrs_state was written from the whole review history once (first open on 0.21). */
+    val fsrsBuilt: Flow<Boolean> = store.data.map { it[FSRS_BUILT] ?: false }
+    suspend fun setFsrsBuilt(built: Boolean) { store.edit { it[FSRS_BUILT] = built } }
     suspend fun setChartUnit(unit: TimelineUnit) { store.edit { it[CHART_UNIT] = unit.name } }
     suspend fun setLastStreak(days: Int) { store.edit { it[LAST_STREAK] = days } }
     suspend fun setQuizForm(f: QuizForm) {
@@ -148,6 +156,8 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val MUSIC_CONTEXT = booleanPreferencesKey("music_context")
         val LISTENING_RATE = floatPreferencesKey("listening_rate")
         val WORD_STATE_BUILT_V6 = booleanPreferencesKey("wordStateBuiltV6")
+        val FSRS_RETENTION = intPreferencesKey("fsrs_retention")
+        val FSRS_BUILT = booleanPreferencesKey("fsrs_built")
         val CHART_UNIT = stringPreferencesKey("chart_unit")
         val LAST_STREAK = intPreferencesKey("last_streak")
         val QUIZ_COUNT = intPreferencesKey("quiz_count")

@@ -12,7 +12,7 @@ import com.dero.juststudykorean.data.flashcards.ReviewItem
 import com.dero.juststudykorean.data.prefs.DecksLayout
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.progress.WordProgress
-import com.dero.juststudykorean.korean.Scheduling
+import com.dero.juststudykorean.data.prefs.RETENTION_DEFAULT
 import com.dero.juststudykorean.ui.components.plural
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -59,7 +59,9 @@ class DecksViewModel @Inject constructor(
     private val messages = Channel<DecksMessage>(Channel.BUFFERED)
     val events = messages.receiveAsFlow()
 
-    val scheduling: StateFlow<Scheduling> = prefs.scheduling.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Scheduling())
+    /** D021-14: FSRS's desired retention, in percent. */
+    val retention: StateFlow<Int> = prefs.retention.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RETENTION_DEFAULT)
+    fun setRetention(percent: Int) = viewModelScope.launch { prefs.setRetention(percent) }
 
     /** AJ-25: grid or list, remembered. */
     val layout: StateFlow<DecksLayout> = prefs.decksLayout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DecksLayout.Grid)
@@ -126,16 +128,5 @@ class DecksViewModel @Inject constructor(
         } finally {
             creating.value = false
         }
-    }
-
-    /** Review options; null and a message when a value is out of range (the web's checks). */
-    fun saveScheduling(values: List<String>): String? {
-        val maxes = listOf(1440, 8760, 8760, 8760)
-        val names = listOf("Again", "Hard", "Good", "Easy")
-        val parsed = values.mapIndexed { i, v ->
-            v.trim().toIntOrNull()?.takeIf { it in 1..maxes[i] } ?: return "${names[i]} must be a whole number from 1 to ${maxes[i]}."
-        }
-        viewModelScope.launch { prefs.setScheduling(Scheduling(parsed[0], parsed[1], parsed[2], parsed[3])) }
-        return null
     }
 }

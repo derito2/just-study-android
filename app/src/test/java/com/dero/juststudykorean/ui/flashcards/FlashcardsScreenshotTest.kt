@@ -20,7 +20,6 @@ import com.dero.juststudykorean.data.flashcards.LastCard
 import com.dero.juststudykorean.data.flashcards.StudyCard
 import com.dero.juststudykorean.data.prefs.CardDirection
 import com.dero.juststudykorean.data.prefs.DecksLayout
-import com.dero.juststudykorean.korean.Scheduling
 import com.dero.juststudykorean.ui.components.JsBottomBar
 import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.korean.flashcards.Cloze
@@ -97,7 +96,7 @@ class FlashcardsScreenshotTest {
 
     @Composable
     private fun Decks(ui: DecksUi, editing: Boolean = false, merge: Pair<Int, Int>? = null, layout: DecksLayout = DecksLayout.Grid, createOpen: Boolean = false) = DecksContent(
-        ui, Scheduling(), remember { SnackbarHostState() }, {}, {}, {}, {}, { _, _ -> }, {}, { _, _ -> true }, {}, { null },
+        ui, 90, remember { SnackbarHostState() }, {}, {}, {}, {}, { _, _ -> }, {}, { _, _ -> true }, {}, {},
         editingAtStart = editing, mergeAtStart = merge, mergeNameAtStart = if (merge != null) "School + -아서" else "", layout = layout,
         createOpenAtStart = createOpen,
     )
@@ -106,7 +105,7 @@ class FlashcardsScreenshotTest {
     private fun Study(
         ui: StudyUi, direction: CardDirection = CardDirection.KoToEn, typing: Boolean = false,
         gap: Boolean = false, listen: Boolean = false, voiceReady: Boolean = false,
-    ) = StudyContent(ui, "Unit 3 · At school.pdf", direction, typing, Scheduling(), {}, {}, {}, {}, {}, {}, gap = gap, listen = listen, voiceReady = voiceReady)
+    ) = StudyContent(ui, "Unit 3 · At school.pdf", direction, typing, 90, {}, {}, {}, {}, {}, {}, gap = gap, listen = listen, voiceReady = voiceReady)
 
     // F2 (design/beta.md 2): Fill the Gap and Listen Only, front and back, light and dark.
     private val gap = mapOf(7L to Cloze("학교 ", "에 살아요.", "근처", "I live near the school."))

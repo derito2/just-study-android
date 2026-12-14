@@ -11,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.db.FlashcardsEntity
 import com.dero.juststudykorean.data.flashcards.CardDetails
 import com.dero.juststudykorean.data.flashcards.StudyCard
-import com.dero.juststudykorean.korean.Scheduling
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
@@ -38,7 +37,7 @@ class TypingNoticeTest {
     private fun show(queue: List<StudyCard>, typeAnswer: Boolean) = compose.setContent {
         CompositionLocalProvider(LocalFrozenMotion provides true) {
             JustStudyTheme {
-                StudyContent(StudyUi(loading = false, queue = queue, details = details), "Deck", CardDirection.KoToEn, typeAnswer, Scheduling(), {}, {}, {}, {}, {}, {})
+                StudyContent(StudyUi(loading = false, queue = queue, details = details), "Deck", CardDirection.KoToEn, typeAnswer, 90, {}, {}, {}, {}, {}, {})
             }
         }
     }

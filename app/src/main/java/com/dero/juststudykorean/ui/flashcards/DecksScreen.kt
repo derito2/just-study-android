@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -73,7 +72,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.flashcards.Deck
 import com.dero.juststudykorean.data.flashcards.ReviewItem
-import com.dero.juststudykorean.korean.Scheduling
+import com.dero.juststudykorean.data.prefs.RETENTION_RANGE
+import com.dero.juststudykorean.ui.components.Stepper
 import com.dero.juststudykorean.ui.components.DeckCard
 import com.dero.juststudykorean.ui.components.DocumentsField
 import com.dero.juststudykorean.ui.components.DocumentsSheet
@@ -83,7 +83,6 @@ import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
-import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBar
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.LoadingState
@@ -103,7 +102,7 @@ import java.util.Locale
 @Composable
 fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, vm: DecksViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
-    val scheduling by vm.scheduling.collectAsStateWithLifecycle()
+    val retention by vm.retention.collectAsStateWithLifecycle()
     val layout by vm.layout.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm) {
@@ -115,9 +114,9 @@ fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, vm: DecksViewModel 
         }
     }
     DecksContent(
-        ui, scheduling, snackbar, onMore = onMore, onStudy = onStudy, onRetry = vm::retry, onDelete = { vm.delete(it) },
+        ui, retention, snackbar, onMore = onMore, onStudy = onStudy, onRetry = vm::retry, onDelete = { vm.delete(it) },
         onRename = { d, n -> vm.rename(d, n) }, onReorder = { vm.reorder(it) }, onMerge = vm::merge, onCreate = { vm.createCards(it) },
-        onSaveScheduling = vm::saveScheduling, layout = layout, onLayout = { vm.setLayout(it) },
+        onRetention = { vm.setRetention(it) }, layout = layout, onLayout = { vm.setLayout(it) },
     )
 }
 
@@ -134,7 +133,7 @@ private sealed interface Over {
 @Composable
 fun DecksContent(
     ui: DecksUi,
-    scheduling: Scheduling,
+    retention: Int,
     snackbar: SnackbarHostState,
     onMore: () -> Unit,
     onStudy: (Deck) -> Unit,
@@ -144,7 +143,7 @@ fun DecksContent(
     onReorder: (List<Long>) -> Unit,
     onMerge: (List<Long>, String) -> Boolean,
     onCreate: (List<Long>) -> Unit,
-    onSaveScheduling: (List<String>) -> String?,
+    onRetention: (Int) -> Unit,
     editingAtStart: Boolean = false,
     mergeAtStart: Pair<Int, Int>? = null,
     mergeNameAtStart: String = "",
@@ -323,7 +322,7 @@ fun DecksContent(
             initial = mergeNameAtStart,
         )
         Over.Documents -> DocumentsSheet(ui.documents, selectedDocs, { selectedDocs = it }, { over = null })
-        Over.Options -> OptionsSheet(scheduling, onSaveScheduling) { over = null }
+        Over.Options -> OptionsSheet(retention, onRetention) { over = null }
         null -> Unit
     }
 }
@@ -420,41 +419,20 @@ fun hoursLabel(hours: Long): String {
     return "${Math.round(days / 365.0)} y"
 }
 
-/** Review options (Again in minutes; Hard, Good and Easy in hours), as the web's ReviewOptions. */
+/** D021-14: FSRS's desired retention, 80 to 95 % one by one (90 by default); saved at once. */
 @Composable
-private fun OptionsSheet(current: Scheduling, onSave: (List<String>) -> String?, onDismiss: () -> Unit) {
-    val fields = listOf(
-        Triple("Again", "다시", "min") to "You forgot it: the card comes back after these minutes (in the same session if it's 20 min or less). E.g. 15.",
-        Triple("Hard", "어려움", "hours") to "First time you rate a new card Hard, it comes back after these hours. After that, Hard grows the interval a little (×1.2).",
-        Triple("Good", "알맞음", "hours") to "First time you rate a new card Good, it comes back after these hours (24 = one day). After that it grows with the card's ease (×2.5 by default).",
-        Triple("Easy", "쉬움", "hours") to "First time you rate a new card Easy, it comes back after these hours (48 = two days). After that, Easy grows faster than Good.",
-    )
-    var values by remember { mutableStateOf(listOf(current.againMinutes, current.hardHours, current.goodHours, current.easyHours).map { it.toString() }) }
-    var status by remember { mutableStateOf<String?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+private fun OptionsSheet(retention: Int, onRetention: (Int) -> Unit, onDismiss: () -> Unit) {
     JsSheet(onDismiss, "Settings", "설정") {
         Column(Modifier.padding(horizontal = Tokens.Space6), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            fields.forEachIndexed { i, (f, help) ->
-                Column {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f.first, Modifier.alignByBaseline(), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-                        KoSide(f.second, 14.sp, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                        JsTextField(values[i], { v -> values = values.toMutableList().also { it[i] = v.filter(Char::isDigit).take(4) } }, Modifier.width(120.dp))
-                        Text(f.third, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
-                    }
-                    Text(help, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
-                }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text("Desired retention", Modifier.alignByBaseline(), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+                KoSide("목표 기억률", 14.sp, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                StickerButton("Save", {
-                    error = onSave(values); status = if (error == null) "Saved. New intervals apply from your next review." else null
-                }, ko = "저장", color = StickerColor.Go, size = StickerSize.Small)
-                StickerButton("Defaults", { val d = Scheduling(); values = listOf(d.againMinutes, d.hardHours, d.goodHours, d.easyHours).map { it.toString() } }, ko = "기본값", color = StickerColor.Gray, size = StickerSize.Small)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
+                Stepper(retention, onRetention, RETENTION_RANGE, "Desired retention, percent")
+                Text("%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.clearAndSetSemantics {})
             }
-            status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted) }
-            error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.wrongInk) }
+            Text("Higher = more reviews, better memory.", style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
         }
     }
 }

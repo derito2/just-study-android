@@ -70,7 +70,7 @@ class SettingsScreenTest {
     private val vm = SettingsViewModel(
         app.prefs, BackupImporter(app.context, app.db), BackupExporter(app.context, app.db),
         DocumentIndexer(app.db, app.clock, app.progress, app.notes, DocumentFiles(app.context)), NanoState(model), app.words,
-        ReminderScheduler(app.context, app.clock),
+        ReminderScheduler(app.context, app.clock), app.flashcards,
     )
 
     @After

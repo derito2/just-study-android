@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** v1 → v2 (phase 4) only adds notes_fts and processing_jobs, v2 → v3 and v3 → v4 only indices, v4 → v5, v5 → v6, v6 → v7 and v7 → v8 only phone-only tables: every row of the 18 backup tables stays as it was. */
+/** v1 → v2 (phase 4) only adds notes_fts and processing_jobs, v2 → v3 and v3 → v4 only indices, v4 → v5, v5 → v6, v6 → v7, v7 → v8 and v8 → v9 only phone-only tables: every row of the 18 backup tables stays as it was. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class MigrationTest {
@@ -77,5 +77,10 @@ class MigrationTest {
         assertEquals(before, dump(v8))
         for (t in listOf("songs", "song_lines", "song_analyses", "song_words")) v8.prepare("SELECT COUNT(*) FROM $t").use { it.step(); assertEquals(t, 0L, it.getLong(0)) }
         v8.close()
+
+        val v9 = helper.runMigrationsAndValidate(9, listOf(MIGRATION_8_9)) // phase 21 (D021-9): fsrs_state, phone-only, empty
+        assertEquals(before, dump(v9))
+        v9.prepare("SELECT COUNT(*) FROM fsrs_state").use { it.step(); assertEquals(0L, it.getLong(0)) }
+        v9.close()
     }
 }

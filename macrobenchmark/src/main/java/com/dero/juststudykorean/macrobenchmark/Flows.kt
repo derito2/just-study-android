@@ -27,10 +27,12 @@ fun MacrobenchmarkScope.tap(text: String, timeoutMs: Long = 5_000): Boolean {
     return false
 }
 
-/** Flashcards: the first deck with cards due, then show and rate 10 cards (Good). */
+/** Flashcards: the first deck (since D0202-13 the whole card opens it, "Open {name}"), then show and rate 10 cards (Good). */
 fun MacrobenchmarkScope.flashcards() {
     tap("Flashcards")
-    if (!tap("Continue")) return
+    val deck = device.wait(Until.findObject(By.descStartsWith("Open ")), 5_000) ?: return
+    deck.click()
+    device.waitForIdle()
     repeat(10) {
         if (!tap("Show answer", 3_000)) return
         if (!tap("Good", 3_000)) return
