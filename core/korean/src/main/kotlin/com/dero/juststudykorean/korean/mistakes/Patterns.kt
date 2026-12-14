@@ -3,6 +3,8 @@ package com.dero.juststudykorean.korean.mistakes
 import com.dero.juststudykorean.korean.games.PARTICLE_PAIRS
 import com.dero.juststudykorean.korean.hangul.decompose
 import com.dero.juststudykorean.korean.hangul.hasBatchim
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
 
 // F5 (FASE_11_PLAN PR 9, PLAN_FUNCIONES_ESTUDIO F5): your mistakes from every part of the app, grouped by rules. Pure.
 
@@ -49,7 +51,8 @@ private fun pasts(s: String) = s.count { decompose(it)?.tail == "ㅆ" }
 /** The one syllable where two strings of the same length differ, or null. */
 private fun oneDiff(e: String, g: String): Int? = if (e.length != g.length) null else e.indices.filter { e[it] != g[it] }.singleOrNull()
 
-fun classify(m: Mistake): PatternKind {
+/** [morph] (D021-15) only adds, after every rule: an irregular stem (Kiwi's) kept whole where the answer changes it. */
+fun classify(m: Mistake, morph: Morph = RulesMorph): PatternKind {
     val e = m.expected.trim()
     val g = m.given?.trim() ?: return PatternKind.WrongWord
     if (!HANGUL.containsMatchIn(e)) return PatternKind.Meaning
@@ -75,12 +78,17 @@ fun classify(m: Mistake): PatternKind {
             if (x.lead == y.lead && x.tail == y.tail) return PatternKind.Vowel
         }
     }
+    val r = morph.readings(e).firstOrNull()
+    if (r != null && r.irregular && r.lemma.endsWith("다")) {
+        val stem = r.lemma.dropLast(1)
+        if (stem.isNotEmpty() && !e.startsWith(stem) && g.startsWith(stem)) return PatternKind.Irregular // 빨갛아요 for 빨개요
+    }
     return PatternKind.WrongWord
 }
 
 /** Your mistakes since [since], one Pattern per kind, the most frequent (then the most recent) first; 3 examples, newest first. */
-fun patterns(mistakes: List<Mistake>, since: Long): List<Pattern> =
-    mistakes.filter { it.at >= since }.groupBy(::classify).map { (kind, ms) ->
+fun patterns(mistakes: List<Mistake>, since: Long, morph: Morph = RulesMorph): List<Pattern> =
+    mistakes.filter { it.at >= since }.groupBy { classify(it, morph) }.map { (kind, ms) ->
         val newest = ms.sortedByDescending { it.at }
         val label = if (kind == PatternKind.ParticleBatchim) newest.firstNotNullOfOrNull { m -> m.given?.let { particleSwap(m.expected, it)?.second } } ?: kind.label else kind.label
         Pattern(kind, label, newest.take(3), ms.size, newest.first().at)

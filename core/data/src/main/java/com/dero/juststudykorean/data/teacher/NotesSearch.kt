@@ -5,6 +5,9 @@ import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.korean.Chunk
 import com.dero.juststudykorean.korean.aeoForms
 import com.dero.juststudykorean.korean.detectLanguage
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
+import com.dero.juststudykorean.korean.morph.dictionaryForm
 import com.dero.juststudykorean.korean.teacher.Hit
 import com.dero.juststudykorean.korean.teacher.LEXICAL_FIND_LIMIT
 import com.dero.juststudykorean.korean.teacher.LEXICAL_K
@@ -22,7 +25,7 @@ import kotlinx.coroutines.runBlocking
  * one of its words, without its ending or particle, is that root (`학` does not match `학생`). No meaning search on the
  * phone: hits are ranked by how many different roots they have, then by rowid. Blocking: call it off the main thread.
  */
-class NotesSearch(private val db: JustStudyDatabase) : NotesStore {
+class NotesSearch(private val db: JustStudyDatabase, private val morph: Morph = RulesMorph) : NotesStore {
     override val maxDistance = 0.55
 
     private fun <T> read(block: suspend (androidx.room3.Transactor) -> T): T = runBlocking { db.useReaderConnection { block(it) } }
@@ -55,10 +58,18 @@ class NotesSearch(private val db: JustStudyDatabase) : NotesStore {
         return rows("WHERE notes_fts MATCH ?", listOf(query), limit)
     }
 
-    /** The roots to search for a word: as written and without its ending; a dictionary verb also as its stem and -아/-어 form. */
+    /**
+     * The roots to search for a word: as written and without its ending; a dictionary verb also as its stem and -아/-어
+     * form; and (D021-15) the analyzer's dictionary form of it with its own roots (들었어요 -> 듣다, 듣, 들어).
+     */
     private fun roots(word: String): Set<String> = buildSet {
         addAll(koreanStems(word).take(2))
         if (word.endsWith("다") && word.length >= 2) { add(word.dropLast(1)); addAll(aeoForms(word)) }
+        val lemma = morph.dictionaryForm(word) { false }?.lemma
+        if (lemma != null && lemma != word) {
+            add(lemma)
+            if (lemma.endsWith("다") && lemma.length >= 2) { add(lemma.dropLast(1)); addAll(aeoForms(lemma)) }
+        }
     }
 
     /** A Korean root counts when a word of the text, without its ending or particle, is it; other words by prefix. */

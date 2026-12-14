@@ -1,4 +1,4 @@
-"""Writes golden/kiwi_irregulars.json and golden/kiwi_challenge.json (0.21.0 PR C, Kiwi PoC).
+"""Writes golden/kiwi_irregulars.json, kiwi_challenge.json (0.21.0 PR C, Kiwi PoC) and kiwi_ambiguity.json (D021-15).
 
 Hand-written, invented sentences with common words (never the owner's notes). Each case: the sentence, one word of it
 and that word's dictionary form: a verb or adjective ends in 다 (추워요 -> 춥다, 공부했어요 -> 공부하다); a noun with a
@@ -320,6 +320,17 @@ CHALLENGE = """내일 부산에 가요.|가요|가다
 고향이 어디예요?|고향이|고향"""
 
 
+# D021-15: an ambiguous word goes to the reading your notes have ("sentence|word|notes;…|lemma|related;…").
+AMBIGUITY = """어디에 사세요?|사세요|살다|살다|
+어디에 사세요?|사세요|사다|사다|
+과일을 파는 사람이 있어요.|파는|팔다|팔다|
+과일을 파는 사람이 있어요.|파는|파다|파다|
+할머니는 집에 계세요.|계세요|-|계시다|있다
+할머니는 집에 계세요.|계세요|있다|계시다|있다
+할아버지가 진지를 드세요.|드세요|먹다|드시다|먹다;마시다
+아기가 방에서 주무세요.|주무세요|-|주무시다|자다"""
+
+
 def cases(block: str, family: str | None = None) -> list[dict]:
     out = []
     for line in block.strip().splitlines():
@@ -334,10 +345,15 @@ def main() -> None:
     root = Path(__file__).resolve().parents[2] / "golden"
     irregulars = [c for family, block in IRREGULARS.items() for c in cases(block, family)]
     challenge = cases(CHALLENGE)
+    ambiguity = []
+    for line in AMBIGUITY.strip().splitlines():
+        sentence, word, notes, lemma, related = line.split("|")
+        assert sentence.count(word) == 1, line
+        ambiguity.append({"sentence": sentence, "word": word, "notes": [n for n in notes.split(";") if n != "-"], "lemma": lemma, "related": [r for r in related.split(";") if r]})
     assert len(irregulars) >= 80, len(irregulars)
     assert len(challenge) == 200, len(challenge)
     note = "Invented sentences with common words (never the owner's notes). lemma: a verb or adjective ends in 다; a noun with a particle or the copula is the noun."
-    for name, items in (("kiwi_irregulars", irregulars), ("kiwi_challenge", challenge)):
+    for name, items in (("kiwi_irregulars", irregulars), ("kiwi_challenge", challenge), ("kiwi_ambiguity", ambiguity)):
         (root / f"{name}.json").write_text(json.dumps({"version": 1, "kiwi": "v0.26.0", "note": note, "cases": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(name, len(items))
 

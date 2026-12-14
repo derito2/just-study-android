@@ -31,6 +31,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # D021-15: Kiwi's AAR and base model (pinned, checked by SHA-256), kept between runs.
+      - uses: actions/cache@v6
+        with:
+          path: third_party/kiwi
+          key: kiwi-${{ hashFiles('tools/kiwi/fetch_kiwi.sh') }}
+      - name: Kiwi
+        run: tools/kiwi/fetch_kiwi.sh
+
       - name: Tests, screenshots, lint and builds
         timeout-minutes: 35 # below the job's 45, so the reports below are still uploaded
         run: ./gradlew test verifyRoborazziDebug lint assembleDebug assembleRelease assembleDebugAndroidTest # R1-05: androidTest must compile too

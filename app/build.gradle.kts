@@ -8,17 +8,23 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// D021-15: Kiwi (Apache-2.0) is part of the app: its AAR, base model and licenses come from tools/kiwi/fetch_kiwi.sh
+// (third_party/kiwi/, git-ignored; CI runs it first).
 val kiwiDir = rootDir.resolve("third_party/kiwi")
 val kiwiAar = kiwiDir.resolve("kiwi-android-v0.26.0.aar")
-val withKiwi = providers.gradleProperty("kiwi").isPresent && kiwiAar.exists()
-// Only the two Kiwi goldens (never golden/private), as core/pdf does.
+// Only the Kiwi goldens and korean.json (never golden/private), as core/pdf does.
 val kiwiGoldenAssets = layout.buildDirectory.dir("kiwi-golden-assets").get().asFile
 val syncKiwiGolden = tasks.register<Sync>("syncKiwiGoldenAssets") {
-    from(rootDir.resolve("golden")) { include("kiwi_irregulars.json", "kiwi_challenge.json") }
+    from(rootDir.resolve("golden")) { include("kiwi_*.json", "korean.json") }
     into(kiwiGoldenAssets)
 }
-if (withKiwi) tasks.matching { (it.name.startsWith("merge") && it.name.endsWith("AndroidTestAssets")) || (it.name.contains("AndroidTest") && it.name.contains("lint", ignoreCase = true)) }
+tasks.matching { (it.name.startsWith("merge") && it.name.endsWith("AndroidTestAssets")) || (it.name.contains("AndroidTest") && it.name.contains("lint", ignoreCase = true)) }
     .configureEach { dependsOn(syncKiwiGolden) }
+val checkKiwi = tasks.register("checkKiwi") {
+    val aar = kiwiAar
+    doLast { if (!aar.exists()) throw GradleException("Kiwi is missing: run tools/kiwi/fetch_kiwi.sh") }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkKiwi) }
 
 android {
     namespace = "com.dero.juststudykorean"
@@ -68,17 +74,11 @@ android {
             proguardFiles("benchmark-rules.pro")
         }
     }
-    // 0.21.0 PR C, part 1 (Kiwi PoC): with tools/kiwi/fetch_kiwi.sh run and -Pkiwi, the app packs Kiwi (AAR + base
-    // model in assets) and warms it up off the main thread at start; without it the app is as before (a no-op).
-    sourceSets.getByName("main").kotlin.srcDir(if (withKiwi) "src/kiwi/java" else "src/nokiwi/java")
-    if (withKiwi) {
-        sourceSets.getByName("main").assets.srcDir(kiwiDir.resolve("assets"))
-        sourceSets.getByName("androidTest").java.srcDir("src/androidTestKiwi/java")
-        sourceSets.getByName("androidTest").kotlin.srcDir("src/androidTestKiwi/java")
-        sourceSets.getByName("androidTest").assets.srcDir(kiwiGoldenAssets)
-        buildTypes.configureEach { proguardFiles("kiwi-rules.pro") }
-        androidResources.noCompress += listOf("mdl", "morph", "dict") // the model is read whole at start: no inflating
-    }
+    // D021-15: Kiwi's model and licenses; the model is read whole when Kiwi loads, so it is stored, not deflated.
+    sourceSets.getByName("main").assets.srcDir(kiwiDir.resolve("assets"))
+    sourceSets.getByName("androidTest").assets.srcDir(kiwiGoldenAssets)
+    buildTypes.configureEach { proguardFiles("kiwi-rules.pro") }
+    androidResources.noCompress += listOf("mdl", "morph", "dict")
     buildFeatures {
         compose = true
     }
@@ -93,7 +93,7 @@ android {
 }
 
 dependencies {
-    if (withKiwi) implementation(files(kiwiAar)) // Kiwi PoC (see android {})
+    implementation(files(kiwiAar)) // D021-15: Kiwi v0.26.0 (tools/kiwi/fetch_kiwi.sh)
     implementation(project(":core:data"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
