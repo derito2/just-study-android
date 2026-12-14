@@ -68,3 +68,8 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 - Coach determinista en `:core:korean` y `:core:data`.
 - El modelo, en `:core:ai` (fase 6): pausa de 2 s y un reintento si AICore da BUSY, solo con la app en primer plano, y el prompt de sistema *"You are an English-speaking tutor. Write your whole answer in English"*.
 - La conversación vive en memoria; Clear answers la borra.
+
+## 0.21.0 · PR A (D021-13)
+
+- **Plantillas fijas:** *How do I say…?*, *What does … mean?* y *Example with…* se ven siempre, también con conversación. Fuera el botón del foco (`Lightbulb`, P-35) y su estado. Con el teclado abierto se ocultan, como antes (6).
+- **Texto de ayuda del campo:** *질문해 보세요* (`ko-body`, `faint`) en lugar de *Ask something worth asking…*. TalkBack lee el campo como *Ask a question* (la ayuda no se lee).

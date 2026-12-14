@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -184,7 +185,7 @@ fun TeacherContent(
                 }
             }
         }
-        Composer(input, onInput, onSend, ui.busy, keyboard, started = ui.exchanges.isNotEmpty())
+        Composer(input, onInput, onSend, ui.busy, keyboard)
     }
 }
 
@@ -348,15 +349,12 @@ private fun HowIDecided(steps: List<Step>, openAll: Boolean) {
 
 /** The templates, the field (1 to 4 lines, 500 characters) and Send, above the keyboard. */
 @Composable
-private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, onSend: () -> Unit, busy: Boolean, keyboard: Boolean, started: Boolean = false) {
+private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, onSend: () -> Unit, busy: Boolean, keyboard: Boolean) {
     val colors = JustStudyTheme.colors
-    // P-35: after the first message the templates fold into a lightbulb beside the field (the answer gains ~70 dp).
-    var suggestions by rememberSaveable { mutableStateOf(false) }
-    val showTemplates = !started || suggestions
     val field = remember { FocusRequester() }
     val ime = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-        Back(!keyboard && showTemplates) {
+        Back(!keyboard) { // D021-13: the templates stay, with or without a conversation
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4, vertical = Tokens.Space2), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             TEMPLATES.forEach { (label, ko, text) ->
                 Column(
@@ -371,16 +369,13 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
         }
         Box(Modifier.fillMaxWidth().height(Tokens.Border).background(colors.line))
         Row(Modifier.fillMaxWidth().padding(Tokens.Space4), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            if (started) IconButton({ suggestions = !suggestions }, Modifier.size(48.dp)) {
-                LucideIcon(Lucide.Lightbulb, contentDescription = if (suggestions) "Hide suggestions" else "Show suggestions", tint = colors.control)
-            }
             BasicTextField(
-                input, onInput, Modifier.weight(1f).heightIn(min = 52.dp).focusRequester(field).background(colors.surface, MaterialTheme.shapes.medium).border(Tokens.Border, colors.line, MaterialTheme.shapes.medium)
+                input, onInput, Modifier.weight(1f).heightIn(min = 52.dp).focusRequester(field).semantics { contentDescription = "Ask a question" }.background(colors.surface, MaterialTheme.shapes.medium).border(Tokens.Border, colors.line, MaterialTheme.shapes.medium)
                     .padding(12.dp), // P-36: one line is as tall as Send (52 dp); it grows to 4
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface), minLines = 1, maxLines = 4,
                 cursorBrush = SolidColor(colors.brand),
                 decorationBox = { inner ->
-                    if (input.text.isEmpty()) Text("Ask something worth asking. For example: how do I say school?", style = MaterialTheme.typography.bodyMedium, color = colors.faint)
+                    if (input.text.isEmpty()) Text("질문해 보세요", Modifier.clearAndSetSemantics { testTag = "teacherHint" }, style = JustStudyTheme.korean.koBody, color = colors.faint) // D021-13
                     inner()
                 },
             )

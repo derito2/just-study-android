@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -67,7 +68,8 @@ fun StickerButton(
     enabled: Boolean = true,
     detail: String? = null,
     icon: Lucide? = null,
-) = StickerButton(text, onClick, modifier, ko, color, size, enabled, forcePressed = false, detail = detail, icon = icon)
+    shape: Shape? = null,
+) = StickerButton(text, onClick, modifier, ko, color, size, enabled, forcePressed = false, detail = detail, icon = icon, shape = shape)
 
 /** [forcePressed] only for screenshot tests of the pressed state. */
 @Composable
@@ -82,6 +84,7 @@ internal fun StickerButton(
     forcePressed: Boolean,
     detail: String? = null,
     icon: Lucide? = null,
+    shape: Shape? = null,
 ) {
     val colors = JustStudyTheme.colors
     val paint = colors.paint(color)
@@ -95,7 +98,9 @@ internal fun StickerButton(
         tween(Motion.Press, easing = Motion.EaseOut), label = "fill",
     )
     val ink = if (enabled) paint.ink else colors.disabledInk
-    val shape = MaterialTheme.shapes.medium
+    // A custom [shape] (the Quiz stepper's circles, D021-12) gets an 8 dp side padding, so its 32 dp face keeps the icon at 16 dp.
+    val custom = shape != null
+    val shape = shape ?: MaterialTheme.shapes.medium
     val label = when (size) { StickerSize.Large -> MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp); StickerSize.Default -> MaterialTheme.typography.labelLarge; StickerSize.Small -> JustStudyTheme.korean.buttonSm; StickerSize.Mini -> JustStudyTheme.korean.buttonSm.copy(fontSize = 11.sp) }
 
     Box(
@@ -112,7 +117,7 @@ internal fun StickerButton(
                 .offset { IntOffset(0, sink.roundToPx()) }
                 .background(fill, shape)
                 .heightIn(min = height)
-                .padding(horizontal = when (size) { StickerSize.Default, StickerSize.Large -> Tokens.Space4; StickerSize.Small -> Tokens.Space3; StickerSize.Mini -> 10.dp }, vertical = if (size == StickerSize.Mini) Tokens.Space1 else Tokens.Space2),
+                .padding(horizontal = if (custom) Tokens.Space2 else when (size) { StickerSize.Default, StickerSize.Large -> Tokens.Space4; StickerSize.Small -> Tokens.Space3; StickerSize.Mini -> 10.dp }, vertical = if (size == StickerSize.Mini) Tokens.Space1 else Tokens.Space2),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

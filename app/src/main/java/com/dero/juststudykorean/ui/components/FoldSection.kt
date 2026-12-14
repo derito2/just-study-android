@@ -26,14 +26,14 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Motion
 
 /**
- * M-8 (design/polish.md P-06, used by P-30): a section that folds. Closed it shows its one-line [summary] ("7 of 9 selected");
+ * M-8 (design/polish.md P-06, used by P-30): a section that folds. Closed it shows its one-line [summary] ("7 of 9 selected"), if any;
  * the chevron turns 180° and the height changes in 240 ms (ease-in-out). `chevron-left` at −90° points down, at 90° up.
  */
 @Composable
 fun FoldSection(
     title: String,
     ko: String?,
-    summary: String,
+    summary: String?,
     open: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -53,7 +53,7 @@ fun FoldSection(
                     Text(title, Modifier.alignByBaseline(), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
                     if (ko != null) KoSide(ko, 14.sp, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
                 }
-                if (!open) Text(summary, style = MaterialTheme.typography.bodySmall, color = c.muted, maxLines = 1)
+                if (!open && summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = c.muted, maxLines = 1)
             }
             LucideIcon(Lucide.ChevronLeft, contentDescription = null, Modifier.graphicsLayer { rotationZ = turn.value }, size = 20.dp, tint = c.muted)
         }

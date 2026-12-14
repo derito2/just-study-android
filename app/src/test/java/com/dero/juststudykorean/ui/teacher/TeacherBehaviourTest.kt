@@ -25,6 +25,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.input.TextFieldValue
@@ -191,5 +193,19 @@ class TeacherBehaviourTest {
         compose.onNodeWithText("What does … mean?").performClick()
         compose.onNode(hasSetTextAction()).assertIsFocused()
         assertTrue(value.text, value.text.startsWith("What does"))
+    }
+
+    /** D021-13: the templates stay with a conversation, no lightbulb; the field's hint is in Korean and TalkBack reads "Ask a question". */
+    @Test
+    fun templatesStayWithAConversationAndTheHintIsKorean() {
+        val ui = TeacherUi(listOf(Exchange(1, "What does 근처 mean?", failed = true)))
+        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        compose.onNodeWithText("How do I say…?").assertExists()
+        compose.onNodeWithText("What does … mean?").assertExists()
+        compose.onNodeWithText("Example with…").assertExists()
+        compose.onNodeWithContentDescription("Show suggestions").assertDoesNotExist()
+        compose.onNodeWithTag("teacherHint", useUnmergedTree = true).assertExists() // the hint 질문해 보세요, silent for TalkBack (the screenshots show it)
+        compose.onNodeWithText("Ask something worth asking", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assert(androidx.compose.ui.test.hasContentDescription("Ask a question"))
     }
 }

@@ -184,3 +184,7 @@ Como el relleno ya casi no se separa del fondo (a propósito), **el recuadro se 
 - `ContrastTest` (JVM, sobre `Tokens`): cada par de la tabla, en claro y en oscuro, ≥ 4.5:1 para texto y ≥ 3:1 para bordes.
 - Prueba que falla si un archivo de `ui/` usa `onSurface`, `ink` o `muted` dentro de un `background(…Fill)` (búsqueda por texto en las fuentes, como `NoMlKitInScreensTest`).
 - Roborazzi en oscuro: `QuizOption` (4 estados), `ResultBanner` (4 tonos), calendario con las tres celdas, cinta de Games ganada y perdida.
+
+## 0.21.0 · PR A (D021-12)
+
+- **Stepper de Questions:** − y + son **círculos de 32 dp** (`StickerButton` Gray, tamaño Mini con `shape = CircleShape`, canto de 3 dp como antes). El icono se ve igual que antes (16 dp). Zona táctil de 48 dp (`minimumInteractiveComponentSize`). Deshabilitados y TalkBack (*Fewer*, *More*, *Questions: n*) sin cambios.
