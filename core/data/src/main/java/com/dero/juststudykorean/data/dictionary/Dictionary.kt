@@ -47,20 +47,27 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
     }
 
     /**
-     * The entries of a Korean word, conjugated or not (사세요, 학교에서): the word itself; the analyzer's dictionary form
-     * that the dictionary has; without its particle; else a verb of the dictionary the rules conjugate into it.
+     * The entries of a Korean word, conjugated or not (사세요, 학교에서): the word itself; else, as in D021-15, the rules first:
+     * a verb of the dictionary they conjugate into it (the analyzer's if it is one of them, else the most basic level); else
+     * the analyzer's dictionary form that the dictionary has (or the plain verb of an honorific). A word of 2+ syllables before a
+     * particle goes before the verbs.
      */
     suspend fun korean(word: String, morph: Morph = RulesMorph): List<DictEntry> = query { db ->
         val w = word.trim(' ', '.', ',', '!', '?', '"', '\'')
         if (w.isEmpty()) return@query emptyList()
-        entries(db, w).ifEmpty {
+        // A word of 2+ syllables before a particle (잡지를 is 잡지, not 잡다); 가는 is left to the verbs.
+        fun withoutParticle(minStem: Int) = ENDINGS.filter { w.length - it.length >= minStem && w.endsWith(it) }
+            .firstNotNullOfOrNull { entries(db, w.dropLast(it.length)).ifEmpty { null } }.orEmpty()
+        entries(db, w).ifEmpty { withoutParticle(2) }.ifEmpty {
+            val rules = lemmas(w, verbsNear(db, w))
             val form = morph.dictionaryForm(w) { has(db, it) }
-            form?.let { f -> entries(db, f.lemma).ifEmpty { f.related.firstNotNullOfOrNull { r -> entries(db, r).ifEmpty { null } } } }.orEmpty()
-        }.ifEmpty {
-            ENDINGS.filter { w.length > it.length && w.endsWith(it) }.firstNotNullOfOrNull { entries(db, w.dropLast(it.length)).ifEmpty { null } }.orEmpty()
-        }.ifEmpty {
-            lemmas(w, verbsNear(db, w)).firstNotNullOfOrNull { entries(db, it).ifEmpty { null } }.orEmpty()
-        }
+            val verb = form?.lemma?.takeIf { it in rules } ?: rules.minByOrNull { lemma -> entries(db, lemma).minOfOrNull { levelRank(it.level) } ?: 4 }
+            when {
+                verb != null -> entries(db, verb)
+                form != null -> entries(db, form.lemma).ifEmpty { form.related.firstNotNullOfOrNull { r -> entries(db, r).ifEmpty { null } }.orEmpty() }
+                else -> emptyList()
+            }
+        }.ifEmpty { withoutParticle(1) }
     }
 
     /** Korean words for an English word or short phrase ("school", "to go"): a translation that is exactly it first. */
@@ -70,14 +77,17 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
         search(db, words).ifEmpty { if (words.last().length > 3 && words.last().endsWith("s")) search(db, words.dropLast(1) + words.last().dropLast(1)) else emptyList() }
     }
 
+    private class Hit(val id: Long, val n: Int, val english: String, val level: String?, val lemma: String)
+
+    /** Exact translation first; then the most basic level, the first sense, the translation's place in the list, the shortest. */
     private fun search(db: SQLiteDatabase, words: List<String>): List<DictEntry> {
         val phrase = words.joinToString(" ")
-        val ids = db.rawQuery(
-            "SELECT f.entry_id, f.english, e.level FROM english_fts f JOIN entries e ON e.id = f.entry_id WHERE english_fts MATCH ? LIMIT 400",
+        val hits = db.rawQuery(
+            "SELECT f.entry_id, f.n, f.english, e.level, e.lemma FROM english_fts f JOIN entries e ON e.id = f.entry_id WHERE english_fts MATCH ? LIMIT 400",
             arrayOf("\"$phrase\""),
-        ).use { c -> buildList { while (c.moveToNext()) add(Triple(c.getLong(0), c.getString(1), c.getString(2))) } }
-        return ids.sortedWith(compareBy({ (_, en, _) -> englishRank(en, phrase) }, { (_, _, level) -> levelRank(level) }, { (_, en, _) -> en.length }))
-            .map { it.first }.distinct().take(DICTIONARY_MAX).mapNotNull { entry(db, it) }
+        ).use { c -> buildList { while (c.moveToNext()) add(Hit(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4))) } }
+        return hits.sortedWith(compareBy<Hit>({ englishRank(it.english, phrase) }, { levelRank(it.level) }, { minOf(it.n - 1, 3) }, { place(it.english, phrase) }, { it.english.length }))
+            .distinctBy { it.lemma }.take(DICTIONARY_MAX).mapNotNull { entry(db, it.id) }
     }
 
     private fun has(db: SQLiteDatabase, lemma: String) =
@@ -97,14 +107,19 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
         }
     }
 
-    /** Verbs and adjectives whose first syllable has the word's first consonant and vowel (들어요 -> 듣다, 바빠요 -> 바쁘다). */
+    /**
+     * The verbs and adjectives a conjugated word can come from: the ones whose first syllable has its first consonant and vowel
+     * (들어요 -> 듣다, 바빠요 -> 바쁘다), and the one-syllable stems with its first consonant, whose vowel can change (써요 -> 쓰다).
+     */
     private fun verbsNear(db: SQLiteDatabase, word: String): Set<String> {
         val c = word.first()
         if (c !in '가'..'힣') return emptySet()
-        val from = '가' + (c - '가') / 28 * 28
+        val syllable = '가' + (c - '가') / 28 * 28
+        val consonant = '가' + (c - '가') / 588 * 588
         return db.rawQuery(
-            "SELECT lemma FROM entries WHERE lemma >= ? AND lemma < ? AND pos IN ('verb', 'adjective') AND lemma LIKE '%다'",
-            arrayOf(from.toString(), (from + 28).toString()),
+            "SELECT lemma FROM entries WHERE pos IN ('verb', 'adjective') AND lemma LIKE '%다' AND " +
+                "((lemma >= ? AND lemma < ?) OR (lemma >= ? AND lemma < ? AND length(lemma) = 2))",
+            arrayOf(syllable.toString(), (syllable + 28).toString(), consonant.toString(), (consonant + 588).toString()),
         ).use { cur -> buildSet { while (cur.moveToNext()) add(cur.getString(0)) } }
     }
 
@@ -119,9 +134,14 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
 
         internal fun levelRank(level: String?) = when (level) { "초급" -> 0; "중급" -> 1; "고급" -> 2; else -> 3 }
 
+        private fun items(english: String) = english.lowercase().split(';', ',').map { it.trim() }
+
+        /** Where [phrase] is in the list of translations ("have; eat": 1 for "eat"); 9 if it is not one of them. */
+        internal fun place(english: String, phrase: String) = items(english).indexOfFirst { it == phrase || it == "to $phrase" }.let { if (it < 0) 9 else it }
+
         /** 0: one of the translations is exactly [phrase] ("eat; have" for "eat"); 1: one starts with it; 2: it is inside. */
         internal fun englishRank(english: String, phrase: String): Int {
-            val items = english.lowercase().split(';', ',').map { it.trim() }
+            val items = items(english)
             return when {
                 items.any { it == phrase || it == "to $phrase" } -> 0
                 items.any { it.startsWith("$phrase ") } -> 1

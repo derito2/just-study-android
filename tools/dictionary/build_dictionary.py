@@ -45,7 +45,7 @@ CREATE TABLE senses (
 ) WITHOUT ROWID;
 CREATE INDEX entries_lemma ON entries(lemma);
 CREATE VIRTUAL TABLE lemma_fts USING fts4(content="entries", lemma);
-CREATE VIRTUAL TABLE english_fts USING fts4(entry_id, english, notindexed=entry_id);
+CREATE VIRTUAL TABLE english_fts USING fts4(entry_id, n, english, notindexed=entry_id, notindexed=n);
 """
 
 
@@ -106,7 +106,7 @@ def build(src: Path, out: Path) -> dict:
             levels[row[4] or "none"] += 1
             eid = db.execute("INSERT INTO entries VALUES (NULL,?,?,?,?,?,?,?)", row).lastrowid
             db.executemany("INSERT INTO senses VALUES (?,?,?,?)", [(eid, i + 1, en, d) for i, (en, d) in enumerate(senses)])
-            db.executemany("INSERT INTO english_fts(entry_id, english) VALUES (?,?)", [(eid, en) for en, _ in senses])
+            db.executemany("INSERT INTO english_fts(entry_id, n, english) VALUES (?,?,?)", [(eid, i + 1, en) for i, (en, _) in enumerate(senses)])
     db.execute("INSERT INTO lemma_fts(lemma_fts) VALUES ('rebuild')")
     db.execute("INSERT INTO english_fts(english_fts) VALUES ('optimize')")
     db.execute("INSERT INTO lemma_fts(lemma_fts) VALUES ('optimize')")

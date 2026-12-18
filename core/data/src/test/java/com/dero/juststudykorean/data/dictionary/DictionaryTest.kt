@@ -41,6 +41,7 @@ class DictionaryTest {
     fun aParticleOrTheCopulaComesOff() = runBlocking {
         assertEquals(listOf("학교"), lemmas(dictionary.korean("학교에서")))
         assertEquals(listOf("학교"), lemmas(dictionary.korean("학교예요.")))
+        assertEquals(listOf("학교"), lemmas(dictionary.korean("학교가"))) // not a verb 학교가다
     }
 
     @Test
@@ -48,14 +49,22 @@ class DictionaryTest {
         assertEquals("먹다", dictionary.korean("먹었어요").first().lemma)
         assertEquals("바쁘다", dictionary.korean("바빠요").first().lemma)
         assertEquals("가다", dictionary.korean("가요").first().lemma)
+        assertEquals("듣다", dictionary.korean("들어요").first().lemma) // the stem's last consonant changes
+        assertEquals("가다", dictionary.korean("가는").first().lemma) // a verb, not 가 + 는
     }
 
     @Test
     fun theAnalyzerChoosesAReadingTheDictionaryHas() = runBlocking {
         val kiwi = object : Morph {
-            override fun readings(text: String, start: Int, end: Int) = if (text == "들어요") listOf(Reading("듣다")) else emptyList()
+            override fun readings(text: String, start: Int, end: Int) = when (text) {
+                "들었어" -> listOf(Reading("들다"), Reading("듣다"))
+                "학교에서" -> listOf(Reading("학교"))
+                else -> emptyList()
+            }
         }
-        assertEquals("듣다", dictionary.korean("들어요", kiwi).first().lemma)
+        // The rules first (D021-15): 들었어 is 듣다 by the rules even if the analyzer read 들다 first.
+        assertEquals("듣다", dictionary.korean("들었어", kiwi).first().lemma)
+        assertEquals("학교", dictionary.korean("학교에서", kiwi).first().lemma)
         // An honorific the analyzer misses comes from the table: 계세요 -> 계시다.
         assertEquals("계시다", dictionary.korean("계세요", kiwi).first().lemma)
     }
