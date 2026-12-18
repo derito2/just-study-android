@@ -85,9 +85,12 @@ fun irregularOf(verb: String): Irregular? {
     return if (ambiguous) null else Irregular.None
 }
 
+/** Words that are never given a type: they work as both, or have their own forms. */
+private val UNTYPED = setOf("이다", "아니다", "있다", "없다", "되다")
+
 /** The type of a word of your notes from its English meaning, as Games' wordType; null when not sure. */
 fun wordKindOf(korean: String, meaning: String): WordKind? {
-    if (!korean.endsWith("다") || korean in setOf("이다", "아니다", "있다", "없다", "되다")) return null
+    if (!korean.endsWith("다") || korean in UNTYPED) return null
     val senses = meaning.split(Regex("[/;,]")).map { it.trim() }.filter { it.isNotEmpty() }
     val kinds = senses.map { m ->
         when {
@@ -229,4 +232,12 @@ fun commonMistakes(verb: String, ending: Ending, kind: WordKind? = null): Set<St
         }
     }
     return wrong.filterNotNull().filter { it !in right && it.isNotBlank() }.toCollection(LinkedHashSet())
+}
+
+/** D021-15: [wordKindOf], and where the meaning does not say it, the analyzer's type of that dictionary form. */
+fun kindOf(korean: String, meaning: String, morph: com.dero.juststudykorean.korean.morph.Morph): WordKind? {
+    wordKindOf(korean, meaning)?.let { return it }
+    val word = korean.trim()
+    if (!word.endsWith("다") || word in UNTYPED) return null
+    return morph.readings(word).firstOrNull { it.lemma == word }?.kind
 }

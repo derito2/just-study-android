@@ -1,0 +1,613 @@
+{
+ "version": 1,
+ "kiwi": "v0.26.0",
+ "note": "Invented sentences with common words (never the owner's notes). lemma: a verb or adjective ends in 다; a noun with a particle or the copula is the noun.",
+ "cases": [
+  {
+   "family": "ㅂ",
+   "sentence": "오늘은 정말 추워요.",
+   "word": "추워요",
+   "lemma": "춥다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "어제는 많이 추웠어요.",
+   "word": "추웠어요",
+   "lemma": "춥다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "제가 친구를 도와요.",
+   "word": "도와요",
+   "lemma": "돕다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "동생이 엄마를 도왔어요.",
+   "word": "도왔어요",
+   "lemma": "돕다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "여름에는 너무 더워요.",
+   "word": "더워요",
+   "lemma": "덥다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "이 문제는 쉬워요.",
+   "word": "쉬워요",
+   "lemma": "쉽다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "학교가 집에서 가까워요.",
+   "word": "가까워요",
+   "lemma": "가깝다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "가방이 무거워서 힘들어요.",
+   "word": "무거워서",
+   "lemma": "무겁다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "강아지가 정말 귀여워요.",
+   "word": "귀여워요",
+   "lemma": "귀엽다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "김치가 좀 매워요.",
+   "word": "매워요",
+   "lemma": "맵다"
+  },
+  {
+   "family": "ㅂ",
+   "sentence": "침대에 누워서 책을 읽어요.",
+   "word": "누워서",
+   "lemma": "눕다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "저는 음악을 들어요.",
+   "word": "들어요",
+   "lemma": "듣다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "어제 라디오를 들었어요.",
+   "word": "들었어요",
+   "lemma": "듣다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "공원에서 걸어요.",
+   "word": "걸어요",
+   "lemma": "걷다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "아침마다 삼십 분 걸었어요.",
+   "word": "걸었어요",
+   "lemma": "걷다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "모르는 것을 선생님께 물었어요.",
+   "word": "물었어요",
+   "lemma": "묻다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "노래를 들으면 기분이 좋아요.",
+   "word": "들으면",
+   "lemma": "듣다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "같이 걸을까요?",
+   "word": "걸을까요",
+   "lemma": "걷다"
+  },
+  {
+   "family": "ㄷ",
+   "sentence": "트럭에 짐을 실었어요.",
+   "word": "실었어요",
+   "lemma": "싣다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "감기가 다 나았어요.",
+   "word": "나았어요",
+   "lemma": "낫다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "약을 먹으면 나아요.",
+   "word": "나아요",
+   "lemma": "낫다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "아빠가 집을 지어요.",
+   "word": "지어요",
+   "lemma": "짓다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "아기 이름을 지었어요.",
+   "word": "지었어요",
+   "lemma": "짓다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "커피를 저어 주세요.",
+   "word": "저어",
+   "lemma": "젓다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "컵에 물을 부었어요.",
+   "word": "부었어요",
+   "lemma": "붓다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "자로 밑줄을 그어요.",
+   "word": "그어요",
+   "lemma": "긋다"
+  },
+  {
+   "family": "ㅅ",
+   "sentence": "이게 더 나은 것 같아요.",
+   "word": "나은",
+   "lemma": "낫다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "사과가 빨개요.",
+   "word": "빨개요",
+   "lemma": "빨갛다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "네, 그래요.",
+   "word": "그래요",
+   "lemma": "그렇다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "하늘이 파래요.",
+   "word": "파래요",
+   "lemma": "파랗다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "바나나는 노래요.",
+   "word": "노래요",
+   "lemma": "노랗다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "눈이 하얘요.",
+   "word": "하얘요",
+   "lemma": "하얗다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "날씨가 어때요?",
+   "word": "어때요",
+   "lemma": "어떻다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "하늘이 정말 까매요.",
+   "word": "까매요",
+   "lemma": "까맣다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "빨간 가방을 샀어요.",
+   "word": "빨간",
+   "lemma": "빨갛다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "하얀 눈이 와요.",
+   "word": "하얀",
+   "lemma": "하얗다"
+  },
+  {
+   "family": "ㅎ",
+   "sentence": "어제는 하늘이 파랬어요.",
+   "word": "파랬어요",
+   "lemma": "파랗다"
+  },
+  {
+   "family": "르",
+   "sentence": "저는 잘 몰라요.",
+   "word": "몰라요",
+   "lemma": "모르다"
+  },
+  {
+   "family": "르",
+   "sentence": "그때는 몰랐어요.",
+   "word": "몰랐어요",
+   "lemma": "모르다"
+  },
+  {
+   "family": "르",
+   "sentence": "노래를 불러요.",
+   "word": "불러요",
+   "lemma": "부르다"
+  },
+  {
+   "family": "르",
+   "sentence": "친구 이름을 불렀어요.",
+   "word": "불렀어요",
+   "lemma": "부르다"
+  },
+  {
+   "family": "르",
+   "sentence": "우리는 생각이 달라요.",
+   "word": "달라요",
+   "lemma": "다르다"
+  },
+  {
+   "family": "르",
+   "sentence": "기차가 빨라요.",
+   "word": "빨라요",
+   "lemma": "빠르다"
+  },
+  {
+   "family": "르",
+   "sentence": "선물을 골랐어요.",
+   "word": "골랐어요",
+   "lemma": "고르다"
+  },
+  {
+   "family": "르",
+   "sentence": "집에서 고양이를 길러요.",
+   "word": "길러요",
+   "lemma": "기르다"
+  },
+  {
+   "family": "르",
+   "sentence": "미용실에서 머리를 잘랐어요.",
+   "word": "잘랐어요",
+   "lemma": "자르다"
+  },
+  {
+   "family": "르",
+   "sentence": "목이 말라요.",
+   "word": "말라요",
+   "lemma": "마르다"
+  },
+  {
+   "family": "으",
+   "sentence": "편지를 써요.",
+   "word": "써요",
+   "lemma": "쓰다"
+  },
+  {
+   "family": "으",
+   "sentence": "어제 일기를 썼어요.",
+   "word": "썼어요",
+   "lemma": "쓰다"
+  },
+  {
+   "family": "으",
+   "sentence": "요즘 너무 바빠요.",
+   "word": "바빠요",
+   "lemma": "바쁘다"
+  },
+  {
+   "family": "으",
+   "sentence": "지난주에 바빴어요.",
+   "word": "바빴어요",
+   "lemma": "바쁘다"
+  },
+  {
+   "family": "으",
+   "sentence": "우리 집이 커요.",
+   "word": "커요",
+   "lemma": "크다"
+  },
+  {
+   "family": "으",
+   "sentence": "꽃이 예뻐요.",
+   "word": "예뻐요",
+   "lemma": "예쁘다"
+  },
+  {
+   "family": "으",
+   "sentence": "머리가 아파요.",
+   "word": "아파요",
+   "lemma": "아프다"
+  },
+  {
+   "family": "으",
+   "sentence": "영화가 슬퍼서 울었어요.",
+   "word": "슬퍼서",
+   "lemma": "슬프다"
+  },
+  {
+   "family": "으",
+   "sentence": "방의 불을 껐어요.",
+   "word": "껐어요",
+   "lemma": "끄다"
+  },
+  {
+   "family": "으",
+   "sentence": "점심을 안 먹어서 배고파요.",
+   "word": "배고파요",
+   "lemma": "배고프다"
+  },
+  {
+   "family": "으",
+   "sentence": "오늘은 날씨가 나빠요.",
+   "word": "나빠요",
+   "lemma": "나쁘다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "어디에 사세요?",
+   "word": "사세요",
+   "lemma": "살다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "저는 서울에 삽니다.",
+   "word": "삽니다",
+   "lemma": "살다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "엄마가 만드는 음식이 맛있어요.",
+   "word": "만드는",
+   "lemma": "만들다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "주말에 케이크를 만들어요.",
+   "word": "만들어요",
+   "lemma": "만들다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "그 사람을 아세요?",
+   "word": "아세요",
+   "lemma": "알다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "저도 그 사실을 압니다.",
+   "word": "압니다",
+   "lemma": "알다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "친구들과 노는 것을 좋아해요.",
+   "word": "노는",
+   "lemma": "놀다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "창문을 여세요.",
+   "word": "여세요",
+   "lemma": "열다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "시장에서 과일을 파는 사람이 있어요.",
+   "word": "파는",
+   "lemma": "팔다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "머리가 긴 사람이 제 언니예요.",
+   "word": "긴",
+   "lemma": "길다"
+  },
+  {
+   "family": "ㄹ",
+   "sentence": "집이 학교에서 멀어요.",
+   "word": "멀어요",
+   "lemma": "멀다"
+  },
+  {
+   "family": "regular",
+   "sentence": "저는 매일 운동해요.",
+   "word": "운동해요",
+   "lemma": "운동하다"
+  },
+  {
+   "family": "regular",
+   "sentence": "어제 숙제를 했어요.",
+   "word": "했어요",
+   "lemma": "하다"
+  },
+  {
+   "family": "regular",
+   "sentence": "이 사람은 학생이에요.",
+   "word": "학생이에요",
+   "lemma": "학생"
+  },
+  {
+   "family": "regular",
+   "sentence": "제 친구는 의사예요.",
+   "word": "의사예요",
+   "lemma": "의사"
+  },
+  {
+   "family": "regular",
+   "sentence": "선생님이 지금 가세요.",
+   "word": "가세요",
+   "lemma": "가다"
+  },
+  {
+   "family": "regular",
+   "sentence": "할아버지가 신문을 읽으세요.",
+   "word": "읽으세요",
+   "lemma": "읽다"
+  },
+  {
+   "family": "regular",
+   "sentence": "내일은 비가 오겠어요.",
+   "word": "오겠어요",
+   "lemma": "오다"
+  },
+  {
+   "family": "regular",
+   "sentence": "그 일은 제가 하겠습니다.",
+   "word": "하겠습니다",
+   "lemma": "하다"
+  },
+  {
+   "family": "regular",
+   "sentence": "아침에 밥을 먹었어요.",
+   "word": "먹었어요",
+   "lemma": "먹다"
+  },
+  {
+   "family": "regular",
+   "sentence": "어제 친구를 만났어요.",
+   "word": "만났어요",
+   "lemma": "만나다"
+  },
+  {
+   "family": "regular",
+   "sentence": "도서관에서 책을 읽었습니다.",
+   "word": "읽었습니다",
+   "lemma": "읽다"
+  },
+  {
+   "family": "regular",
+   "sentence": "어제 저녁에 공부했어요.",
+   "word": "공부했어요",
+   "lemma": "공부하다"
+  },
+  {
+   "family": "connective",
+   "sentence": "배가 고파서 밥을 먹었어요.",
+   "word": "고파서",
+   "lemma": "고프다"
+  },
+  {
+   "family": "connective",
+   "sentence": "늦어서 미안해요.",
+   "word": "늦어서",
+   "lemma": "늦다"
+  },
+  {
+   "family": "connective",
+   "sentence": "커피를 마시러 카페에 가요.",
+   "word": "마시러",
+   "lemma": "마시다"
+  },
+  {
+   "family": "connective",
+   "sentence": "책을 빌리러 도서관에 갔어요.",
+   "word": "빌리러",
+   "lemma": "빌리다"
+  },
+  {
+   "family": "connective",
+   "sentence": "밥을 먹고 학교에 가요.",
+   "word": "먹고",
+   "lemma": "먹다"
+  },
+  {
+   "family": "connective",
+   "sentence": "비가 오는데 우산이 없어요.",
+   "word": "오는데",
+   "lemma": "오다"
+  },
+  {
+   "family": "connective",
+   "sentence": "날씨가 좋은데 산책할까요?",
+   "word": "좋은데",
+   "lemma": "좋다"
+  },
+  {
+   "family": "connective",
+   "sentence": "자기 전에 이를 닦아요.",
+   "word": "자기",
+   "lemma": "자다"
+  },
+  {
+   "family": "connective",
+   "sentence": "먹기 전에 손을 씻으세요.",
+   "word": "먹기",
+   "lemma": "먹다"
+  },
+  {
+   "family": "connective",
+   "sentence": "친구를 만나서 영화를 봤어요.",
+   "word": "만나서",
+   "lemma": "만나다"
+  },
+  {
+   "family": "particle",
+   "sentence": "학교에서 공부해요.",
+   "word": "학교에서",
+   "lemma": "학교"
+  },
+  {
+   "family": "particle",
+   "sentence": "친구한테 전화했어요.",
+   "word": "친구한테",
+   "lemma": "친구"
+  },
+  {
+   "family": "particle",
+   "sentence": "저는 학생이에요.",
+   "word": "저는",
+   "lemma": "저"
+  },
+  {
+   "family": "particle",
+   "sentence": "매일 책을 읽어요.",
+   "word": "책을",
+   "lemma": "책"
+  },
+  {
+   "family": "particle",
+   "sentence": "동생이 집에 있어요.",
+   "word": "동생이",
+   "lemma": "동생"
+  },
+  {
+   "family": "particle",
+   "sentence": "회사까지 버스로 가요.",
+   "word": "회사까지",
+   "lemma": "회사"
+  },
+  {
+   "family": "particle",
+   "sentence": "가족과 여행을 가요.",
+   "word": "가족과",
+   "lemma": "가족"
+  },
+  {
+   "family": "particle",
+   "sentence": "아침부터 비가 와요.",
+   "word": "아침부터",
+   "lemma": "아침"
+  },
+  {
+   "family": "particle",
+   "sentence": "언니가 요리를 해요.",
+   "word": "언니가",
+   "lemma": "언니"
+  },
+  {
+   "family": "particle",
+   "sentence": "지하철로 학교에 가요.",
+   "word": "지하철로",
+   "lemma": "지하철"
+  }
+ ]
+}

@@ -10,7 +10,9 @@ import com.dero.juststudykorean.korean.grammar.Ending
 import com.dero.juststudykorean.korean.grammar.LabVerb
 import com.dero.juststudykorean.korean.grammar.drills
 import com.dero.juststudykorean.korean.grammar.endingOf
-import com.dero.juststudykorean.korean.grammar.wordKindOf
+import com.dero.juststudykorean.korean.grammar.kindOf
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
 import com.dero.juststudykorean.korean.norm
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,6 +45,7 @@ class GrammarLabRepository @Inject constructor(
     private val grammar: GrammarRepository,
     private val notes: NotesSource,
     private val clock: AppClock,
+    private val morph: Morph = RulesMorph, // D021-15: the type of a word the meaning does not tell
 ) {
     suspend fun points(): List<LabPoint> = withContext(Dispatchers.IO) { // off the main thread, as verbs() and session()
         grammar.all().mapNotNull { p -> endingOf(p.pattern)?.let { LabPoint(norm(p.pattern), p.pattern, p.meaning, it, p.examples) } }.distinctBy { it.key }
@@ -50,8 +53,9 @@ class GrammarLabRepository @Inject constructor(
 
     /** The verbs and adjectives of your notes, each with its type when it is sure. */
     suspend fun verbs(): List<LabVerb> = withContext(Dispatchers.IO) {
+        morph.warmUp()
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
-        noteWords(ready.flatMap(notes::chunks)).filter { it.korean.endsWith("다") }.map { LabVerb(it.korean.trim(), it.english, wordKindOf(it.korean.trim(), it.english)) }
+        noteWords(ready.flatMap(notes::chunks)).filter { it.korean.endsWith("다") }.map { LabVerb(it.korean.trim(), it.english, kindOf(it.korean.trim(), it.english, morph)) }
     }
 
     /** Ten drills of one point (or of all, [pointKey] null), the verbs you missed most first. Same seed, same drills. */

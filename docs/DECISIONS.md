@@ -2,6 +2,35 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-14 — 0.21.0, PR C: Kiwi después de las reglas, con carga perezosa y liberación (D021-15)
+
+- **Opción 2 del dueño** tras la PoC 12 (`docs/poc/12-kiwi.md`): Kiwi **v0.26.0** (Apache 2.0, AAR + modelo base CoNg) entra por defecto (`-Pkiwi` se va). `tools/kiwi/fetch_kiwi.sh` baja el AAR y el modelo con SHA-256 fijos a `third_party/kiwi/` (no van en git: CLAUDE.md prohíbe commitear modelos); `preBuild` falla con un mensaje claro si faltan, y la CI los baja con caché. El modelo va sin comprimir en el APK (`noCompress`), que carga más rápido: **APK release 40 → 184 MB**. LICENSE y NOTICE en `assets/licenses/`, citados en Settings → Licenses. D021-6 corregido en `docs/FASE_21_PLAN.md` (Apache 2.0, no LGPL).
+- **Paso 0, modelo más ligero.** 0.26 solo trae `cong` y `congGlobal`; lo que se puede aligerar son los diccionarios de `KiwiBuilder`. Medido en el OPPO (3 cargas; goldens irregulares + reto, 301 casos):
+
+  | `BuildOption` | carga (ms) | goldens |
+  |---|---|---|
+  | 15 (todo, la PoC) | 2434–2597 | 298/301 |
+  | 7 (sin multi-dict) | 1489–1553 | 298/301 |
+  | **3 (alomorfos + dicc. por defecto)** | **1385–1447** | 298/301 |
+  | 1 (solo alomorfos) | 1143–1175 | 298/301 |
+
+  Se elige **3**: casi tan rápida como 1 y conserva el diccionario por defecto (nombres y sustantivos del texto real, que los goldens no miden). `congGlobal` cargó más lento y con más RAM en el Mac. El PSS por opción en la misma prueba no sirve (el asignador no devuelve la memoria al momento; salió hasta negativo).
+- **Paso 1, carga perezosa y liberación** (`KiwiHolder`): nada al abrir la app; el primer uso (Reader, una pregunta a Teacher, Mistakes, Grammar Lab) lo carga en un hilo de prioridad mínima y **mientras tanto, o si falla, contestan las reglas sin esperar** (`withKiwi` nunca bloquea). Se libera con la app **más de 60 s en segundo plano** (contador de actividades en `JustStudyApp`) o con `onTrimMemory ≥ TRIM_MEMORY_BACKGROUND`; un contador de generación descarta una carga que termina después de liberar. Vuelve a cargar cuando hace falta.
+- **Paso 2, ambigüedad con tus notas:** Kiwi da hasta **3 lecturas** de la palabra en su frase; gana la primera cuya forma de diccionario está en tus notas, y si ninguna, la primera de Kiwi (`Morph.dictionaryForm`). `golden/kiwi_ambiguity.json` (inventado, 8 casos): 사세요 → 살다 o 사다 y 파는 → 팔다 o 파다 según las notas; 8/8 en el teléfono.
+- **Paso 3, honoríficos por reglas** (`korean/morph/Morph.kt`): 계시다 (있다), 드시다 (먹다, 마시다), 주무시다 (자다), 잡수시다 (먹다), 말씀하시다 (말하다), con sus formas usuales; se usa cuando Kiwi no los lee como verbo (계세요, 주무세요) o lee otra cosa (드세요 → 들다). 계세요 → 계시다, relacionado 있다.
+- **Paso 4, dónde se usa:** Reader (`lookup`, después de las reglas; analiza la palabra tocada sola porque `tap` no trae la línea y la pantalla no cambia), Teacher (`NotesSearch.roots` añade la forma de diccionario, su raíz y su forma -아/-어; `koreanStems` se queda puro, sin Kiwi), Grammar Lab (`kindOf`: el tipo de verbo de Kiwi solo si el significado no lo dice) y Mistakes (`classify`: un irregular hecho como regular). El lector de canciones no cambia.
+- **Regla de seguridad: las reglas ganan.** Kiwi solo rellena huecos, así que en `golden/korean.json` el resultado es el mismo por construcción (`MorphTest.theRulesWinOnTheWebGoldens` con un Kiwi falso que siempre se equivoca, y en el teléfono `KiwiOnPhoneTest.theRulesWinOnTheWebGoldens`: **0 cambios** en los 51 casos donde las reglas contestan). Casos de `korean.json` donde Kiwi solo diría otra cosa y **ganan las reglas**: 노래 → 노랗다 (Kiwi: 노래), 노래요 → 노랗다 (Kiwi: 노래), 다시 → 달다 (Kiwi: 다시), 저어요 → 젓다 (Kiwi: 저). En el golden de reto, 가지세요 queda en 가다 por la misma regla (Kiwi solo: 가지다).
+- **Medido en el OPPO** (modo avión, puesto por el dueño; app QA con su respaldo; logs y archivos solo con cuentas y tiempos):
+  - goldens: irregulares Kiwi 99/101, reglas 89/101, **app 101/101**; reto Kiwi 199/200, reglas 189/200, **app 199/200**; Kiwi ≥ reglas en todas las familias;
+  - análisis p50 0.37 ms, p90 0.58 ms (top 3); 10 000 cadenas rotas: 0 excepciones; sin modelo: `Exception` capturada y contestan las reglas;
+  - carga en la app: **1.5–1.7 s** en segundo plano (umbral 3.5 s ✅);
+  - RAM: al abrir PSS 260 MB y heap nativo 58 MB (Kiwi sin cargar); con Kiwi y 3 páginas leídas 484 MB / nativo 305 MB; **liberado tras 60 s en segundo plano: 166 MB / nativo 4 MB**; de vuelta, recarga en 1.5 s (457 / 270 MB). Kiwi ocupa unos **300 MB** mientras está cargado (umbral 350 ✅); justo después de cargar hay un pico de ~+100 MB que baja solo;
+  - 5 cargas y liberaciones seguidas (`releaseAndReload`): 1.3–1.5 s cada una, sin cierres;
+  - Teacher, 10 preguntas con formas conjugadas inventadas sobre un fragmento de prueba: 527 ms de media con reglas y **578 ms con Kiwi (+9.8 %)**; la búsqueda con Kiwi encuentra el fragmento en 5 formas donde las reglas no encontraban nada (irregulares en ㅅ y 르: 지었어요, 그었어요, 부었어요, 이어요, 눌렀어요). `NotesSearch.retrieve` calcula ahora las raíces de cada fragmento una vez y no una por raíz (mismo resultado);
+  - buffer `crash` vacío.
+- **Macrobenchmark contra PR B** (`afecb40`, mismo teléfono y sesión, perfil base): arranque en frío mediana **155.5 → 156.5 ms (+0.6 %)**, umbral +5 % ✅; Flashcards CPU por fotograma P50 5.0 → 5.1 ms y **P90 7.5 → 7.8 ms (+4 %)**, P99 10.5 → 13.6 ms (una cola, Kiwi no se carga en Flashcards); Teacher P50 1.2 → 1.1 ms y P90 1.6 → 1.6 ms. Umbral de 10 % ✅.
+- **Descartado:** cargar Kiwi al abrir la app (2.1–2.9 s y ~300 MB siempre, la PoC); `congGlobal`; `BuildOption` 1 (0.25 s más rápida, pero sin diccionario por defecto); dejar que Kiwi gane sobre las reglas en `korean.json`.
+
 ## 2026-12-14 — 0.21.0, PR B: FSRS-6 al 90 % en vez de SM-2 (D021-14)
 
 - **Implementación: port propio.** `io.github.open-spaced-repetition:fsrs` 1.0.0 (java-fsrs, MIT) es FSRS-6 y sin código nativo, pero arrastra `jackson-databind` y `jackson-datatype-jsr310` (reflexión, reglas R8 y ~2 MB) y su fuzz es un `Random` por planificador. Se descartó: `korean/Fsrs.kt` porta `fsrs/scheduler.py` de **py-fsrs 6.3.0** (MIT, cita en el archivo) con sus 21 parámetros por defecto. `golden/fsrs.json` sale de `tools/golden/export_fsrs_golden.py` (py-fsrs fijado a 6.3.0, secuencias **inventadas**, sin fuzz): 360 secuencias, 2 642 pasos, a 80/90/95 %; Kotlin da el mismo estado, estabilidad y dificultad (1e-9) y el mismo intervalo (±1 min) en todos.

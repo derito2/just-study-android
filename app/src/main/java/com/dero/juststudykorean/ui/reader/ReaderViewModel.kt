@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
 
 /** A long-pressed line: Explain this sentence (the model's, or each word with its meaning), Hear sentence and Copy. */
 data class SentenceUi(val line: String, val loading: Boolean = false, val explanation: String? = null, val glosses: List<Pair<String, String>>? = null)
@@ -64,7 +66,9 @@ class ReaderViewModel @Inject constructor(
     private val repo: ReaderRepository,
     voices: KoreanVoices,
     private val ai: ReaderAi? = null,
+    private val morph: Morph = RulesMorph, // D021-15: Kiwi after the rules
 ) : ViewModel() {
+    init { morph.warmUp() } // the Reader needs Kiwi: it loads in the background
     private val _state = MutableStateFlow(ReaderUi())
     val state = _state.asStateFlow()
     private val voice: KoreanVoice = voices.create()
@@ -99,7 +103,7 @@ class ReaderViewModel @Inject constructor(
 
     fun tap(word: String) = viewModelScope.launch {
         tapped = word
-        val gloss = withContext(Dispatchers.Default) { lookup(word, notes.await()) }
+        val gloss = withContext(Dispatchers.Default) { lookup(word, notes.await(), morph) }
         _state.value = _state.value.copy(gloss = gloss, added = null, decks = null, sentence = null)
     }
 
@@ -136,7 +140,7 @@ class ReaderViewModel @Inject constructor(
         _state.value = _state.value.copy(sentence = SentenceUi(line, loading = true))
         val mine = notes.await()
         val glosses = withContext(Dispatchers.Default) {
-            tokens(line).map { it.text }.distinct().map { w -> w to (lookup(w, mine).let { g -> g.meaning()?.let { m -> "${g.lemma()} · $m" } } ?: "Not in your notes.") }
+            tokens(line).map { it.text }.distinct().map { w -> w to (lookup(w, mine, morph).let { g -> g.meaning()?.let { m -> "${g.lemma()} · $m" } } ?: "Not in your notes.") }
         }
         // Its translation, when your notes have this sentence as "Korean = English".
         val translation = mine.sentences.firstOrNull { it.substringBefore("=").trim() == line.substringBefore("=").trim() }?.substringAfter("=", "")?.trim()?.ifEmpty { null }

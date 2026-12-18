@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "kiwi": "v0.26.0",
+ "note": "Invented sentences with common words (never the owner's notes). lemma: a verb or adjective ends in 다; a noun with a particle or the copula is the noun.",
+ "cases": [
+  {
+   "sentence": "어디에 사세요?",
+   "word": "사세요",
+   "notes": [
+    "살다"
+   ],
+   "lemma": "살다",
+   "related": []
+  },
+  {
+   "sentence": "어디에 사세요?",
+   "word": "사세요",
+   "notes": [
+    "사다"
+   ],
+   "lemma": "사다",
+   "related": []
+  },
+  {
+   "sentence": "과일을 파는 사람이 있어요.",
+   "word": "파는",
+   "notes": [
+    "팔다"
+   ],
+   "lemma": "팔다",
+   "related": []
+  },
+  {
+   "sentence": "과일을 파는 사람이 있어요.",
+   "word": "파는",
+   "notes": [
+    "파다"
+   ],
+   "lemma": "파다",
+   "related": []
+  },
+  {
+   "sentence": "할머니는 집에 계세요.",
+   "word": "계세요",
+   "notes": [],
+   "lemma": "계시다",
+   "related": [
+    "있다"
+   ]
+  },
+  {
+   "sentence": "할머니는 집에 계세요.",
+   "word": "계세요",
+   "notes": [
+    "있다"
+   ],
+   "lemma": "계시다",
+   "related": [
+    "있다"
+   ]
+  },
+  {
+   "sentence": "할아버지가 진지를 드세요.",
+   "word": "드세요",
+   "notes": [
+    "먹다"
+   ],
+   "lemma": "드시다",
+   "related": [
+    "먹다",
+    "마시다"
+   ]
+  },
+  {
+   "sentence": "아기가 방에서 주무세요.",
+   "word": "주무세요",
+   "notes": [],
+   "lemma": "주무시다",
+   "related": [
+    "자다"
+   ]
+  }
+ ]
+}

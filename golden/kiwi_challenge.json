@@ -1,0 +1,1007 @@
+{
+ "version": 1,
+ "kiwi": "v0.26.0",
+ "note": "Invented sentences with common words (never the owner's notes). lemma: a verb or adjective ends in 다; a noun with a particle or the copula is the noun.",
+ "cases": [
+  {
+   "sentence": "내일 부산에 가요.",
+   "word": "가요",
+   "lemma": "가다"
+  },
+  {
+   "sentence": "친구가 집에 왔어요.",
+   "word": "왔어요",
+   "lemma": "오다"
+  },
+  {
+   "sentence": "주말에 영화를 봤어요.",
+   "word": "봤어요",
+   "lemma": "보다"
+  },
+  {
+   "sentence": "저녁을 먹을 거예요.",
+   "word": "먹을",
+   "lemma": "먹다"
+  },
+  {
+   "sentence": "물을 많이 마셔요.",
+   "word": "마셔요",
+   "lemma": "마시다"
+  },
+  {
+   "sentence": "어젯밤에 일찍 잤어요.",
+   "word": "잤어요",
+   "lemma": "자다"
+  },
+  {
+   "sentence": "아침 일곱 시에 일어나요.",
+   "word": "일어나요",
+   "lemma": "일어나다"
+  },
+  {
+   "sentence": "여기 앉으세요.",
+   "word": "앉으세요",
+   "lemma": "앉다"
+  },
+  {
+   "sentence": "버스가 정류장에 섰어요.",
+   "word": "섰어요",
+   "lemma": "서다"
+  },
+  {
+   "sentence": "신문을 읽고 있어요.",
+   "word": "읽고",
+   "lemma": "읽다"
+  },
+  {
+   "sentence": "요즘 피아노를 배워요.",
+   "word": "배워요",
+   "lemma": "배우다"
+  },
+  {
+   "sentence": "형이 수학을 가르쳐요.",
+   "word": "가르쳐요",
+   "lemma": "가르치다"
+  },
+  {
+   "sentence": "시장에서 사과를 샀어요.",
+   "word": "샀어요",
+   "lemma": "사다"
+  },
+  {
+   "sentence": "그 가게는 빵을 팔아요.",
+   "word": "팔아요",
+   "lemma": "팔다"
+  },
+  {
+   "sentence": "동생에게 선물을 줬어요.",
+   "word": "줬어요",
+   "lemma": "주다"
+  },
+  {
+   "sentence": "생일 선물을 받았어요.",
+   "word": "받았어요",
+   "lemma": "받다"
+  },
+  {
+   "sentence": "버스를 기다리고 있어요.",
+   "word": "기다리고",
+   "lemma": "기다리다"
+  },
+  {
+   "sentence": "열쇠를 찾았어요.",
+   "word": "찾았어요",
+   "lemma": "찾다"
+  },
+  {
+   "sentence": "지갑을 잃어버렸어요.",
+   "word": "잃어버렸어요",
+   "lemma": "잃어버리다"
+  },
+  {
+   "sentence": "창문을 열어 주세요.",
+   "word": "열어",
+   "lemma": "열다"
+  },
+  {
+   "sentence": "문을 닫았어요.",
+   "word": "닫았어요",
+   "lemma": "닫다"
+  },
+  {
+   "sentence": "텔레비전을 켰어요.",
+   "word": "켰어요",
+   "lemma": "켜다"
+  },
+  {
+   "sentence": "손을 씻었어요.",
+   "word": "씻었어요",
+   "lemma": "씻다"
+  },
+  {
+   "sentence": "코트를 입으세요.",
+   "word": "입으세요",
+   "lemma": "입다"
+  },
+  {
+   "sentence": "신발을 벗어요.",
+   "word": "벗어요",
+   "lemma": "벗다"
+  },
+  {
+   "sentence": "운동화를 신었어요.",
+   "word": "신었어요",
+   "lemma": "신다"
+  },
+  {
+   "sentence": "지하철을 탔어요.",
+   "word": "탔어요",
+   "lemma": "타다"
+  },
+  {
+   "sentence": "다음 역에서 내려요.",
+   "word": "내려요",
+   "lemma": "내리다"
+  },
+  {
+   "sentence": "집까지 한 시간 걸려요.",
+   "word": "걸려요",
+   "lemma": "걸리다"
+  },
+  {
+   "sentence": "수업이 아홉 시에 시작해요.",
+   "word": "시작해요",
+   "lemma": "시작하다"
+  },
+  {
+   "sentence": "회의가 늦게 끝났어요.",
+   "word": "끝났어요",
+   "lemma": "끝나다"
+  },
+  {
+   "sentence": "아버지는 은행에서 일하세요.",
+   "word": "일하세요",
+   "lemma": "일하다"
+  },
+  {
+   "sentence": "주말에는 집에서 쉬어요.",
+   "word": "쉬어요",
+   "lemma": "쉬다"
+  },
+  {
+   "sentence": "아이들이 밖에서 놀아요.",
+   "word": "놀아요",
+   "lemma": "놀다"
+  },
+  {
+   "sentence": "아기가 웃었어요.",
+   "word": "웃었어요",
+   "lemma": "웃다"
+  },
+  {
+   "sentence": "영화를 보고 울었어요.",
+   "word": "울었어요",
+   "lemma": "울다"
+  },
+  {
+   "sentence": "저는 과일을 좋아해요.",
+   "word": "좋아해요",
+   "lemma": "좋아하다"
+  },
+  {
+   "sentence": "동생은 우유를 싫어해요.",
+   "word": "싫어해요",
+   "lemma": "싫어하다"
+  },
+  {
+   "sentence": "가족을 사랑해요.",
+   "word": "사랑해요",
+   "lemma": "사랑하다"
+  },
+  {
+   "sentence": "그 문제를 생각했어요.",
+   "word": "생각했어요",
+   "lemma": "생각하다"
+  },
+  {
+   "sentence": "그 노래를 알아요.",
+   "word": "알아요",
+   "lemma": "알다"
+  },
+  {
+   "sentence": "설명을 이해했어요.",
+   "word": "이해했어요",
+   "lemma": "이해하다"
+  },
+  {
+   "sentence": "그 날을 기억해요.",
+   "word": "기억해요",
+   "lemma": "기억하다"
+  },
+  {
+   "sentence": "약속을 잊었어요.",
+   "word": "잊었어요",
+   "lemma": "잊다"
+  },
+  {
+   "sentence": "내일 친구를 만날 거예요.",
+   "word": "만날",
+   "lemma": "만나다"
+  },
+  {
+   "sentence": "엄마한테 전화할게요.",
+   "word": "전화할게요",
+   "lemma": "전화하다"
+  },
+  {
+   "sentence": "이메일을 보냈어요.",
+   "word": "보냈어요",
+   "lemma": "보내다"
+  },
+  {
+   "sentence": "친구한테 우산을 빌렸어요.",
+   "word": "빌렸어요",
+   "lemma": "빌리다"
+  },
+  {
+   "sentence": "집에 돌아가고 싶어요.",
+   "word": "돌아가고",
+   "lemma": "돌아가다"
+  },
+  {
+   "sentence": "잠깐 밖에 나갈게요.",
+   "word": "나갈게요",
+   "lemma": "나가다"
+  },
+  {
+   "sentence": "방에 들어가세요.",
+   "word": "들어가세요",
+   "lemma": "들어가다"
+  },
+  {
+   "sentence": "산에 올라갔어요.",
+   "word": "올라갔어요",
+   "lemma": "올라가다"
+  },
+  {
+   "sentence": "계단으로 내려가요.",
+   "word": "내려가요",
+   "lemma": "내려가다"
+  },
+  {
+   "sentence": "저는 회사에 다녀요.",
+   "word": "다녀요",
+   "lemma": "다니다"
+  },
+  {
+   "sentence": "다음 달에 이사해요.",
+   "word": "이사해요",
+   "lemma": "이사하다"
+  },
+  {
+   "sentence": "조심해서 운전하세요.",
+   "word": "운전하세요",
+   "lemma": "운전하다"
+  },
+  {
+   "sentence": "저녁에 요리했어요.",
+   "word": "요리했어요",
+   "lemma": "요리하다"
+  },
+  {
+   "sentence": "방을 청소해야 해요.",
+   "word": "청소해야",
+   "lemma": "청소하다"
+  },
+  {
+   "sentence": "주말에 빨래했어요.",
+   "word": "빨래했어요",
+   "lemma": "빨래하다"
+  },
+  {
+   "sentence": "시험을 준비하고 있어요.",
+   "word": "준비하고",
+   "lemma": "준비하다"
+  },
+  {
+   "sentence": "매일 노래를 연습해요.",
+   "word": "연습해요",
+   "lemma": "연습하다"
+  },
+  {
+   "sentence": "비행기가 도착했어요.",
+   "word": "도착했어요",
+   "lemma": "도착하다"
+  },
+  {
+   "sentence": "기차가 곧 출발해요.",
+   "word": "출발해요",
+   "lemma": "출발하다"
+  },
+  {
+   "sentence": "너무 걱정하지 마세요.",
+   "word": "걱정하지",
+   "lemma": "걱정하다"
+  },
+  {
+   "sentence": "언니가 작년에 결혼했어요.",
+   "word": "결혼했어요",
+   "lemma": "결혼하다"
+  },
+  {
+   "sentence": "내년에 졸업할 거예요.",
+   "word": "졸업할",
+   "lemma": "졸업하다"
+  },
+  {
+   "sentence": "질문에 대답했어요.",
+   "word": "대답했어요",
+   "lemma": "대답하다"
+  },
+  {
+   "sentence": "수업 시간에 질문했어요.",
+   "word": "질문했어요",
+   "lemma": "질문하다"
+  },
+  {
+   "sentence": "무대에서 노래했어요.",
+   "word": "노래했어요",
+   "lemma": "노래하다"
+  },
+  {
+   "sentence": "친구들과 춤췄어요.",
+   "word": "춤췄어요",
+   "lemma": "춤추다"
+  },
+  {
+   "sentence": "그림을 그렸어요.",
+   "word": "그렸어요",
+   "lemma": "그리다"
+  },
+  {
+   "sentence": "테니스를 쳐요.",
+   "word": "쳐요",
+   "lemma": "치다"
+  },
+  {
+   "sentence": "공을 던졌어요.",
+   "word": "던졌어요",
+   "lemma": "던지다"
+  },
+  {
+   "sentence": "공원에서 달렸어요.",
+   "word": "달렸어요",
+   "lemma": "달리다"
+  },
+  {
+   "sentence": "바다에서 수영했어요.",
+   "word": "수영했어요",
+   "lemma": "수영하다"
+  },
+  {
+   "sentence": "은행에서 돈을 바꿨어요.",
+   "word": "바꿨어요",
+   "lemma": "바꾸다"
+  },
+  {
+   "sentence": "컴퓨터를 고쳤어요.",
+   "word": "고쳤어요",
+   "lemma": "고치다"
+  },
+  {
+   "sentence": "쓰레기를 버렸어요.",
+   "word": "버렸어요",
+   "lemma": "버리다"
+  },
+  {
+   "sentence": "가방에 책을 넣었어요.",
+   "word": "넣었어요",
+   "lemma": "넣다"
+  },
+  {
+   "sentence": "지갑에서 돈을 꺼냈어요.",
+   "word": "꺼냈어요",
+   "lemma": "꺼내다"
+  },
+  {
+   "sentence": "책상 위에 놓으세요.",
+   "word": "놓으세요",
+   "lemma": "놓다"
+  },
+  {
+   "sentence": "가방을 들고 있어요.",
+   "word": "들고",
+   "lemma": "들다"
+  },
+  {
+   "sentence": "손을 잡았어요.",
+   "word": "잡았어요",
+   "lemma": "잡다"
+  },
+  {
+   "sentence": "숙제를 끝냈어요.",
+   "word": "끝냈어요",
+   "lemma": "끝내다"
+  },
+  {
+   "sentence": "잘 지냈어요?",
+   "word": "지냈어요",
+   "lemma": "지내다"
+  },
+  {
+   "sentence": "행복을 느꼈어요.",
+   "word": "느꼈어요",
+   "lemma": "느끼다"
+  },
+  {
+   "sentence": "저는 친구를 믿어요.",
+   "word": "믿어요",
+   "lemma": "믿다"
+  },
+  {
+   "sentence": "모두 건강하기를 바라요.",
+   "word": "바라요",
+   "lemma": "바라다"
+  },
+  {
+   "sentence": "무엇을 원해요?",
+   "word": "원해요",
+   "lemma": "원하다"
+  },
+  {
+   "sentence": "도움이 필요해요.",
+   "word": "필요해요",
+   "lemma": "필요하다"
+  },
+  {
+   "sentence": "날씨가 좋네요.",
+   "word": "좋네요",
+   "lemma": "좋다"
+  },
+  {
+   "sentence": "사람이 많아요.",
+   "word": "많아요",
+   "lemma": "많다"
+  },
+  {
+   "sentence": "방이 작아요.",
+   "word": "작아요",
+   "lemma": "작다"
+  },
+  {
+   "sentence": "산이 높아요.",
+   "word": "높아요",
+   "lemma": "높다"
+  },
+  {
+   "sentence": "의자가 낮아요.",
+   "word": "낮아요",
+   "lemma": "낮다"
+  },
+  {
+   "sentence": "거실이 넓어요.",
+   "word": "넓어요",
+   "lemma": "넓다"
+  },
+  {
+   "sentence": "길이 좁아요.",
+   "word": "좁아요",
+   "lemma": "좁다"
+  },
+  {
+   "sentence": "머리가 짧아요.",
+   "word": "짧아요",
+   "lemma": "짧다"
+  },
+  {
+   "sentence": "이 시계는 비싸요.",
+   "word": "비싸요",
+   "lemma": "비싸다"
+  },
+  {
+   "sentence": "과일이 싸요.",
+   "word": "싸요",
+   "lemma": "싸다"
+  },
+  {
+   "sentence": "이 음식은 맛있어요.",
+   "word": "맛있어요",
+   "lemma": "맛있다"
+  },
+  {
+   "sentence": "그 빵은 맛없었어요.",
+   "word": "맛없었어요",
+   "lemma": "맛없다"
+  },
+  {
+   "sentence": "수업이 재미있었어요.",
+   "word": "재미있었어요",
+   "lemma": "재미있다"
+  },
+  {
+   "sentence": "그 책은 재미없어요.",
+   "word": "재미없어요",
+   "lemma": "재미없다"
+  },
+  {
+   "sentence": "여행이 즐거웠어요.",
+   "word": "즐거웠어요",
+   "lemma": "즐겁다"
+  },
+  {
+   "sentence": "요즘 정말 행복해요.",
+   "word": "행복해요",
+   "lemma": "행복하다"
+  },
+  {
+   "sentence": "오늘은 피곤해요.",
+   "word": "피곤해요",
+   "lemma": "피곤하다"
+  },
+  {
+   "sentence": "도서관은 조용해요.",
+   "word": "조용해요",
+   "lemma": "조용하다"
+  },
+  {
+   "sentence": "방이 깨끗해요.",
+   "word": "깨끗해요",
+   "lemma": "깨끗하다"
+  },
+  {
+   "sentence": "봄은 따뜻해요.",
+   "word": "따뜻해요",
+   "lemma": "따뜻하다"
+  },
+  {
+   "sentence": "바람이 시원해요.",
+   "word": "시원해요",
+   "lemma": "시원하다"
+  },
+  {
+   "sentence": "물이 차가워요.",
+   "word": "차가워요",
+   "lemma": "차갑다"
+  },
+  {
+   "sentence": "국이 뜨거워요.",
+   "word": "뜨거워요",
+   "lemma": "뜨겁다"
+  },
+  {
+   "sentence": "그 영화는 무서웠어요.",
+   "word": "무서웠어요",
+   "lemma": "무섭다"
+  },
+  {
+   "sentence": "만나서 반가워요.",
+   "word": "반가워요",
+   "lemma": "반갑다"
+  },
+  {
+   "sentence": "도와줘서 고마워요.",
+   "word": "고마워요",
+   "lemma": "고맙다"
+  },
+  {
+   "sentence": "경치가 아름다워요.",
+   "word": "아름다워요",
+   "lemma": "아름답다"
+  },
+  {
+   "sentence": "직원이 친절했어요.",
+   "word": "친절했어요",
+   "lemma": "친절하다"
+  },
+  {
+   "sentence": "이 식당은 유명해요.",
+   "word": "유명해요",
+   "lemma": "유명하다"
+  },
+  {
+   "sentence": "건강이 중요해요.",
+   "word": "중요해요",
+   "lemma": "중요하다"
+  },
+  {
+   "sentence": "저는 괜찮아요.",
+   "word": "괜찮아요",
+   "lemma": "괜찮다"
+  },
+  {
+   "sentence": "우리는 나이가 같아요.",
+   "word": "같아요",
+   "lemma": "같다"
+  },
+  {
+   "sentence": "시간이 없어요.",
+   "word": "없어요",
+   "lemma": "없다"
+  },
+  {
+   "sentence": "집에 고양이가 있어요.",
+   "word": "있어요",
+   "lemma": "있다"
+  },
+  {
+   "sentence": "의사가 되고 싶어요.",
+   "word": "되고",
+   "lemma": "되다"
+  },
+  {
+   "sentence": "그 옷이 잘 어울려요.",
+   "word": "어울려요",
+   "lemma": "어울리다"
+  },
+  {
+   "sentence": "머리카락이 빠졌어요.",
+   "word": "빠졌어요",
+   "lemma": "빠지다"
+  },
+  {
+   "sentence": "사과가 떨어졌어요.",
+   "word": "떨어졌어요",
+   "lemma": "떨어지다"
+  },
+  {
+   "sentence": "오른쪽으로 도세요.",
+   "word": "도세요",
+   "lemma": "돌다"
+  },
+  {
+   "sentence": "고기를 구워요.",
+   "word": "구워요",
+   "lemma": "굽다"
+  },
+  {
+   "sentence": "시험에 붙었어요.",
+   "word": "붙었어요",
+   "lemma": "붙다"
+  },
+  {
+   "sentence": "껌을 씹어요.",
+   "word": "씹어요",
+   "lemma": "씹다"
+  },
+  {
+   "sentence": "그 이야기는 웃겨요.",
+   "word": "웃겨요",
+   "lemma": "웃기다"
+  },
+  {
+   "sentence": "형이 화났어요.",
+   "word": "화났어요",
+   "lemma": "화나다"
+  },
+  {
+   "sentence": "다리를 다쳤어요.",
+   "word": "다쳤어요",
+   "lemma": "다치다"
+  },
+  {
+   "sentence": "동생은 수영을 잘해요.",
+   "word": "잘해요",
+   "lemma": "잘하다"
+  },
+  {
+   "sentence": "저는 노래를 못해요.",
+   "word": "못해요",
+   "lemma": "못하다"
+  },
+  {
+   "sentence": "꿈을 가지세요.",
+   "word": "가지세요",
+   "lemma": "가지다"
+  },
+  {
+   "sentence": "할머니는 집에 계세요.",
+   "word": "계세요",
+   "lemma": "계시다"
+  },
+  {
+   "sentence": "시장에서 채소를 샀어요.",
+   "word": "시장에서",
+   "lemma": "시장"
+  },
+  {
+   "sentence": "어제 병원에 갔어요.",
+   "word": "병원에",
+   "lemma": "병원"
+  },
+  {
+   "sentence": "은행은 몇 시에 열어요?",
+   "word": "은행은",
+   "lemma": "은행"
+  },
+  {
+   "sentence": "우체국까지 걸어갔어요.",
+   "word": "우체국까지",
+   "lemma": "우체국"
+  },
+  {
+   "sentence": "도서관에 책을 반납했어요.",
+   "word": "도서관에",
+   "lemma": "도서관"
+  },
+  {
+   "sentence": "공항에서 친구를 만났어요.",
+   "word": "공항에서",
+   "lemma": "공항"
+  },
+  {
+   "sentence": "그 식당이 유명해요.",
+   "word": "식당이",
+   "lemma": "식당"
+  },
+  {
+   "sentence": "백화점에서 옷을 샀어요.",
+   "word": "백화점에서",
+   "lemma": "백화점"
+  },
+  {
+   "sentence": "편의점은 집 앞에 있어요.",
+   "word": "편의점은",
+   "lemma": "편의점"
+  },
+  {
+   "sentence": "바다를 보고 싶어요.",
+   "word": "바다를",
+   "lemma": "바다"
+  },
+  {
+   "sentence": "하늘이 맑아요.",
+   "word": "하늘이",
+   "lemma": "하늘"
+  },
+  {
+   "sentence": "오늘 날씨가 좋아요.",
+   "word": "날씨가",
+   "lemma": "날씨"
+  },
+  {
+   "sentence": "한국 음식을 좋아해요.",
+   "word": "음식을",
+   "lemma": "음식"
+  },
+  {
+   "sentence": "과일은 몸에 좋아요.",
+   "word": "과일은",
+   "lemma": "과일"
+  },
+  {
+   "sentence": "채소를 많이 드세요.",
+   "word": "채소를",
+   "lemma": "채소"
+  },
+  {
+   "sentence": "고기를 구웠어요.",
+   "word": "고기를",
+   "lemma": "고기"
+  },
+  {
+   "sentence": "생선이 신선해요.",
+   "word": "생선이",
+   "lemma": "생선"
+  },
+  {
+   "sentence": "우유를 마셨어요.",
+   "word": "우유를",
+   "lemma": "우유"
+  },
+  {
+   "sentence": "물을 사러 갔어요.",
+   "word": "물을",
+   "lemma": "물"
+  },
+  {
+   "sentence": "커피는 쓰지만 좋아해요.",
+   "word": "커피는",
+   "lemma": "커피"
+  },
+  {
+   "sentence": "아버지께서 신문을 보세요.",
+   "word": "아버지께서",
+   "lemma": "아버지"
+  },
+  {
+   "sentence": "어머니가 요리를 하세요.",
+   "word": "어머니가",
+   "lemma": "어머니"
+  },
+  {
+   "sentence": "형이 대학생이에요.",
+   "word": "형이",
+   "lemma": "형"
+  },
+  {
+   "sentence": "누나랑 영화를 봤어요.",
+   "word": "누나랑",
+   "lemma": "누나"
+  },
+  {
+   "sentence": "할머니께 편지를 썼어요.",
+   "word": "할머니께",
+   "lemma": "할머니"
+  },
+  {
+   "sentence": "선생님한테 물어봤어요.",
+   "word": "선생님한테",
+   "lemma": "선생님"
+  },
+  {
+   "sentence": "학생들이 교실에 있어요.",
+   "word": "학생들이",
+   "lemma": "학생"
+  },
+  {
+   "sentence": "의사에게 물어보세요.",
+   "word": "의사에게",
+   "lemma": "의사"
+  },
+  {
+   "sentence": "사람들이 많아요.",
+   "word": "사람들이",
+   "lemma": "사람"
+  },
+  {
+   "sentence": "아이가 웃어요.",
+   "word": "아이가",
+   "lemma": "아이"
+  },
+  {
+   "sentence": "가방에 지갑이 있어요.",
+   "word": "가방에",
+   "lemma": "가방"
+  },
+  {
+   "sentence": "지갑을 찾았어요.",
+   "word": "지갑을",
+   "lemma": "지갑"
+  },
+  {
+   "sentence": "우산을 가져가세요.",
+   "word": "우산을",
+   "lemma": "우산"
+  },
+  {
+   "sentence": "시계가 멈췄어요.",
+   "word": "시계가",
+   "lemma": "시계"
+  },
+  {
+   "sentence": "신발이 작아요.",
+   "word": "신발이",
+   "lemma": "신발"
+  },
+  {
+   "sentence": "옷이 예뻐요.",
+   "word": "옷이",
+   "lemma": "옷"
+  },
+  {
+   "sentence": "모자를 썼어요.",
+   "word": "모자를",
+   "lemma": "모자"
+  },
+  {
+   "sentence": "안경을 잃어버렸어요.",
+   "word": "안경을",
+   "lemma": "안경"
+  },
+  {
+   "sentence": "휴대폰으로 사진을 찍었어요.",
+   "word": "휴대폰으로",
+   "lemma": "휴대폰"
+  },
+  {
+   "sentence": "컴퓨터가 고장 났어요.",
+   "word": "컴퓨터가",
+   "lemma": "컴퓨터"
+  },
+  {
+   "sentence": "여기서 사진을 찍었어요.",
+   "word": "사진을",
+   "lemma": "사진"
+  },
+  {
+   "sentence": "편지를 받았어요.",
+   "word": "편지를",
+   "lemma": "편지"
+  },
+  {
+   "sentence": "숙제가 많아요.",
+   "word": "숙제가",
+   "lemma": "숙제"
+  },
+  {
+   "sentence": "시험이 어려웠어요.",
+   "word": "시험이",
+   "lemma": "시험"
+  },
+  {
+   "sentence": "수업은 열 시에 끝나요.",
+   "word": "수업은",
+   "lemma": "수업"
+  },
+  {
+   "sentence": "방학에 여행을 갈 거예요.",
+   "word": "방학에",
+   "lemma": "방학"
+  },
+  {
+   "sentence": "주말에는 쉬어요.",
+   "word": "주말에는",
+   "lemma": "주말"
+  },
+  {
+   "sentence": "저녁에 운동해요.",
+   "word": "저녁에",
+   "lemma": "저녁"
+  },
+  {
+   "sentence": "오후부터 비가 와요.",
+   "word": "오후부터",
+   "lemma": "오후"
+  },
+  {
+   "sentence": "여름에는 바다에 가요.",
+   "word": "여름에는",
+   "lemma": "여름"
+  },
+  {
+   "sentence": "겨울이 너무 추워요.",
+   "word": "겨울이",
+   "lemma": "겨울"
+  },
+  {
+   "sentence": "생일에 케이크를 먹었어요.",
+   "word": "생일에",
+   "lemma": "생일"
+  },
+  {
+   "sentence": "여행을 좋아해요.",
+   "word": "여행을",
+   "lemma": "여행"
+  },
+  {
+   "sentence": "운동을 시작했어요.",
+   "word": "운동을",
+   "lemma": "운동"
+  },
+  {
+   "sentence": "버스로 출근해요.",
+   "word": "버스로",
+   "lemma": "버스"
+  },
+  {
+   "sentence": "기차가 출발했어요.",
+   "word": "기차가",
+   "lemma": "기차"
+  },
+  {
+   "sentence": "비행기를 탔어요.",
+   "word": "비행기를",
+   "lemma": "비행기"
+  },
+  {
+   "sentence": "자전거를 타요.",
+   "word": "자전거를",
+   "lemma": "자전거"
+  },
+  {
+   "sentence": "방에서 음악을 들어요.",
+   "word": "방에서",
+   "lemma": "방"
+  },
+  {
+   "sentence": "창문을 닫아 주세요.",
+   "word": "창문을",
+   "lemma": "창문"
+  },
+  {
+   "sentence": "고향이 어디예요?",
+   "word": "고향이",
+   "lemma": "고향"
+  }
+ ]
+}

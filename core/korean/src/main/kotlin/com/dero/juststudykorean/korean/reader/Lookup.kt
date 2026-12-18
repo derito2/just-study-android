@@ -6,6 +6,10 @@ import com.dero.juststudykorean.korean.grammar.endingOf
 import com.dero.juststudykorean.korean.hangul.decompose
 import com.dero.juststudykorean.korean.hasForm
 import com.dero.juststudykorean.korean.lemmas
+import com.dero.juststudykorean.korean.morph.DictionaryForm
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
+import com.dero.juststudykorean.korean.morph.dictionaryForm
 import com.dero.juststudykorean.korean.teacher.MAX_EXAMPLES
 import com.dero.juststudykorean.korean.teacher.patternForms
 
@@ -91,8 +95,12 @@ private fun fitsStem(surface: String, pattern: String, notes: ReaderNotes): Bool
     return notes.verbs.any { v -> WordKind.entries.any { k -> conjugate(v, ending, k).any { f -> f == surface || surface in f.split(' ') } } }
 }
 
-/** In order: the word; without its particle; a conjugated verb of your notes; a grammar point that ends it; else not found. */
-fun lookup(surface: String, notes: ReaderNotes): Gloss {
+/**
+ * In order: the word; without its particle; a conjugated verb of your notes; then (D021-15) the analyzer's dictionary
+ * form if your notes have it; a grammar point that ends it; the analyzer's dictionary form even if not yours; else not
+ * found. The rules go first: where they answer, [morph] changes nothing.
+ */
+fun lookup(surface: String, notes: ReaderNotes, morph: Morph = RulesMorph): Gloss {
     notes.words[surface]?.let { return it }
     for (p in PARTICLES) {
         if (surface.length <= p.length || !surface.endsWith(p)) continue
@@ -101,6 +109,8 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
     }
     val verbs = lemmas(surface, notes.verbs)
     (verbs.firstOrNull { it in notes.words } ?: verbs.firstOrNull())?.let { return Gloss.Inflected(surface, it, notes.words[it], null) }
+    val form = morph.dictionaryForm(surface) { it in notes.words || it in notes.verbs }?.takeIf { it.lemma != surface }
+    if (form != null && (form.lemma in notes.words || form.lemma in notes.verbs || form.related.any { it in notes.words })) return inflected(surface, form, notes)
     // The form must close the word: 할게요 ends in -(으)ㄹ게요 (hasForm reads the ㄹ inside 할); 보세요 is 보다 of -아/어 보다 conjugated.
     for ((point, forms) in notes.forms) {
         val ends = forms.any { f ->
@@ -110,7 +120,15 @@ fun lookup(surface: String, notes: ReaderNotes): Gloss {
         // A word that is one of the point's whole forms (거예요 after 읽는) needs no stem.
         if (ends && (surface in patternForms(point.first) || fitsStem(surface, point.first, notes))) return Gloss.Grammar(point.first, point.second)
     }
+    if (form != null) return inflected(surface, form, notes)
     return Gloss.NotFound(surface, notes.sentences.filter { surface in it }.take(MAX_EXAMPLES))
+}
+
+/** 계세요 -> 계시다 with 있다's entry if that is the one you have; 아버지께서 -> 아버지 + 께서. */
+private fun inflected(surface: String, form: DictionaryForm, notes: ReaderNotes): Gloss.Inflected {
+    val entry = notes.words[form.lemma] ?: form.related.firstNotNullOfOrNull { notes.words[it] }
+    val particle = if (!form.lemma.endsWith("다") && surface.length > form.lemma.length && surface.startsWith(form.lemma)) surface.drop(form.lemma.length) else null
+    return Gloss.Inflected(surface, form.lemma, entry, particle)
 }
 
 /** A point's items: "-거야, -거예요", "-는 것 vs -기" (as Teacher's patternForms splits them). */

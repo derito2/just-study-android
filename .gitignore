@@ -64,3 +64,6 @@ picsIcons/*
 design/rive/private/
 # Local QA harness backup (user data): never commit
 app/src/androidTest/assets/qa_backup.zip
+
+# Kiwi PoC (tools/kiwi/fetch_kiwi.sh): AAR and model, never committed
+third_party/kiwi/

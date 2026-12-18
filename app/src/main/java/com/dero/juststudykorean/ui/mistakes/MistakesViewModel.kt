@@ -23,6 +23,8 @@ import java.time.Duration
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
 
 private const val LISTENING = "Listening"
 
@@ -56,6 +58,7 @@ class MistakesViewModel @Inject constructor(
     private val cards: FlashcardRepository,
     private val clock: AppClock,
     private val grammar: GrammarLabRepository,
+    private val morph: Morph = RulesMorph, // D021-15: an irregular done as a regular, after the rules
 ) : ViewModel() {
     private val _state = MutableStateFlow(MistakesUi())
     val state = _state.asStateFlow()
@@ -64,27 +67,28 @@ class MistakesViewModel @Inject constructor(
     private var euPoints: List<String> = emptyList()
 
     fun setPeriod(i: Int) = viewModelScope.launch {
+        morph.warmUp()
         val since = PERIOD_DAYS[i]?.let { clock.now().minus(Duration.ofDays(it)).toEpochMilli() } ?: 0L
         all = repo.mistakes(since)
-        if (euPoints.isEmpty() && all.any { classify(it) == PatternKind.ExtraEu }) {
+        if (euPoints.isEmpty() && all.any { classify(it, morph) == PatternKind.ExtraEu }) {
             euPoints = runCatchingCancellable { grammar.points() }.getOrDefault(emptyList()).filter { "(으)" in it.ending.label }.map { it.key }
         }
-        _state.value = MistakesUi(loading = false, period = i, patterns = patterns(all, since), dictation = all.filter { it.source == LISTENING }.map(::classify).toSet())
+        _state.value = MistakesUi(loading = false, period = i, patterns = patterns(all, since, morph), dictation = all.filter { it.source == LISTENING }.map { classify(it, morph) }.toSet())
     }
 
     /** Your words of that pattern in the period (word_state's keys), at most 10. */
-    private fun words(p: Pattern) = all.filter { classify(it) == p.kind }.mapNotNull { it.wordKey }.distinct().take(10)
+    private fun words(p: Pattern) = all.filter { classify(it, morph) == p.kind }.mapNotNull { it.wordKey }.distinct().take(10)
 
     /** Grammar Lab opens with the point of the newest example that has one; an extra 으, on a -(으) ending (yours first). */
     fun pointOf(p: Pattern): String? {
-        val keys = all.filter { classify(it) == p.kind }.sortedByDescending { it.at }.mapNotNull { it.pointKey }
+        val keys = all.filter { classify(it, morph) == p.kind }.sortedByDescending { it.at }.mapNotNull { it.pointKey }
         if (p.kind == PatternKind.ExtraEu) return keys.firstOrNull { it in euPoints } ?: euPoints.firstOrNull() ?: keys.firstOrNull()
         return keys.firstOrNull()
     }
 
     /** The dictation of Listening Lab with your words of that pattern, and the sentences of its failed dictations. */
     fun dictationWords(p: Pattern): List<String> =
-        all.filter { classify(it) == p.kind }.mapNotNull { it.wordKey ?: it.expected.takeIf { _ -> it.source == LISTENING } }.distinct().take(10)
+        all.filter { classify(it, morph) == p.kind }.mapNotNull { it.wordKey ?: it.expected.takeIf { _ -> it.source == LISTENING } }.distinct().take(10)
 
     fun quizMe(p: Pattern, onOpen: (Long) -> Unit) = viewModelScope.launch {
         val words = words(p)

@@ -5,6 +5,8 @@ import com.dero.juststudykorean.ai.AiRequest
 import com.dero.juststudykorean.ai.AiUse
 import com.dero.juststudykorean.ai.NanoGate
 import com.dero.juststudykorean.data.db.JustStudyDatabase
+import com.dero.juststudykorean.korean.morph.Morph
+import com.dero.juststudykorean.korean.morph.RulesMorph
 import com.dero.juststudykorean.korean.ai.AI_MODEL
 import com.dero.juststudykorean.korean.ai.TEACHER_AI_NO_SOURCES_VERSION
 import com.dero.juststudykorean.korean.ai.TEACHER_AI_SOURCES
@@ -37,8 +39,8 @@ private val MODEL_STATUSES = setOf("not_found", "no_context")
  * none, on its own (no Korean, no sources). Without the model, the web's messages.
  */
 @Singleton
-class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate: NanoGate? = null) {
-    private val search = NotesSearch(db)
+class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate: NanoGate? = null, private val morph: Morph = RulesMorph) {
+    private val search = NotesSearch(db, morph) // D021-15: Kiwi adds roots
     private val teacher = Teacher(search)
     private val lock = Mutex()
     private var seen = -1L
@@ -67,6 +69,7 @@ class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate
     }
 
     suspend fun ask(question: String): TeacherAnswer {
+        morph.warmUp() // D021-15: a question needs Kiwi; this one goes with the rules if it is not loaded yet
         val asked = question.take(QUESTION_MAX)
         val rules = lock.withLock {
             withContext(Dispatchers.Default) {
