@@ -51,7 +51,7 @@ jobs:
       - name: check_manifest test
         run: |
           python -m pip install --quiet pytest
-          python -m pytest -q tools/tests/test_check_manifest.py
+          python -m pytest -q tools/tests/test_check_manifest.py tools/tests/test_build_dictionary.py
 
       - name: Merged manifests (debug and release)
         run: python tools/ci/check_manifest.py

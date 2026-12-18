@@ -5,6 +5,7 @@ import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.korean.ai.AI_MODEL
+import com.dero.juststudykorean.data.teacher.DICTIONARY_MODEL
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -226,6 +227,7 @@ private fun Card(content: @Composable () -> Unit) {
 internal fun AnswerCard(question: String, answer: TeacherAnswer, openAll: Boolean = false) = Card {
     val colors = JustStudyTheme.colors
     if (answer.model == AI_MODEL) AiMark(fromNotes = answer.sources.isNotEmpty()) // use 4; R1-11: with sources it cites your notes
+    if (answer.model == DICTIONARY_MODEL) AiMark(dictionary = true) // D021-16
     Text(question, style = JustStudyTheme.korean.bodyBold, color = colors.muted)
     when (answer.status) {
         "not_found" -> Refusal("Your notes don't cover this", "Your teacher read the closest passages and the answer isn't there. Add it to your notes.")

@@ -146,7 +146,8 @@ Funcionamiento:
   - lo encontrado (`Gloss`): la palabra y su forma base si iba conjugada (*먹었어요 → 먹다*), la partícula si la llevaba (`Pill neutral` *에서*), el significado de tus notas, 1 o 2 ejemplos y la fuente;
   - 🔊;
   - **Add to deck** · 덱에 추가 (`Action`, Default), que abre la lista de mazos con *New deck* arriba;
-  - si no está en tus notas: *Not in your notes.* y las frases donde aparece (como Teacher).
+  - si no está en tus notas: *Not in your notes.* y las frases donde aparece (como Teacher);
+  - **0.21.0 PR D (D021-16):** si tus notas no tienen su significado y el diccionario 한국어기초사전 sí (su forma de diccionario por `KiwiMorph` o las reglas), en lugar de *Not in your notes.*: la marca **Dictionary · not from your notes** (`AiMark` con el icono `book-text`), y hasta 3 entradas «{lema} · {inglés}» (`ko-body`), cada una con su nivel en `Pill neutral` (*초급*, *중급*, *고급*). Sin **Add to deck**: nada del diccionario va a tus mazos (D021-7). Las frases de tus notas donde aparece siguen debajo.
 - **Pulsación larga en una línea:** *Explain this sentence* (con Nano y AiMark; sin Nano, la lista de palabras con su significado), *Hear sentence* y *Copy*.
 - **Accesibilidad:** TalkBack lee la línea entera, y cada palabra es un enlace con su descripción.
 - **Notas de implementación (PR 8, #73):**

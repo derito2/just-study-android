@@ -53,6 +53,8 @@ import com.dero.juststudykorean.korean.reader.joinWrapped
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.tokens
 import com.dero.juststudykorean.ui.components.AiMark
+import com.dero.juststudykorean.data.dictionary.DictEntry
+import com.dero.juststudykorean.data.dictionary.line
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.FileName
 import com.dero.juststudykorean.ui.components.JsSheet
@@ -182,13 +184,11 @@ internal fun GlossSheet(ui: ReaderUi, sheet: SheetActions) {
             if (gloss is Gloss.Inflected) gloss.particle?.let { Pill(it, PillTone.Neutral) }
         }
         when {
-            gloss is Gloss.NotFound -> {
-                Text(NOT_IN_NOTES, style = MaterialTheme.typography.bodyMedium, color = colors.muted)
-                gloss.sentences.forEach { Text(it, style = ko.koBody, color = MaterialTheme.colorScheme.onSurface) }
-            }
             gloss.meaning() != null -> Text(gloss.meaning()!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            ui.dictionary.isNotEmpty() -> DictionaryEntries(ui.dictionary)
             else -> Text(NOT_IN_NOTES, style = MaterialTheme.typography.bodyMedium, color = colors.muted)
         }
+        if (gloss is Gloss.NotFound) gloss.sentences.forEach { Text(it, style = ko.koBody, color = MaterialTheme.colorScheme.onSurface) }
         entry?.examples?.forEach { (k, e) ->
             Column {
                 Text(k, style = ko.koBody, color = MaterialTheme.colorScheme.onSurface)
@@ -200,6 +200,18 @@ internal fun GlossSheet(ui: ReaderUi, sheet: SheetActions) {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3), verticalAlignment = Alignment.CenterVertically) {
             StickerButton("Listen", sheet.onSpeak, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
             if (entry != null) StickerButton("Add to deck", sheet.onAdd, ko = "덱에 추가")
+        }
+    }
+}
+
+/** D021-16: «{lemma} · {English}» and its level, under Dictionary · not from your notes; never added to a deck (D021-7). */
+@Composable
+private fun DictionaryEntries(entries: List<DictEntry>) {
+    AiMark(dictionary = true)
+    entries.forEach { e ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+            Text(e.line(), style = LocalKoreanTypography.current.koBody, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false))
+            e.level?.let { Pill(it, PillTone.Neutral) }
         }
     }
 }

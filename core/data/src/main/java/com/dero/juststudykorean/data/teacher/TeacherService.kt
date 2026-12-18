@@ -19,6 +19,12 @@ import com.dero.juststudykorean.korean.teacher.NotesIndex
 import com.dero.juststudykorean.korean.teacher.Teacher
 import com.dero.juststudykorean.korean.teacher.TeacherAnswer
 import com.dero.juststudykorean.korean.teacher.formatSources
+import com.dero.juststudykorean.korean.teacher.askedPhrase
+import com.dero.juststudykorean.korean.teacher.askedWord
+import com.dero.juststudykorean.korean.teacher.hasHangul
+import com.dero.juststudykorean.korean.teacher.isGrammarWord
+import com.dero.juststudykorean.data.dictionary.Dictionary
+import com.dero.juststudykorean.data.dictionary.line
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -33,13 +39,22 @@ const val QUESTION_MAX = 500
 /** The rules' "your notes don't cover this" and "nothing close enough": where the model may answer (use 4). */
 private val MODEL_STATUSES = setOf("not_found", "no_context")
 
+/** D021-16: an answer from 한국어기초사전 (Dictionary · not from your notes). */
+const val DICTIONARY_MODEL = "dictionary"
+const val DICTIONARY_VERSION = "dictionary.v1"
+
 /**
  * Teacher over your notes (notes_fts), one question at a time, its index rebuilt when a PDF is added or removed. Phase 6
  * (use 4): when the rules have no answer, Gemini Nano explains from at most 4 fragments with valid citations, or, with
  * none, on its own (no Korean, no sources). Without the model, the web's messages.
  */
 @Singleton
-class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate: NanoGate? = null, private val morph: Morph = RulesMorph) {
+class TeacherService @Inject constructor(
+    db: JustStudyDatabase,
+    private val gate: NanoGate? = null,
+    private val morph: Morph = RulesMorph,
+    private val dictionary: Dictionary? = null,
+) {
     private val search = NotesSearch(db, morph) // D021-15: Kiwi adds roots
     private val teacher = Teacher(search)
     private val lock = Mutex()
@@ -83,11 +98,27 @@ class TeacherService @Inject constructor(db: JustStudyDatabase, private val gate
                 }
             }
         }
-        if (rules.status !in MODEL_STATUSES || gate?.ready() != true) return rules
+        if (rules.status !in MODEL_STATUSES) return rules
+        // D021-8: your notes, then the dictionary, then GNano.
+        dictionaryAnswer(asked)?.let { return it }
+        if (gate?.ready() != true) return rules
         val start = System.nanoTime()
         return (modelAnswer(asked, rules, gate) ?: rules).also {
             Log.i("JustStudy", "teacher_model ms=${(System.nanoTime() - start) / 1_000_000} path=${it.promptVersion}") // never the text
         }
+    }
+
+    /** A word question ("How do I say school?", "What does 사세요 mean?"): up to 3 entries, each with its level. */
+    private suspend fun dictionaryAnswer(question: String): TeacherAnswer? {
+        val dictionary = dictionary ?: return null
+        val word = askedWord(question)?.takeIf { !isGrammarWord(it) } ?: askedPhrase(question) ?: return null
+        val start = System.nanoTime()
+        val found = runCatching { if (hasHangul(word)) dictionary.korean(word, morph) else dictionary.english(word) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(emptyList())
+        Log.i("JustStudy", "teacher_dictionary ms=${(System.nanoTime() - start) / 1_000_000} found=${found.size}") // never the word
+        if (found.isEmpty()) return null
+        val text = found.joinToString("\n") { e -> e.line() + (e.level?.let { " ($it)" } ?: "") }
+        return TeacherAnswer("answered", text, emptyList(), DICTIONARY_VERSION, DICTIONARY_MODEL)
     }
 
     private suspend fun modelAnswer(question: String, rules: TeacherAnswer, gate: NanoGate): TeacherAnswer? {

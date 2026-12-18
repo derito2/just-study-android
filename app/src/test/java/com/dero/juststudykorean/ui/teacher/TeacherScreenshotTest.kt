@@ -86,6 +86,11 @@ class TeacherScreenshotTest {
         listOf(source(1, chunk), source(2, other, cited = false)), "teacher.nano.v1", com.dero.juststudykorean.korean.ai.AI_MODEL,
     ))))
 
+    @Test fun dictionaryAnswer() = snap("teacher_answer_dictionary", one(Exchange(0, "How do I say airplane?", notes = TeacherAnswer(
+        "answered", "비행기 · airplane; plane; aircraft (초급)\n항공기 · aircraft (고급)", emptyList(),
+        com.dero.juststudykorean.data.teacher.DICTIONARY_VERSION, com.dero.juststudykorean.data.teacher.DICTIONARY_MODEL,
+    ))))
+
     @Test fun notCovered() = snap("teacher_not_covered", one(Exchange(0, "How do I say spaceship?", notes = notCovered)))
 
     @Test fun coachWithQuizAndDeck() = snap("teacher_coach", one(Exchange(0, "Quiz on my mistakes", coach = coach)))

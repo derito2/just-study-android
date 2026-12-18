@@ -1,0 +1,11 @@
+한국어기초사전 (Korean-English Learners' Dictionary)
+© 국립국어원 (National Institute of Korean Language), https://krdict.korean.go.kr
+
+The dictionary in this app (Dictionary · not from your notes) is converted from the full download of 한국어기초사전
+(XML, 2026-12-19): headwords, part of speech, level, hanja, the English translations and definitions, and one
+example. No sounds or pictures are included. Changes: only entries with English are kept, at most 5 senses each,
+converted to a SQLite database.
+
+The original and this converted database are distributed under the Creative Commons
+Attribution-ShareAlike 2.0 Korea License (CC BY-SA 2.0 KR):
+https://creativecommons.org/licenses/by-sa/2.0/kr/
