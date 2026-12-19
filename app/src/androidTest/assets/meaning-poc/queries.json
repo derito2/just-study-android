@@ -1,0 +1,1583 @@
+[
+{
+"kind": "english",
+"query": "food",
+"answers": [
+"t01e01",
+"t01e02",
+"t01e03",
+"t01e04",
+"t01e05",
+"t01e06",
+"t01e07",
+"t01e08",
+"t01e09",
+"t01e10",
+"t01e11",
+"t01e12",
+"t01e13",
+"t01e14",
+"t01e15",
+"t01e16",
+"t01e17",
+"t01e18",
+"t01e19"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "something to eat for breakfast",
+"answers": [
+"t01e10",
+"t01e13",
+"t01e01",
+"t01e18",
+"t03e05",
+"t13e06"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "spicy food",
+"answers": [
+"t01e02",
+"t01e06",
+"t02e07",
+"t01e03",
+"t01e09"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "things you ride",
+"answers": [
+"t04e01",
+"t04e02",
+"t04e03",
+"t04e04",
+"t04e05",
+"t04e06",
+"t04e07",
+"t04e08",
+"t04e09"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "public transportation",
+"answers": [
+"t04e02",
+"t04e03",
+"t04e01",
+"t04e04",
+"t04e11",
+"t04e10",
+"t04e20"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "flying somewhere",
+"answers": [
+"t04e06",
+"t04e12"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "weather when it's cold",
+"answers": [
+"t05e09",
+"t05e03",
+"t05e17",
+"t03e13"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "rainy weather",
+"answers": [
+"t05e02",
+"t05e15",
+"t05e13",
+"t05e19",
+"t05e12",
+"t05e05",
+"t05e07"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "a hot summer day",
+"answers": [
+"t05e08",
+"t02e16",
+"t05e11"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "the sky after rain",
+"answers": [
+"t05e14",
+"t05e16",
+"t05e05",
+"t05e06"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "feeling sad",
+"answers": [
+"t06e02",
+"t06e13",
+"t06e05",
+"t06e15",
+"t06e14"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "feeling happy",
+"answers": [
+"t06e01",
+"t06e06",
+"t06e12",
+"t06e16"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "being afraid",
+"answers": [
+"t06e04",
+"t06e20",
+"t06e07",
+"t05e19"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "being tired",
+"answers": [
+"t06e10"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "having nothing to do",
+"answers": [
+"t06e11"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "getting sick",
+"answers": [
+"t07e12",
+"t07e13",
+"t07e17",
+"t07e18",
+"t07e14",
+"t07e15",
+"t07e16",
+"t07e20"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "parts of the body",
+"answers": [
+"t07e01",
+"t07e02",
+"t07e03",
+"t07e04",
+"t07e05",
+"t07e06",
+"t07e07",
+"t07e08",
+"t07e09",
+"t07e10",
+"t07e11"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "a headache",
+"answers": [
+"t07e01",
+"t07e12",
+"t07e15"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "relatives",
+"answers": [
+"t08e01",
+"t08e02",
+"t08e03",
+"t08e04",
+"t08e05",
+"t08e06",
+"t08e07",
+"t08e08",
+"t08e09",
+"t08e10",
+"t08e11",
+"t08e12",
+"t08e13",
+"t08e14",
+"t08e16",
+"t08e17",
+"t08e18",
+"t08e19",
+"t08e20"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "my mother's sister",
+"answers": [
+"t08e19"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "older siblings",
+"answers": [
+"t08e04",
+"t08e05",
+"t08e06",
+"t08e07"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "furniture",
+"answers": [
+"t09e06",
+"t09e07",
+"t09e08",
+"t09e13",
+"t09e11",
+"t09e12",
+"t09e16"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "rooms of a house",
+"answers": [
+"t09e02",
+"t09e03",
+"t09e04",
+"t09e05"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "where you sleep",
+"answers": [
+"t09e06",
+"t09e14",
+"t09e15",
+"t09e02"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "school supplies",
+"answers": [
+"t10e08",
+"t10e09",
+"t10e10",
+"t10e11",
+"t10e12"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "taking a test",
+"answers": [
+"t10e06",
+"t10e07",
+"t10e16",
+"t10e17"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "a person who teaches",
+"answers": [
+"t10e03",
+"t10e19"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "jobs",
+"answers": [
+"t11e03",
+"t11e11",
+"t11e12",
+"t11e13",
+"t11e14",
+"t11e15",
+"t11e16",
+"t11e17",
+"t11e18",
+"t11e19",
+"t07e16",
+"t10e03"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "someone who works in a hospital",
+"answers": [
+"t07e16",
+"t11e14",
+"t07e14"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "getting paid",
+"answers": [
+"t11e05",
+"t12e01",
+"t11e09"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "paying for things",
+"answers": [
+"t12e01",
+"t12e11",
+"t12e12",
+"t12e15",
+"t12e16",
+"t12e17",
+"t12e13"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "too expensive",
+"answers": [
+"t12e07",
+"t12e06"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "getting money back for a purchase",
+"answers": [
+"t12e19",
+"t12e16",
+"t12e13"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "places to buy things",
+"answers": [
+"t12e02",
+"t12e03",
+"t12e04",
+"t12e05"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "animals",
+"answers": [
+"t14e09",
+"t14e10",
+"t14e11",
+"t14e12",
+"t14e13",
+"t14e14",
+"t14e15",
+"t14e16",
+"t14e17",
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "wild animals",
+"answers": [
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "farm animals",
+"answers": [
+"t14e13",
+"t14e15",
+"t14e16",
+"t14e14"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "pets",
+"answers": [
+"t14e09",
+"t14e10",
+"t14e17"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "places in nature",
+"answers": [
+"t14e01",
+"t14e02",
+"t14e03",
+"t14e04",
+"t14e05",
+"t14e06",
+"t14e07",
+"t14e08"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "water you can swim in",
+"answers": [
+"t14e02",
+"t14e03",
+"t14e07",
+"t15e05"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "sports",
+"answers": [
+"t15e01",
+"t15e02",
+"t15e03",
+"t15e04",
+"t15e05",
+"t15e06",
+"t15e19",
+"t15e20"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "ball games",
+"answers": [
+"t15e02",
+"t15e03",
+"t15e04",
+"t15e19"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "music",
+"answers": [
+"t15e07",
+"t15e10",
+"t15e17",
+"t15e18",
+"t11e15",
+"t15e08"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "hobbies",
+"answers": [
+"t15e14",
+"t15e11",
+"t15e12",
+"t15e13",
+"t15e16",
+"t15e15",
+"t15e10",
+"t15e17",
+"t15e18"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "days of the week",
+"answers": [
+"t13e10",
+"t13e11",
+"t13e05"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "meals of the day",
+"answers": [
+"t13e06",
+"t13e07",
+"t13e08",
+"t01e01"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "alcoholic drinks",
+"answers": [
+"t03e07",
+"t03e08",
+"t03e09",
+"t03e10"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "hot drinks",
+"answers": [
+"t03e02",
+"t03e03",
+"t03e04"
+],
+"half": "measure"
+},
+{
+"kind": "english",
+"query": "fruit",
+"answers": [
+"t02e11",
+"t02e12",
+"t02e13",
+"t02e14",
+"t02e15",
+"t02e16",
+"t02e17",
+"t02e18",
+"t02e19",
+"t02e20"
+],
+"half": "set"
+},
+{
+"kind": "english",
+"query": "vegetables",
+"answers": [
+"t02e01",
+"t02e02",
+"t02e03",
+"t02e04",
+"t02e05",
+"t02e06",
+"t02e07",
+"t02e08",
+"t02e09",
+"t02e10"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "탈것",
+"answers": [
+"t04e01",
+"t04e02",
+"t04e03",
+"t04e04",
+"t04e05",
+"t04e06",
+"t04e07",
+"t04e08",
+"t04e09"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "음식",
+"answers": [
+"t01e01",
+"t01e02",
+"t01e03",
+"t01e04",
+"t01e05",
+"t01e06",
+"t01e07",
+"t01e08",
+"t01e09",
+"t01e10",
+"t01e11",
+"t01e12",
+"t01e13",
+"t01e14",
+"t01e15",
+"t01e16",
+"t01e17",
+"t01e18",
+"t01e19"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "날씨",
+"answers": [
+"t05e01",
+"t05e02",
+"t05e03",
+"t05e04",
+"t05e06",
+"t05e07",
+"t05e08",
+"t05e09"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "가족",
+"answers": [
+"t08e01",
+"t08e02",
+"t08e03",
+"t08e04",
+"t08e05",
+"t08e06",
+"t08e07",
+"t08e08",
+"t08e09",
+"t08e10",
+"t08e11",
+"t08e12",
+"t08e13",
+"t08e14",
+"t08e16",
+"t08e17",
+"t08e18",
+"t08e19",
+"t08e20"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "감정",
+"answers": [
+"t06e02",
+"t06e13",
+"t06e05",
+"t06e15",
+"t06e14",
+"t06e01",
+"t06e06",
+"t06e12",
+"t06e16",
+"t06e03",
+"t06e04"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "과일",
+"answers": [
+"t02e11",
+"t02e12",
+"t02e13",
+"t02e14",
+"t02e15",
+"t02e16",
+"t02e17",
+"t02e18",
+"t02e19",
+"t02e20"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "채소",
+"answers": [
+"t02e01",
+"t02e02",
+"t02e03",
+"t02e04",
+"t02e05",
+"t02e06",
+"t02e07",
+"t02e08",
+"t02e09",
+"t02e10"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "동물",
+"answers": [
+"t14e09",
+"t14e10",
+"t14e11",
+"t14e12",
+"t14e13",
+"t14e14",
+"t14e15",
+"t14e16",
+"t14e17",
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "운동",
+"answers": [
+"t15e01",
+"t15e02",
+"t15e03",
+"t15e04",
+"t15e05",
+"t15e06",
+"t15e19",
+"t15e20"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "직업",
+"answers": [
+"t11e03",
+"t11e11",
+"t11e12",
+"t11e13",
+"t11e14",
+"t11e15",
+"t11e16",
+"t11e17",
+"t11e18",
+"t11e19",
+"t07e16",
+"t10e03"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "가구",
+"answers": [
+"t09e06",
+"t09e07",
+"t09e08",
+"t09e13",
+"t09e11",
+"t09e12",
+"t09e16"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "돈",
+"answers": [
+"t12e01",
+"t12e11",
+"t12e12",
+"t12e15",
+"t12e16",
+"t12e17",
+"t12e13"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "몸",
+"answers": [
+"t07e01",
+"t07e02",
+"t07e03",
+"t07e04",
+"t07e05",
+"t07e06",
+"t07e07",
+"t07e08",
+"t07e09",
+"t07e10",
+"t07e11"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "병",
+"answers": [
+"t07e12",
+"t07e13",
+"t07e17",
+"t07e18",
+"t07e14",
+"t07e15",
+"t07e16",
+"t07e20"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "학용품",
+"answers": [
+"t10e08",
+"t10e09",
+"t10e10",
+"t10e11",
+"t10e12"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "음료",
+"answers": [
+"t03e01",
+"t03e02",
+"t03e03",
+"t03e04",
+"t03e05",
+"t03e06",
+"t03e07",
+"t03e08",
+"t03e09",
+"t03e10",
+"t03e11",
+"t03e12"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "술",
+"answers": [
+"t03e07",
+"t03e08",
+"t03e09",
+"t03e10"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "자연",
+"answers": [
+"t14e01",
+"t14e02",
+"t14e03",
+"t14e04",
+"t14e05",
+"t14e06",
+"t14e07",
+"t14e08"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "취미",
+"answers": [
+"t15e14",
+"t15e11",
+"t15e12",
+"t15e13",
+"t15e16",
+"t15e15",
+"t15e10",
+"t15e17",
+"t15e18",
+"t15e06"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "요일",
+"answers": [
+"t13e10",
+"t13e11",
+"t13e05"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "식사",
+"answers": [
+"t13e06",
+"t13e07",
+"t13e08",
+"t01e01",
+"t01e16"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "교통",
+"answers": [
+"t04e20",
+"t04e02",
+"t04e03",
+"t04e01",
+"t04e04",
+"t04e18"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "비 오는 날",
+"answers": [
+"t05e02",
+"t05e15",
+"t05e13",
+"t05e19",
+"t05e12",
+"t05e05",
+"t05e07"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "추운 날씨",
+"answers": [
+"t05e09",
+"t05e03",
+"t05e17",
+"t03e13"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "슬픈 기분",
+"answers": [
+"t06e02",
+"t06e13",
+"t06e05",
+"t06e15",
+"t06e14"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "아픈 사람",
+"answers": [
+"t07e12",
+"t07e13",
+"t07e17",
+"t07e18",
+"t07e14",
+"t07e15",
+"t07e16",
+"t07e20"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "쇼핑하다",
+"answers": [
+"t12e20",
+"t12e09",
+"t12e02",
+"t12e03",
+"t12e04",
+"t12e05"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "공부",
+"answers": [
+"t10e07",
+"t10e01",
+"t10e05",
+"t10e06",
+"t10e18",
+"t10e15"
+],
+"half": "measure"
+},
+{
+"kind": "korean",
+"query": "집안일",
+"answers": [
+"t09e19",
+"t09e12",
+"t09e03",
+"t15e16"
+],
+"half": "set"
+},
+{
+"kind": "korean",
+"query": "휴일",
+"answers": [
+"t13e05",
+"t13e13",
+"t13e14",
+"t13e11"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "cucumber",
+"answers": [
+"t02e01",
+"t02e02",
+"t02e03",
+"t02e04",
+"t02e05",
+"t02e06",
+"t02e07",
+"t02e08",
+"t02e09",
+"t02e10"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "lemon",
+"answers": [
+"t02e11",
+"t02e12",
+"t02e13",
+"t02e14",
+"t02e15",
+"t02e16",
+"t02e17",
+"t02e18",
+"t02e19",
+"t02e20"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "truck",
+"answers": [
+"t04e07",
+"t04e02",
+"t04e08",
+"t04e17"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "helicopter",
+"answers": [
+"t04e06",
+"t04e12"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "lion",
+"answers": [
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "elephant",
+"answers": [
+"t14e09",
+"t14e10",
+"t14e11",
+"t14e12",
+"t14e13",
+"t14e14",
+"t14e15",
+"t14e16",
+"t14e17",
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "dentist",
+"answers": [
+"t07e10",
+"t07e16",
+"t07e14"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "nephew",
+"answers": [
+"t08e01",
+"t08e02",
+"t08e03",
+"t08e04",
+"t08e05",
+"t08e06",
+"t08e07",
+"t08e08",
+"t08e09",
+"t08e10",
+"t08e11",
+"t08e12",
+"t08e13",
+"t08e14",
+"t08e16",
+"t08e17",
+"t08e18",
+"t08e19",
+"t08e20"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "wardrobe",
+"answers": [
+"t09e06",
+"t09e07",
+"t09e08",
+"t09e13",
+"t09e11",
+"t09e12",
+"t09e16",
+"t09e02"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "kindergarten",
+"answers": [
+"t10e01",
+"t10e02",
+"t10e03",
+"t10e04"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "snowman",
+"answers": [
+"t05e03",
+"t05e09"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "thunderstorm",
+"answers": [
+"t05e19",
+"t05e02",
+"t05e12",
+"t05e04"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "grief",
+"answers": [
+"t06e02",
+"t06e13",
+"t06e05",
+"t06e15",
+"t06e14"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "anxiety",
+"answers": [
+"t06e07",
+"t06e20",
+"t06e04"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "toothache",
+"answers": [
+"t07e10",
+"t07e12",
+"t07e14",
+"t07e16"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "pharmacy",
+"answers": [
+"t07e15",
+"t07e14",
+"t07e16"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "tuition",
+"answers": [
+"t10e01",
+"t10e14",
+"t10e13",
+"t12e01"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "salesperson",
+"answers": [
+"t12e02",
+"t12e18",
+"t12e10",
+"t11e17"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "coins",
+"answers": [
+"t12e01",
+"t12e11",
+"t12e12",
+"t12e15",
+"t12e16",
+"t12e17",
+"t12e13"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "bakery",
+"answers": [
+"t01e10",
+"t12e02"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "lemonade",
+"answers": [
+"t03e06",
+"t03e12",
+"t03e11"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "espresso",
+"answers": [
+"t03e02",
+"t03e16"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "volleyball",
+"answers": [
+"t15e01",
+"t15e02",
+"t15e03",
+"t15e04",
+"t15e05",
+"t15e06",
+"t15e19",
+"t15e20"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "violin",
+"answers": [
+"t15e07",
+"t15e10",
+"t15e17",
+"t15e18",
+"t11e15",
+"t15e08"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "dawn",
+"answers": [
+"t13e06",
+"t13e18",
+"t13e09"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "midnight",
+"answers": [
+"t13e09",
+"t13e01"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "dolphin",
+"answers": [
+"t14e12",
+"t14e02"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "waterfall",
+"answers": [
+"t14e03",
+"t14e01",
+"t14e07",
+"t03e01"
+],
+"half": "measure"
+},
+{
+"kind": "missing",
+"query": "baker",
+"answers": [
+"t11e03",
+"t11e11",
+"t11e12",
+"t11e13",
+"t11e14",
+"t11e15",
+"t11e16",
+"t11e17",
+"t11e18",
+"t11e19",
+"t07e16",
+"t10e03",
+"t01e10",
+"t11e13"
+],
+"half": "set"
+},
+{
+"kind": "missing",
+"query": "tram",
+"answers": [
+"t04e03",
+"t04e01",
+"t04e02",
+"t04e20"
+],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "quantum physics",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "tax law",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "blockchain",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "photosynthesis",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "semiconductor manufacturing",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "the Roman Empire",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "operating system kernel",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "nuclear reactor",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "parliament election",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "cryptography",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "chemical bonds",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "insurance policy",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "DNA replication",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "thermodynamics",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "programming language",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "tectonic plates",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "patent infringement",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "linear algebra",
+"answers": [],
+"half": "measure"
+},
+{
+"kind": "nothing",
+"query": "satellite orbit",
+"answers": [],
+"half": "set"
+},
+{
+"kind": "nothing",
+"query": "philosophy of mind",
+"answers": [],
+"half": "measure"
+}
+]
