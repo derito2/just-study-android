@@ -8,10 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.meaning.MeaningIndex
-import com.dero.juststudykorean.kiwi.KiwiHolder
-import com.dero.juststudykorean.meaning.MeaningModel
-import kotlinx.coroutines.runBlocking
-import kotlin.concurrent.thread
+import com.dero.juststudykorean.nlp.NlpClient
 import com.dero.juststudykorean.reminders.ReminderScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -22,22 +19,23 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class JustStudyApp : Application() {
-    @Inject lateinit var prefs: UserPrefs
-    @Inject lateinit var reminders: ReminderScheduler
-    @Inject lateinit var kiwi: KiwiHolder
-    @Inject lateinit var meaning: MeaningModel
-    @Inject lateinit var meaningIndex: MeaningIndex
+    // dagger.Lazy: the :nlp process runs this class too, and must build none of them (D021-17)
+    @Inject lateinit var prefs: dagger.Lazy<UserPrefs>
+    @Inject lateinit var reminders: dagger.Lazy<ReminderScheduler>
+    @Inject lateinit var nlp: dagger.Lazy<NlpClient>
+    @Inject lateinit var meaningIndex: dagger.Lazy<MeaningIndex>
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val releaseKiwi = Runnable { releaseModels() }
 
-    /** D021-15, D021-17: Kiwi and the meaning model, freed together; each loads again when it is needed. */
-    private fun releaseModels() = thread(name = "models-release") { kiwi.release(); runBlocking { meaning.release() } }
+    /** D021-15, D021-17: ends the :nlp process (Kiwi and the meaning model, with all their memory); it starts again when needed. */
+    private fun releaseModels() = nlp.get().release()
     private var started = 0
 
     override fun onCreate() {
         super.onCreate()
-        // D021-15, D021-17: Kiwi and the meaning model are freed after 1 minute in the background (it loads again when a screen needs it).
+        if (getProcessName().endsWith(":nlp")) return // NlpService's own process: nothing of the app's start
+        // D021-15, D021-17: the :nlp process ends after 1 minute in the background (it starts again when a screen needs it).
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) { if (started++ == 0) main.removeCallbacks(releaseKiwi) }
             override fun onActivityStopped(activity: Activity) { if (--started == 0) main.postDelayed(releaseKiwi, KIWI_IDLE_MS) }
@@ -49,16 +47,16 @@ class JustStudyApp : Application() {
         })
         // D021-17: the vectors of your notes, in the background and after the start (the first open of 0.21 indexes them all;
         // later opens only check that every fragment has one: the model does not load for that).
-        main.postDelayed({ meaningIndex.syncInBackground() }, INDEX_DELAY_MS)
+        main.postDelayed({ meaningIndex.get().syncInBackground() }, INDEX_DELAY_MS)
         // D11-7: without RECEIVE_BOOT_COMPLETED a reboot drops the alarm; opening the app once sets it again.
         // Main: DataStore reads off the main thread on its own; the alarm is set on main, never racing another caller.
-        CoroutineScope(Dispatchers.Main).launch { reminders.schedule(prefs.reminder.first()) }
+        CoroutineScope(Dispatchers.Main).launch { reminders.get().schedule(prefs.get().reminder.first()) }
     }
 
     @Suppress("DEPRECATION") // TRIM_MEMORY_BACKGROUND: still what Android sends a backgrounded app under pressure
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) releaseModels()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && !getProcessName().endsWith(":nlp")) releaseModels()
     }
 
     private companion object {

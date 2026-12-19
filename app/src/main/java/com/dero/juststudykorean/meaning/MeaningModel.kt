@@ -8,21 +8,14 @@ import com.google.ai.edge.litertlm.EmbeddingEngine
 import com.google.ai.edge.litertlm.EmbeddingEngineConfig
 import com.google.ai.edge.litertlm.EmbeddingOptions
 import com.google.ai.edge.litertlm.InputData
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.dero.juststudykorean.data.meaning.MeaningEmbedder
 import com.dero.juststudykorean.korean.meaning.MEANING_DIMS
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** The model's file name in the APK's assets/models (tools/models/models.sha256). */
 const val MEANING_MODEL = "embeddinggemma-2-text-270m.litertlm"
@@ -31,19 +24,20 @@ const val MEANING_MODEL = "embeddinggemma-2-text-270m.litertlm"
 const val MEANING_VERSION = "embeddinggemma-2-270m.768"
 
 /**
- * D021-4/D021-5/D021-17: EmbeddingGemma 2 on LiteRT-LM, CPU. Never at start (like Kiwi, D021-15): the first use copies the
+ * D021-4/D021-5/D021-17: EmbeddingGemma 2 on LiteRT-LM, CPU, in the :nlp process (NlpService; the app reaches it
+ * through RemoteMeaning). Never at start (like Kiwi, D021-15): the first use copies the
  * model from the APK to the app's private no-backup folder (once per install) and loads it, in the background. [release]
  * frees it (1 minute in the background, onTrimMemory) and the next use loads it again. No model in the APK (a clone
  * without models/), or any failure: null, and the text search goes on. The log carries times only, never text.
  */
-@Singleton
 class MeaningModel internal constructor(private val modelFile: () -> File?, private val cacheDir: File, private val hasModel: () -> Boolean = { true }) : MeaningEmbedder {
-    @Inject constructor(@ApplicationContext context: Context) : this({ installedModel(context) }, context.cacheDir, { inApk(context) })
+    constructor(context: Context) : this({ installedModel(context) }, context.cacheDir, { inApk(context) })
 
     private val single = Dispatchers.IO.limitedParallelism(1) // LiteRT-LM's engine is used from one thread
     private val scope = CoroutineScope(SupervisorJob() + single)
     @Volatile private var engine: EmbeddingEngine? = null
-    @Volatile private var failed = false
+    @Volatile var failed = false
+        private set
 
     override val version: String? by lazy { if (hasModel()) MEANING_VERSION else null }
     override val loaded: Boolean get() = engine != null
@@ -115,10 +109,4 @@ class MeaningModel internal constructor(private val modelFile: () -> File?, priv
             return if (tmp.renameTo(target)) target else null
         }
     }
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class MeaningModule {
-    @Binds abstract fun embedder(model: MeaningModel): MeaningEmbedder
 }

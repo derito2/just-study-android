@@ -42,9 +42,34 @@ interface NoteVectorsDao {
     @Query("SELECT COUNT(*) FROM note_vectors") suspend fun count(): Int
 }
 
-@Database(entities = [NoteVectorsEntity::class], version = 1, exportSchema = true)
+/**
+ * D021-17: one vector per word of All vocabulary, as the short text "{korean} = {english}" ("Similar meaning");
+ * [wordKey]: the word's norm(korean); [textHash]: of that text (a new meaning, a new vector).
+ */
+@Entity(tableName = "word_vectors")
+class WordVectorsEntity(
+    @PrimaryKey @ColumnInfo(name = "word_key") val wordKey: String,
+    @ColumnInfo(name = "text_hash") val textHash: String,
+    @ColumnInfo(name = "model_version") val modelVersion: String,
+    @ColumnInfo(name = "vector") val vector: ByteArray,
+)
+
+class WordVectorKey(val wordKey: String, val textHash: String, val modelVersion: String)
+
+@Dao
+interface WordVectorsDao {
+    @Upsert suspend fun upsert(rows: List<WordVectorsEntity>)
+    @Query("SELECT word_key AS wordKey, text_hash AS textHash, model_version AS modelVersion FROM word_vectors") suspend fun keys(): List<WordVectorKey>
+    @Query("SELECT * FROM word_vectors") suspend fun all(): List<WordVectorsEntity>
+    @Query("DELETE FROM word_vectors WHERE word_key IN (:wordKeys)") suspend fun delete(wordKeys: List<String>)
+    @Query("SELECT COUNT(*) FROM word_vectors") suspend fun count(): Int
+}
+
+/** v2: word_vectors (a cache: the destructive fallback starts it empty). */
+@Database(entities = [NoteVectorsEntity::class, WordVectorsEntity::class], version = 2, exportSchema = true)
 abstract class MeaningDatabase : RoomDatabase() {
     abstract fun noteVectorsDao(): NoteVectorsDao
+    abstract fun wordVectorsDao(): WordVectorsDao
 }
 
 @Module

@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.MeaningDatabase
 import com.dero.juststudykorean.data.db.NotesFtsEntity
+import com.dero.juststudykorean.data.documents.VocabularyWord
 import com.dero.juststudykorean.data.teacher.NotesSearch
 import com.dero.juststudykorean.korean.meaning.TEACHER_MIN_SIMILARITY
 import kotlinx.coroutines.runBlocking
@@ -32,6 +33,8 @@ class MeaningIndexTest {
         override var loaded = true
         var warmUps = 0
         override fun warmUp() { warmUps++ }
+        var indexed = 0
+        override fun indexed() { indexed++ }
         override suspend fun embed(texts: List<String>): List<FloatArray>? = texts.map { t ->
             embedded++
             floatArrayOf(if ("밥" in t || "food" in t) 1f else 0f, if ("비" in t || "rain" in t) 1f else 0f, 0.1f)
@@ -89,6 +92,29 @@ class MeaningIndexTest {
         db.notesFtsDao().insertAll(listOf(note("2:1:0", "비 = rain")))
         assertEquals(1, index.sync())
         assertEquals(listOf("2:1:0"), vectors.noteVectorsDao().all().map { it.chunkId })
+    }
+
+    /** All vocabulary: one vector per word ("{korean} = {english}"); a new meaning, a new vector; the nearest words, not the exact one. */
+    @Test
+    fun similarMeaningSearchesTheWordsOfAllVocabulary() = runBlocking {
+        var list = listOf(VocabularyWord("밥", "rice, food"), VocabularyWord("비", "rain"), VocabularyWord("우유", "milk"))
+        val fake = Fake("a")
+        val index = MeaningIndex(db, vectors, fake) { list }
+        assertEquals(2 + 3, index.sync())
+        assertEquals(3, vectors.wordVectorsDao().count())
+        list = list.map { if (it.korean == "우유") VocabularyWord("우유", "milk, food") else it }
+        assertEquals(1, index.sync())
+        val exact = listOf(VocabularyWord("밥", "rice, food"))
+        assertEquals(listOf("우유", "비"), index.similarVocabulary("food", list, exact).map { it.korean })
+    }
+
+    @Test
+    fun theModelIsFreedOnlyAfterIndexingSomething() = runBlocking {
+        val fake = Fake("a")
+        val index = MeaningIndex(db, vectors, fake)
+        index.sync()
+        index.sync()
+        assertEquals(1, fake.indexed)
     }
 
     @Test
