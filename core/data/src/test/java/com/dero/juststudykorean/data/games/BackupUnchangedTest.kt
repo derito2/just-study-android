@@ -20,6 +20,9 @@ import com.dero.juststudykorean.data.db.SongLinesEntity
 import com.dero.juststudykorean.data.db.SongWordsEntity
 import com.dero.juststudykorean.data.db.SongsEntity
 import com.dero.juststudykorean.data.db.WordStateEntity
+import com.dero.juststudykorean.data.db.MeaningDatabase
+import com.dero.juststudykorean.data.meaning.MeaningEmbedder
+import com.dero.juststudykorean.data.meaning.MeaningIndex
 import java.io.File
 import java.security.MessageDigest
 import java.util.zip.ZipFile
@@ -49,6 +52,17 @@ class BackupUnchangedTest : GoldenDb() {
         db.songLinesDao().insert(listOf(SongLinesEntity(1, 1, 0, "작은 고양이가 걸어요", false, "A small cat walks", t)))
         db.songAnalysesDao().insert(SongAnalysesEntity(1, 1, 0, 0, null, "meaning", false, "music-3", "- A cat walks.", t))
         db.songWordsDao().insert(SongWordsEntity(9_999_999, 1, 0, t))
+        // 0.21.0 (D021-9, D021-17): the vectors of your notes live in meaning.db, phone-only; indexing them changes no backup table.
+        val vectors = androidx.room3.Room.inMemoryDatabaseBuilder(context, MeaningDatabase::class.java).setDriver(androidx.sqlite.driver.AndroidSQLiteDriver()).build()
+        db.notesFtsDao().insertAll(listOf(com.dero.juststudykorean.data.db.NotesFtsEntity(documentId = 1, chromaId = "1:1:0", page = 1, section = null, topic = "General", contentType = "vocabulary", textHash = "a", text = "가방 = bag")))
+        val embedder = object : MeaningEmbedder {
+            override val version = "test-model"
+            override val loaded = true
+            override fun warmUp() = Unit
+            override suspend fun embed(texts: List<String>) = texts.map { floatArrayOf(1f, 0f) }
+        }
+        assertTrue(MeaningIndex(db, vectors, embedder).sync() > 0)
+        vectors.close()
         val out = File(context.cacheDir, "export.jsbackup.zip")
         assertTrue(BackupExporter(context, db).export(Uri.fromFile(out)) is ExportResult.Ok)
         val exported = sha(out)

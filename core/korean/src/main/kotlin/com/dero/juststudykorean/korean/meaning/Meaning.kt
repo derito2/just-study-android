@@ -4,6 +4,15 @@ import kotlin.math.sqrt
 
 // D021-5 (0.21.0 PR E, PoC): search by meaning with EmbeddingGemma 2, beside today's FTS. Pure: the model is in :app.
 
+/** D021-17 (measured in the PoC, docs/poc/14-embeddings.md): 768 dimensions. */
+const val MEANING_DIMS = 768
+
+/** D021-17: Teacher takes a fragment by meaning only this alike or more (fixed threshold, measured on new queries). */
+const val TEACHER_MIN_SIMILARITY = 0.64f
+
+/** D021-17: All vocabulary's "Similar meaning": this many words, without a threshold. */
+const val SIMILAR_WORDS = 5
+
 /** EmbeddingGemma 2's text for a search query (its model card: SearchQuery). */
 fun queryText(query: String) = "task: search result | query: ${query.trim()}"
 

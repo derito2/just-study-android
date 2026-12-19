@@ -92,7 +92,7 @@ class KiwiOnPhoneTest {
     /** The goldens: Kiwi's first reading, the rules (your notes = every form of the golden) and both (the app's lookup). */
     @Test
     fun goldens() {
-        val morph = KiwiMorph(ready())
+        val morph = KiwiMorph.inProcess(ready())
         val out = JSONObject()
         for (file in listOf("kiwi_irregulars.json", "kiwi_challenge.json")) {
             val all = cases(file)
@@ -121,7 +121,7 @@ class KiwiOnPhoneTest {
     /** Ambiguous words go to the reading your notes have; honorifics Kiwi does not know come from the table. */
     @Test
     fun ambiguity() {
-        val morph = KiwiMorph(ready())
+        val morph = KiwiMorph.inProcess(ready())
         val all = json("kiwi_ambiguity.json").getJSONArray("cases")
         for (i in 0 until all.length()) {
             val c = all.getJSONObject(i)
@@ -139,7 +139,7 @@ class KiwiOnPhoneTest {
     /** golden/korean.json: where Kiwi alone and the rules differ (listed), the app's answer is the rules'. */
     @Test
     fun theRulesWinOnTheWebGoldens() {
-        val morph = KiwiMorph(ready())
+        val morph = KiwiMorph.inProcess(ready())
         val g = JSONObject(tests.assets.open("korean.json").bufferedReader().readText())
         val verbs = g.getJSONArray("verbs").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
         val notes = notesOf(verbs)
@@ -161,7 +161,7 @@ class KiwiOnPhoneTest {
 
     @Test
     fun speed() {
-        val morph = KiwiMorph(ready())
+        val morph = KiwiMorph.inProcess(ready())
         val all = cases("kiwi_irregulars.json") + cases("kiwi_challenge.json")
         all.forEach { morph.readings(it.sentence, it.start, it.start + it.word.length) }
         val times = mutableListOf<Double>()
@@ -176,7 +176,7 @@ class KiwiOnPhoneTest {
     /** 10 000 random or broken strings through the app's path (top 3): no crash, nothing thrown. */
     @Test
     fun robustness() {
-        val morph = KiwiMorph(ready())
+        val morph = KiwiMorph.inProcess(ready())
         val rnd = Random(21)
         val emoji = listOf("😀", "👍🏽", "👩‍👩‍👧", "🇰🇷", "❤️", "🔥")
         fun hangul() = (0xAC00 + rnd.nextInt(11172)).toChar()
@@ -215,7 +215,7 @@ class KiwiOnPhoneTest {
     @Test
     fun releaseAndReload() {
         val holder = KiwiHolder(ctx)
-        val morph = KiwiMorph(holder)
+        val morph = KiwiMorph.inProcess(holder)
         val rows = JSONArray()
         gc(); val base = pss()
         repeat(5) { i ->

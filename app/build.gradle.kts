@@ -114,6 +114,7 @@ android {
     androidResources.noCompress += listOf("mdl", "morph", "dict", "litertlm")
     buildFeatures {
         compose = true
+        aidl = true // D021-17: INlp, the :nlp process
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true // Robolectric/Roborazzi render with the real resources and fonts

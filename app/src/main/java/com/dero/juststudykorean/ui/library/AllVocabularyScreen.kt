@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.data.documents.VocabularyWord
 import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBar
@@ -65,20 +66,31 @@ fun AllVocabularyContent(state: VocabularyState, query: String, onBack: () -> Un
                 state.failed -> Box(Modifier.padding(Tokens.Space4)) { ErrorState("Could not load your vocabulary.", onRetry) }
                 words == null -> Box(Modifier.padding(Tokens.Space4)) { LoadingState("Loading…") }
                 words.isEmpty() && state.query.isBlank() -> Message("No vocabulary in your documents yet.")
-                words.isEmpty() -> Message("Nothing matches \"${state.query}\".")
+                words.isEmpty() && state.similar.isEmpty() -> Message("Nothing matches \"${state.query}\".")
                 else -> LazyColumn(Modifier.fillMaxSize()) {
-                    items(words, key = { it.korean }) { w ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Tokens.Space4), verticalAlignment = Alignment.CenterVertically) {
-                            Text(w.korean, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = c.ink)
-                            Spacer(Modifier.width(Tokens.Space3))
-                            Text(w.english, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.End)
-                        }
-                        HorizontalDivider(color = c.line)
-                    }
+                    if (words.isEmpty()) item(key = "none") { Message("Nothing matches \"${state.query}\".") }
+                    items(words, key = { it.korean }) { w -> WordRow(w, similar = false) }
+                    // D021-17: the nearest by meaning, below the exact ones (never one of them)
+                    items(state.similar, key = { "similar:" + it.korean }) { w -> WordRow(w, similar = true) }
                 }
             }
         }
     }
+}
+
+/** A row of 48 dp; [similar]: "Similar meaning" (muted) under the Korean. */
+@Composable
+private fun WordRow(w: VocabularyWord, similar: Boolean) {
+    val c = JustStudyTheme.colors
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Tokens.Space4), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(vertical = if (similar) Tokens.Space1 else 0.dp)) {
+            Text(w.korean, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = c.ink)
+            if (similar) Text("Similar meaning", style = MaterialTheme.typography.labelSmall, color = c.muted)
+        }
+        Spacer(Modifier.width(Tokens.Space3))
+        Text(w.english, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.End)
+    }
+    HorizontalDivider(color = c.line)
 }
 
 @Composable
