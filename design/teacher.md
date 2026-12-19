@@ -73,3 +73,8 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 
 - **Plantillas fijas:** *How do I say…?*, *What does … mean?* y *Example with…* se ven siempre, también con conversación. Fuera el botón del foco (`Lightbulb`, P-35) y su estado. Con el teclado abierto se ocultan, como antes (6).
 - **Texto de ayuda del campo:** *질문해 보세요* (`ko-body`, `faint`) en lugar de *Ask something worth asking…*. TalkBack lee el campo como *Ask a question* (la ayuda no se lee).
+
+## 0.21.0 · PR D (D021-16)
+
+- **Preguntas de palabra** (*How do I say…?*, *What does … mean?*, *Korean word for…*): si tus notas no la tienen, contesta el diccionario 한국어기초사전 **antes que GNano** (D021-8): hasta 3 líneas «{lema} · {inglés} ({nivel})», con la marca **Dictionary · not from your notes** (`AiMark`, icono `book-text`) arriba de la tarjeta y sin fuentes. GNano solo si el diccionario tampoco la tiene. Una palabra conjugada (사세요) busca su forma de diccionario con Kiwi o las reglas; en inglés, la traducción exacta va primero, luego por nivel.
+- Las demás preguntas, como antes. Captura: `teacher_answer_dictionary.png`.

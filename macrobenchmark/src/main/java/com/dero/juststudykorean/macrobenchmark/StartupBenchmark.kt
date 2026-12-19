@@ -16,7 +16,9 @@ import org.junit.runner.RunWith
 class StartupBenchmark {
     @get:Rule val rule = MacrobenchmarkRule()
 
-    private fun startup(mode: CompilationMode) = rule.measureRepeated(TARGET, listOf(StartupTimingMetric()), mode, StartupMode.COLD, iterations = 5) {
+    private fun startup(mode: CompilationMode) = requireBackup().let { measureStartup(mode) }
+
+    private fun measureStartup(mode: CompilationMode) = rule.measureRepeated(TARGET, listOf(StartupTimingMetric()), mode, StartupMode.COLD, iterations = 5) {
         pressHome()
         startActivityAndWait()
     }
@@ -26,6 +28,9 @@ class StartupBenchmark {
     @Test fun startupWithProfile() = startup(CompilationMode.Partial(BaselineProfileMode.Require))
 
     private fun frames(mode: CompilationMode, flow: androidx.benchmark.macro.MacrobenchmarkScope.() -> Unit) =
+        requireBackup().let { measureFrames(mode, flow) }
+
+    private fun measureFrames(mode: CompilationMode, flow: androidx.benchmark.macro.MacrobenchmarkScope.() -> Unit) =
         rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), mode, StartupMode.WARM, iterations = 2, setupBlock = { startActivityAndWait() }) { flow() }
 
     @Test fun flashcardsFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { flashcards() }
@@ -33,6 +38,9 @@ class StartupBenchmark {
     @Test fun quizFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { quiz() }
 
     @Test fun teacherFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { teacher() }
+
+    /** D021-16: Teacher with only questions your notes answer, the same work in every version (the fair comparison). */
+    @Test fun teacherNotesFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { teacherNotes() }
 
     @Test fun gamesFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { games() }
 

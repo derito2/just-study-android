@@ -47,6 +47,32 @@ class ReaderViewModelTest {
         idleUntil { !it.state.value.loading }
     }
 
+    /** D021-8 / D021-16: a word of your notes stays yours; one they don't have comes from the dictionary, never to a deck. */
+    @Test
+    fun aWordNotInYourNotesComesFromTheDictionary() {
+        val dictionary = com.dero.juststudykorean.data.dictionary.Dictionary {
+            val file = java.io.File.createTempFile("dictionary", ".db").apply { deleteOnExit() }
+            java.io.File("../core/data/src/test/resources/dictionary-mini.db").copyTo(file, overwrite = true)
+            android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY)
+        }
+        val first = reader().state.value.documents.first()
+        val vm = ReaderViewModel(repo, FakeKoreanVoices(app.context, voice), ai = null, dictionary = dictionary).also {
+            it.open(first.id)
+            idleUntil { !it.state.value.loading }
+        }
+        vm.tap("초등학교에서")
+        idleUntil { vm.state.value.gloss != null }
+        assertEquals(listOf("초등학교"), vm.state.value.dictionary.map { it.lemma })
+        assertNull(vm.state.value.gloss!!.meaning())
+        vm.closeSheet()
+        assertTrue(vm.state.value.dictionary.isEmpty())
+        val line = vm.state.value.pages.flatMap { it.lines }.first { l -> tokens(l.text).isNotEmpty() && !l.heading }
+        val mine = tokens(line.text).map { it.text }.firstOrNull { w ->
+            vm.closeSheet(); vm.tap(w); idleUntil { vm.state.value.gloss != null }; vm.state.value.gloss!!.meaning() != null
+        }
+        if (mine != null) assertTrue(vm.state.value.dictionary.isEmpty()) // your notes answered: the dictionary is not read
+    }
+
     @Test
     fun choosingADocumentLoadsItsPages() {
         val vm = reader()

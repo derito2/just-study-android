@@ -94,6 +94,26 @@ class TeacherAiTest {
         assertTrue("rules=$same cited=$cited free=$free (statuses: ${rules.values.map { it.status }})", same > 0 && cited + free > 0)
     }
 
+    /** D021-8: your notes, then the dictionary (Dictionary · not from your notes), then GNano. */
+    @Test
+    fun theDictionaryAnswersBeforeTheModelAndAfterYourNotes() = runBlocking {
+        val notesOnly = service(null).ask("What does 근처 mean?")
+        AppForeground.visible = true
+        val model = Fake()
+        val state = NanoState(model).also { it.refresh() }
+        state.status.first { it == NanoStatus.Available }
+        val all = TeacherService(db, NanoGate(model, state) { false }, dictionary = com.dero.juststudykorean.data.dictionary.miniDictionary())
+        assertEquals(notesOnly, all.ask("What does 근처 mean?")) // your notes have it: the dictionary is not read
+        val school = all.ask("How do I say elementary school?")
+        assertEquals(DICTIONARY_MODEL, school.model)
+        assertEquals("초등학교 · elementary school; primary school (초급)", school.answer)
+        assertTrue(school.sources.isEmpty())
+        // Not in the dictionary either: the same route as without it (GNano, or the rules' message if its answer is rejected).
+        val withoutDictionary = TeacherService(db, NanoGate(model, state) { false })
+        for (q in listOf("How do I say spaceship?", "Why is the sky blue?")) assertEquals(q, withoutDictionary.ask(q), all.ask(q))
+        assertEquals(AI_MODEL, all.ask("Why is the sky blue?").model)
+    }
+
     @Test
     fun inventedKoreanFallsBackToTheRules() = runBlocking {
         val rules = questions.associateWith { service(null).ask(it) }

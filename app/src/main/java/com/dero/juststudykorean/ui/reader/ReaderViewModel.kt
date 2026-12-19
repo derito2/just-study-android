@@ -27,6 +27,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import com.dero.juststudykorean.korean.morph.Morph
 import com.dero.juststudykorean.korean.morph.RulesMorph
+import com.dero.juststudykorean.data.dictionary.DictEntry
+import com.dero.juststudykorean.data.dictionary.Dictionary
 
 /** A long-pressed line: Explain this sentence (the model's, or each word with its meaning), Hear sentence and Copy. */
 data class SentenceUi(val line: String, val loading: Boolean = false, val explanation: String? = null, val glosses: List<Pair<String, String>>? = null)
@@ -43,6 +45,8 @@ data class ReaderUi(
     /** "Added to {deck}." or why not. */
     val added: String? = null,
     val sentence: SentenceUi? = null,
+    /** D021-16: the tapped word in 한국어기초사전 when your notes don't have its meaning (Dictionary · not from your notes). */
+    val dictionary: List<DictEntry> = emptyList(),
 )
 
 /** The word a gloss is about, and its meaning in your notes (null: not in them). */
@@ -67,6 +71,7 @@ class ReaderViewModel @Inject constructor(
     voices: KoreanVoices,
     private val ai: ReaderAi? = null,
     private val morph: Morph = RulesMorph, // D021-15: Kiwi after the rules
+    private val dictionary: Dictionary? = null,
 ) : ViewModel() {
     init { morph.warmUp() } // the Reader needs Kiwi: it loads in the background
     private val _state = MutableStateFlow(ReaderUi())
@@ -104,10 +109,13 @@ class ReaderViewModel @Inject constructor(
     fun tap(word: String) = viewModelScope.launch {
         tapped = word
         val gloss = withContext(Dispatchers.Default) { lookup(word, notes.await(), morph) }
-        _state.value = _state.value.copy(gloss = gloss, added = null, decks = null, sentence = null)
+        // D021-8: your notes first; only a word they don't explain goes to the dictionary (its dictionary form if the rules found one).
+        val found = if (gloss.meaning() != null || dictionary == null) emptyList()
+        else runCatchingCancellable { dictionary.korean((gloss as? Gloss.Inflected)?.lemma ?: word, morph) }.getOrDefault(emptyList())
+        if (tapped == word) _state.value = _state.value.copy(gloss = gloss, added = null, decks = null, sentence = null, dictionary = found)
     }
 
-    fun closeSheet() { _state.value = _state.value.copy(gloss = null, decks = null, added = null, sentence = null) }
+    fun closeSheet() { _state.value = _state.value.copy(gloss = null, decks = null, added = null, sentence = null, dictionary = emptyList()) }
 
     private fun say(text: String) = viewModelScope.launch { voice.stop(); runCatchingCancellable { voice.speak(text, 1f) } }
 
@@ -131,7 +139,7 @@ class ReaderViewModel @Inject constructor(
         _state.value = _state.value.copy(decks = null, added = text)
     }
 
-    fun longPress(line: String) { _state.value = _state.value.copy(sentence = SentenceUi(line), gloss = null, decks = null, added = null) }
+    fun longPress(line: String) { _state.value = _state.value.copy(sentence = SentenceUi(line), gloss = null, decks = null, added = null, dictionary = emptyList()) }
 
     fun hearSentence() { _state.value.sentence?.let { say(spokenPart(it.line)) } }
 

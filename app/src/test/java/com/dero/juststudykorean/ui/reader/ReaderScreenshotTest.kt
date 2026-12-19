@@ -14,6 +14,7 @@ import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
+import com.dero.juststudykorean.data.dictionary.DictEntry
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -61,6 +62,12 @@ class ReaderScreenshotTest {
     @Test fun notFound() = snap("reader_notfound", false) {
         Sheet { GlossSheet(ReaderUi(gloss = Gloss.NotFound("비행기", listOf("비행기가 늦었어요. = The plane was late."))), none) }
     }
+    private val fromDictionary = ReaderUi(
+        gloss = Gloss.NotFound("비행기", emptyList()),
+        dictionary = listOf(DictEntry("비행기", "noun", "초급", "飛行機", listOf("airplane; plane; aircraft"), null, null)),
+    )
+    @Test fun dictionary() = snap("reader_dictionary", false) { Sheet { GlossSheet(fromDictionary, none) } }
+    @Test fun dictionaryDark() = snap("reader_dictionary_dark", true) { Sheet { GlossSheet(fromDictionary, none) } }
     @Test fun decks() = snap("reader_decks", false) {
         Sheet { GlossSheet(gloss.copy(added = null, decks = listOf(Deck(-1, true, false, emptyList(), "Reader", 3, 3, 0, 3, 3, null, null, null))), none) }
     }
