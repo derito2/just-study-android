@@ -16,5 +16,10 @@ for kind in ("english", "korean", "missing"):
         rows.append({"kind": kind, "query": q, "answers": [ids[w] for w in ans.split()], "half": "set" if n % 2 == 0 else "measure"})
 for n, q in enumerate(queries.NOTHING):
     rows.append({"kind": "nothing", "query": q, "answers": [], "half": "set" if n % 2 == 0 else "measure"})
+# second round: only measured, never used to set a threshold or a margin
+for q, ans in queries.NEW_RELATED:
+    rows.append({"kind": "new_related", "query": q, "answers": [ids[w] for w in ans.split()], "half": "new"})
+for q in queries.NEW_NOTHING:
+    rows.append({"kind": "new_nothing", "query": q, "answers": [], "half": "new"})
 (out / "queries.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0))
 print(len(entries), "entries,", len(rows), "queries")

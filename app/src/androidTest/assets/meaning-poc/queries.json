@@ -1579,5 +1579,380 @@
 "query": "philosophy of mind",
 "answers": [],
 "half": "measure"
+},
+{
+"kind": "new_related",
+"query": "something sweet to drink",
+"answers": [
+"t03e06",
+"t03e11",
+"t03e19",
+"t03e12",
+"t03e05"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "a rainy season umbrella",
+"answers": [
+"t05e15",
+"t05e13",
+"t05e02"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "getting angry",
+"answers": [
+"t06e03"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "a sore throat and cough",
+"answers": [
+"t07e18",
+"t07e13",
+"t07e12",
+"t07e17",
+"t07e15"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "grandparents",
+"answers": [
+"t08e09",
+"t08e10"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "going to work in the morning",
+"answers": [
+"t11e07",
+"t11e01",
+"t04e03",
+"t13e06"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "cheap prices at the market",
+"answers": [
+"t12e08",
+"t12e03",
+"t12e06",
+"t12e14"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "sleeping",
+"answers": [
+"t09e06",
+"t09e14",
+"t09e15",
+"t13e09"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "손님",
+"answers": [
+"t12e18",
+"t12e02",
+"t12e04",
+"t12e05"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "빨래",
+"answers": [
+"t09e12",
+"t09e19"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "zucchini",
+"answers": [
+"t02e01",
+"t02e02",
+"t02e03",
+"t02e04",
+"t02e05",
+"t02e06",
+"t02e07",
+"t02e08",
+"t02e09",
+"t02e10"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "mango",
+"answers": [
+"t02e11",
+"t02e12",
+"t02e13",
+"t02e14",
+"t02e15",
+"t02e16",
+"t02e17",
+"t02e18",
+"t02e19",
+"t02e20"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "van",
+"answers": [
+"t04e07",
+"t04e02",
+"t04e04",
+"t04e17"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "giraffe",
+"answers": [
+"t14e09",
+"t14e10",
+"t14e11",
+"t14e12",
+"t14e13",
+"t14e14",
+"t14e15",
+"t14e16",
+"t14e17",
+"t14e18",
+"t14e19",
+"t14e20"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "surgeon",
+"answers": [
+"t07e16",
+"t07e14",
+"t11e14"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "granddaughter",
+"answers": [
+"t08e01",
+"t08e02",
+"t08e03",
+"t08e04",
+"t08e05",
+"t08e06",
+"t08e07",
+"t08e08",
+"t08e09",
+"t08e10",
+"t08e11",
+"t08e12",
+"t08e13",
+"t08e14",
+"t08e16",
+"t08e17",
+"t08e18",
+"t08e19",
+"t08e20"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "bookshelf",
+"answers": [
+"t09e06",
+"t09e07",
+"t09e08",
+"t09e13",
+"t09e11",
+"t09e12",
+"t09e16",
+"t10e08"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "blizzard",
+"answers": [
+"t05e09",
+"t05e03",
+"t05e17",
+"t03e13",
+"t05e04"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "joy",
+"answers": [
+"t06e01",
+"t06e06",
+"t06e12",
+"t06e16"
+],
+"half": "new"
+},
+{
+"kind": "new_related",
+"query": "drums",
+"answers": [
+"t15e07",
+"t15e10",
+"t15e17",
+"t15e18",
+"t11e15",
+"t15e08"
+],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "income tax return",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "machine learning model",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "black hole",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "constitutional court",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "vaccine development",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "stock options",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "software compiler",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "medieval castle architecture",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "climate policy treaty",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "electric circuit",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "molecular biology",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "foreign exchange rate",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "data privacy regulation",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "rocket propulsion",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "economic recession",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "string theory",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "corporate merger",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "geometry proof",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "cloud computing",
+"answers": [],
+"half": "new"
+},
+{
+"kind": "new_nothing",
+"query": "renaissance art history",
+"answers": [],
+"half": "new"
 }
 ]

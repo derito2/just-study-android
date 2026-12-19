@@ -77,3 +77,23 @@ NOTHING = [
  "chemical bonds", "insurance policy", "DNA replication", "thermodynamics", "programming language",
  "tectonic plates", "patent infringement", "linear algebra", "satellite orbit", "philosophy of mind",
 ]
+
+# 0.21.0 PR E, second round (written and committed before running them; never used to set anything):
+# 20 queries by sense or with words that are not in the corpus, and 20 with nothing related.
+NEW_RELATED = [
+ ("something sweet to drink", "주스 콜라 달다 음료수 우유"), ("a rainy season umbrella", "우산 장마 비"),
+ ("getting angry", "화나다"), ("a sore throat and cough", "기침 감기 아프다 열 약"),
+ ("grandparents", "할머니 할아버지"), ("going to work in the morning", "출근하다 회사 지하철 아침"),
+ ("cheap prices at the market", "싸다 시장 가격 할인"), ("sleeping", "침대 이불 베개 밤"),
+ ("손님", "손님 가게 백화점 마트"), ("빨래", "세탁기 청소하다"),
+ ("zucchini", VEG), ("mango", FRUIT), ("van", "자동차 버스 택시 운전하다"),
+ ("giraffe", ANIMALS), ("surgeon", "의사 병원 간호사"), ("granddaughter", FAMILY),
+ ("bookshelf", FURNITURE + " 책"), ("blizzard", COLD + " 바람"), ("joy", HAPPY), ("drums", MUSIC),
+]
+
+NEW_NOTHING = [
+ "income tax return", "machine learning model", "black hole", "constitutional court", "vaccine development",
+ "stock options", "software compiler", "medieval castle architecture", "climate policy treaty", "electric circuit",
+ "molecular biology", "foreign exchange rate", "data privacy regulation", "rocket propulsion", "economic recession",
+ "string theory", "corporate merger", "geometry proof", "cloud computing", "renaissance art history",
+]

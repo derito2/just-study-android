@@ -46,6 +46,7 @@ class MeaningPocTest {
         }
     }
     private val korean = entries.associate { it.id to it.korean }
+    private val old = queries.filter { !it.kind.startsWith("new_") }
 
     private fun pssMb(): Long { Runtime.getRuntime().gc(); System.runFinalization(); return Debug.getPss() / 1024 }
 
@@ -53,6 +54,7 @@ class MeaningPocTest {
 
     @Test
     fun measure() = runBlocking {
+        val queries = old
         val report = StringBuilder()
         val pss0 = pssMb()
 
@@ -139,5 +141,63 @@ class MeaningPocTest {
         broken.delete()
 
         File(out, "report.tsv").writeText(report.toString())
+    }
+
+    /**
+     * Second round (the owner's decision): which rule may give Teacher passages by vector, measured on 40 NEW queries
+     * committed before this ran. The fixed threshold 0.64, and the margin rule: a vector hit counts when its similarity
+     * minus the mean of the rest (every entry but the first) reaches a margin set ONLY with the 130 old queries
+     * (best recall with >= 90 % of the "nothing" ones empty). Teacher's bar: >= 90 % of "nothing" empty and >= 60 % recall@5.
+     * Also All vocabulary's "Similar meaning": the 5 nearest, no threshold. 768 dimensions.
+     */
+    @Test
+    fun newQueries() = runBlocking {
+        val dims = 768
+        val db = Room.inMemoryDatabaseBuilder(context, JustStudyDatabase::class.java).setDriver(BundledSQLiteDriver()).build()
+        db.notesFtsDao().insertAll(entries.map { NotesFtsEntity(documentId = 1, chromaId = it.id, page = 1, section = null, topic = it.topic, contentType = "vocabulary", textHash = it.id, text = it.text) })
+        val fts = NotesSearch(db)
+        assumeTrue("no model in this APK", MeaningModel.installedModel(context) != null)
+        val model = MeaningModel(context)
+        val vectors = HashMap<String, FloatArray>()
+        for (chunk in entries.chunked(20)) model.embedAll(chunk.map { documentText(it.text, it.topic) }, dims)!!.forEachIndexed { i, v -> vectors[chunk[i].id] = v }
+
+        class Seen(val q: Query, val fts: List<String>, val sims: List<Pair<String, Float>>) { // sims: most alike first
+            val meanRest = sims.drop(1).map { it.second }.average().toFloat()
+        }
+        val seen = queries.map { q -> Seen(q, fts.retrieve(q.text, 10).hits.map { it.id }.distinct(), nearest(model.embed(queryText(q.text), dims)!!, vectors, -2f, entries.size)) }
+        fun fixed(s: Seen, t: Float) = s.sims.filter { it.second >= t }.take(10).map { it.first }
+        fun margin(s: Seen, m: Float) = s.sims.filter { it.second - s.meanRest >= m }.take(10).map { it.first }
+        fun hybrid(s: Seen, accepted: List<String>) = rrf(listOf(s.fts, accepted)).take(5)
+        fun related(s: Seen) = !s.q.kind.endsWith("nothing")
+        fun score(set: List<Seen>, rule: (Seen) -> List<String>): Pair<Double, Double> {
+            val r = set.filter(::related); val n = set.filterNot(::related)
+            return r.count { s -> hybrid(s, rule(s)).any { it in s.q.answers } }.toDouble() / r.size to n.count { rule(it).isEmpty() }.toDouble() / n.size
+        }
+
+        // The margin, from the old queries only.
+        val oldSeen = seen.filter { !it.q.kind.startsWith("new_") }
+        val margins = (0..80).map { it / 200f }
+        val passing = margins.filter { score(oldSeen) { s -> margin(s, it) }.second >= 0.9 }
+        val m = if (passing.isNotEmpty()) passing.maxWith(compareBy<Float> { score(oldSeen) { s -> margin(s, it) }.first }.thenBy { it })
+            else margins.maxWith(compareBy<Float> { score(oldSeen) { s -> margin(s, it) }.let { it.first + it.second } }.thenBy { it })
+
+        val new = seen.filter { it.q.kind.startsWith("new_") }
+        val report = StringBuilder()
+        for ((name, rule) in listOf<Pair<String, (Seen) -> List<String>>>("fixed_0.64" to { s -> fixed(s, 0.64f) }, "margin_${"%.3f".format(m)}" to { s -> margin(s, m) })) {
+            val (oldRecall, oldEmpty) = score(oldSeen, rule)
+            val (recall, empty) = score(new, rule)
+            val vecOnly = new.filter(::related).count { s -> rule(s).take(5).any { it in s.q.answers } }
+            val pass = empty >= 0.9 && recall >= 0.6
+            report.append("rule\t$name\tnew_nothing_empty=${"%.0f".format(empty * 100)}%\tnew_recall5_hybrid=${"%.0f".format(recall * 100)}%\tnew_recall5_vectors=$vecOnly/20\told_nothing_empty=${"%.0f".format(oldEmpty * 100)}%\told_recall5=${"%.0f".format(oldRecall * 100)}%\tteacher_bar=${if (pass) "PASS" else "FAIL"}\n")
+        }
+        val similar = new.filter(::related).count { s -> s.sims.take(5).any { it.first in s.q.answers } }
+        val ftsOnly = new.filter(::related).count { s -> s.fts.take(5).any { it in s.q.answers } }
+        report.append("all_vocabulary_similar_meaning\tnearest5_no_threshold_recall=$similar/20\tfts_only=$ftsOnly/20\n")
+        File(out, "report-new.tsv").writeText(report.toString())
+        File(out, "rows-new.tsv").writeText(buildString {
+            for (s in new) append("${s.q.kind}\t${s.q.text}\ttop=${s.sims.take(5).joinToString(",") { korean.getValue(it.first) + ":" + "%.2f".format(it.second) }}\tmean_rest=${"%.2f".format(s.meanRest)}\tfixed=${fixed(s, 0.64f).take(5).joinToString(",") { korean.getValue(it) }}\tmargin=${margin(s, m).take(5).joinToString(",") { korean.getValue(it) }}\tfts=${s.fts.take(5).joinToString(",") { korean.getValue(it) }}\n")
+        })
+        model.release()
+        db.close()
     }
 }
