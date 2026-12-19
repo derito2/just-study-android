@@ -24,7 +24,7 @@ Lista mía de palabras comunes, revisada por mí con su forma de diccionario y c
 
 - Con las 594 (también las que están en tus notas): **594/594** con Kiwi, 592/594 solo reglas (냈어요 → 내다 lo encuentra Kiwi).
 - **Primera medida (corregida):** con Kiwi primero, 중급 conjugadas daban 54/60: Kiwi parte los compuestos (늦어졌어요 → 늦다, 바로잡았어요 → 바로). Ahora van **las reglas primero**, como D021-15: el verbo de Kiwi solo gana si las reglas también lo encontraron; candidatos de una sílaba cuya vocal cambia (써요 → 쓰다); una palabra de 2+ sílabas antes de una partícula va antes que los verbos (잡지를 → 잡지, no 잡다).
-- **Inglés → coreano (50):** primera **41/50**, entre las 3 que se ven **47/50**. Fallos en la primera: sinónimos que el diccionario también traduce igual (birthday → 생신 antes que 생일; open → 뜨다; listen → 청취하다; help → 도움; plan → 계획하다; habit → 버릇). No están entre las 3: close (친하다, 감다, 가깝다), sick (니글니글하다…) y make (짓다, 벌다, 내다). Este objetivo no tenía umbral.
+- **Inglés → coreano (50):** con el primer orden, primera 41/50 y entre las 3 47/50. **Con el orden general de D021-16** (nivel, honoríficos después, primer significado, desempates generales), **primera 46/50 y entre las 3 48/50** (objetivo ≥ 45 y ≥ 48 ✅), medido con `EnglishRankTest` sobre la base real, con las mismas 50. birthday → 생일 primero (생신 detrás). Fallos en la primera: bag (백), sick, make, habit (버릇). Fuera de las 3: sick (아프다 no trae «sick» en inglés) y make (짓다 «make» ×2).
 
 ### 10 filas para que las revises
 | Grupo | Tocas / preguntas | Sale |

@@ -77,17 +77,32 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
         search(db, words).ifEmpty { if (words.last().length > 3 && words.last().endsWith("s")) search(db, words.dropLast(1) + words.last().dropLast(1)) else emptyList() }
     }
 
-    private class Hit(val id: Long, val n: Int, val english: String, val level: String?, val lemma: String)
+    private class Hit(val id: Long, val n: Int, val english: String, val level: String?, val lemma: String, val definition: String?, val first: String?)
 
-    /** Exact translation first; then the most basic level, the first sense, the translation's place in the list, the shortest. */
+    /**
+     * Same order for every English search (D021-16): the most basic level; honorific words (생신, 진지, 댁…) after the plain one;
+     * the word is the entry's first meaning (its first translation, or its first definition starts with it: 닫다 "To close…");
+     * then the translation's place in its list, the shortest headword, an exact translation, the most senses with it, the fewest translations (씻다 "wash" before 감다 "wash; bathe").
+     */
     private fun search(db: SQLiteDatabase, words: List<String>): List<DictEntry> {
         val phrase = words.joinToString(" ")
         val hits = db.rawQuery(
-            "SELECT f.entry_id, f.n, f.english, e.level, e.lemma FROM english_fts f JOIN entries e ON e.id = f.entry_id WHERE english_fts MATCH ? LIMIT 400",
+            "SELECT f.entry_id, f.n, f.english, e.level, e.lemma, s.definition, d.definition FROM english_fts f JOIN entries e ON e.id = f.entry_id " +
+                "LEFT JOIN senses s ON s.entry_id = f.entry_id AND s.n = f.n LEFT JOIN senses d ON d.entry_id = f.entry_id AND d.n = 1 WHERE english_fts MATCH ? LIMIT 400",
             arrayOf("\"$phrase\""),
-        ).use { c -> buildList { while (c.moveToNext()) add(Hit(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4))) } }
-        return hits.sortedWith(compareBy<Hit>({ englishRank(it.english, phrase) }, { levelRank(it.level) }, { minOf(it.n - 1, 3) }, { place(it.english, phrase) }, { it.english.length }))
-            .distinctBy { it.lemma }.take(DICTIONARY_MAX).mapNotNull { entry(db, it.id) }
+        ).use { c -> buildList { while (c.moveToNext()) add(Hit(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5), c.getString(6))) } }
+        return hits.groupBy { it.id }.values.sortedWith(
+            compareBy<List<Hit>>(
+                { levelRank(it[0].level) },
+                { e -> e.any { honorific(it.definition) } },
+                { e -> e.none { it.n == 1 } && !firstMeaning(e[0].first, phrase) },
+                { e -> e.minOf { place(it.english, phrase) } },
+                { it[0].lemma.length },
+                { e -> e.minOf { englishRank(it.english, phrase) } },
+                { e -> -e.count { englishRank(it.english, phrase) == 0 } },
+                { e -> e.filter { englishRank(it.english, phrase) == 0 }.minOfOrNull { items(it.english).size } ?: 99 },
+            ),
+        ).map { it[0] }.distinctBy { it.lemma }.take(DICTIONARY_MAX).mapNotNull { entry(db, it.id) }
     }
 
     private fun has(db: SQLiteDatabase, lemma: String) =
@@ -132,9 +147,16 @@ class Dictionary(private val open: () -> SQLiteDatabase) {
             "은", "는", "이", "가", "을", "를", "에", "의", "도", "만", "와", "과", "로", "랑",
         )
 
+        /** krdict marks honorific senses in English as Korean marks them (높임말로, 높이는 말로): "(honorific)", "(polite form)", "(formal, … raising)". */
+        private val HONORIFIC = Regex("""\((?:honorific|(?:very )?polite form|formal, [a-z -]*raising)\)""", RegexOption.IGNORE_CASE)
+        internal fun honorific(definition: String?) = definition != null && HONORIFIC.containsMatchIn(definition)
+
+        /** The first definition opens with the word: "To close something…" for "close". */
+        internal fun firstMeaning(definition: String?, phrase: String) = definition?.lowercase()?.let { it.startsWith("to $phrase ") || it.startsWith("$phrase ") } == true
+
         internal fun levelRank(level: String?) = when (level) { "초급" -> 0; "중급" -> 1; "고급" -> 2; else -> 3 }
 
-        private fun items(english: String) = english.lowercase().split(';', ',').map { it.trim() }
+        private fun items(english: String) = english.lowercase().split(';').map { it.trim() }
 
         /** Where [phrase] is in the list of translations ("have; eat": 1 for "eat"); 9 if it is not one of them. */
         internal fun place(english: String, phrase: String) = items(english).indexOfFirst { it == phrase || it == "to $phrase" }.let { if (it < 0) 9 else it }
