@@ -53,17 +53,21 @@ interface MeaningEmbedder {
 @Singleton
 class MeaningIndex(
     private val db: JustStudyDatabase,
-    vectors: MeaningDatabase,
+    vectors: () -> MeaningDatabase,
     private val embedder: MeaningEmbedder,
     private val vocabulary: suspend () -> List<VocabularyWord> = { emptyList() },
 ) {
-    @Inject constructor(db: JustStudyDatabase, vectors: MeaningDatabase, embedder: MeaningEmbedder, documents: DocumentRepository) :
-        this(db, vectors, embedder, { documents.vocabulary() })
+    constructor(db: JustStudyDatabase, vectors: MeaningDatabase, embedder: MeaningEmbedder, vocabulary: suspend () -> List<VocabularyWord> = { emptyList() }) :
+        this(db, { vectors }, embedder, vocabulary)
+
+    // meaning.db opens on the first use, never with the app's start
+    @Inject constructor(db: JustStudyDatabase, vectors: dagger.Lazy<MeaningDatabase>, embedder: MeaningEmbedder, documents: DocumentRepository) :
+        this(db, { vectors.get() }, embedder, { documents.vocabulary() })
 
     private class Fragment(val id: String, val hash: String, val topic: String, val text: String)
 
-    private val notes = vectors.noteVectorsDao()
-    private val words = vectors.wordVectorsDao()
+    private val notes by lazy { vectors().noteVectorsDao() }
+    private val words by lazy { vectors().wordVectorsDao() }
     private val lock = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @Volatile private var noteCache: Map<String, FloatArray>? = null

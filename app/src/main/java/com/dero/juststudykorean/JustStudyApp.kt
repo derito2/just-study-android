@@ -31,6 +31,7 @@ class JustStudyApp : Application() {
     /** D021-15, D021-17: ends the :nlp process (Kiwi and the meaning model, with all their memory); it starts again when needed. */
     private fun releaseModels() = nlp.get().release()
     private var started = 0
+    private var indexScheduled = false // the first open of 0.21 indexes them all; later opens only check (the model does not load)
 
     override fun onCreate() {
         super.onCreate()
@@ -40,14 +41,14 @@ class JustStudyApp : Application() {
             override fun onActivityStarted(activity: Activity) { if (started++ == 0) main.removeCallbacks(releaseKiwi) }
             override fun onActivityStopped(activity: Activity) { if (--started == 0) main.postDelayed(releaseKiwi, KIWI_IDLE_MS) }
             override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
-            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityResumed(activity: Activity) {
+                // D021-17: the vectors of your notes, in the background, 10 s after the first frame (never in the start)
+                if (!indexScheduled) { indexScheduled = true; activity.window.decorView.post { main.postDelayed({ meaningIndex.get().syncInBackground() }, INDEX_DELAY_MS) } }
+            }
             override fun onActivityPaused(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
-        // D021-17: the vectors of your notes, in the background and after the start (the first open of 0.21 indexes them all;
-        // later opens only check that every fragment has one: the model does not load for that).
-        main.postDelayed({ meaningIndex.get().syncInBackground() }, INDEX_DELAY_MS)
         // D11-7: without RECEIVE_BOOT_COMPLETED a reboot drops the alarm; opening the app once sets it again.
         // Main: DataStore reads off the main thread on its own; the alarm is set on main, never racing another caller.
         CoroutineScope(Dispatchers.Main).launch { reminders.get().schedule(prefs.get().reminder.first()) }

@@ -28,6 +28,10 @@ import com.dero.juststudykorean.data.dictionary.line
 import com.dero.juststudykorean.data.meaning.MeaningIndex
 import com.dero.juststudykorean.korean.meaning.TEACHER_MIN_SIMILARITY
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,8 +66,18 @@ class TeacherService @Inject constructor(
     private val dictionary: Dictionary? = null,
     meaning: MeaningIndex? = null,
 ) {
+    // D021-17: the question's vector, started when the search by words starts (in parallel with it); used only when the
+    // rules did not answer from your notes by words alone (then fused), else dropped. Both under [lock].
+    private val vectors = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var near: Deferred<List<Pair<String, Float>>>? = null
+    private var fuse = false
+
     // D021-15: Kiwi adds roots. D021-17: fragments by meaning, only at TEACHER_MIN_SIMILARITY or more (never waits for the model).
-    private val search = NotesSearch(db, morph, meaning?.let { m -> { q -> runBlocking { m.near(q, MEANING_K, TEACHER_MIN_SIMILARITY) } } })
+    private val search = NotesSearch(
+        db, morph,
+        meaning?.let { { _ -> if (fuse) near?.let { runBlocking { it.await() } }.orEmpty() else emptyList() } },
+        meaning?.let { m -> { q -> if (near == null) near = vectors.async { runCatching { m.near(q, MEANING_K, TEACHER_MIN_SIMILARITY) }.getOrDefault(emptyList()) } } },
+    )
     private val teacher = Teacher(search)
     private val lock = Mutex()
     private var seen = -1L
@@ -100,9 +114,17 @@ class TeacherService @Inject constructor(
                 val start = System.nanoTime()
                 val cold = version != seen
                 if (cold) { teacher.invalidate(); seen = version }
-                teacher.ask(asked).also {
+                near = null; fuse = false
+                var answer = teacher.ask(asked)
+                val pending = near
+                // 0: no vector; 1: computed and dropped (the words answered, or nothing alike); 2: fused
+                var vector = if (pending == null) 0 else 1
+                if (pending != null && answer.status in MODEL_STATUSES && pending.await().isNotEmpty()) { fuse = true; answer = teacher.ask(asked); vector = 2 }
+                else pending?.cancel()
+                near = null; fuse = false
+                answer.also {
                     // times and paths only, never the question or the answer
-                    Log.i("JustStudy", "teacher_answer ms=${(System.nanoTime() - start) / 1_000_000} index=$cold status=${it.status} path=${it.promptVersion}")
+                    Log.i("JustStudy", "teacher_answer ms=${(System.nanoTime() - start) / 1_000_000} index=$cold status=${it.status} path=${it.promptVersion} vector=$vector")
                 }
             }
         }

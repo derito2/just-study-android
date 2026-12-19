@@ -32,6 +32,8 @@ class NotesSearch(
     private val db: JustStudyDatabase,
     private val morph: Morph = RulesMorph,
     private val meaning: ((String) -> List<Pair<String, Float>>)? = null,
+    /** Called as the search by words starts, so the question's vector can be computed meanwhile (Teacher). */
+    private val prefetch: ((String) -> Unit)? = null,
 ) : NotesStore {
     override val maxDistance = 0.55
 
@@ -85,6 +87,7 @@ class NotesSearch(
         else HANGUL_WORD.findAll(text).any { root in koreanStems(it.value) }
 
     override fun retrieve(question: String, k: Int): Retrieval {
+        prefetch?.invoke(question)
         val words = byWord(question, k)
         val near = meaning?.invoke(question).orEmpty()
         if (near.isEmpty()) return words

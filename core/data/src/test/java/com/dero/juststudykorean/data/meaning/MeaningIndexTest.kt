@@ -9,6 +9,7 @@ import com.dero.juststudykorean.data.db.MeaningDatabase
 import com.dero.juststudykorean.data.db.NotesFtsEntity
 import com.dero.juststudykorean.data.documents.VocabularyWord
 import com.dero.juststudykorean.data.teacher.NotesSearch
+import com.dero.juststudykorean.data.teacher.TeacherService
 import com.dero.juststudykorean.korean.meaning.TEACHER_MIN_SIMILARITY
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -139,5 +140,19 @@ class MeaningIndexTest {
         assertEquals(listOf("1:1:0"), found.hits.map { it.id })
         assertTrue(found.enoughContext)
         assertEquals(NotesSearch(db).retrieve("a sunny day", 4), hybrid.retrieve("a sunny day", 4))
+    }
+
+    /** Teacher: what the words answer from your notes stays as today (the vector is dropped); the rest gets the fused fragment. */
+    @Test
+    fun teacherUsesTheVectorOnlyWhenTheWordsDoNotAnswer() = runBlocking {
+        val index = MeaningIndex(db, vectors, Fake("a"))
+        index.sync()
+        val hybrid = TeacherService(db, meaning = index)
+        val today = TeacherService(db)
+        val byWords = hybrid.ask("What does 비 mean?")
+        assertEquals(today.ask("What does 비 mean?"), byWords)
+        val byMeaning = hybrid.ask("something to eat, food")
+        assertTrue(today.ask("something to eat, food").sources.none { it.hit.id == "1:1:0" })
+        assertTrue(byMeaning.sources.any { it.hit.id == "1:1:0" })
     }
 }
