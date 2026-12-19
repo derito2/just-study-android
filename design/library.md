@@ -50,6 +50,7 @@ Sin captura propia. Usa los componentes del Design System: Card, StickerButton, 
 - **Lista:** LazyColumn de filas de 48 dp con divisor `line`: el coreano a la izquierda (`font-hangul`, 700, `ink`) y el inglés a la derecha (`muted`, alineado a la derecha).
 - **Buscador:** fijo abajo, encima del teclado. TextField *Search in Korean or English*, con `search` a la izquierda y `x` para borrar. Filtra mientras escribes.
 - **Estados:** *Loading…* · *No vocabulary in your documents yet.* · *Nothing matches "{texto}".* · *Could not load your vocabulary.*
+- **Similar meaning (0.21.0 · PR F, D021-17):** con texto en el buscador y el modelo de vectores instalado, debajo de las coincidencias exactas salen las **5 palabras de esta misma lista** más cercanas por significado (sin umbral; también si hay 5+ exactas; nunca con el buscador vacío). Misma fila de 48 dp con una línea apagada debajo del coreano: *Similar meaning* (`labelSmall`, `muted`). Si no hay exactas, *Nothing matches "{texto}".* va primero y las parecidas debajo. Llegan un momento después de las exactas; sin modelo, la lista es la de antes.
 
 ## D · Repetidos (después de procesar)
 
