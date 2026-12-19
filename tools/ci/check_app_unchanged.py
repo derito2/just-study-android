@@ -2,6 +2,7 @@
 dependencies or its merged release manifest differ from the baseline (tools/aibench/baseline/, taken before the bench
 existed; the version attributes are ignored), or if a merged manifest of the bench asks for INTERNET.
 Phase 19B (D19-21): the dependency baseline was refreshed once to add app.rive:rive-android, on purpose; the manifest is unchanged.
+0.21.0 PR E (D021-4, reverts D18-3): refreshed once more to add litertlm-android 0.18.0 (with gson and kotlin-reflect), for embeddings only; the manifest is unchanged.
 
     ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/app_release_deps.txt
     ./gradlew :app:processReleaseMainManifest :tools:aibench:processDebugMainManifest

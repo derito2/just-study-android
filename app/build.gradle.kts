@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.time.Duration
 
 plugins {
@@ -25,6 +26,38 @@ val checkKiwi = tasks.register("checkKiwi") {
     doLast { if (!aar.exists()) throw GradleException("Kiwi is missing: run tools/kiwi/fetch_kiwi.sh") }
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkKiwi) }
+
+// D021-4/D021-5: EmbeddingGemma 2 (LiteRT-LM) goes into the APK only if the owner put it in models/ (git-ignored;
+// tools/models/fetch.sh). Its sha256 and size are in git (tools/models/models.sha256); without the file the app builds
+// the same, with the search by meaning off.
+abstract class MeaningModelTask : DefaultTask() {
+    @get:InputFiles abstract val models: ConfigurableFileCollection
+    @get:Input abstract val expected: ListProperty<String> // "name sha256 size"
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile.resolve("models")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        for (line in expected.get()) {
+            val (name, sha, size) = line.trim().split(Regex("\\s+"))
+            val file = models.files.firstOrNull { it.name == name } ?: continue
+            if (file.length() != size.toLong()) throw GradleException("models/$name: ${file.length()} bytes, expected $size (tools/models/fetch.sh)")
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input -> val buf = ByteArray(1 shl 20); while (true) { val n = input.read(buf); if (n < 0) break; digest.update(buf, 0, n) } }
+            val got = digest.digest().joinToString("") { "%02x".format(it) }
+            if (got != sha) throw GradleException("models/$name: sha256 $got, expected $sha (tools/models/fetch.sh)")
+            file.copyTo(dir.resolve(name), overwrite = true)
+        }
+    }
+}
+val meaningLines = rootDir.resolve("tools/models/models.sha256").readLines().filter { it.isNotBlank() }
+val meaningModel = tasks.register<MeaningModelTask>("meaningModel") {
+    expected.set(meaningLines)
+    models.from(meaningLines.map { rootDir.resolve("models/${it.trim().split(Regex("\\s+"))[0]}") }.filter { it.exists() })
+}
+androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(meaningModel, MeaningModelTask::outputDir) }
 
 android {
     namespace = "com.dero.juststudykorean"
@@ -78,7 +111,7 @@ android {
     sourceSets.getByName("main").assets.srcDir(kiwiDir.resolve("assets"))
     sourceSets.getByName("androidTest").assets.srcDir(kiwiGoldenAssets)
     buildTypes.configureEach { proguardFiles("kiwi-rules.pro") }
-    androidResources.noCompress += listOf("mdl", "morph", "dict")
+    androidResources.noCompress += listOf("mdl", "morph", "dict", "litertlm")
     buildFeatures {
         compose = true
     }
@@ -95,6 +128,7 @@ android {
 dependencies {
     implementation(files(kiwiAar)) // D021-15: Kiwi v0.26.0 (tools/kiwi/fetch_kiwi.sh)
     implementation(project(":core:data"))
+    implementation(libs.litertlm.android) // D021-4 (reverts D18-3): only for the search by meaning; Nano stays for text
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

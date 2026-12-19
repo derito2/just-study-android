@@ -405,7 +405,7 @@ releaseRuntimeClasspath - Runtime classpath of '/release'.
 |    |    |    |         |    +--- com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 |    |    |    |         |    +--- com.google.code.findbugs:jsr305:3.0.2
 |    |    |    |         |    +--- org.checkerframework:checker-qual:3.33.0
-|    |    |    |         |    +--- com.google.errorprone:error_prone_annotations:2.18.0
+|    |    |    |         |    +--- com.google.errorprone:error_prone_annotations:2.18.0 -> 2.48.0
 |    |    |    |         |    \--- com.google.j2objc:j2objc-annotations:2.8
 |    |    |    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.0 (*)
 |    |    |    +--- com.google.mlkit:genai-schema:1.0.0-alpha2
@@ -569,6 +569,12 @@ releaseRuntimeClasspath - Runtime classpath of '/release'.
 |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.0 (*)
 |    |         \--- org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0 (*)
 |    \--- com.google.dagger:hilt-android:2.60.1 (*)
++--- com.google.ai.edge.litertlm:litertlm-android:0.18.0
+|    +--- com.google.code.gson:gson:2.14.0
+|    |    \--- com.google.errorprone:error_prone_annotations:2.48.0
+|    +--- org.jetbrains.kotlin:kotlin-reflect:2.4.0
+|    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 (*)
+|    \--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0 (*)
 +--- com.google.dagger:hilt-android:2.60.1 (*)
 +--- androidx.hilt:hilt-lifecycle-viewmodel-compose:1.4.0
 |    +--- androidx.compose.runtime:runtime:1.8.2 -> 1.12.1

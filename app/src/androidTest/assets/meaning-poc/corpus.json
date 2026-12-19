@@ -1,0 +1,1802 @@
+[
+{
+"id": "t01e01",
+"topic": "Food",
+"korean": "밥",
+"text": "밥 = rice; meal\n예) 밥을 먹었어요? (Have you eaten?)"
+},
+{
+"id": "t01e02",
+"topic": "Food",
+"korean": "김치",
+"text": "김치 = kimchi\n예) 김치가 너무 매워요. (The kimchi is too spicy.)"
+},
+{
+"id": "t01e03",
+"topic": "Food",
+"korean": "라면",
+"text": "라면 = ramen; instant noodles\n예) 밤에 라면을 끓여 먹었어요. (I cooked ramen at night.)"
+},
+{
+"id": "t01e04",
+"topic": "Food",
+"korean": "비빔밥",
+"text": "비빔밥 = bibimbap (mixed rice)\n예) 비빔밥에 고추장을 넣어요. (I put red pepper paste in the bibimbap.)"
+},
+{
+"id": "t01e05",
+"topic": "Food",
+"korean": "불고기",
+"text": "불고기 = bulgogi (grilled beef)\n예) 불고기는 달고 맛있어요. (Bulgogi is sweet and tasty.)"
+},
+{
+"id": "t01e06",
+"topic": "Food",
+"korean": "떡볶이",
+"text": "떡볶이 = tteokbokki (spicy rice cakes)\n예) 학교 앞에서 떡볶이를 사 먹었어요. (I bought tteokbokki in front of the school.)"
+},
+{
+"id": "t01e07",
+"topic": "Food",
+"korean": "김밥",
+"text": "김밥 = gimbap (seaweed rice roll)\n예) 소풍 때 김밥을 싸요. (We pack gimbap for a picnic.)"
+},
+{
+"id": "t01e08",
+"topic": "Food",
+"korean": "국",
+"text": "국 = soup\n예) 엄마가 미역국을 만들었어요. (Mom made seaweed soup.)"
+},
+{
+"id": "t01e09",
+"topic": "Food",
+"korean": "찌개",
+"text": "찌개 = stew\n예) 된장찌개가 끓고 있어요. (The soybean paste stew is boiling.)"
+},
+{
+"id": "t01e10",
+"topic": "Food",
+"korean": "빵",
+"text": "빵 = bread\n예) 아침에 빵을 먹어요. (I eat bread in the morning.)"
+},
+{
+"id": "t01e11",
+"topic": "Food",
+"korean": "고기",
+"text": "고기 = meat\n예) 고기를 구워 먹어요. (We grill meat and eat it.)"
+},
+{
+"id": "t01e12",
+"topic": "Food",
+"korean": "생선",
+"text": "생선 = fish (as food)\n예) 생선을 구웠어요. (I grilled fish.)"
+},
+{
+"id": "t01e13",
+"topic": "Food",
+"korean": "계란",
+"text": "계란 = egg\n예) 계란 두 개를 삶았어요. (I boiled two eggs.)"
+},
+{
+"id": "t01e14",
+"topic": "Food",
+"korean": "국수",
+"text": "국수 = noodles\n예) 생일에 국수를 먹어요. (We eat noodles on birthdays.)"
+},
+{
+"id": "t01e15",
+"topic": "Food",
+"korean": "만두",
+"text": "만두 = dumplings\n예) 만두를 쪄서 먹었어요. (I steamed dumplings.)"
+},
+{
+"id": "t01e16",
+"topic": "Food",
+"korean": "반찬",
+"text": "반찬 = side dishes\n예) 반찬이 많아요. (There are many side dishes.)"
+},
+{
+"id": "t01e17",
+"topic": "Food",
+"korean": "떡",
+"text": "떡 = rice cake\n예) 설날에 떡을 먹어요. (We eat rice cake on New Year's Day.)"
+},
+{
+"id": "t01e18",
+"topic": "Food",
+"korean": "죽",
+"text": "죽 = porridge\n예) 아플 때 죽을 먹어요. (I eat porridge when I'm sick.)"
+},
+{
+"id": "t01e19",
+"topic": "Food",
+"korean": "치킨",
+"text": "치킨 = fried chicken\n예) 주말에 치킨을 시켰어요. (We ordered fried chicken on the weekend.)"
+},
+{
+"id": "t01e20",
+"topic": "Food",
+"korean": "맛있다",
+"text": "맛있다 = to be delicious\n예) 이 식당은 정말 맛있어요. (This restaurant is really delicious.)"
+},
+{
+"id": "t02e01",
+"topic": "Vegetables and fruit",
+"korean": "채소",
+"text": "채소 = vegetables\n예) 채소를 많이 먹어야 해요. (You should eat a lot of vegetables.)"
+},
+{
+"id": "t02e02",
+"topic": "Vegetables and fruit",
+"korean": "당근",
+"text": "당근 = carrot\n예) 토끼가 당근을 좋아해요. (Rabbits like carrots.)"
+},
+{
+"id": "t02e03",
+"topic": "Vegetables and fruit",
+"korean": "양파",
+"text": "양파 = onion\n예) 양파를 썰면 눈물이 나요. (Cutting onions makes me cry.)"
+},
+{
+"id": "t02e04",
+"topic": "Vegetables and fruit",
+"korean": "감자",
+"text": "감자 = potato\n예) 감자를 삶았어요. (I boiled potatoes.)"
+},
+{
+"id": "t02e05",
+"topic": "Vegetables and fruit",
+"korean": "배추",
+"text": "배추 = napa cabbage\n예) 배추로 김치를 담가요. (We make kimchi with napa cabbage.)"
+},
+{
+"id": "t02e06",
+"topic": "Vegetables and fruit",
+"korean": "마늘",
+"text": "마늘 = garlic\n예) 마늘 냄새가 강해요. (Garlic smells strong.)"
+},
+{
+"id": "t02e07",
+"topic": "Vegetables and fruit",
+"korean": "고추",
+"text": "고추 = chili pepper\n예) 고추가 아주 매워요. (The chili pepper is very hot.)"
+},
+{
+"id": "t02e08",
+"topic": "Vegetables and fruit",
+"korean": "토마토",
+"text": "토마토 = tomato\n예) 토마토는 빨개요. (Tomatoes are red.)"
+},
+{
+"id": "t02e09",
+"topic": "Vegetables and fruit",
+"korean": "버섯",
+"text": "버섯 = mushroom\n예) 버섯을 볶았어요. (I stir-fried mushrooms.)"
+},
+{
+"id": "t02e10",
+"topic": "Vegetables and fruit",
+"korean": "콩",
+"text": "콩 = beans\n예) 콩으로 두부를 만들어요. (Tofu is made from beans.)"
+},
+{
+"id": "t02e11",
+"topic": "Vegetables and fruit",
+"korean": "과일",
+"text": "과일 = fruit\n예) 후식으로 과일을 먹어요. (We eat fruit for dessert.)"
+},
+{
+"id": "t02e12",
+"topic": "Vegetables and fruit",
+"korean": "사과",
+"text": "사과 = apple\n예) 사과가 달아요. (The apple is sweet.)"
+},
+{
+"id": "t02e13",
+"topic": "Vegetables and fruit",
+"korean": "배",
+"text": "배 = pear\n예) 추석에 배를 선물해요. (We give pears as a Chuseok gift.)"
+},
+{
+"id": "t02e14",
+"topic": "Vegetables and fruit",
+"korean": "포도",
+"text": "포도 = grapes\n예) 포도로 주스를 만들어요. (We make juice from grapes.)"
+},
+{
+"id": "t02e15",
+"topic": "Vegetables and fruit",
+"korean": "딸기",
+"text": "딸기 = strawberry\n예) 봄에 딸기가 맛있어요. (Strawberries are good in spring.)"
+},
+{
+"id": "t02e16",
+"topic": "Vegetables and fruit",
+"korean": "수박",
+"text": "수박 = watermelon\n예) 여름에는 수박이 최고예요. (Watermelon is the best in summer.)"
+},
+{
+"id": "t02e17",
+"topic": "Vegetables and fruit",
+"korean": "바나나",
+"text": "바나나 = banana\n예) 원숭이가 바나나를 먹어요. (The monkey eats a banana.)"
+},
+{
+"id": "t02e18",
+"topic": "Vegetables and fruit",
+"korean": "귤",
+"text": "귤 = tangerine\n예) 겨울에 귤을 많이 먹어요. (We eat lots of tangerines in winter.)"
+},
+{
+"id": "t02e19",
+"topic": "Vegetables and fruit",
+"korean": "복숭아",
+"text": "복숭아 = peach\n예) 복숭아가 부드러워요. (The peach is soft.)"
+},
+{
+"id": "t02e20",
+"topic": "Vegetables and fruit",
+"korean": "감",
+"text": "감 = persimmon\n예) 가을에 감이 익어요. (Persimmons ripen in autumn.)"
+},
+{
+"id": "t03e01",
+"topic": "Drinks",
+"korean": "물",
+"text": "물 = water\n예) 물 한 잔 주세요. (A glass of water, please.)"
+},
+{
+"id": "t03e02",
+"topic": "Drinks",
+"korean": "커피",
+"text": "커피 = coffee\n예) 아침마다 커피를 마셔요. (I drink coffee every morning.)"
+},
+{
+"id": "t03e03",
+"topic": "Drinks",
+"korean": "차",
+"text": "차 = tea\n예) 따뜻한 차를 마셨어요. (I drank warm tea.)"
+},
+{
+"id": "t03e04",
+"topic": "Drinks",
+"korean": "녹차",
+"text": "녹차 = green tea\n예) 녹차는 조금 써요. (Green tea is a little bitter.)"
+},
+{
+"id": "t03e05",
+"topic": "Drinks",
+"korean": "우유",
+"text": "우유 = milk\n예) 우유를 데웠어요. (I warmed the milk.)"
+},
+{
+"id": "t03e06",
+"topic": "Drinks",
+"korean": "주스",
+"text": "주스 = juice\n예) 오렌지 주스를 주문했어요. (I ordered orange juice.)"
+},
+{
+"id": "t03e07",
+"topic": "Drinks",
+"korean": "맥주",
+"text": "맥주 = beer\n예) 친구와 맥주를 마셨어요. (I drank beer with a friend.)"
+},
+{
+"id": "t03e08",
+"topic": "Drinks",
+"korean": "소주",
+"text": "소주 = soju\n예) 소주는 한국 술이에요. (Soju is a Korean liquor.)"
+},
+{
+"id": "t03e09",
+"topic": "Drinks",
+"korean": "술",
+"text": "술 = alcohol; liquor\n예) 술을 너무 많이 마시지 마세요. (Don't drink too much alcohol.)"
+},
+{
+"id": "t03e10",
+"topic": "Drinks",
+"korean": "와인",
+"text": "와인 = wine\n예) 생일에 와인을 마셨어요. (We drank wine on the birthday.)"
+},
+{
+"id": "t03e11",
+"topic": "Drinks",
+"korean": "콜라",
+"text": "콜라 = cola\n예) 피자와 콜라를 먹었어요. (I had pizza and cola.)"
+},
+{
+"id": "t03e12",
+"topic": "Drinks",
+"korean": "음료수",
+"text": "음료수 = beverage; soft drink\n예) 음료수는 냉장고에 있어요. (The drinks are in the fridge.)"
+},
+{
+"id": "t03e13",
+"topic": "Drinks",
+"korean": "얼음",
+"text": "얼음 = ice\n예) 얼음을 넣어 주세요. (Please add ice.)"
+},
+{
+"id": "t03e14",
+"topic": "Drinks",
+"korean": "컵",
+"text": "컵 = cup\n예) 컵에 물을 따랐어요. (I poured water into a cup.)"
+},
+{
+"id": "t03e15",
+"topic": "Drinks",
+"korean": "병",
+"text": "병 = bottle\n예) 물 한 병을 샀어요. (I bought a bottle of water.)"
+},
+{
+"id": "t03e16",
+"topic": "Drinks",
+"korean": "카페",
+"text": "카페 = café\n예) 카페에서 친구를 만나요. (I meet a friend at the café.)"
+},
+{
+"id": "t03e17",
+"topic": "Drinks",
+"korean": "마시다",
+"text": "마시다 = to drink\n예) 물을 자주 마셔요. (I drink water often.)"
+},
+{
+"id": "t03e18",
+"topic": "Drinks",
+"korean": "목마르다",
+"text": "목마르다 = to be thirsty\n예) 운동해서 목말라요. (I'm thirsty from exercising.)"
+},
+{
+"id": "t03e19",
+"topic": "Drinks",
+"korean": "달다",
+"text": "달다 = to be sweet\n예) 이 주스는 너무 달아요. (This juice is too sweet.)"
+},
+{
+"id": "t03e20",
+"topic": "Drinks",
+"korean": "빨대",
+"text": "빨대 = straw\n예) 빨대로 마셔요. (I drink with a straw.)"
+},
+{
+"id": "t04e01",
+"topic": "Transport",
+"korean": "기차",
+"text": "기차 = train\n예) 기차를 타고 부산에 가요. (I go to Busan by train.)"
+},
+{
+"id": "t04e02",
+"topic": "Transport",
+"korean": "버스",
+"text": "버스 = bus\n예) 버스가 늦게 왔어요. (The bus came late.)"
+},
+{
+"id": "t04e03",
+"topic": "Transport",
+"korean": "지하철",
+"text": "지하철 = subway\n예) 지하철로 출근해요. (I commute by subway.)"
+},
+{
+"id": "t04e04",
+"topic": "Transport",
+"korean": "택시",
+"text": "택시 = taxi\n예) 택시를 불렀어요. (I called a taxi.)"
+},
+{
+"id": "t04e05",
+"topic": "Transport",
+"korean": "자전거",
+"text": "자전거 = bicycle\n예) 주말에 자전거를 타요. (I ride a bicycle on weekends.)"
+},
+{
+"id": "t04e06",
+"topic": "Transport",
+"korean": "비행기",
+"text": "비행기 = airplane\n예) 비행기로 제주도에 갔어요. (I flew to Jeju.)"
+},
+{
+"id": "t04e07",
+"topic": "Transport",
+"korean": "자동차",
+"text": "자동차 = car\n예) 새 자동차를 샀어요. (I bought a new car.)"
+},
+{
+"id": "t04e08",
+"topic": "Transport",
+"korean": "오토바이",
+"text": "오토바이 = motorcycle\n예) 오토바이는 빨라요. (Motorcycles are fast.)"
+},
+{
+"id": "t04e09",
+"topic": "Transport",
+"korean": "여객선",
+"text": "여객선 = passenger ship; ferry\n예) 여객선을 타고 섬에 가요. (We take a ferry to the island.)"
+},
+{
+"id": "t04e10",
+"topic": "Transport",
+"korean": "역",
+"text": "역 = station\n예) 역 앞에서 만나요. (Let's meet in front of the station.)"
+},
+{
+"id": "t04e11",
+"topic": "Transport",
+"korean": "정류장",
+"text": "정류장 = bus stop\n예) 정류장에서 버스를 기다려요. (I wait for the bus at the stop.)"
+},
+{
+"id": "t04e12",
+"topic": "Transport",
+"korean": "공항",
+"text": "공항 = airport\n예) 공항에 일찍 도착했어요. (I arrived at the airport early.)"
+},
+{
+"id": "t04e13",
+"topic": "Transport",
+"korean": "표",
+"text": "표 = ticket\n예) 기차표를 예매했어요. (I booked a train ticket.)"
+},
+{
+"id": "t04e14",
+"topic": "Transport",
+"korean": "타다",
+"text": "타다 = to ride; to get on\n예) 버스를 타세요. (Get on the bus.)"
+},
+{
+"id": "t04e15",
+"topic": "Transport",
+"korean": "내리다",
+"text": "내리다 = to get off\n예) 다음 역에서 내려요. (I get off at the next station.)"
+},
+{
+"id": "t04e16",
+"topic": "Transport",
+"korean": "갈아타다",
+"text": "갈아타다 = to transfer\n예) 시청역에서 갈아타세요. (Transfer at City Hall station.)"
+},
+{
+"id": "t04e17",
+"topic": "Transport",
+"korean": "운전하다",
+"text": "운전하다 = to drive\n예) 아빠가 운전해요. (Dad drives.)"
+},
+{
+"id": "t04e18",
+"topic": "Transport",
+"korean": "신호등",
+"text": "신호등 = traffic light\n예) 신호등이 빨간색이에요. (The traffic light is red.)"
+},
+{
+"id": "t04e19",
+"topic": "Transport",
+"korean": "주차장",
+"text": "주차장 = parking lot\n예) 주차장이 꽉 찼어요. (The parking lot is full.)"
+},
+{
+"id": "t04e20",
+"topic": "Transport",
+"korean": "교통",
+"text": "교통 = traffic; transportation\n예) 서울은 교통이 편리해요. (Transportation in Seoul is convenient.)"
+},
+{
+"id": "t05e01",
+"topic": "Weather",
+"korean": "날씨",
+"text": "날씨 = weather\n예) 오늘 날씨가 좋아요. (The weather is nice today.)"
+},
+{
+"id": "t05e02",
+"topic": "Weather",
+"korean": "비",
+"text": "비 = rain\n예) 비가 많이 와요. (It's raining a lot.)"
+},
+{
+"id": "t05e03",
+"topic": "Weather",
+"korean": "눈",
+"text": "눈 = snow\n예) 눈이 내려요. (It's snowing.)"
+},
+{
+"id": "t05e04",
+"topic": "Weather",
+"korean": "바람",
+"text": "바람 = wind\n예) 바람이 세게 불어요. (The wind is blowing hard.)"
+},
+{
+"id": "t05e05",
+"topic": "Weather",
+"korean": "구름",
+"text": "구름 = cloud\n예) 하늘에 구름이 많아요. (There are many clouds in the sky.)"
+},
+{
+"id": "t05e06",
+"topic": "Weather",
+"korean": "맑다",
+"text": "맑다 = to be clear; sunny\n예) 내일은 맑겠어요. (It will be clear tomorrow.)"
+},
+{
+"id": "t05e07",
+"topic": "Weather",
+"korean": "흐리다",
+"text": "흐리다 = to be cloudy\n예) 날씨가 흐려요. (It's cloudy.)"
+},
+{
+"id": "t05e08",
+"topic": "Weather",
+"korean": "덥다",
+"text": "덥다 = to be hot (weather)\n예) 여름은 너무 더워요. (Summer is too hot.)"
+},
+{
+"id": "t05e09",
+"topic": "Weather",
+"korean": "춥다",
+"text": "춥다 = to be cold (weather)\n예) 겨울에는 정말 추워요. (It's really cold in winter.)"
+},
+{
+"id": "t05e10",
+"topic": "Weather",
+"korean": "따뜻하다",
+"text": "따뜻하다 = to be warm\n예) 봄은 따뜻해요. (Spring is warm.)"
+},
+{
+"id": "t05e11",
+"topic": "Weather",
+"korean": "시원하다",
+"text": "시원하다 = to be cool; refreshing\n예) 가을 바람이 시원해요. (The autumn breeze is cool.)"
+},
+{
+"id": "t05e12",
+"topic": "Weather",
+"korean": "태풍",
+"text": "태풍 = typhoon\n예) 태풍이 오고 있어요. (A typhoon is coming.)"
+},
+{
+"id": "t05e13",
+"topic": "Weather",
+"korean": "장마",
+"text": "장마 = rainy season\n예) 7월은 장마예요. (July is the rainy season.)"
+},
+{
+"id": "t05e14",
+"topic": "Weather",
+"korean": "무지개",
+"text": "무지개 = rainbow\n예) 비가 그치고 무지개가 떴어요. (After the rain a rainbow came out.)"
+},
+{
+"id": "t05e15",
+"topic": "Weather",
+"korean": "우산",
+"text": "우산 = umbrella\n예) 우산을 가져가세요. (Take an umbrella.)"
+},
+{
+"id": "t05e16",
+"topic": "Weather",
+"korean": "하늘",
+"text": "하늘 = sky\n예) 하늘이 파래요. (The sky is blue.)"
+},
+{
+"id": "t05e17",
+"topic": "Weather",
+"korean": "기온",
+"text": "기온 = temperature (air)\n예) 기온이 영하로 떨어졌어요. (The temperature dropped below zero.)"
+},
+{
+"id": "t05e18",
+"topic": "Weather",
+"korean": "안개",
+"text": "안개 = fog\n예) 아침에 안개가 꼈어요. (It was foggy in the morning.)"
+},
+{
+"id": "t05e19",
+"topic": "Weather",
+"korean": "천둥",
+"text": "천둥 = thunder\n예) 천둥 소리가 무서워요. (The sound of thunder is scary.)"
+},
+{
+"id": "t05e20",
+"topic": "Weather",
+"korean": "일기 예보",
+"text": "일기 예보 = weather forecast\n예) 일기 예보를 봤어요. (I checked the weather forecast.)"
+},
+{
+"id": "t06e01",
+"topic": "Feelings",
+"korean": "기쁘다",
+"text": "기쁘다 = to be glad; happy\n예) 합격해서 기뻐요. (I'm glad I passed.)"
+},
+{
+"id": "t06e02",
+"topic": "Feelings",
+"korean": "슬프다",
+"text": "슬프다 = to be sad\n예) 그 영화는 너무 슬퍼요. (That movie is too sad.)"
+},
+{
+"id": "t06e03",
+"topic": "Feelings",
+"korean": "화나다",
+"text": "화나다 = to get angry\n예) 동생 때문에 화났어요. (I got angry because of my sibling.)"
+},
+{
+"id": "t06e04",
+"topic": "Feelings",
+"korean": "무섭다",
+"text": "무섭다 = to be scary; afraid\n예) 밤길이 무서워요. (The road at night is scary.)"
+},
+{
+"id": "t06e05",
+"topic": "Feelings",
+"korean": "외롭다",
+"text": "외롭다 = to be lonely\n예) 혼자 살아서 외로워요. (I'm lonely because I live alone.)"
+},
+{
+"id": "t06e06",
+"topic": "Feelings",
+"korean": "행복하다",
+"text": "행복하다 = to be happy\n예) 가족과 함께 있어서 행복해요. (I'm happy to be with my family.)"
+},
+{
+"id": "t06e07",
+"topic": "Feelings",
+"korean": "걱정하다",
+"text": "걱정하다 = to worry\n예) 시험 때문에 걱정해요. (I'm worried about the exam.)"
+},
+{
+"id": "t06e08",
+"topic": "Feelings",
+"korean": "놀라다",
+"text": "놀라다 = to be surprised\n예) 소식을 듣고 놀랐어요. (I was surprised to hear the news.)"
+},
+{
+"id": "t06e09",
+"topic": "Feelings",
+"korean": "부끄럽다",
+"text": "부끄럽다 = to be embarrassed; shy\n예) 발표할 때 부끄러워요. (I feel shy when I present.)"
+},
+{
+"id": "t06e10",
+"topic": "Feelings",
+"korean": "피곤하다",
+"text": "피곤하다 = to be tired\n예) 오늘은 너무 피곤해요. (I'm so tired today.)"
+},
+{
+"id": "t06e11",
+"topic": "Feelings",
+"korean": "심심하다",
+"text": "심심하다 = to be bored\n예) 주말에 심심했어요. (I was bored on the weekend.)"
+},
+{
+"id": "t06e12",
+"topic": "Feelings",
+"korean": "신나다",
+"text": "신나다 = to be excited\n예) 여행 가서 신나요. (I'm excited to travel.)"
+},
+{
+"id": "t06e13",
+"topic": "Feelings",
+"korean": "우울하다",
+"text": "우울하다 = to be depressed; gloomy\n예) 비가 오면 우울해요. (I feel gloomy when it rains.)"
+},
+{
+"id": "t06e14",
+"topic": "Feelings",
+"korean": "눈물",
+"text": "눈물 = tears\n예) 눈물이 났어요. (Tears came out.)"
+},
+{
+"id": "t06e15",
+"topic": "Feelings",
+"korean": "울다",
+"text": "울다 = to cry\n예) 아기가 울어요. (The baby is crying.)"
+},
+{
+"id": "t06e16",
+"topic": "Feelings",
+"korean": "웃다",
+"text": "웃다 = to laugh; smile\n예) 친구가 크게 웃었어요. (My friend laughed loudly.)"
+},
+{
+"id": "t06e17",
+"topic": "Feelings",
+"korean": "사랑",
+"text": "사랑 = love\n예) 사랑은 아름다워요. (Love is beautiful.)"
+},
+{
+"id": "t06e18",
+"topic": "Feelings",
+"korean": "미안하다",
+"text": "미안하다 = to be sorry\n예) 늦어서 미안해요. (Sorry I'm late.)"
+},
+{
+"id": "t06e19",
+"topic": "Feelings",
+"korean": "고맙다",
+"text": "고맙다 = to be thankful\n예) 도와줘서 고마워요. (Thanks for helping.)"
+},
+{
+"id": "t06e20",
+"topic": "Feelings",
+"korean": "긴장하다",
+"text": "긴장하다 = to be nervous\n예) 면접 때 긴장했어요. (I was nervous at the interview.)"
+},
+{
+"id": "t07e01",
+"topic": "Body and health",
+"korean": "머리",
+"text": "머리 = head; hair\n예) 머리가 아파요. (I have a headache.)"
+},
+{
+"id": "t07e02",
+"topic": "Body and health",
+"korean": "얼굴",
+"text": "얼굴 = face\n예) 얼굴을 씻어요. (I wash my face.)"
+},
+{
+"id": "t07e03",
+"topic": "Body and health",
+"korean": "코",
+"text": "코 = nose\n예) 코가 막혔어요. (My nose is stuffed.)"
+},
+{
+"id": "t07e04",
+"topic": "Body and health",
+"korean": "입",
+"text": "입 = mouth\n예) 입을 크게 벌리세요. (Open your mouth wide.)"
+},
+{
+"id": "t07e05",
+"topic": "Body and health",
+"korean": "귀",
+"text": "귀 = ear\n예) 귀가 아파요. (My ear hurts.)"
+},
+{
+"id": "t07e06",
+"topic": "Body and health",
+"korean": "손",
+"text": "손 = hand\n예) 손을 씻으세요. (Wash your hands.)"
+},
+{
+"id": "t07e07",
+"topic": "Body and health",
+"korean": "발",
+"text": "발 = foot\n예) 발이 차가워요. (My feet are cold.)"
+},
+{
+"id": "t07e08",
+"topic": "Body and health",
+"korean": "다리",
+"text": "다리 = leg\n예) 다리가 길어요. (Her legs are long.)"
+},
+{
+"id": "t07e09",
+"topic": "Body and health",
+"korean": "어깨",
+"text": "어깨 = shoulder\n예) 어깨가 뭉쳤어요. (My shoulders are stiff.)"
+},
+{
+"id": "t07e10",
+"topic": "Body and health",
+"korean": "이",
+"text": "이 = tooth\n예) 이를 닦아요. (I brush my teeth.)"
+},
+{
+"id": "t07e11",
+"topic": "Body and health",
+"korean": "허리",
+"text": "허리 = waist; lower back\n예) 허리가 아파요. (My lower back hurts.)"
+},
+{
+"id": "t07e12",
+"topic": "Body and health",
+"korean": "아프다",
+"text": "아프다 = to hurt; be sick\n예) 배가 아파요. (My stomach hurts.)"
+},
+{
+"id": "t07e13",
+"topic": "Body and health",
+"korean": "감기",
+"text": "감기 = cold (illness)\n예) 감기에 걸렸어요. (I caught a cold.)"
+},
+{
+"id": "t07e14",
+"topic": "Body and health",
+"korean": "병원",
+"text": "병원 = hospital\n예) 병원에 가야 해요. (I need to go to the hospital.)"
+},
+{
+"id": "t07e15",
+"topic": "Body and health",
+"korean": "약",
+"text": "약 = medicine\n예) 약을 먹었어요. (I took medicine.)"
+},
+{
+"id": "t07e16",
+"topic": "Body and health",
+"korean": "의사",
+"text": "의사 = doctor\n예) 의사 선생님께 물어보세요. (Ask the doctor.)"
+},
+{
+"id": "t07e17",
+"topic": "Body and health",
+"korean": "열",
+"text": "열 = fever\n예) 열이 나요. (I have a fever.)"
+},
+{
+"id": "t07e18",
+"topic": "Body and health",
+"korean": "기침",
+"text": "기침 = cough\n예) 기침을 계속해요. (I keep coughing.)"
+},
+{
+"id": "t07e19",
+"topic": "Body and health",
+"korean": "건강",
+"text": "건강 = health\n예) 건강이 제일 중요해요. (Health is the most important.)"
+},
+{
+"id": "t07e20",
+"topic": "Body and health",
+"korean": "다치다",
+"text": "다치다 = to get hurt\n예) 넘어져서 다쳤어요. (I fell and got hurt.)"
+},
+{
+"id": "t08e01",
+"topic": "Family and people",
+"korean": "가족",
+"text": "가족 = family\n예) 우리 가족은 네 명이에요. (There are four in my family.)"
+},
+{
+"id": "t08e02",
+"topic": "Family and people",
+"korean": "엄마",
+"text": "엄마 = mom\n예) 엄마가 요리해요. (Mom is cooking.)"
+},
+{
+"id": "t08e03",
+"topic": "Family and people",
+"korean": "아빠",
+"text": "아빠 = dad\n예) 아빠는 회사에 가요. (Dad goes to work.)"
+},
+{
+"id": "t08e04",
+"topic": "Family and people",
+"korean": "형",
+"text": "형 = older brother (of a man)\n예) 형은 대학생이에요. (My older brother is a college student.)"
+},
+{
+"id": "t08e05",
+"topic": "Family and people",
+"korean": "누나",
+"text": "누나 = older sister (of a man)\n예) 누나가 선물을 줬어요. (My older sister gave me a present.)"
+},
+{
+"id": "t08e06",
+"topic": "Family and people",
+"korean": "언니",
+"text": "언니 = older sister (of a woman)\n예) 언니와 쇼핑했어요. (I went shopping with my older sister.)"
+},
+{
+"id": "t08e07",
+"topic": "Family and people",
+"korean": "오빠",
+"text": "오빠 = older brother (of a woman)\n예) 오빠가 운전해요. (My older brother drives.)"
+},
+{
+"id": "t08e08",
+"topic": "Family and people",
+"korean": "동생",
+"text": "동생 = younger sibling\n예) 동생이 귀여워요. (My younger sibling is cute.)"
+},
+{
+"id": "t08e09",
+"topic": "Family and people",
+"korean": "할머니",
+"text": "할머니 = grandmother\n예) 할머니 댁에 가요. (I'm going to grandma's house.)"
+},
+{
+"id": "t08e10",
+"topic": "Family and people",
+"korean": "할아버지",
+"text": "할아버지 = grandfather\n예) 할아버지는 신문을 읽으세요. (Grandpa reads the newspaper.)"
+},
+{
+"id": "t08e11",
+"topic": "Family and people",
+"korean": "아들",
+"text": "아들 = son\n예) 아들이 두 명 있어요. (I have two sons.)"
+},
+{
+"id": "t08e12",
+"topic": "Family and people",
+"korean": "딸",
+"text": "딸 = daughter\n예) 딸이 피아노를 쳐요. (My daughter plays the piano.)"
+},
+{
+"id": "t08e13",
+"topic": "Family and people",
+"korean": "남편",
+"text": "남편 = husband\n예) 남편이 요리를 잘해요. (My husband cooks well.)"
+},
+{
+"id": "t08e14",
+"topic": "Family and people",
+"korean": "아내",
+"text": "아내 = wife\n예) 아내와 산책해요. (I take a walk with my wife.)"
+},
+{
+"id": "t08e15",
+"topic": "Family and people",
+"korean": "친구",
+"text": "친구 = friend\n예) 친구를 만났어요. (I met a friend.)"
+},
+{
+"id": "t08e16",
+"topic": "Family and people",
+"korean": "아기",
+"text": "아기 = baby\n예) 아기가 자고 있어요. (The baby is sleeping.)"
+},
+{
+"id": "t08e17",
+"topic": "Family and people",
+"korean": "부모님",
+"text": "부모님 = parents\n예) 부모님께 전화했어요. (I called my parents.)"
+},
+{
+"id": "t08e18",
+"topic": "Family and people",
+"korean": "삼촌",
+"text": "삼촌 = uncle\n예) 삼촌은 미국에 살아요. (My uncle lives in America.)"
+},
+{
+"id": "t08e19",
+"topic": "Family and people",
+"korean": "이모",
+"text": "이모 = aunt (mother's sister)\n예) 이모가 놀러 왔어요. (My aunt came to visit.)"
+},
+{
+"id": "t08e20",
+"topic": "Family and people",
+"korean": "사촌",
+"text": "사촌 = cousin\n예) 사촌과 같이 놀았어요. (I played with my cousin.)"
+},
+{
+"id": "t09e01",
+"topic": "House",
+"korean": "집",
+"text": "집 = house; home\n예) 집에 일찍 가요. (I go home early.)"
+},
+{
+"id": "t09e02",
+"topic": "House",
+"korean": "방",
+"text": "방 = room\n예) 방이 깨끗해요. (The room is clean.)"
+},
+{
+"id": "t09e03",
+"topic": "House",
+"korean": "부엌",
+"text": "부엌 = kitchen\n예) 부엌에서 요리해요. (I cook in the kitchen.)"
+},
+{
+"id": "t09e04",
+"topic": "House",
+"korean": "화장실",
+"text": "화장실 = bathroom\n예) 화장실이 어디예요? (Where is the bathroom?)"
+},
+{
+"id": "t09e05",
+"topic": "House",
+"korean": "거실",
+"text": "거실 = living room\n예) 거실에서 텔레비전을 봐요. (We watch TV in the living room.)"
+},
+{
+"id": "t09e06",
+"topic": "House",
+"korean": "침대",
+"text": "침대 = bed\n예) 침대가 편해요. (The bed is comfortable.)"
+},
+{
+"id": "t09e07",
+"topic": "House",
+"korean": "의자",
+"text": "의자 = chair\n예) 의자에 앉으세요. (Please sit on the chair.)"
+},
+{
+"id": "t09e08",
+"topic": "House",
+"korean": "책상",
+"text": "책상 = desk\n예) 책상 위에 책이 있어요. (There is a book on the desk.)"
+},
+{
+"id": "t09e09",
+"topic": "House",
+"korean": "창문",
+"text": "창문 = window\n예) 창문을 열어 주세요. (Please open the window.)"
+},
+{
+"id": "t09e10",
+"topic": "House",
+"korean": "문",
+"text": "문 = door\n예) 문을 닫아요. (I close the door.)"
+},
+{
+"id": "t09e11",
+"topic": "House",
+"korean": "냉장고",
+"text": "냉장고 = refrigerator\n예) 냉장고에 우유가 있어요. (There's milk in the fridge.)"
+},
+{
+"id": "t09e12",
+"topic": "House",
+"korean": "세탁기",
+"text": "세탁기 = washing machine\n예) 세탁기를 돌렸어요. (I ran the washing machine.)"
+},
+{
+"id": "t09e13",
+"topic": "House",
+"korean": "소파",
+"text": "소파 = sofa\n예) 소파에서 낮잠을 잤어요. (I napped on the sofa.)"
+},
+{
+"id": "t09e14",
+"topic": "House",
+"korean": "이불",
+"text": "이불 = blanket; comforter\n예) 이불을 덮어요. (I pull up the blanket.)"
+},
+{
+"id": "t09e15",
+"topic": "House",
+"korean": "베개",
+"text": "베개 = pillow\n예) 베개가 너무 높아요. (The pillow is too high.)"
+},
+{
+"id": "t09e16",
+"topic": "House",
+"korean": "거울",
+"text": "거울 = mirror\n예) 거울을 봐요. (I look in the mirror.)"
+},
+{
+"id": "t09e17",
+"topic": "House",
+"korean": "열쇠",
+"text": "열쇠 = key\n예) 열쇠를 잃어버렸어요. (I lost my key.)"
+},
+{
+"id": "t09e18",
+"topic": "House",
+"korean": "계단",
+"text": "계단 = stairs\n예) 계단으로 올라가요. (I go up by the stairs.)"
+},
+{
+"id": "t09e19",
+"topic": "House",
+"korean": "청소하다",
+"text": "청소하다 = to clean\n예) 주말에 방을 청소해요. (I clean my room on weekends.)"
+},
+{
+"id": "t09e20",
+"topic": "House",
+"korean": "이사하다",
+"text": "이사하다 = to move (house)\n예) 다음 달에 이사해요. (I'm moving next month.)"
+},
+{
+"id": "t10e01",
+"topic": "School",
+"korean": "학교",
+"text": "학교 = school\n예) 학교에 걸어가요. (I walk to school.)"
+},
+{
+"id": "t10e02",
+"topic": "School",
+"korean": "학생",
+"text": "학생 = student\n예) 저는 학생이에요. (I'm a student.)"
+},
+{
+"id": "t10e03",
+"topic": "School",
+"korean": "선생님",
+"text": "선생님 = teacher\n예) 선생님이 친절해요. (The teacher is kind.)"
+},
+{
+"id": "t10e04",
+"topic": "School",
+"korean": "교실",
+"text": "교실 = classroom\n예) 교실이 조용해요. (The classroom is quiet.)"
+},
+{
+"id": "t10e05",
+"topic": "School",
+"korean": "숙제",
+"text": "숙제 = homework\n예) 숙제를 다 했어요. (I finished my homework.)"
+},
+{
+"id": "t10e06",
+"topic": "School",
+"korean": "시험",
+"text": "시험 = exam; test\n예) 내일 시험이 있어요. (I have an exam tomorrow.)"
+},
+{
+"id": "t10e07",
+"topic": "School",
+"korean": "공부하다",
+"text": "공부하다 = to study\n예) 도서관에서 공부해요. (I study at the library.)"
+},
+{
+"id": "t10e08",
+"topic": "School",
+"korean": "책",
+"text": "책 = book\n예) 책을 읽어요. (I read a book.)"
+},
+{
+"id": "t10e09",
+"topic": "School",
+"korean": "공책",
+"text": "공책 = notebook\n예) 공책에 써요. (I write in the notebook.)"
+},
+{
+"id": "t10e10",
+"topic": "School",
+"korean": "연필",
+"text": "연필 = pencil\n예) 연필을 빌려 주세요. (Please lend me a pencil.)"
+},
+{
+"id": "t10e11",
+"topic": "School",
+"korean": "지우개",
+"text": "지우개 = eraser\n예) 지우개로 지워요. (I erase it with an eraser.)"
+},
+{
+"id": "t10e12",
+"topic": "School",
+"korean": "가방",
+"text": "가방 = bag\n예) 가방이 무거워요. (The bag is heavy.)"
+},
+{
+"id": "t10e13",
+"topic": "School",
+"korean": "수업",
+"text": "수업 = class; lesson\n예) 수업이 9시에 시작해요. (Class starts at nine.)"
+},
+{
+"id": "t10e14",
+"topic": "School",
+"korean": "대학교",
+"text": "대학교 = university\n예) 대학교에서 한국어를 배워요. (I learn Korean at university.)"
+},
+{
+"id": "t10e15",
+"topic": "School",
+"korean": "도서관",
+"text": "도서관 = library\n예) 도서관에서 책을 빌렸어요. (I borrowed a book from the library.)"
+},
+{
+"id": "t10e16",
+"topic": "School",
+"korean": "질문",
+"text": "질문 = question\n예) 질문이 있어요. (I have a question.)"
+},
+{
+"id": "t10e17",
+"topic": "School",
+"korean": "대답",
+"text": "대답 = answer; reply\n예) 대답을 잘했어요. (You answered well.)"
+},
+{
+"id": "t10e18",
+"topic": "School",
+"korean": "배우다",
+"text": "배우다 = to learn\n예) 한국어를 배워요. (I'm learning Korean.)"
+},
+{
+"id": "t10e19",
+"topic": "School",
+"korean": "가르치다",
+"text": "가르치다 = to teach\n예) 영어를 가르쳐요. (I teach English.)"
+},
+{
+"id": "t10e20",
+"topic": "School",
+"korean": "졸업",
+"text": "졸업 = graduation\n예) 내년에 졸업해요. (I graduate next year.)"
+},
+{
+"id": "t11e01",
+"topic": "Work and jobs",
+"korean": "회사",
+"text": "회사 = company\n예) 회사가 멀어요. (The company is far.)"
+},
+{
+"id": "t11e02",
+"topic": "Work and jobs",
+"korean": "직장",
+"text": "직장 = workplace; job\n예) 직장을 옮겼어요. (I changed jobs.)"
+},
+{
+"id": "t11e03",
+"topic": "Work and jobs",
+"korean": "회사원",
+"text": "회사원 = office worker\n예) 저는 회사원이에요. (I'm an office worker.)"
+},
+{
+"id": "t11e04",
+"topic": "Work and jobs",
+"korean": "사장님",
+"text": "사장님 = boss; company president\n예) 사장님이 회의에 오셨어요. (The boss came to the meeting.)"
+},
+{
+"id": "t11e05",
+"topic": "Work and jobs",
+"korean": "월급",
+"text": "월급 = monthly salary\n예) 월급을 받았어요. (I got my salary.)"
+},
+{
+"id": "t11e06",
+"topic": "Work and jobs",
+"korean": "회의",
+"text": "회의 = meeting\n예) 오후에 회의가 있어요. (There's a meeting in the afternoon.)"
+},
+{
+"id": "t11e07",
+"topic": "Work and jobs",
+"korean": "출근하다",
+"text": "출근하다 = to go to work\n예) 8시에 출근해요. (I go to work at eight.)"
+},
+{
+"id": "t11e08",
+"topic": "Work and jobs",
+"korean": "퇴근하다",
+"text": "퇴근하다 = to leave work\n예) 6시에 퇴근해요. (I leave work at six.)"
+},
+{
+"id": "t11e09",
+"topic": "Work and jobs",
+"korean": "일하다",
+"text": "일하다 = to work\n예) 주말에도 일해요. (I work on weekends too.)"
+},
+{
+"id": "t11e10",
+"topic": "Work and jobs",
+"korean": "동료",
+"text": "동료 = coworker\n예) 동료와 점심을 먹어요. (I have lunch with a coworker.)"
+},
+{
+"id": "t11e11",
+"topic": "Work and jobs",
+"korean": "경찰",
+"text": "경찰 = police officer\n예) 경찰에 신고했어요. (I reported it to the police.)"
+},
+{
+"id": "t11e12",
+"topic": "Work and jobs",
+"korean": "소방관",
+"text": "소방관 = firefighter\n예) 소방관이 불을 껐어요. (The firefighter put out the fire.)"
+},
+{
+"id": "t11e13",
+"topic": "Work and jobs",
+"korean": "요리사",
+"text": "요리사 = cook; chef\n예) 요리사가 되고 싶어요. (I want to become a chef.)"
+},
+{
+"id": "t11e14",
+"topic": "Work and jobs",
+"korean": "간호사",
+"text": "간호사 = nurse\n예) 간호사가 주사를 놨어요. (The nurse gave a shot.)"
+},
+{
+"id": "t11e15",
+"topic": "Work and jobs",
+"korean": "가수",
+"text": "가수 = singer\n예) 그 가수가 유명해요. (That singer is famous.)"
+},
+{
+"id": "t11e16",
+"topic": "Work and jobs",
+"korean": "기자",
+"text": "기자 = journalist; reporter\n예) 기자가 질문했어요. (The reporter asked a question.)"
+},
+{
+"id": "t11e17",
+"topic": "Work and jobs",
+"korean": "은행원",
+"text": "은행원 = bank teller\n예) 은행원이 친절해요. (The bank teller is kind.)"
+},
+{
+"id": "t11e18",
+"topic": "Work and jobs",
+"korean": "농부",
+"text": "농부 = farmer\n예) 농부가 쌀을 키워요. (The farmer grows rice.)"
+},
+{
+"id": "t11e19",
+"topic": "Work and jobs",
+"korean": "군인",
+"text": "군인 = soldier\n예) 군인이 행진해요. (The soldiers march.)"
+},
+{
+"id": "t11e20",
+"topic": "Work and jobs",
+"korean": "면접",
+"text": "면접 = job interview\n예) 내일 면접을 봐요. (I have a job interview tomorrow.)"
+},
+{
+"id": "t12e01",
+"topic": "Shopping and money",
+"korean": "돈",
+"text": "돈 = money\n예) 돈이 없어요. (I have no money.)"
+},
+{
+"id": "t12e02",
+"topic": "Shopping and money",
+"korean": "가게",
+"text": "가게 = store; shop\n예) 가게가 문을 닫았어요. (The store closed.)"
+},
+{
+"id": "t12e03",
+"topic": "Shopping and money",
+"korean": "시장",
+"text": "시장 = market\n예) 시장에서 과일을 샀어요. (I bought fruit at the market.)"
+},
+{
+"id": "t12e04",
+"topic": "Shopping and money",
+"korean": "백화점",
+"text": "백화점 = department store\n예) 백화점에서 세일해요. (There's a sale at the department store.)"
+},
+{
+"id": "t12e05",
+"topic": "Shopping and money",
+"korean": "마트",
+"text": "마트 = supermarket\n예) 마트에 장 보러 가요. (I go grocery shopping at the supermarket.)"
+},
+{
+"id": "t12e06",
+"topic": "Shopping and money",
+"korean": "가격",
+"text": "가격 = price\n예) 가격이 얼마예요? (What's the price?)"
+},
+{
+"id": "t12e07",
+"topic": "Shopping and money",
+"korean": "비싸다",
+"text": "비싸다 = to be expensive\n예) 이 가방은 너무 비싸요. (This bag is too expensive.)"
+},
+{
+"id": "t12e08",
+"topic": "Shopping and money",
+"korean": "싸다",
+"text": "싸다 = to be cheap\n예) 시장이 더 싸요. (The market is cheaper.)"
+},
+{
+"id": "t12e09",
+"topic": "Shopping and money",
+"korean": "사다",
+"text": "사다 = to buy\n예) 신발을 샀어요. (I bought shoes.)"
+},
+{
+"id": "t12e10",
+"topic": "Shopping and money",
+"korean": "팔다",
+"text": "팔다 = to sell\n예) 그 가게는 꽃을 팔아요. (That shop sells flowers.)"
+},
+{
+"id": "t12e11",
+"topic": "Shopping and money",
+"korean": "카드",
+"text": "카드 = card (credit card)\n예) 카드로 계산할게요. (I'll pay by card.)"
+},
+{
+"id": "t12e12",
+"topic": "Shopping and money",
+"korean": "현금",
+"text": "현금 = cash\n예) 현금만 받아요. (They only take cash.)"
+},
+{
+"id": "t12e13",
+"topic": "Shopping and money",
+"korean": "영수증",
+"text": "영수증 = receipt\n예) 영수증 주세요. (A receipt, please.)"
+},
+{
+"id": "t12e14",
+"topic": "Shopping and money",
+"korean": "할인",
+"text": "할인 = discount\n예) 10% 할인해 줬어요. (They gave a 10% discount.)"
+},
+{
+"id": "t12e15",
+"topic": "Shopping and money",
+"korean": "계산하다",
+"text": "계산하다 = to pay; check out\n예) 어디서 계산해요? (Where do I pay?)"
+},
+{
+"id": "t12e16",
+"topic": "Shopping and money",
+"korean": "거스름돈",
+"text": "거스름돈 = change (money)\n예) 거스름돈을 받았어요. (I got my change.)"
+},
+{
+"id": "t12e17",
+"topic": "Shopping and money",
+"korean": "지갑",
+"text": "지갑 = wallet\n예) 지갑을 잃어버렸어요. (I lost my wallet.)"
+},
+{
+"id": "t12e18",
+"topic": "Shopping and money",
+"korean": "손님",
+"text": "손님 = customer; guest\n예) 손님이 많아요. (There are many customers.)"
+},
+{
+"id": "t12e19",
+"topic": "Shopping and money",
+"korean": "환불",
+"text": "환불 = refund\n예) 환불해 주세요. (Please give me a refund.)"
+},
+{
+"id": "t12e20",
+"topic": "Shopping and money",
+"korean": "쇼핑",
+"text": "쇼핑 = shopping\n예) 주말에 쇼핑했어요. (I went shopping on the weekend.)"
+},
+{
+"id": "t13e01",
+"topic": "Time",
+"korean": "시간",
+"text": "시간 = time; hour\n예) 시간이 없어요. (I don't have time.)"
+},
+{
+"id": "t13e02",
+"topic": "Time",
+"korean": "오늘",
+"text": "오늘 = today\n예) 오늘은 월요일이에요. (Today is Monday.)"
+},
+{
+"id": "t13e03",
+"topic": "Time",
+"korean": "내일",
+"text": "내일 = tomorrow\n예) 내일 만나요. (See you tomorrow.)"
+},
+{
+"id": "t13e04",
+"topic": "Time",
+"korean": "어제",
+"text": "어제 = yesterday\n예) 어제 비가 왔어요. (It rained yesterday.)"
+},
+{
+"id": "t13e05",
+"topic": "Time",
+"korean": "주말",
+"text": "주말 = weekend\n예) 주말에 쉬어요. (I rest on weekends.)"
+},
+{
+"id": "t13e06",
+"topic": "Time",
+"korean": "아침",
+"text": "아침 = morning; breakfast\n예) 아침에 일찍 일어나요. (I get up early in the morning.)"
+},
+{
+"id": "t13e07",
+"topic": "Time",
+"korean": "점심",
+"text": "점심 = lunch; noon\n예) 점심을 같이 먹어요. (Let's have lunch together.)"
+},
+{
+"id": "t13e08",
+"topic": "Time",
+"korean": "저녁",
+"text": "저녁 = evening; dinner\n예) 저녁에 운동해요. (I exercise in the evening.)"
+},
+{
+"id": "t13e09",
+"topic": "Time",
+"korean": "밤",
+"text": "밤 = night\n예) 밤에 잠이 안 와요. (I can't sleep at night.)"
+},
+{
+"id": "t13e10",
+"topic": "Time",
+"korean": "월요일",
+"text": "월요일 = Monday\n예) 월요일은 바빠요. (Mondays are busy.)"
+},
+{
+"id": "t13e11",
+"topic": "Time",
+"korean": "일요일",
+"text": "일요일 = Sunday\n예) 일요일에 교회에 가요. (I go to church on Sunday.)"
+},
+{
+"id": "t13e12",
+"topic": "Time",
+"korean": "생일",
+"text": "생일 = birthday\n예) 오늘이 제 생일이에요. (Today is my birthday.)"
+},
+{
+"id": "t13e13",
+"topic": "Time",
+"korean": "방학",
+"text": "방학 = school vacation\n예) 여름 방학이 시작됐어요. (Summer vacation has started.)"
+},
+{
+"id": "t13e14",
+"topic": "Time",
+"korean": "휴가",
+"text": "휴가 = vacation; leave\n예) 휴가를 냈어요. (I took a vacation.)"
+},
+{
+"id": "t13e15",
+"topic": "Time",
+"korean": "달력",
+"text": "달력 = calendar\n예) 달력에 표시했어요. (I marked it on the calendar.)"
+},
+{
+"id": "t13e16",
+"topic": "Time",
+"korean": "시계",
+"text": "시계 = clock; watch\n예) 시계가 멈췄어요. (The clock stopped.)"
+},
+{
+"id": "t13e17",
+"topic": "Time",
+"korean": "늦다",
+"text": "늦다 = to be late\n예) 약속에 늦었어요. (I was late for the appointment.)"
+},
+{
+"id": "t13e18",
+"topic": "Time",
+"korean": "일찍",
+"text": "일찍 = early\n예) 일찍 자요. (I go to bed early.)"
+},
+{
+"id": "t13e19",
+"topic": "Time",
+"korean": "작년",
+"text": "작년 = last year\n예) 작년에 한국에 갔어요. (I went to Korea last year.)"
+},
+{
+"id": "t13e20",
+"topic": "Time",
+"korean": "계절",
+"text": "계절 = season\n예) 어느 계절을 좋아해요? (Which season do you like?)"
+},
+{
+"id": "t14e01",
+"topic": "Nature and animals",
+"korean": "산",
+"text": "산 = mountain\n예) 산에 올라갔어요. (I climbed the mountain.)"
+},
+{
+"id": "t14e02",
+"topic": "Nature and animals",
+"korean": "바다",
+"text": "바다 = sea; ocean\n예) 바다에서 수영해요. (I swim in the sea.)"
+},
+{
+"id": "t14e03",
+"topic": "Nature and animals",
+"korean": "강",
+"text": "강 = river\n예) 강이 길어요. (The river is long.)"
+},
+{
+"id": "t14e04",
+"topic": "Nature and animals",
+"korean": "나무",
+"text": "나무 = tree\n예) 나무가 높아요. (The tree is tall.)"
+},
+{
+"id": "t14e05",
+"topic": "Nature and animals",
+"korean": "꽃",
+"text": "꽃 = flower\n예) 꽃이 예뻐요. (The flowers are pretty.)"
+},
+{
+"id": "t14e06",
+"topic": "Nature and animals",
+"korean": "숲",
+"text": "숲 = forest\n예) 숲이 조용해요. (The forest is quiet.)"
+},
+{
+"id": "t14e07",
+"topic": "Nature and animals",
+"korean": "호수",
+"text": "호수 = lake\n예) 호수가 맑아요. (The lake is clear.)"
+},
+{
+"id": "t14e08",
+"topic": "Nature and animals",
+"korean": "섬",
+"text": "섬 = island\n예) 제주도는 섬이에요. (Jeju is an island.)"
+},
+{
+"id": "t14e09",
+"topic": "Nature and animals",
+"korean": "개",
+"text": "개 = dog\n예) 개가 짖어요. (The dog barks.)"
+},
+{
+"id": "t14e10",
+"topic": "Nature and animals",
+"korean": "고양이",
+"text": "고양이 = cat\n예) 고양이가 자요. (The cat is sleeping.)"
+},
+{
+"id": "t14e11",
+"topic": "Nature and animals",
+"korean": "새",
+"text": "새 = bird\n예) 새가 노래해요. (The bird sings.)"
+},
+{
+"id": "t14e12",
+"topic": "Nature and animals",
+"korean": "물고기",
+"text": "물고기 = fish (animal)\n예) 물고기가 헤엄쳐요. (The fish swims.)"
+},
+{
+"id": "t14e13",
+"topic": "Nature and animals",
+"korean": "소",
+"text": "소 = cow\n예) 소가 풀을 먹어요. (The cow eats grass.)"
+},
+{
+"id": "t14e14",
+"topic": "Nature and animals",
+"korean": "말",
+"text": "말 = horse\n예) 말을 타 봤어요. (I've ridden a horse.)"
+},
+{
+"id": "t14e15",
+"topic": "Nature and animals",
+"korean": "돼지",
+"text": "돼지 = pig\n예) 돼지가 뚱뚱해요. (The pig is fat.)"
+},
+{
+"id": "t14e16",
+"topic": "Nature and animals",
+"korean": "닭",
+"text": "닭 = chicken (animal)\n예) 닭이 아침에 울어요. (The rooster crows in the morning.)"
+},
+{
+"id": "t14e17",
+"topic": "Nature and animals",
+"korean": "토끼",
+"text": "토끼 = rabbit\n예) 토끼가 빨라요. (The rabbit is fast.)"
+},
+{
+"id": "t14e18",
+"topic": "Nature and animals",
+"korean": "호랑이",
+"text": "호랑이 = tiger\n예) 호랑이는 무서워요. (Tigers are scary.)"
+},
+{
+"id": "t14e19",
+"topic": "Nature and animals",
+"korean": "곰",
+"text": "곰 = bear\n예) 곰이 겨울잠을 자요. (Bears hibernate.)"
+},
+{
+"id": "t14e20",
+"topic": "Nature and animals",
+"korean": "원숭이",
+"text": "원숭이 = monkey\n예) 원숭이가 나무에 올라가요. (The monkey climbs the tree.)"
+},
+{
+"id": "t15e01",
+"topic": "Hobbies and sports",
+"korean": "운동",
+"text": "운동 = exercise; sports\n예) 매일 운동해요. (I exercise every day.)"
+},
+{
+"id": "t15e02",
+"topic": "Hobbies and sports",
+"korean": "축구",
+"text": "축구 = soccer\n예) 친구들과 축구를 해요. (I play soccer with friends.)"
+},
+{
+"id": "t15e03",
+"topic": "Hobbies and sports",
+"korean": "야구",
+"text": "야구 = baseball\n예) 야구 경기를 봤어요. (I watched a baseball game.)"
+},
+{
+"id": "t15e04",
+"topic": "Hobbies and sports",
+"korean": "농구",
+"text": "농구 = basketball\n예) 농구를 잘해요. (I'm good at basketball.)"
+},
+{
+"id": "t15e05",
+"topic": "Hobbies and sports",
+"korean": "수영",
+"text": "수영 = swimming\n예) 수영을 배우고 있어요. (I'm learning to swim.)"
+},
+{
+"id": "t15e06",
+"topic": "Hobbies and sports",
+"korean": "등산",
+"text": "등산 = hiking\n예) 주말에 등산을 가요. (I go hiking on weekends.)"
+},
+{
+"id": "t15e07",
+"topic": "Hobbies and sports",
+"korean": "노래",
+"text": "노래 = song; singing\n예) 노래를 불러요. (I sing a song.)"
+},
+{
+"id": "t15e08",
+"topic": "Hobbies and sports",
+"korean": "춤",
+"text": "춤 = dance\n예) 춤을 잘 춰요. (She dances well.)"
+},
+{
+"id": "t15e09",
+"topic": "Hobbies and sports",
+"korean": "영화",
+"text": "영화 = movie\n예) 영화를 봤어요. (I watched a movie.)"
+},
+{
+"id": "t15e10",
+"topic": "Hobbies and sports",
+"korean": "음악",
+"text": "음악 = music\n예) 음악을 들어요. (I listen to music.)"
+},
+{
+"id": "t15e11",
+"topic": "Hobbies and sports",
+"korean": "그림",
+"text": "그림 = drawing; painting\n예) 그림을 그려요. (I draw a picture.)"
+},
+{
+"id": "t15e12",
+"topic": "Hobbies and sports",
+"korean": "사진",
+"text": "사진 = photo\n예) 사진을 찍어요. (I take photos.)"
+},
+{
+"id": "t15e13",
+"topic": "Hobbies and sports",
+"korean": "게임",
+"text": "게임 = game\n예) 게임을 해요. (I play games.)"
+},
+{
+"id": "t15e14",
+"topic": "Hobbies and sports",
+"korean": "독서",
+"text": "독서 = reading (books)\n예) 취미는 독서예요. (My hobby is reading.)"
+},
+{
+"id": "t15e15",
+"topic": "Hobbies and sports",
+"korean": "여행",
+"text": "여행 = travel; trip\n예) 여행을 좋아해요. (I like traveling.)"
+},
+{
+"id": "t15e16",
+"topic": "Hobbies and sports",
+"korean": "요리",
+"text": "요리 = cooking\n예) 요리하는 걸 좋아해요. (I like cooking.)"
+},
+{
+"id": "t15e17",
+"topic": "Hobbies and sports",
+"korean": "피아노",
+"text": "피아노 = piano\n예) 피아노를 쳐요. (I play the piano.)"
+},
+{
+"id": "t15e18",
+"topic": "Hobbies and sports",
+"korean": "기타",
+"text": "기타 = guitar\n예) 기타를 배워요. (I'm learning the guitar.)"
+},
+{
+"id": "t15e19",
+"topic": "Hobbies and sports",
+"korean": "테니스",
+"text": "테니스 = tennis\n예) 테니스를 쳐요. (I play tennis.)"
+},
+{
+"id": "t15e20",
+"topic": "Hobbies and sports",
+"korean": "달리기",
+"text": "달리기 = running\n예) 아침에 달리기를 해요. (I go running in the morning.)"
+}
+]
