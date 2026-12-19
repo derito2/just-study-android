@@ -17,6 +17,7 @@ import com.dero.juststudykorean.korean.teacher.defines
 import com.dero.juststudykorean.korean.teacher.keywords
 import com.dero.juststudykorean.korean.teacher.koreanStems
 import com.dero.juststudykorean.korean.teacher.whereContains
+import com.dero.juststudykorean.korean.meaning.rrf
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -24,8 +25,14 @@ import kotlinx.coroutines.runBlocking
  * token: the question's roots go as prefix terms (`"학교*" OR "공부해*"`), and a fragment only counts for a Korean root if
  * one of its words, without its ending or particle, is that root (`학` does not match `학생`). No meaning search on the
  * phone: hits are ranked by how many different roots they have, then by rowid. Blocking: call it off the main thread.
+ * D021-17: with [meaning] (Teacher's: fragments at least TEACHER_MIN_SIMILARITY alike), the search is hybrid, the word hits
+ * and those fused by RRF; with none above it, the search is today's as it was.
  */
-class NotesSearch(private val db: JustStudyDatabase, private val morph: Morph = RulesMorph) : NotesStore {
+class NotesSearch(
+    private val db: JustStudyDatabase,
+    private val morph: Morph = RulesMorph,
+    private val meaning: ((String) -> List<Pair<String, Float>>)? = null,
+) : NotesStore {
     override val maxDistance = 0.55
 
     private fun <T> read(block: suspend (androidx.room3.Transactor) -> T): T = runBlocking { db.useReaderConnection { block(it) } }
@@ -78,6 +85,21 @@ class NotesSearch(private val db: JustStudyDatabase, private val morph: Morph = 
         else HANGUL_WORD.findAll(text).any { root in koreanStems(it.value) }
 
     override fun retrieve(question: String, k: Int): Retrieval {
+        val words = byWord(question, k)
+        val near = meaning?.invoke(question).orEmpty()
+        if (near.isEmpty()) return words
+        val found = words.hits.associateBy { it.id }
+        val similarity = near.toMap()
+        val extra = byIds(near.map { it.first }.filter { it !in found }).associateBy { it.id }
+        val hits = rrf(listOf(words.hits.map { it.id }, near.map { it.first })).take(k + LEXICAL_K).mapNotNull { id ->
+            found[id] ?: extra[id]?.copy(distance = 1.0 - similarity.getValue(id))
+        }
+        val best = if (hits.any { it.lexical }) 0.0 else hits.minOfOrNull { it.distance }
+        return Retrieval(hits, best, hits.isNotEmpty())
+    }
+
+    /** Today's search: by the question's words only. */
+    private fun byWord(question: String, k: Int): Retrieval {
         val roots = keywords(question).flatMap { if (HANGUL.containsMatchIn(it)) roots(it) else setOf(it) }.distinct()
         if (roots.isEmpty()) return Retrieval(emptyList(), null, false)
         val hits = match(roots, CANDIDATES)
@@ -100,6 +122,13 @@ class NotesSearch(private val db: JustStudyDatabase, private val morph: Morph = 
     override fun find(contains: List<String>?, limit: Int): List<Hit> {
         if (contains == null) return rows("", emptyList(), limit)
         return match(contains, CANDIDATES).filter { h -> contains.any { it in h.text } }.take(limit)
+    }
+
+    /** The fragments with these chroma ids, in [ids]' order. */
+    fun byIds(ids: List<String>): List<Hit> {
+        if (ids.isEmpty()) return emptyList()
+        val rows = rows("WHERE n.chroma_id IN (${ids.joinToString { "?" }})", ids, ids.size * 2).associateBy { it.id }
+        return ids.mapNotNull { rows[it] }
     }
 
     override fun count(): Int = read { c -> c.usePrepared("SELECT COUNT(*) FROM notes_fts") { it.step(); it.getLong(0).toInt() } }

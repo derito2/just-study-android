@@ -25,7 +25,10 @@ import com.dero.juststudykorean.korean.teacher.hasHangul
 import com.dero.juststudykorean.korean.teacher.isGrammarWord
 import com.dero.juststudykorean.data.dictionary.Dictionary
 import com.dero.juststudykorean.data.dictionary.line
+import com.dero.juststudykorean.data.meaning.MeaningIndex
+import com.dero.juststudykorean.korean.meaning.TEACHER_MIN_SIMILARITY
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -38,6 +41,9 @@ const val QUESTION_MAX = 500
 
 /** The rules' "your notes don't cover this" and "nothing close enough": where the model may answer (use 4). */
 private val MODEL_STATUSES = setOf("not_found", "no_context")
+
+/** D021-17: how many fragments by meaning a question may bring (then fused with the word hits). */
+private const val MEANING_K = 10
 
 /** D021-16: an answer from 한국어기초사전 (Dictionary · not from your notes). */
 const val DICTIONARY_MODEL = "dictionary"
@@ -54,8 +60,10 @@ class TeacherService @Inject constructor(
     private val gate: NanoGate? = null,
     private val morph: Morph = RulesMorph,
     private val dictionary: Dictionary? = null,
+    meaning: MeaningIndex? = null,
 ) {
-    private val search = NotesSearch(db, morph) // D021-15: Kiwi adds roots
+    // D021-15: Kiwi adds roots. D021-17: fragments by meaning, only at TEACHER_MIN_SIMILARITY or more (never waits for the model).
+    private val search = NotesSearch(db, morph, meaning?.let { m -> { q -> runBlocking { m.near(q, MEANING_K, TEACHER_MIN_SIMILARITY) } } })
     private val teacher = Teacher(search)
     private val lock = Mutex()
     private var seen = -1L
