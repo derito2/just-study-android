@@ -66,3 +66,14 @@ Perezosa y fuera del hilo principal (`Dispatchers.IO`, un `Mutex` para la apertu
   ❌ **Teacher:** P90 de 6,1 a 7,2 ms (+17 %), por encima del 10 % de D021-10, aunque lejos de 16,7 ms. No es el mismo trabajo: en la PR C dos preguntas del flujo acaban en «no está en tus notas» y en la PR D esas dos las contesta el diccionario (`teacher_dictionary found=3`), con su tarjeta y Beom contestando, y el flujo llega a enviar más preguntas (fotogramas 382–390 → 403–447). Sin traza, la causa exacta no está medida.
 
   **Mediciones anteriores, descartadas:** el paso que importa el respaldo en la app benchmark fallaba siempre (R8 quita `androidx.tracing.Trace`, que el runner de pruebas llama dentro del proceso de la app: `NoSuchMethodError`) y el script no lo detectaba. Las cifras anteriores (y la de Teacher de la PR C, 1,2/1,6 ms) medían una app vacía. Arreglado solo en la preparación local (una regla `-keep` de `androidx.tracing`, igual en las dos apps); la app real no cambia. Con Import backup normal (Settings, app QA) el índice de Teacher se llena: 966 filas, 21 documentos.
+
+- **Teacher, comparación justa** (`teacherNotesFrames`, PR C y PR D con la misma preparación del benchmark, alternadas C, D, C, D): 3 palabras que tus notas contestan, elegidas en el teléfono (no se escriben en el repo ni en el log); 6 respuestas *answered* de tus notas en cada ronda y ninguna del diccionario ni del modelo.
+
+| | PR C | PR D | Cambio |
+|---|---|---|---|
+| Teacher (notas), P50 (ms) | 4,68 · 4,86 | 4,57 · 4,47 | −5 % |
+| Teacher (notas), P90 (ms) | 7,19 · 7,13 | 7,26 · 7,14 | **+0,5 % ✅** |
+
+  Con el mismo trabajo, Teacher no empeora; el +17 % del recorrido completo viene de que la PR D contesta más preguntas (diccionario y Beom).
+
+- **Preparación del benchmark (en el repo):** `tools/benchmark/import_backup.sh <respaldo>` llena la app benchmark con el mismo código que Settings → Import backup (`BenchDataActivity`, solo en el build benchmark; escribe solo cuentas). Cada macrobenchmark comprueba antes de medir que el índice de Teacher tiene filas y que están las tarjetas que trae el respaldo; si no, falla con un mensaje claro y no mide. Probado en el teléfono: app sin base ✅ falla, app abierta y vacía (0 filas, 0 tarjetas) ✅ falla, respaldo roto ✅ falla, respaldo bueno (966 filas) ✅ mide. El respaldo de QA no trae tarjetas, así que «0 tarjetas» solo es error si el respaldo traía alguna.
