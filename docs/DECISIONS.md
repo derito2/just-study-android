@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-18 — 0.21.0, PR E: búsqueda por significado con EmbeddingGemma 2 270M (D021-4, D021-5)
+
+- **D021-4 · Se revierte D18-3:** LiteRT-LM (`litertlm-android` 0.18.0, ya en el catálogo) entra en `:app`, **solo para embeddings**; Nano sigue siendo el modelo de texto. La 0.18.0 ya trae `EmbeddingEngine`: sin subir versión. La AAR no añade permisos ni entradas al manifiesto; va en CPU.
+- **D021-5 · El modelo no va en git:** `embeddinggemma-2-text-270m.litertlm` (litert-community, Apache-2.0, 164,6 MB). El dueño lo deja en `models/` (`/models/` en `.gitignore`; `tools/models/fetch.sh` dice qué bajar y lo comprueba); Gradle lo mete en el APK sin comprimir si existe y cuadra con `tools/models/models.sha256`. Sin él la app compila igual, sin búsqueda por significado. En el teléfono se copia a `noBackupFilesDir` y se carga perezoso (`MeaningModel`); si falla, null y sigue el texto.
+- **Uso por pantalla (decisión del dueño):**
+  - **All vocabulary · «Similar meaning»:** los 5 más cercanos por vector, sin umbral, debajo de los exactos (768 dim).
+  - **Teacher:** pasajes por vector solo con similitud **≥ 0,64**; por debajo, Teacher como hoy (texto → diccionario → GNano). La regla de distancia (primero − media del resto) no cumplió.
+- **Medido en el OPPO** (`docs/poc/14-embeddings.md`; corpus inventado de 300 entradas): híbrida por sentido 80/80, palabras que no están 24/30 (768 dim), consulta p90 75 ms, indexar 300 en 19 s, RAM +233 MB, arranque +0,2 %, 0 cierres; con umbral único, «nada» se quedó en 70 % (objetivo ≥ 90 %), y por eso el uso por pantalla. 40 consultas nuevas, en git antes de ejecutarlas: umbral 0,64 → «nada» 95 %, recall 70 % ✅; «Similar meaning» 20/20. APK release 192,6 → 381,1 MB.
+- **Descartado:** EmbeddingGemma 300M (no hay `.litertlm`); 256 dimensiones (palabras que no están 67 %); un umbral único para todo; bajar el umbral.
+
 ## 2026-12-18 — 0.21.0, PR D: diccionario 한국어기초사전 en inglés, sin internet (D021-16)
 
 - **Fuente:** el volcado oficial de krdict («사전 내려받기», XML LMF, 2026-12-19), bajado por el dueño a `qa/inbox/v021/` (fuera de git). Licencia **CC BY-SA 2.0 KR** (página de derechos de krdict); los sonidos e imágenes, con condiciones propias, no entran. Atribución en `assets/licenses/krdict-CC-BY-SA-2.0-KR.txt` (Settings → Licenses). No se usan kengdic ni Wiktionary.
