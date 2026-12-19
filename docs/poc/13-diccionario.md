@@ -54,13 +54,15 @@ Perezosa y fuera del hilo principal (`Dispatchers.IO`, un `Mutex` para la apertu
 - **Teacher, tus notas primero:** 5 palabras de tus notas × las 3 plantillas (*What does … mean?*, *How do I say …?*, *Example with …*): **15/15 de tus notas** (`entry.v1`), ninguna del diccionario. ⚠️ La primera corrida salió 15/15 del diccionario: la importación del respaldo en la app QA deja vacío el índice de Teacher (`notes_fts`, 0 filas) y sin diccionario esas mismas preguntas ya daban *not found*. El arnés ahora indexa los documentos del respaldo (966 filas) como hace la app al procesarlos.
 - **Lector (UI de la app QA, por etiquetas):** 11 palabras tocadas en un documento: 6 de tus notas (con *Add to deck*), 5 con **Dictionary · not from your notes**, ninguna *Not in your notes.*; sin cierres.
 - **Doradas:** pasan (`./gradlew test`, incluidas las de Kiwi y `korean.json`).
-- **Macrobenchmark contra la PR C** (`7f09bff`), las dos apps benchmark firmadas igual, con el respaldo, alternadas en el mismo teléfono:
+- **Macrobenchmark contra la PR C** (`7f09bff`), las dos apps benchmark firmadas igual, alternadas en el mismo teléfono (PR C, PR D, PR C, PR D), **con el respaldo importado de verdad** (966 filas en el índice de Teacher en cada ronda):
 
 | | PR C | PR D | Cambio |
 |---|---|---|---|
-| Arranque en frío, mediana (ms) | 161,0 · 176,0 · 176,6 | 171,2 · 169,9 · 169,7 · 170,5 · 172,0 | sin empeorar ✅ |
-| Flashcards, CPU por fotograma P90 (ms) | 7,0 · 7,3 · 7,6 | 7,4 · 7,8 · 8,2 | +6 % ✅ |
-| Reader, P90 (ms) | 7,5 · 7,0 · 6,3 | 7,5 · 6,4 · 7,3 | +2 % ✅ |
-| Teacher, P50 / P90 (ms) | 1,2 / 1,7 | 4,9 / 7,0 | ⚠️ no comparable |
+| Arranque en frío, mediana (ms) | 165,6 · 151,6 | 148,6 · 151,3 | sin empeorar ✅ |
+| Flashcards, CPU por fotograma P90 (ms) | 7,5 · 7,8 | 7,8 · 7,4 | igual ✅ |
+| Reader, P90 (ms) | 6,8 · 7,4 | 7,0 · 6,8 | igual ✅ |
+| Teacher, P50 / P90 (ms) | 2,1 / 6,1 · 2,0 / 6,2 | 4,8 / 7,2 · 5,0 / 7,1 | ❌ P90 +17 % (límite 10 %) |
 
-  ⚠️ **Teacher:** la app benchmark importa el respaldo con el índice de Teacher vacío, así que las preguntas del flujo son *no_context*. Con la PR C el flujo solo envía 2 de sus 9 preguntas (log `teacher_answer`: 2) y mide una pantalla casi quieta; con la PR D se envían las 9 y el diccionario contesta las 9 (`teacher_dictionary found=3` × 9), con Beom en cada respuesta. No es el mismo trabajo; 7 ms por fotograma sigue muy por debajo de 16,7 ms. La cifra de Teacher de la PR C (1,2/1,6 ms) medía ese mismo flujo atascado.
+  ❌ **Teacher:** P90 de 6,1 a 7,2 ms (+17 %), por encima del 10 % de D021-10, aunque lejos de 16,7 ms. No es el mismo trabajo: en la PR C dos preguntas del flujo acaban en «no está en tus notas» y en la PR D esas dos las contesta el diccionario (`teacher_dictionary found=3`), con su tarjeta y Beom contestando, y el flujo llega a enviar más preguntas (fotogramas 382–390 → 403–447). Sin traza, la causa exacta no está medida.
+
+  **Mediciones anteriores, descartadas:** el paso que importa el respaldo en la app benchmark fallaba siempre (R8 quita `androidx.tracing.Trace`, que el runner de pruebas llama dentro del proceso de la app: `NoSuchMethodError`) y el script no lo detectaba. Las cifras anteriores (y la de Teacher de la PR C, 1,2/1,6 ms) medían una app vacía. Arreglado solo en la preparación local (una regla `-keep` de `androidx.tracing`, igual en las dos apps); la app real no cambia. Con Import backup normal (Settings, app QA) el índice de Teacher se llena: 966 filas, 21 documentos.
