@@ -1,13 +1,36 @@
 package com.dero.juststudykorean.macrobenchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
 
 /** The benchmark app (its own data, filled from a backup): never your app. */
 const val TARGET = "com.dero.juststudykorean.benchmark"
+
+private val shell get() = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+private const val FILES = "/sdcard/Android/data/$TARGET/files"
+
+private fun benchFile(name: String) = shell.executeShellCommand("cat $FILES/$name")
+
+/**
+ * D021-16: the benchmark app must hold the backup (tools/benchmark/import_backup.sh). An empty app measures something else
+ * (0.21.0: it went unnoticed for a whole phase), so with no rows in Teacher's index, or fewer cards than the imported
+ * backup has, nothing is measured.
+ */
+fun requireBackup() {
+    shell.executeShellCommand("rm -f $FILES/bench_data.txt")
+    shell.executeShellCommand("am start -W -n $TARGET/com.dero.juststudykorean.benchmark.BenchDataActivity")
+    val state = (1..60).firstNotNullOfOrNull { benchFile("bench_data.txt").trim().takeIf { it.isNotEmpty() } ?: run { Thread.sleep(500); null } }.orEmpty()
+    val count = { key: String -> Regex("$key=(\\d+)").find(state)?.groupValues?.get(1)?.toInt() ?: 0 }
+    // An import that failed leaves Teacher's index empty, or fewer cards than the backup brought (a backup may bring none).
+    check(count("notes_fts") > 0 && "backup_cards=" in state && count("cards") >= count("backup_cards")) {
+        "The benchmark app has no backup (${state.ifEmpty { "no answer" }}): run tools/benchmark/import_backup.sh <backup> first. Nothing was measured."
+    }
+}
 
 private fun any(text: String) = By.text(Pattern.compile("(?i)" + Pattern.quote(text)))
 private fun anyDesc(text: String) = By.desc(Pattern.compile("(?i)" + Pattern.quote(text)))
@@ -57,9 +80,19 @@ fun MacrobenchmarkScope.quiz() {
 }
 
 /** Teacher: 3 questions by the rules, each answered before the next. */
-fun MacrobenchmarkScope.teacher() {
+fun MacrobenchmarkScope.teacher() = ask(listOf("What does near mean?", "How do I say school?", "Example with because"))
+
+/**
+ * D021-16: Teacher with only questions your notes answer (the words [requireBackup] chose: a card word Teacher answers
+ * from your notes), so every version does the same work: no dictionary, no model. Read on the phone, never written anywhere.
+ */
+fun MacrobenchmarkScope.teacherNotes() = ask(benchFile("bench_teacher.txt").lines().filter { it.isNotBlank() }
+    .also { check(it.size == 3) { "No Teacher words: import the backup again with tools/benchmark/import_backup.sh." } }
+    .map { "What does $it mean?" }) // the question BenchDataActivity.question checked
+
+private fun MacrobenchmarkScope.ask(questions: List<String>) {
     tap("Teacher")
-    for (q in listOf("What does near mean?", "How do I say school?", "Example with because")) {
+    for (q in questions) {
         device.wait(Until.hasObject(By.clazz("android.widget.EditText")), 5_000)
         // The field is recomposed while the previous answer comes in: look it up again right before typing.
         repeat(3) { runCatching { device.findObject(By.clazz("android.widget.EditText"))?.text = q }.onSuccess { return@repeat } }
