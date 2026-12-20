@@ -59,6 +59,9 @@ val meaningModel = tasks.register<MeaningModelTask>("meaningModel") {
 }
 androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(meaningModel, MeaningModelTask::outputDir) }
 
+// The local QA app (tools/qa/build_qa.sh): only with -Pjuststudy.qa; its own app id and data, debug-signed, never shipped.
+val qaBuild = providers.gradleProperty("juststudy.qa").isPresent
+
 android {
     namespace = "com.dero.juststudykorean"
     compileSdk {
@@ -106,7 +109,16 @@ android {
             matchingFallbacks += listOf("release")
             proguardFiles("benchmark-rules.pro")
         }
+        if (qaBuild) create("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".qa"
+            isDebuggable = true
+            optimization { enable = false }
+            matchingFallbacks += listOf("release")
+        }
     }
+    if (qaBuild) testBuildType = "qa"
     // D021-15: Kiwi's model and licenses; the model is read whole when Kiwi loads, so it is stored, not deflated.
     sourceSets.getByName("main").assets.srcDir(kiwiDir.resolve("assets"))
     sourceSets.getByName("androidTest").assets.srcDir(kiwiGoldenAssets)
@@ -161,6 +173,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    if (qaBuild) androidTestImplementation(libs.androidx.uiautomator) // the QA app's UI driver (tools/qa)
     androidTestImplementation(libs.room3.runtime) // phase 6, task 7: the 8 uses on a copy of the database
     androidTestImplementation(libs.androidx.sqlite.bundled)
 }

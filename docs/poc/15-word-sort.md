@@ -1,0 +1,39 @@
+# PoC 15 — Word Sort por significado (0.21.1 PR B, D0211-2) — **parado: no llega a la precisión**
+
+## Cómo se midió (sin trampa)
+- **Conjunto inventado**, en git antes de medir (`c031894`): `tools/word_sort_poc/words.py` → 250 palabras «coreano = inglés» (196 de las 15 categorías con significados **fuera** de las listas fijas, 42 de ninguna categoría y 12 ambiguas, etiquetadas «ninguna»). Mitad `tune` (132) y mitad `measure` (118), alternas dentro de cada categoría. Ninguna palabra la coloca ya una lista fija.
+- **En el OPPO** (app QA, modo avión), EmbeddingGemma 2 270M a 768 dimensiones, con el mismo texto que `word_vectors` (`documentText("{coreano} = {inglés}")`). Prueba: `WordSortPocTest`; resultado: `tools/word_sort_poc/sims.tsv` (solo palabras inventadas).
+- **Vector de cada categoría**, dos formas: la media de los vectores de su nombre y sus palabras de la lista (`centroid`), y un solo texto con todas (`text`).
+- **Regla estricta:** entra si la similitud con la mejor categoría ≥ umbral **y** supera a la segunda en ≥ margen. Umbral y margen elegidos solo con la mitad `tune` (`tools/word_sort_poc/tune.py`): el mayor número de palabras encontradas con precisión ≥ 97 % y ninguna «ninguna» metida.
+
+## Resultado
+| | Umbral | Margen | Metidas | Precisión | Encontradas (de las que no están en las listas) | «Ninguna» metidas |
+|---|---|---|---|---|---|---|
+| Mitad `tune` (elige) | 0,79 | 0,020 | 66 | 98,5 % | 61,9 % | 0 |
+| **Mitad `measure` (mide)** | 0,79 | 0,020 | 62 | **93,5 %** ❌ (≥ 97 %) | 63,7 % ✅ (≥ 50 %) | **3** ❌ (0) |
+
+- `text` casi no mete nada con ese par (1 y 5 palabras); `centroid` es la forma buena.
+- Las similitudes están muy juntas (casi todas entre 0,78 y 0,86): lo que separa es el margen, de 2 a 3 centésimas. Por eso un par elegido en una mitad no aguanta en la otra.
+- **Según el prompt, paro:** el umbral no se baja y no implemento la regla, la tabla `word_categories` ni el resto de la PR B.
+
+## 10 filas para revisar (mitad `measure`, `centroid`)
+| Palabra (inventada) | Categoría correcta | Elegida | Similitud | Margen | |
+|---|---|---|---|---|---|
+| 식혜 = Sikhye | drinks | food | 0,807 | 0,031 | ❌ |
+| 여행 = Trip | ninguna | transportation | 0,828 | 0,028 | ❌ |
+| 초콜릿 = Chocolate | ninguna (ambigua) | food | 0,815 | 0,023 | ❌ |
+| 복숭앗빛 = Peach-colored | ninguna (ambigua) | colors | 0,830 | 0,028 | ❌ |
+| 당근 = Carrot | food | food | 0,818 | 0,028 | ✅ |
+| 하마 = Hippo | animals | animals | 0,833 | 0,033 | ✅ |
+| 위스키 = Whisky | drinks | drinks | 0,813 | 0,031 | ✅ |
+| 악어 = Crocodile | animals | — (margen 0,019) | 0,810 | 0,019 | — no entra |
+| 꿀 = Honey | food | — | 0,807 | 0,001 | — no entra |
+| 가다 = To go | ninguna | — | 0,816 | 0,008 | ✅ no entra |
+
+En la mitad `tune` hubo un error más: 혈육 = Kin → body (correcta: family).
+
+## Para decidir (el dueño)
+Tres de los cuatro errores de la mitad de medida son palabras que etiqueté «ninguna» o ambiguas, y la caja elegida tiene sentido: Trip → transportation, Chocolate → food, Peach-colored → colors. No las reetiqueto después de ver el resultado, porque eso sería hacer trampa. Opciones:
+1. Dejar Word Sort como hoy (listas fijas).
+2. Un conjunto nuevo, escrito y en git antes de medir, con reglas de etiquetado acordadas antes (¿una palabra ambigua que cae en una de sus dos cajas cuenta como error?).
+3. Otra forma de vector de categoría (por ejemplo, la palabra de la lista más parecida en lugar de la media), medida con un conjunto nuevo.
