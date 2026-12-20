@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.dero.juststudykorean"
-    android:versionCode="16"
-    android:versionName="0.18.1" >
+    android:versionCode="20"
+    android:versionName="0.20.2" >
 
     <uses-sdk
         android:minSdkVersion="31"
@@ -66,6 +66,15 @@
             android:name="com.dero.juststudykorean.processing.ProcessingService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!--
+             D021-17: Kiwi and the meaning model in their own process, so ending it gives their native memory back.
+             Not exported, no permission: only the app binds to it.
+        -->
+        <service
+            android:name="com.dero.juststudykorean.nlp.NlpService"
+            android:exported="false"
+            android:process=":nlp" />
 
         <!-- F1, D11-7: the Daily Reminder's alarm. Not exported; no RECEIVE_BOOT_COMPLETED (set again when the app starts). -->
         <receiver

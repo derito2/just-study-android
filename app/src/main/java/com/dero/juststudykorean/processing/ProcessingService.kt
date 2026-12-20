@@ -16,6 +16,7 @@ import com.dero.juststudykorean.data.documents.STAGE_CHUNKING
 import com.dero.juststudykorean.data.documents.STAGE_EXTRACTING
 import com.dero.juststudykorean.data.documents.STAGE_INDEXING
 import com.dero.juststudykorean.data.documents.STAGE_PARSING
+import com.dero.juststudykorean.data.meaning.MeaningIndex
 import com.dero.juststudykorean.data.processing.ProcessingQueue
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ProcessingService : Service() {
     @Inject lateinit var queue: ProcessingQueue
+    @Inject lateinit var meaning: MeaningIndex
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var run: Job? = null
@@ -52,6 +54,8 @@ class ProcessingService : Service() {
                                 .notify(NOTIFICATION_ID, notification(getString(STAGE_NAMES.getValue(stage)), (step + 1) * 100 / STEPS.size))
                         }
                     } while (queue.hasWork()) // a PDF queued while the last one finished
+                    // D021-17: one more stage, the vectors of the new fragments (nothing without the model)
+                    runCatching { meaning.sync() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 } finally {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()

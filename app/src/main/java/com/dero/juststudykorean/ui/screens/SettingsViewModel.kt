@@ -1,6 +1,7 @@
 package com.dero.juststudykorean.ui.screens
 
 import android.net.Uri
+import com.dero.juststudykorean.data.meaning.MeaningIndex
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dero.juststudykorean.data.backup.BackupError
@@ -38,6 +39,7 @@ class SettingsViewModel @Inject constructor(
     private val words: WordProgress,
     private val reminders: ReminderScheduler,
     private val flashcards: FlashcardRepository,
+    private val meaning: MeaningIndex? = null,
 ) : ViewModel() {
     /** Gemini Nano (On-device AI): the download only starts with Download. */
     val nano = nanoState.status
@@ -79,6 +81,7 @@ class SettingsViewModel @Inject constructor(
                 indexer.rebuildIndex() // the notes index is not in the backup: rebuilt from its extracted/
                 words.rebuildWordState() // nor is word_state: written again from the imported cards, Games and Quiz
                 flashcards.rebuildFsrs() // nor is fsrs_state (D021-14): replayed from the imported reviews
+                meaning?.syncInBackground() // nor are the vectors (D021-17): embedded again, in the background
                 snackbar.send("Imported ${result.rows} rows from ${result.tables} tables.")
             }
             is ImportResult.Failed -> _error.value = result.reason.message() + " Nothing was changed."

@@ -78,3 +78,8 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 
 - **Preguntas de palabra** (*How do I say…?*, *What does … mean?*, *Korean word for…*): si tus notas no la tienen, contesta el diccionario 한국어기초사전 **antes que GNano** (D021-8): hasta 3 líneas «{lema} · {inglés} ({nivel})», con la marca **Dictionary · not from your notes** (`AiMark`, icono `book-text`) arriba de la tarjeta y sin fuentes. GNano solo si el diccionario tampoco la tiene. Una palabra conjugada (사세요) busca su forma de diccionario con Kiwi o las reglas; en inglés, la traducción exacta va primero, luego por nivel.
 - Las demás preguntas, como antes. Captura: `teacher_answer_dictionary.png`.
+
+## 0.21.0 · PR F (D021-17)
+
+- **Búsqueda por significado en tus notas:** Teacher busca por texto y por vector (fusión RRF). Un pasaje entra por significado solo si su similitud es **≥ 0,64**; por debajo, Teacher sigue como antes (texto → diccionario → GNano). Las fuentes se ven igual que las de texto; sin marca nueva.
+- Sin el modelo, o si el proceso `:nlp` no responde, Teacher contesta como hoy; nunca espera al modelo: la primera pregunta lo carga y responde solo con texto.

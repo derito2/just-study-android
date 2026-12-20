@@ -1,5 +1,7 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.data.meaning.MeaningIndex
+import kotlinx.coroutines.flow.transformLatest
 import com.dero.juststudykorean.korean.VocabPair
 import com.dero.juststudykorean.data.ai.MessyNotesState
 import com.dero.juststudykorean.data.ai.MessyNotes
@@ -222,25 +224,43 @@ class LibraryViewModel @Inject constructor(
 
 /** All vocabulary: the words of your ready documents, filtered while you type. */
 @HiltViewModel
-class AllVocabularyViewModel @Inject constructor(private val repo: DocumentRepository) : ViewModel() {
+class AllVocabularyViewModel @Inject constructor(private val repo: DocumentRepository, private val meaning: MeaningIndex? = null) : ViewModel() {
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
     private val retry = MutableStateFlow(0)
 
-    /** null while loading; failure is an empty list with [failed]. */
+    /**
+     * null while loading; failure is an empty list with [failed]. D021-17: the exact ones at once; then, with a query and
+     * the model, "Similar meaning" (5 nearest by meaning, no threshold) below them. Without the model, today's list only.
+     */
     @OptIn(kotlinx.coroutines.FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val words: StateFlow<VocabularyState> = kotlinx.coroutines.flow.combine(
         retry.mapLatest { runCatchingCancellable { repo.vocabulary() } }, // every word once per load, not per key
         _query.debounce(120),
-    ) { all, q -> all.fold({ VocabularyState(filterVocabulary(it, q), q) }, { VocabularyState(null, q, failed = true) }) }
+    ) { all, q -> all to q }
+        .transformLatest { (all, q) ->
+            val words = all.getOrNull()
+            val state = if (words == null) VocabularyState(null, q, failed = true) else VocabularyState(filterVocabulary(words, q), q)
+            emit(state)
+            val m = meaning ?: return@transformLatest
+            if (words == null || q.isBlank() || !m.awaitModel(MODEL_WAIT_MS)) return@transformLatest
+            val similar = runCatchingCancellable { m.similarVocabulary(q, words, state.words.orEmpty()) }.getOrDefault(emptyList())
+            if (similar.isNotEmpty()) emit(state.copy(similar = similar))
+        }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VocabularyState(null, ""))
 
     fun setQuery(q: String) { _query.value = q }
     fun retry() { retry.value++ }
+
+    private companion object {
+        /** The model's first load takes ~1 s: "Similar meaning" may come that much later; never the exact ones. */
+        const val MODEL_WAIT_MS = 15_000L
+    }
 }
 
-data class VocabularyState(val words: List<VocabularyWord>?, val query: String, val failed: Boolean = false)
+/** [similar]: D021-17, "Similar meaning" below the exact [words]. */
+data class VocabularyState(val words: List<VocabularyWord>?, val query: String, val failed: Boolean = false, val similar: List<VocabularyWord> = emptyList())
 
 /** design/notes.md 5: only the app writes Notes.pdf; one you pick keeps its own name, "Notes (2).pdf". */
 internal fun notesRenamed(name: String): String = if (name.equals(NOTES_PDF, ignoreCase = true)) "Notes (2).pdf" else name
