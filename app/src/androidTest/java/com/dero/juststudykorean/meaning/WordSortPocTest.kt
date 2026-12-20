@@ -16,9 +16,10 @@ import java.io.File
 
 /**
  * 0.21.1 PR B (D0211-2, docs/poc/15-word-sort.md), on the phone: how alike each invented word of tools/word_sort_poc is to
- * each of the 15 categories, with two ways of making a category's vector: the mean of its name and list words ("centroid")
- * and one text with all of them ("text"). Writes files/word-sort-poc/sims.tsv of the app under test (invented words
- * only); the threshold and margin are chosen from it with tools/word_sort_poc/tune.py. Skipped without the model.
+ * each of the 15 categories: "centroid" (the mean of its name and list words), "text" (one text with all of them) and
+ * "nearest" (its name or list word most alike, second try). `-e set words2` picks the set (default words, the first try).
+ * Writes files/word-sort-poc/sims-{set}.tsv of the app under test (invented words only); the threshold and margin are
+ * chosen from it with tools/word_sort_poc/tune.py. Skipped without the model.
  */
 @RunWith(AndroidJUnit4::class)
 class WordSortPocTest {
@@ -28,22 +29,27 @@ class WordSortPocTest {
     @Test
     fun measure() = runBlocking {
         assumeTrue("no model in this APK", MeaningModel.installedModel(context) != null)
-        val words = JSONArray(inst.context.assets.open("word-sort-poc/words.json").bufferedReader().use { it.readText() }).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+        val set = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("set") ?: "words"
+        val words = JSONArray(inst.context.assets.open("word-sort-poc/$set.json").bufferedReader().use { it.readText() }).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
         val model = MeaningModel(context)
         val wordVectors = model.embedAll(words.map { documentText("${it.getString("korean")} = ${it.getString("english")}") }, MEANING_DIMS)!!
         val names = CATEGORIES.keys.toList()
-        val methods = mapOf(
-            "centroid" to names.map { n -> categoryCentroid(model.embedAll((listOf(n) + CATEGORIES.getValue(n)).map { documentText(it) }, MEANING_DIMS)!!) },
-            "text" to model.embedAll(names.map { n -> documentText(CATEGORIES.getValue(n).joinToString(", "), n) }, MEANING_DIMS)!!,
+        val members = names.map { n -> model.embedAll((listOf(n) + CATEGORIES.getValue(n)).map { documentText(it) }, MEANING_DIMS)!! }
+        val centroids = members.map(::categoryCentroid)
+        val texts = model.embedAll(names.map { n -> documentText(CATEGORIES.getValue(n).joinToString(", "), n) }, MEANING_DIMS)!!
+        val methods = mapOf<String, (FloatArray) -> List<Float>>(
+            "centroid" to { w -> centroids.map { cosine(w, it) } },
+            "text" to { w -> texts.map { cosine(w, it) } },
+            "nearest" to { w -> members.map { vs -> vs.maxOf { cosine(w, it) } } },
         )
         val out = File(context.filesDir, "word-sort-poc").apply { mkdirs() }
-        File(out, "sims.tsv").writeText(buildString {
+        File(out, "sims-$set.tsv").writeText(buildString {
             append("i\thalf\tkind\texpected\tfixed\tmethod\t").append(names.joinToString("\t")).append('\n')
             words.forEachIndexed { i, w ->
                 val fixed = names.filter { belongs(it, w.getString("english")) }.joinToString(",").ifEmpty { "-" }
-                for ((method, cats) in methods) {
+                for ((method, sims) in methods) {
                     append("$i\t${w.getString("half")}\t${w.getString("kind")}\t${w.getString("category")}\t$fixed\t$method\t")
-                    append(cats.joinToString("\t") { "%.4f".format(cosine(wordVectors[i], it)) }).append('\n')
+                    append(sims(wordVectors[i]).joinToString("\t") { "%.4f".format(it) }).append('\n')
                 }
             }
         })
