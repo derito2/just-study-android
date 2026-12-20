@@ -35,6 +35,11 @@ class StartupBenchmark {
 
     @Test fun flashcardsFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { flashcards() }
 
+    /** 0.21.0 delivery: with the 300 invented cards (tools/benchmark/invented_cards.py). */
+    @Test fun decksFrames() = requireInventedCards().let { frames(CompilationMode.Partial(BaselineProfileMode.Require)) { decks() } }
+
+    @Test fun study20Frames() = requireInventedCards().let { frames(CompilationMode.Partial(BaselineProfileMode.Require)) { study20() } }
+
     @Test fun quizFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { quiz() }
 
     @Test fun teacherFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { teacher() }

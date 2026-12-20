@@ -63,6 +63,40 @@ fun MacrobenchmarkScope.flashcards() {
     device.pressBack()
 }
 
+/**
+ * 0.21.0 delivery: the 300 invented cards in 5 decks (tools/benchmark/invented_cards.py, never your data) must be in the
+ * benchmark app, or the Flashcards flows measure an empty screen: nothing is measured.
+ */
+fun requireInventedCards() {
+    requireBackup()
+    val cards = Regex("cards=(\\d+)").find(benchFile("bench_data.txt"))?.groupValues?.get(1)?.toInt() ?: 0
+    check(cards >= INVENTED_CARDS) { "The benchmark app has $cards cards, not the $INVENTED_CARDS invented ones: run tools/benchmark/invented_cards.py, then import_backup.sh. Nothing was measured." }
+}
+
+const val INVENTED_CARDS = 300
+
+/** Flashcards' decks screen (0.21.0 delivery): open it, wait for the decks, scroll it down and up. */
+fun MacrobenchmarkScope.decks() {
+    tap("Flashcards")
+    device.wait(Until.hasObject(By.descStartsWith("Open ")), 5_000)
+    val list = device.findObject(By.scrollable(true)) ?: return
+    list.setGestureMargin(device.displayWidth / 5)
+    repeat(2) { list.fling(androidx.test.uiautomator.Direction.DOWN) }
+    repeat(2) { list.fling(androidx.test.uiautomator.Direction.UP) }
+}
+
+/** A 20-card study session (0.21.0 delivery: FSRS, 0.20.2: SM-2): the first deck, 20 cards shown and rated Good. */
+fun MacrobenchmarkScope.study20() {
+    tap("Flashcards")
+    val deck = device.wait(Until.findObject(By.descStartsWith("Open ")), 5_000) ?: error("No deck: the invented cards are missing.")
+    deck.click()
+    device.waitForIdle()
+    var rated = 0
+    repeat(20) { if (tap("Show answer", 3_000) && tap("Good", 3_000)) rated++ }
+    check(rated == 20) { "Only $rated of 20 cards rated" }
+    device.pressBack()
+}
+
 /** Quiz: a quiz from the saved form, 5 questions answered with the first option or a typed word. */
 fun MacrobenchmarkScope.quiz() {
     tap("Quiz")
