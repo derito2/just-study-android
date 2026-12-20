@@ -37,3 +37,18 @@ Tres de los cuatro errores de la mitad de medida son palabras que etiqueté «ni
 1. Dejar Word Sort como hoy (listas fijas).
 2. Un conjunto nuevo, escrito y en git antes de medir, con reglas de etiquetado acordadas antes (¿una palabra ambigua que cae en una de sus dos cajas cuenta como error?).
 3. Otra forma de vector de categoría (por ejemplo, la palabra de la lista más parecida en lugar de la media), medida con un conjunto nuevo.
+
+---
+
+# Segundo intento (2026-12-20, decisión del dueño): reglas de etiquetado, escritas antes del conjunto nuevo
+
+Estas reglas se escriben y se suben a git **antes** de escribir el conjunto nuevo y antes de medir. El conjunto del primer intento no se reutiliza.
+
+1. **Una palabra va en una categoría si alguien que aprende la pondría ahí sin dudar.** Chocolate → food, sí. Peach-colored → colors, sí. Trip → transportation, no (un viaje no es un medio de transporte).
+2. **Si cabe en dos categorías, va en «ninguna».** Lobster (animals y food), cup (house y drinks), lunchbox (food y school).
+3. **Si no es de ninguna de las 15, «ninguna»:** ideas, acciones, cosas sueltas (luck, to sit, internet).
+4. **Se etiqueta por el significado en inglés que vería el jugador**, no por otros sentidos de la palabra coreana.
+5. **Las palabras del conjunto nuevo no las coloca una lista fija:** se mide solo lo que el significado añade.
+6. **Una vez en git, las etiquetas no se cambian** por lo que salga en la medición.
+
+**Medición:** dos variantes del vector de categoría, la media de su nombre y sus palabras de la lista (`centroid`, como en el primer intento) y la palabra de la lista más parecida (`nearest`). Umbral y margen se eligen con la mitad `tune` y se miden una sola vez con la mitad `measure`. Objetivos en `measure`: precisión ≥ 97 %, 0 palabras de «ninguna» metidas y ≥ 50 % encontradas.
