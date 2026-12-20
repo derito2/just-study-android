@@ -2,6 +2,10 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-20 — Mientras la app esté en desarrollo, el historial y el progreso no se protegen; las notas sí
+**Decisión (el dueño):** mientras la app esté en desarrollo, no hace falta conservar el historial ni el progreso de estudio al cambiar documentos o datos, y no se hacen pruebas solo para protegerlos. Las notas del dueño (el coreano y su redacción) sí son intocables.
+**Por qué:** en desarrollo, el historial y el progreso se pueden volver a crear; las notas son el contenido del dueño y no se recuperan.
+
 ## 2026-12-19 — Cambia la regla de 0.18.1 sobre los documentos WW1 (solo para esta tarea de contenido)
 **Decisión (el dueño):** la regla de 0.18.1 («los WW1 son intocables, también en el futuro») se levanta **solo** para dos cambios: añadir la traducción al inglés a las frases coreanas que no la tienen y quitar toda la romanización. Nada más cambia (orden, redacción, erratas, títulos, notas). Los nuevos PDF se generan aparte; los originales no se mueven ni se sustituyen hasta el OK del dueño, y su app no se toca. El texto de las notas no entra en git, en los logs ni en las pruebas.
 **Excepción (el dueño, 2026-12-20):** las frases sin traducción que son notas del propio dueño, escritas tal cual (frases sacadas de videos), **no** reciben traducción: se quedan exactamente como en el original, sin ningún cambio. Solo se traducen las demás.
