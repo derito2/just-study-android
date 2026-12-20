@@ -2,6 +2,12 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-19 — Cambia la regla de 0.18.1 sobre los documentos WW1 (solo para esta tarea de contenido)
+**Decisión (el dueño):** la regla de 0.18.1 («los WW1 son intocables, también en el futuro») se levanta **solo** para dos cambios: añadir la traducción al inglés a las frases coreanas que no la tienen y quitar toda la romanización. Nada más cambia (orden, redacción, erratas, títulos, notas). Los nuevos PDF se generan aparte; los originales no se mueven ni se sustituyen hasta el OK del dueño, y su app no se toca. El texto de las notas no entra en git, en los logs ni en las pruebas.
+**Excepción (el dueño, 2026-12-20):** las frases sin traducción que son notas del propio dueño, escritas tal cual (frases sacadas de videos), **no** reciben traducción: se quedan exactamente como en el original, sin ningún cambio. Solo se traducen las demás.
+**Por qué:** sin traducción, una frase no entra en Games ni en Listening Lab (plantilla v6, 2026-12-05).
+**Cómo:** cada frase queda como `frase = traducción`; cuando la regla R1-15 del lector leería esa línea como nota sobre otra palabra, se usa la otra forma de la plantilla (`Translation:` en la línea siguiente), para que siga siendo un ejemplo. La app no cambia.
+
 ## 2026-12-19 — Entrega 0.21.0
 
 - **Versión** 0.21.0 (`versionCode` 21), rama `release/0.21.0` desde `main` con A (#157), B (#158), C (#159), D (#160), E (#161) y F (#162).
