@@ -23,7 +23,11 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
   - Búsqueda por significado: Teacher fusiona por vector (`vector=2`) en 156–260 ms con el índice hecho; All vocabulary muestra «Similar meaning» debajo de los exactos. ✅
   - Mientras se hace el primer índice (unos 4 min tras importar un respaldo), una pregunta que usa el vector tarda 1,3–3,1 s. ⚠️
   - El buffer `crash` está vacío. ✅
-- **Pendiente (📱):** tu respaldo y la instalación en tu teléfono con tu OK (`adb install -r`, sin desinstalar).
+- **Instalada en tu teléfono** (2026-12-19, con tu respaldo exportado y tu OK; `adb install -r`, sin desinstalar):
+  - abre y la versión es 0.21.0 (`versionCode` 21); `firstInstallTime` sigue igual (2026-12-04 14:08:59);
+  - la indexación termina: 966 fragmentos y 1695 palabras con vector;
+  - el recalculado de FSRS terminó en la primera apertura: al reabrir la app ya no lo repite. Su línea del log ya se había reciclado y no se pudo leer;
+  - el buffer `crash` está vacío.
 
 ## 2026-12-19 — 0.21.0, PR F: búsqueda por significado en Teacher y All vocabulary, en el proceso `:nlp` (D021-17)
 
