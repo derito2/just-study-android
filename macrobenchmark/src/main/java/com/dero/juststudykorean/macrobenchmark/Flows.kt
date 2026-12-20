@@ -63,6 +63,55 @@ fun MacrobenchmarkScope.flashcards() {
     device.pressBack()
 }
 
+/**
+ * 0.21.0 delivery: the 300 invented cards in 5 decks (tools/benchmark/invented_cards.py, never your data) must be in the
+ * benchmark app, or the Flashcards flows measure an empty screen: nothing is measured.
+ */
+fun requireInventedCards() {
+    requireBackup()
+    val cards = Regex("cards=(\\d+)").find(benchFile("bench_data.txt"))?.groupValues?.get(1)?.toInt() ?: 0
+    check(cards >= INVENTED_CARDS) { "The benchmark app has $cards cards, not the $INVENTED_CARDS invented ones: run tools/benchmark/invented_cards.py, then import_backup.sh. Nothing was measured." }
+}
+
+const val INVENTED_CARDS = 300
+
+/** Flashcards' decks screen (0.21.0 delivery): open it, wait for the decks, scroll it down and up. */
+fun MacrobenchmarkScope.decks() {
+    tap("Flashcards")
+    device.wait(Until.hasObject(By.descStartsWith("Open ")), 5_000)
+    device.waitForIdle()
+    // The list is recomposed while the decks come in: found again before every fling.
+    for (d in listOf(androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.UP, androidx.test.uiautomator.Direction.UP)) {
+        runCatching { device.findObject(By.scrollable(true))?.apply { setGestureMargin(device.displayWidth / 5) }?.fling(d) }
+    }
+}
+
+/** Each run studies the next invented deck: a deck studied once has nothing due left. */
+private var studyDeck = 0
+
+/** A 20-card study session (0.21.0 delivery: FSRS, 0.20.2: SM-2): the next invented deck, 20 due cards shown and rated Good. */
+fun MacrobenchmarkScope.study20() {
+    tap("Flashcards")
+    studyDeck = studyDeck % 5 + 1
+    val deck = device.wait(Until.findObject(By.desc("Open Bench deck $studyDeck")), 5_000) ?: error("No Bench deck $studyDeck: the invented cards are missing.")
+    deck.click()
+    device.waitForIdle()
+    var rated = 0
+    repeat(20) { if (press("Show answer") && press("Good")) rated++ }
+    check(rated == 20) { "Only $rated of 20 cards rated" }
+    device.pressBack()
+}
+
+/** Clicks [text] (its words) once it shows; the click lands even when the button is recomposed under it (StaleObjectException). */
+private fun MacrobenchmarkScope.press(text: String): Boolean {
+    // Sticker buttons join their words with a no-break space: any one character between the words.
+    val words = By.text(Pattern.compile("(?i)" + text.split(" ").joinToString(".") { Pattern.quote(it) }))
+    val node = device.wait(Until.findObject(words), 3_000) ?: return false
+    runCatching { node.click() }
+    device.waitForIdle()
+    return true
+}
+
 /** Quiz: a quiz from the saved form, 5 questions answered with the first option or a typed word. */
 fun MacrobenchmarkScope.quiz() {
     tap("Quiz")

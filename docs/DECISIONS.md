@@ -2,6 +2,33 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-19 — Entrega 0.21.0
+
+- **Versión** 0.21.0 (`versionCode` 21), rama `release/0.21.0` desde `main` con A (#157), B (#158), C (#159), D (#160), E (#161) y F (#162).
+- **APK release compilado en el Mac con el modelo en `models/`:** lleva `embeddinggemma-2-text-270m.litertlm` (sha256 `2d079ee2…86fb`, igual que `tools/models/models.sha256`, guardado sin comprimir), los 10 archivos del modelo de Kiwi y `dictionary.db`, los tres con el mismo sha256 que su origen. El modelo no está en git.
+- **Manifiesto unido (release):** los mismos permisos que 0.20.2, sin `INTERNET`. Solo la actividad principal es `exported`; `NlpService` (`:nlp`) es `exported="false"` y su Binder rechaza otro uid. `allowBackup="false"`. Skills de permisos e Intents: sin hallazgos. Kiwi y LiteRT-LM (código nativo) no añaden componentes ni permisos.
+- **Macrobenchmark contra 0.20.2** (OPPO, modo avión, respaldo de QA importado + **300 tarjetas inventadas** en 5 decks con historial inventado, `tools/benchmark/invented_cards.py`, nunca datos del dueño; la preparación falla si no se cargó el respaldo o faltan las tarjetas; rondas alternas, medias de 2; P90 de fotogramas):
+  - Arranque en frío 146,7 → 150,6 ms (+2,7 %).
+  - Flashcards, pantalla de decks 6,93 → 7,19 ms (+3,8 %); sesión de 20 tarjetas (FSRS contra SM-2) 7,52 → 7,56 ms (+0,5 %).
+  - Lector 7,22 → 7,13 ms (−1,2 %).
+  - Teacher con el recorrido justo (preguntas que tus notas contestan en las dos versiones) 7,28 → 7,04 ms (−3,4 %); respuesta 119,6 → 121,1 ms (+1,3 %).
+  - Todas dentro del +10 %. 0 crashes. La 0.20.2 se midió con su propio código más la actividad de importación de D021-16, sin FSRS.
+- **Ronda en la app QA** (modo avión, respaldo de QA + las tarjetas inventadas; desinstalada al acabar):
+  - Flashcards: 5 decks; los KPIs y «Create flashcards» salen en cuadrícula, en lista y editando; «Create flashcards» sin subtítulo. ✅
+  - El stepper de Quiz: zona táctil de 48 dp y para en 1 y 25. ✅
+  - Teacher: las 3 plantillas siempre a la vista, también con conversación; sin el texto de ayuda viejo. ✅
+  - FSRS: al abrir por primera vez se recalculan 200 tarjetas en 29 ms y no cambia ningún `due_at` (0 de 300); 5 repasos Good bajan «Due now» de 100 a 95. ✅
+  - Lector (Kiwi + diccionario): 594/594 palabras de prueba inventadas, base y conjugadas, 250 de ellas fuera de tus notas. ✅
+  - Teacher con una palabra fuera de tus notas: contesta el diccionario antes que GNano (3 de 3). Las palabras de tus notas siguen saliendo de tus notas (15 de 15). ✅
+  - Búsqueda por significado: Teacher fusiona por vector (`vector=2`) en 156–260 ms con el índice hecho; All vocabulary muestra «Similar meaning» debajo de los exactos. ✅
+  - Mientras se hace el primer índice (unos 4 min tras importar un respaldo), una pregunta que usa el vector tarda 1,3–3,1 s. ⚠️
+  - El buffer `crash` está vacío. ✅
+- **Instalada en tu teléfono** (2026-12-19, con tu respaldo exportado y tu OK; `adb install -r`, sin desinstalar):
+  - abre y la versión es 0.21.0 (`versionCode` 21); `firstInstallTime` sigue igual (2026-12-04 14:08:59);
+  - la indexación termina: 966 fragmentos y 1695 palabras con vector;
+  - el recalculado de FSRS terminó en la primera apertura: al reabrir la app ya no lo repite. Su línea del log ya se había reciclado y no se pudo leer;
+  - el buffer `crash` está vacío.
+
 ## 2026-12-19 — 0.21.0, PR F: búsqueda por significado en Teacher y All vocabulary, en el proceso `:nlp` (D021-17)
 
 - **D021-17 · Índice solo del teléfono:** los vectores van en `meaning.db` (Room aparte, fuera del respaldo: el respaldo sigue con 18 tablas y el mismo sha256), no como tabla 33 de la base: Room no compila una 33.ª entidad («Method too large: onValidateSchema»). Dos tablas: `note_vectors` (fragmentos de notas, para Teacher) y `word_vectors` (las palabras de All vocabulary como «coreano = inglés»). Cada vector guarda `model_version` y el hash de su texto: otro modelo o un texto cambiado se reindexa; lo borrado se va. Se indexa en segundo plano tras procesar (servicio en primer plano), tras importar un respaldo y al abrir la 0.21. Sin modelo, todo como hoy.
