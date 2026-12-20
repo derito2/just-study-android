@@ -2,6 +2,22 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-20 — Entrega 0.21.1
+
+- **Versión** 0.21.1 (`versionCode` 22), rama `release/0.21.1` desde `main` con A (#165, D0211-1), B (#167, D0211-3 y la herramienta QA) y B, segundo intento (#168, D0211-2: Word Sort se queda con las listas fijas).
+- **APK release compilado en el Mac con el modelo en `models/`:** lleva `embeddinggemma-2-text-270m.litertlm` (sha256 `2d079ee2…86fb`, igual que `tools/models/models.sha256`, guardado sin comprimir), los 10 archivos del modelo de Kiwi y `dictionary.db`, los tres con el mismo sha256 que su origen. El modelo no está en git.
+- **Manifiesto unido (release):** los mismos permisos y componentes que 0.21.0, sin `INTERNET`. El receptor nuevo de `ACTION_SCREEN_OFF` (D0211-3) es dinámico y `RECEIVER_NOT_EXPORTED`; no añade nada al manifiesto. Skills de permisos e Intents: sin hallazgos.
+- **Macrobenchmark contra 0.21.0** (OPPO, modo avión, respaldo de QA importado + las 300 tarjetas inventadas; 4 rondas alternas, medias de 2; P90 de fotogramas):
+  - Arranque en frío 152,7 → 162,8 ms (+6,6 %).
+  - Flashcards: pantalla de decks 6,10 → 6,40 ms (+4,9 %); sesión de 20 tarjetas 6,90 → 6,95 ms (+0,7 %).
+  - Games 4,75 → 4,80 ms (+1,1 %). Word Sort no cambió y no tiene flujo propio en el benchmark.
+  - Todas dentro del +10 %. 0 crashes.
+- **Ronda en la app QA** (modo avión, respaldo de QA; desinstalada al acabar):
+  - Conjugation Runner con la pantalla apagada 5 min a mitad de ronda: vuelve en la misma forma (5/5), con ella abierta. ✅
+  - Speak It con la pantalla apagada 5 min a mitad: el mismo ítem y el micrófono listo; no pide permisos. ✅
+  - `:nlp` con la pantalla apagada 5 min: termina 0,6 s después de apagarla y **0 arranques**. ✅ (En una primera prueba la pantalla se encendió sola a los 4 min 44 s y `:nlp` arrancó 10 s después, con la app al frente: es el indexado al abrir, como debe. Se repitió con 5 min completos.)
+  - El buffer `crash` está vacío. ✅
+
 ## 2026-12-20 — 0.21.1, PR B (segundo intento): Word Sort por significado descartado; sigue con las listas fijas (D0211-2)
 
 - **Decisión:** Word Sort sigue con las 15 listas fijas, como hoy. No hay tabla `word_categories` ni cambios en `WordSortRounds`.
