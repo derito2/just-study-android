@@ -1,0 +1,1752 @@
+[
+ {
+  "korean": "진홍색",
+  "english": "Crimson",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "청록색",
+  "english": "Turquoise",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "라벤더색",
+  "english": "Lavender",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "주홍색",
+  "english": "Scarlet",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "에메랄드색",
+  "english": "Emerald",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "적갈색",
+  "english": "Maroon",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "남색",
+  "english": "Indigo",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "자홍색",
+  "english": "Magenta",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "버건디색",
+  "english": "Burgundy",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "시안색",
+  "english": "Cyan",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "연자주색",
+  "english": "Mauve",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "틸색",
+  "english": "Teal",
+  "category": "colors",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "황토색",
+  "english": "Ochre",
+  "category": "colors",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "조상",
+  "english": "Ancestor",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "후손",
+  "english": "Descendant",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "쌍둥이",
+  "english": "Twin",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "계모",
+  "english": "Stepmother",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "의붓아버지",
+  "english": "Stepfather",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "증조할머니",
+  "english": "Great-grandmother",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "맏이",
+  "english": "Firstborn",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "신랑",
+  "english": "Groom",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "신부",
+  "english": "Bride",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "약혼자",
+  "english": "Fiance",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "고아",
+  "english": "Orphan",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "가문",
+  "english": "Clan",
+  "category": "family",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "혈육",
+  "english": "Kin",
+  "category": "family",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "낙타",
+  "english": "Camel",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "하마",
+  "english": "Hippo",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "코뿔소",
+  "english": "Rhinoceros",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "캥거루",
+  "english": "Kangaroo",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "펭귄",
+  "english": "Penguin",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "독수리",
+  "english": "Eagle",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "부엉이",
+  "english": "Owl",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "악어",
+  "english": "Crocodile",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "다람쥐",
+  "english": "Squirrel",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "고슴도치",
+  "english": "Hedgehog",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "앵무새",
+  "english": "Parrot",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "너구리",
+  "english": "Raccoon",
+  "category": "animals",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "표범",
+  "english": "Leopard",
+  "category": "animals",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "팔꿈치",
+  "english": "Elbow",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "손목",
+  "english": "Wrist",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "발목",
+  "english": "Ankle",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "이마",
+  "english": "Forehead",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "턱",
+  "english": "Chin",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "볼",
+  "english": "Cheek",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "눈썹",
+  "english": "Eyebrow",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "속눈썹",
+  "english": "Eyelash",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "손톱",
+  "english": "Fingernail",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "배꼽",
+  "english": "Navel",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "허벅지",
+  "english": "Thigh",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "갈비뼈",
+  "english": "Rib",
+  "category": "body",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "폐",
+  "english": "Lungs",
+  "category": "body",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "오이",
+  "english": "Cucumber",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "당근",
+  "english": "Carrot",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "시금치",
+  "english": "Spinach",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "버섯",
+  "english": "Mushroom",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "복숭아",
+  "english": "Peach",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "만두",
+  "english": "Dumpling",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "김밥",
+  "english": "Gimbap",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "비빔밥",
+  "english": "Bibimbap",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "불고기",
+  "english": "Bulgogi",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "옥수수",
+  "english": "Corn",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "땅콩",
+  "english": "Peanut",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "꿀",
+  "english": "Honey",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "배",
+  "english": "Pear",
+  "category": "food",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "레몬",
+  "english": "Lemon",
+  "category": "food",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "막걸리",
+  "english": "Makgeolli",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "식혜",
+  "english": "Sikhye",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "칵테일",
+  "english": "Cocktail",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "위스키",
+  "english": "Whisky",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "보드카",
+  "english": "Vodka",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "샴페인",
+  "english": "Champagne",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "레모네이드",
+  "english": "Lemonade",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "스무디",
+  "english": "Smoothie",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "코코아",
+  "english": "Cocoa",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "에스프레소",
+  "english": "Espresso",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "라떼",
+  "english": "Latte",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "사케",
+  "english": "Sake",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "수정과",
+  "english": "Cinnamon punch",
+  "category": "drinks",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "우박",
+  "english": "Hail",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "이슬비",
+  "english": "Drizzle",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "장마",
+  "english": "Monsoon",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "미세먼지",
+  "english": "Fine dust",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "홍수",
+  "english": "Flood",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "가뭄",
+  "english": "Drought",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "서리",
+  "english": "Frost",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "폭염",
+  "english": "Heat wave",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "습도",
+  "english": "Humidity",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "예보",
+  "english": "Forecast",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "이슬",
+  "english": "Dew",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "눈보라",
+  "english": "Blizzard",
+  "category": "weather",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "회오리바람",
+  "english": "Tornado",
+  "category": "weather",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "반바지",
+  "english": "Shorts",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "조끼",
+  "english": "Vest",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "블라우스",
+  "english": "Blouse",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "넥타이",
+  "english": "Necktie",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "슬리퍼",
+  "english": "Slippers",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "샌들",
+  "english": "Sandals",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "목도리",
+  "english": "Muffler",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "귀걸이",
+  "english": "Earrings",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "목걸이",
+  "english": "Necklace",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "한복",
+  "english": "Hanbok",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "수영복",
+  "english": "Swimsuit",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "우비",
+  "english": "Raincoat",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "앞치마",
+  "english": "Apron",
+  "category": "clothes",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "열다섯",
+  "english": "Fifteen",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "마흔",
+  "english": "Forty",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "쉰",
+  "english": "Fifty",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "아흔",
+  "english": "Ninety",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "십삼",
+  "english": "Thirteen",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "십칠",
+  "english": "Seventeen",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "다섯째",
+  "english": "Fifth",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "열째",
+  "english": "Tenth",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "두 배",
+  "english": "Double",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "수십",
+  "english": "Dozens",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "조",
+  "english": "Trillion",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "육십",
+  "english": "Sixty",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "팔십",
+  "english": "Eighty",
+  "category": "numbers",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "새벽",
+  "english": "Dawn",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "정오",
+  "english": "Noon",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "자정",
+  "english": "Midnight",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "평일",
+  "english": "Weekday",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "공휴일",
+  "english": "Holiday",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "일월",
+  "english": "January",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "삼월",
+  "english": "March",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "팔월",
+  "english": "August",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "십이월",
+  "english": "December",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "세기",
+  "english": "Century",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "생일",
+  "english": "Birthday",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "밤새",
+  "english": "Overnight",
+  "category": "days",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "오늘 밤",
+  "english": "Tonight",
+  "category": "days",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "슬픔",
+  "english": "Sadness",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "분노",
+  "english": "Rage",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "질투",
+  "english": "Jealousy",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "설렘",
+  "english": "Thrill",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "그리움",
+  "english": "Longing",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "부끄러움",
+  "english": "Shame",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "후회",
+  "english": "Regret",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "실망",
+  "english": "Disappointment",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "감사",
+  "english": "Gratitude",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "외로움",
+  "english": "Loneliness",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "짜증",
+  "english": "Annoyance",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "행복",
+  "english": "Happiness",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "두려움",
+  "english": "Dread",
+  "category": "emotions",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "헬리콥터",
+  "english": "Helicopter",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "트램",
+  "english": "Tram",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "요트",
+  "english": "Yacht",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "스쿠터",
+  "english": "Scooter",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "구급차",
+  "english": "Ambulance",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "소방차",
+  "english": "Fire engine",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "승강장",
+  "english": "Platform",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "고속도로",
+  "english": "Highway",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "신호등",
+  "english": "Traffic light",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "횡단보도",
+  "english": "Crosswalk",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "주차장",
+  "english": "Parking lot",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "여객선",
+  "english": "Ferry",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "기관차",
+  "english": "Locomotive",
+  "category": "transportation",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "소방관",
+  "english": "Firefighter",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "약사",
+  "english": "Pharmacist",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "기자",
+  "english": "Reporter",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "회계사",
+  "english": "Accountant",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "건축가",
+  "english": "Architect",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "미용사",
+  "english": "Hairdresser",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "군인",
+  "english": "Soldier",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "조종사",
+  "english": "Pilot",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "비서",
+  "english": "Secretary",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "통역사",
+  "english": "Interpreter",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "판사",
+  "english": "Judge",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "치과의사",
+  "english": "Dentist",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "수의사",
+  "english": "Veterinarian",
+  "category": "jobs",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "다락방",
+  "english": "Attic",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "지하실",
+  "english": "Basement",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "베란다",
+  "english": "Balcony",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "천장",
+  "english": "Ceiling",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "커튼",
+  "english": "Curtain",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "냉장고",
+  "english": "Refrigerator",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "세탁기",
+  "english": "Washing machine",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "전자레인지",
+  "english": "Microwave",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "서랍",
+  "english": "Drawer",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "거울",
+  "english": "Mirror",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "베개",
+  "english": "Pillow",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "이불",
+  "english": "Blanket",
+  "category": "house",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "차고",
+  "english": "Garage",
+  "category": "house",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "칠판",
+  "english": "Blackboard",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "교과서",
+  "english": "Textbook",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "사전",
+  "english": "Dictionary",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "성적표",
+  "english": "Report card",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "교장",
+  "english": "Principal",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "졸업",
+  "english": "Graduation",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "입학",
+  "english": "Enrollment",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "강의",
+  "english": "Lecture",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "학기",
+  "english": "Semester",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "장학금",
+  "english": "Scholarship",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "출석",
+  "english": "Attendance",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "운동장",
+  "english": "Playground",
+  "category": "school",
+  "kind": "theme",
+  "half": "measure"
+ },
+ {
+  "korean": "시험 감독관",
+  "english": "Proctor",
+  "category": "school",
+  "kind": "theme",
+  "half": "tune"
+ },
+ {
+  "korean": "자유",
+  "english": "Freedom",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "정치",
+  "english": "Politics",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "경제",
+  "english": "Economy",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "문화",
+  "english": "Culture",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "기술",
+  "english": "Technology",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "법",
+  "english": "Law",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "평화",
+  "english": "Peace",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "전쟁",
+  "english": "War",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "종교",
+  "english": "Religion",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "성공",
+  "english": "Success",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "실패",
+  "english": "Failure",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "약속",
+  "english": "Promise",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "비밀",
+  "english": "Secret",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "이유",
+  "english": "Reason",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "방법",
+  "english": "Method",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "문제",
+  "english": "Problem",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "의견",
+  "english": "Opinion",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "경험",
+  "english": "Experience",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "기회",
+  "english": "Chance",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "목표",
+  "english": "Goal",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "습관",
+  "english": "Habit",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "규칙",
+  "english": "Rule",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "소식",
+  "english": "News",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "여행",
+  "english": "Trip",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "쇼핑",
+  "english": "Shopping",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "운동",
+  "english": "Exercise",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "음악",
+  "english": "Music",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "영화",
+  "english": "Movie",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "사진",
+  "english": "Photo",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "컴퓨터",
+  "english": "Computer",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "전화",
+  "english": "Phone",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "돈",
+  "english": "Money",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "열쇠",
+  "english": "Key",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "종이",
+  "english": "Paper",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "상자",
+  "english": "Box",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "빨리",
+  "english": "Quickly",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "천천히",
+  "english": "Slowly",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "가다",
+  "english": "To go",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "기다리다",
+  "english": "To wait",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "찾다",
+  "english": "To find",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "열다",
+  "english": "To open",
+  "category": "none",
+  "kind": "none",
+  "half": "tune"
+ },
+ {
+  "korean": "쉽다",
+  "english": "To be easy",
+  "category": "none",
+  "kind": "none",
+  "half": "measure"
+ },
+ {
+  "korean": "체리",
+  "english": "Cherry",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "초콜릿",
+  "english": "Chocolate",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ },
+ {
+  "korean": "박하",
+  "english": "Mint",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "크림",
+  "english": "Cream",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ },
+ {
+  "korean": "올리브",
+  "english": "Olive",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "연어",
+  "english": "Salmon",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ },
+ {
+  "korean": "오징어",
+  "english": "Squid",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "꽃게",
+  "english": "Crab",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ },
+ {
+  "korean": "굴",
+  "english": "Oyster",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "문어",
+  "english": "Octopus",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ },
+ {
+  "korean": "라임",
+  "english": "Lime",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "tune"
+ },
+ {
+  "korean": "복숭앗빛",
+  "english": "Peach-colored",
+  "category": "none",
+  "kind": "ambiguous",
+  "half": "measure"
+ }
+]
