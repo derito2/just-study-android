@@ -27,11 +27,12 @@ class JustStudyApp : Application() {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val releaseKiwi = Runnable { releaseModels() }
+    private val index = Runnable { meaningIndex.get().syncInBackground() }
 
     /** D021-15, D021-17: ends the :nlp process (Kiwi and the meaning model, with all their memory); it starts again when needed. */
     private fun releaseModels() = nlp.get().release()
     private var started = 0
-    private var indexScheduled = false // the first open of 0.21 indexes them all; later opens only check (the model does not load)
+    private var indexScheduled = false // each open checks (the model loads only for what has no vector yet); hidden, it stops
 
     override fun onCreate() {
         super.onCreate()
@@ -39,11 +40,18 @@ class JustStudyApp : Application() {
         // D021-15, D021-17: the :nlp process ends after 1 minute in the background (it starts again when a screen needs it).
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) { if (started++ == 0) main.removeCallbacks(releaseKiwi) }
-            override fun onActivityStopped(activity: Activity) { if (--started == 0) main.postDelayed(releaseKiwi, KIWI_IDLE_MS) }
+            override fun onActivityStopped(activity: Activity) {
+                if (--started == 0) {
+                    main.postDelayed(releaseKiwi, KIWI_IDLE_MS)
+                    // D0211-3: the background sync stops when the app is hidden, else its next batch binds :nlp again after the
+                    // release (screen off, nobody using it); what it embedded stays and the rest goes on at the next open.
+                    if (indexScheduled && !activity.isChangingConfigurations) { main.removeCallbacks(index); meaningIndex.get().stopBackground(); indexScheduled = false }
+                }
+            }
             override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
             override fun onActivityResumed(activity: Activity) {
                 // D021-17: the vectors of your notes, in the background, 10 s after the first frame (never in the start)
-                if (!indexScheduled) { indexScheduled = true; activity.window.decorView.post { main.postDelayed({ meaningIndex.get().syncInBackground() }, INDEX_DELAY_MS) } }
+                if (!indexScheduled) { indexScheduled = true; activity.window.decorView.post { if (indexScheduled) main.postDelayed(index, INDEX_DELAY_MS) } }
             }
             override fun onActivityPaused(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit

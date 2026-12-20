@@ -155,4 +155,31 @@ class MeaningIndexTest {
         assertTrue(today.ask("something to eat, food").sources.none { it.hit.id == "1:1:0" })
         assertTrue(byMeaning.sources.any { it.hit.id == "1:1:0" })
     }
+
+    /** D0211-3: hidden, the background sync stops (it binds :nlp no more); the next open goes on from what was kept. */
+    @Test
+    fun theBackgroundSyncStopsWhenAskedAndGoesOnLater() = runBlocking {
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var calls = 0
+        val slow = object : MeaningEmbedder {
+            override val version = "a"
+            override val loaded = true
+            override fun warmUp() = Unit
+            override suspend fun embed(texts: List<String>): List<FloatArray>? {
+                calls++
+                if (calls == 1) { started.complete(Unit); kotlinx.coroutines.awaitCancellation() } // the model is busy when the app hides
+                return texts.map { floatArrayOf(1f, 0f, 0f) }
+            }
+        }
+        val index = MeaningIndex(db, vectors, slow)
+        index.syncInBackground()
+        kotlinx.coroutines.withTimeout(5_000) { started.await() }
+        index.stopBackground()
+        kotlinx.coroutines.delay(200)
+        assertEquals(1, calls) // no other batch after it stopped
+        assertEquals(0, count())
+        index.syncInBackground() // the next open
+        kotlinx.coroutines.withTimeout(5_000) { while (count() < 2) kotlinx.coroutines.delay(20) }
+        assertEquals(2, count())
+    }
 }

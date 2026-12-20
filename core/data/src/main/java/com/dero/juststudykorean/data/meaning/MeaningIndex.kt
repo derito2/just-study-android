@@ -14,6 +14,7 @@ import com.dero.juststudykorean.korean.meaning.nearest
 import com.dero.juststudykorean.korean.meaning.queryText
 import com.dero.juststudykorean.korean.norm
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -74,8 +75,19 @@ class MeaningIndex(
     @Volatile private var wordCache: Map<String, FloatArray>? = null
     @Volatile private var synced = -1L // notes_fts' version at the last sync
 
+    @Volatile private var background: Job? = null
+
     /** In the background: the first open of 0.21, after a backup import, after processing, a new word. */
-    fun syncInBackground() { if (embedder.version != null) scope.launch { runCatching { sync() } } }
+    fun syncInBackground() {
+        if (embedder.version == null || background?.isActive == true) return
+        background = scope.launch { runCatching { sync() } }
+    }
+
+    /**
+     * The app is hidden (D0211-3): the background sync stops, so it never binds :nlp again with nobody using the app; what
+     * it embedded is kept and the rest goes on the next time the app opens. Processing a PDF (its own sync) goes on.
+     */
+    fun stopBackground() { background?.cancel() }
 
     /** Brings both tables in line with notes_fts and All vocabulary; how many texts it embedded. Frees the model after. */
     suspend fun sync(): Int = lock.withLock {
