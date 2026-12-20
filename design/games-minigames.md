@@ -267,6 +267,7 @@ Arma con jamo el bloque que le falta a una palabra de tus notas.
   - **tema** (las 15 categorías fijas del Coach: *colors, family, animals, body, food, drinks, weather, clothes, numbers, days, emotions, transportation, jobs, house, school*): una palabra entra si su significado nombra algo de la categoría y de ninguna otra de la ronda;
   - **tipo de palabra:** *Verbs* (significado «To …» que no es «To be …»), *Adjectives* (significado «To be …»), *Nouns* (no acaba en 다 y su significado no empieza por «To»).
   - Hace falta un mínimo de 3 palabras por contenedor. Si tus notas no dan para dos contenedores, el juego no sale.
+  - **Por significado (D0211-2, 2026-12-20): medido y parado.** Con la regla estricta no llegó al 97 % de precisión (`docs/poc/15-word-sort.md`); el tema sigue solo con las listas fijas.
 - **Niveles:** 1 = 2 contenedores y 6 palabras, con el significado visible bajo cada ficha; 2 = 3 contenedores y 8 palabras, significado oculto hasta colocarla; 3 = 3 contenedores y 9 palabras, oculto.
 - **Instrucción:** *Sort each word into its group.* · 단어를 알맞은 그룹에 넣으세요.
 

@@ -2,10 +2,16 @@ package com.dero.juststudykorean
 
 import android.app.Activity
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.ComponentCallbacks2
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import androidx.core.content.ContextCompat
 import com.dero.juststudykorean.data.prefs.UserPrefs
 import com.dero.juststudykorean.data.meaning.MeaningIndex
 import com.dero.juststudykorean.nlp.NlpClient
@@ -42,7 +48,8 @@ class JustStudyApp : Application() {
             override fun onActivityStarted(activity: Activity) { if (started++ == 0) main.removeCallbacks(releaseKiwi) }
             override fun onActivityStopped(activity: Activity) {
                 if (--started == 0) {
-                    main.postDelayed(releaseKiwi, KIWI_IDLE_MS)
+                    // D0211-3: the minute does not count while the phone sleeps (Handler uptime); screen off, it ends now
+                    if (getSystemService(PowerManager::class.java).isInteractive) main.postDelayed(releaseKiwi, KIWI_IDLE_MS) else releaseModels()
                     // D0211-3: the background sync stops when the app is hidden, else its next batch binds :nlp again after the
                     // release (screen off, nobody using it); what it embedded stays and the rest goes on at the next open.
                     if (indexScheduled && !activity.isChangingConfigurations) { main.removeCallbacks(index); meaningIndex.get().stopBackground(); indexScheduled = false }
@@ -57,6 +64,11 @@ class JustStudyApp : Application() {
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
+        // D0211-3: the screen goes off with the app hidden: :nlp ends now. Still bound, Android would start it again if it
+        // killed it while the phone sleeps.
+        ContextCompat.registerReceiver(this, object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) { if (started == 0) { main.removeCallbacks(releaseKiwi); releaseModels() } }
+        }, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         // D11-7: without RECEIVE_BOOT_COMPLETED a reboot drops the alarm; opening the app once sets it again.
         // Main: DataStore reads off the main thread on its own; the alarm is set on main, never racing another caller.
         CoroutineScope(Dispatchers.Main).launch { reminders.get().schedule(prefs.get().reminder.first()) }

@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-20 — 0.21.1, PR B: `:nlp` con la app oculta, herramienta QA y Word Sort por significado (D0211-3, D0211-2)
+
+- **D0211-3 · `:nlp` no vuelve a arrancar con la app oculta.** Causa (medida en el OPPO, app QA recién importada, pantalla apagada 10 min): `NlpService` es un servicio *bound*, no *started* (START_STICKY no interviene). Al abrir la app, a los 10 s empieza el indexado de vectores en segundo plano (`MeaningIndex.syncInBackground`). Con la app oculta, `:nlp` se libera, pero el siguiente lote del indexado lo volvía a enlazar (`NlpClient.waiting` → `bindService`): **1 arranque con la pantalla apagada**, 3 s después de liberarse. Además, la liberación «a 1 min» tardó 8 min: `Handler.postDelayed` no cuenta mientras el teléfono duerme.
+  - **Arreglo 1:** el indexado de fondo se para en cuanto la app se oculta (no en un cambio de configuración) y sigue al volver a abrirla; lo ya calculado se queda. El de procesar un PDF (servicio en primer plano) sigue.
+  - **Arreglo 2:** con la pantalla apagada y la app oculta, `:nlp` se libera en el acto (receptor de `ACTION_SCREEN_OFF`, no exportado, sin permisos; o al ocultarse la app con la pantalla ya apagada). Si siguiera enlazado, Android lo relanzaría al matarlo mientras el teléfono duerme. Con la pantalla encendida se mantiene el minuto de gracia.
+  - **Medido en el OPPO** (app QA, respaldo recién importado, pantalla apagada 10 min): antes **1 arranque** de `:nlp` con la pantalla apagada; con el arreglo 1, **0**, pero el proceso seguía vivo a los 10 min; con los dos, **0 arranques** y `:nlp` termina 1,4 s después de apagarse la pantalla. Buffer `crash` vacío.
+- **Herramienta de la app QA en el repo** (`tools/qa/build_qa.sh`, `tools/qa/README.md`): el tipo de compilación `qa` está en `app/build.gradle.kts` y solo existe con `-Pjuststudy.qa` (las compilaciones normales y la CI no lo ven). El respaldo, el arnés y el selector de juego siguen fuera de git; el script quita el selector incluso si la compilación falla.
+- **D0211-2 · Word Sort por significado: parado.** Con el conjunto inventado (250 palabras, en git antes de medir), umbral 0,79 y margen 0,020, elegidos con una mitad, dan en la otra **93,5 % de precisión** (objetivo ≥ 97 %) y **3 palabras de «ninguna»** metidas (objetivo 0). El umbral no se baja: Word Sort sigue con las listas fijas. Detalle y opciones en `docs/poc/15-word-sort.md`.
+
 ## 2026-12-19 — 0.21.1, PR A: Conjugation Runner y Speak It no pierden su estado (D0211-1)
 
 - **D0211-1 · Estado guardado en los dos juegos que D0201-12 dejó fuera.** Si Android recreaba la pantalla a mitad de ronda (pantalla apagada, ColorOS cerrando la app, modo claro u oscuro), la ronda volvía a empezar.
