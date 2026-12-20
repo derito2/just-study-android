@@ -144,8 +144,7 @@ fun TeacherContent(
     LaunchedEffect(ui.exchanges.size, ui.exchanges.lastOrNull()?.pending, keyboard) { if (ui.exchanges.isNotEmpty()) list.animateScrollToItem(ui.exchanges.size) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         JsTopBar(
-            "Teacher", "선생님", "Your teacher answers from your own notes first. For anything else, GNano is used.".takeIf { !keyboard },
-            "선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.".takeIf { !keyboard }, scroll, onMore = onMore, onBack = null, forceFolded = keyboard,
+            "Teacher", "선생님", scroll, onMore = onMore, onBack = null, forceFolded = keyboard,
         )
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().nestedScroll(scroll.nestedScrollConnection).testTag("conversation"),

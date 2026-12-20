@@ -1,0 +1,122 @@
+{
+ "_doc": "alternative pieces, laid out on one sheet; pivot = centre",
+ "order": [
+  "eyeHappyL",
+  "eyeHappyR",
+  "eyeSleepL",
+  "eyeSleepR",
+  "eyeAngryL",
+  "eyeAngryR",
+  "eyeWink",
+  "eyeWideL",
+  "eyeWideR",
+  "mouthOpen",
+  "mouthPout",
+  "mouthCat",
+  "pawRaised",
+  "soleL",
+  "soleR",
+  "marksExclaim",
+  "marksAnger",
+  "zzz",
+  "heart"
+ ],
+ "pivots": {
+  "eyeHappyL": [
+   189,
+   128
+  ],
+  "eyeHappyR": [
+   493,
+   119
+  ],
+  "eyeSleepL": [
+   781,
+   106
+  ],
+  "eyeSleepR": [
+   1088,
+   112
+  ],
+  "eyeAngryL": [
+   192,
+   367
+  ],
+  "eyeAngryR": [
+   532,
+   399
+  ],
+  "eyeWink": [
+   845,
+   338
+  ],
+  "eyeWideL": [
+   1142,
+   407
+  ],
+  "eyeWideR": [
+   150,
+   740
+  ],
+  "mouthOpen": [
+   443,
+   743
+  ],
+  "mouthPout": [
+   734,
+   669
+  ],
+  "mouthCat": [
+   1016,
+   673
+  ],
+  "pawRaised": [
+   272,
+   1212
+  ],
+  "soleL": [
+   745,
+   1135
+  ],
+  "soleR": [
+   1194,
+   1133
+  ],
+  "marksExclaim": [
+   188,
+   1685
+  ],
+  "marksAnger": [
+   498,
+   1684
+  ],
+  "zzz": [
+   794,
+   1764
+  ],
+  "heart": [
+   305,
+   2255
+  ]
+ },
+ "scale_from_sheet": {
+  "eyeHappyL": 5.422,
+  "eyeHappyR": 5.422,
+  "eyeSleepL": 5.545,
+  "eyeSleepR": 5.545,
+  "eyeAngryL": 5.622,
+  "eyeAngryR": 5.622,
+  "eyeWink": 5.495,
+  "eyeWideL": 5.81,
+  "eyeWideR": 5.81,
+  "mouthOpen": 5.81,
+  "mouthPout": 5.622,
+  "mouthCat": 5.422,
+  "pawRaised": 5.81,
+  "soleL": 5.422,
+  "soleR": 5.422,
+  "marksExclaim": 5.81,
+  "marksAnger": 5.622,
+  "zzz": 5.545
+ }
+}

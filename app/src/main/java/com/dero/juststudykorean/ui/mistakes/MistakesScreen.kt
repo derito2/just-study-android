@@ -66,7 +66,7 @@ fun MistakesContent(ui: MistakesUi, onBack: () -> Unit, onPeriod: (Int) -> Unit,
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("My Mistakes", "내 실수", "Where you keep slipping, from every part of the app.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("My Mistakes", "내 실수", scroll, onMore = null, onBack = onBack)
         SelectedGroup(listOf("7 days", "30 days", "All"), ui.period, onPeriod, pad.padding(bottom = Tokens.Space3))
         ui.message?.let { Pill(it, PillTone.Info, pad.padding(bottom = Tokens.Space3)) }
         when {

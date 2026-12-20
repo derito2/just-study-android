@@ -1,0 +1,935 @@
+[00:08:40.189] rive  deferred replay: inline
+[00:08:40.439] rive  built (390032 bytes, 250ms, 0 errors, 0 warnings)
+[00:08:40.445] rive  showing Beom [1/1]
+[00:08:40.445] rive  viewport 2000x2430 @1x
+ok advance
+[00:08:40.506] rive  wrote pruebas/tomas/000.png
+ok screenshot: pruebas/tomas/000.png
+ok advance
+[00:08:40.556] rive  wrote pruebas/tomas/001.png
+ok screenshot: pruebas/tomas/001.png
+ok advance
+[00:08:40.605] rive  wrote pruebas/tomas/002.png
+ok screenshot: pruebas/tomas/002.png
+ok advance
+[00:08:40.653] rive  wrote pruebas/tomas/003.png
+ok screenshot: pruebas/tomas/003.png
+ok advance
+[00:08:40.699] rive  wrote pruebas/tomas/004.png
+ok screenshot: pruebas/tomas/004.png
+ok advance
+[00:08:40.748] rive  wrote pruebas/tomas/005.png
+ok screenshot: pruebas/tomas/005.png
+ok advance
+[00:08:40.796] rive  wrote pruebas/tomas/006.png
+ok screenshot: pruebas/tomas/006.png
+ok advance
+[00:08:40.845] rive  wrote pruebas/tomas/007.png
+ok screenshot: pruebas/tomas/007.png
+ok advance
+[00:08:40.893] rive  wrote pruebas/tomas/008.png
+ok screenshot: pruebas/tomas/008.png
+ok advance
+[00:08:40.940] rive  wrote pruebas/tomas/009.png
+ok screenshot: pruebas/tomas/009.png
+ok advance
+[00:08:40.987] rive  wrote pruebas/tomas/010.png
+ok screenshot: pruebas/tomas/010.png
+ok advance
+[00:08:41.034] rive  wrote pruebas/tomas/011.png
+ok screenshot: pruebas/tomas/011.png
+ok advance
+[00:08:41.082] rive  wrote pruebas/tomas/012.png
+ok screenshot: pruebas/tomas/012.png
+ok advance
+[00:08:41.132] rive  wrote pruebas/tomas/013.png
+ok screenshot: pruebas/tomas/013.png
+ok advance
+[00:08:41.278] rive  wrote pruebas/tomas/014.png
+ok screenshot: pruebas/tomas/014.png
+ok advance
+[00:08:41.327] rive  wrote pruebas/tomas/015.png
+ok screenshot: pruebas/tomas/015.png
+ok advance
+[00:08:41.374] rive  wrote pruebas/tomas/016.png
+ok screenshot: pruebas/tomas/016.png
+ok advance
+[00:08:41.422] rive  wrote pruebas/tomas/017.png
+ok screenshot: pruebas/tomas/017.png
+ok advance
+[00:08:41.468] rive  wrote pruebas/tomas/018.png
+ok screenshot: pruebas/tomas/018.png
+ok advance
+[00:08:41.516] rive  wrote pruebas/tomas/019.png
+ok screenshot: pruebas/tomas/019.png
+ok advance
+[00:08:41.564] rive  wrote pruebas/tomas/020.png
+ok screenshot: pruebas/tomas/020.png
+ok advance
+[00:08:41.613] rive  wrote pruebas/tomas/021.png
+ok screenshot: pruebas/tomas/021.png
+ok advance
+[00:08:41.661] rive  wrote pruebas/tomas/022.png
+ok screenshot: pruebas/tomas/022.png
+ok advance
+[00:08:41.709] rive  wrote pruebas/tomas/023.png
+ok screenshot: pruebas/tomas/023.png
+ok advance
+[00:08:41.756] rive  wrote pruebas/tomas/024.png
+ok screenshot: pruebas/tomas/024.png
+ok advance
+[00:08:41.804] rive  wrote pruebas/tomas/025.png
+ok screenshot: pruebas/tomas/025.png
+ok advance
+[00:08:41.851] rive  wrote pruebas/tomas/026.png
+ok screenshot: pruebas/tomas/026.png
+ok advance
+[00:08:41.899] rive  wrote pruebas/tomas/027.png
+ok screenshot: pruebas/tomas/027.png
+ok advance
+[00:08:41.948] rive  wrote pruebas/tomas/028.png
+ok screenshot: pruebas/tomas/028.png
+ok advance
+[00:08:41.996] rive  wrote pruebas/tomas/029.png
+ok screenshot: pruebas/tomas/029.png
+ok advance
+[00:08:42.045] rive  wrote pruebas/tomas/030.png
+ok screenshot: pruebas/tomas/030.png
+ok advance
+[00:08:42.093] rive  wrote pruebas/tomas/031.png
+ok screenshot: pruebas/tomas/031.png
+ok advance
+[00:08:42.141] rive  wrote pruebas/tomas/032.png
+ok screenshot: pruebas/tomas/032.png
+ok advance
+[00:08:42.191] rive  wrote pruebas/tomas/033.png
+ok screenshot: pruebas/tomas/033.png
+ok advance
+[00:08:42.241] rive  wrote pruebas/tomas/034.png
+ok screenshot: pruebas/tomas/034.png
+ok advance
+[00:08:42.297] rive  wrote pruebas/tomas/035.png
+ok screenshot: pruebas/tomas/035.png
+ok advance
+[00:08:42.348] rive  wrote pruebas/tomas/036.png
+ok screenshot: pruebas/tomas/036.png
+ok advance
+[00:08:42.401] rive  wrote pruebas/tomas/037.png
+ok screenshot: pruebas/tomas/037.png
+ok advance
+[00:08:42.452] rive  wrote pruebas/tomas/038.png
+ok screenshot: pruebas/tomas/038.png
+ok advance
+[00:08:42.502] rive  wrote pruebas/tomas/039.png
+ok screenshot: pruebas/tomas/039.png
+ok advance
+[00:08:42.552] rive  wrote pruebas/tomas/040.png
+ok screenshot: pruebas/tomas/040.png
+ok advance
+[00:08:42.602] rive  wrote pruebas/tomas/041.png
+ok screenshot: pruebas/tomas/041.png
+ok advance
+[00:08:42.651] rive  wrote pruebas/tomas/042.png
+ok screenshot: pruebas/tomas/042.png
+ok advance
+[00:08:42.700] rive  wrote pruebas/tomas/043.png
+ok screenshot: pruebas/tomas/043.png
+ok advance
+[00:08:42.750] rive  wrote pruebas/tomas/044.png
+ok screenshot: pruebas/tomas/044.png
+ok advance
+[00:08:42.799] rive  wrote pruebas/tomas/045.png
+ok screenshot: pruebas/tomas/045.png
+ok advance
+[00:08:42.849] rive  wrote pruebas/tomas/046.png
+ok screenshot: pruebas/tomas/046.png
+ok advance
+[00:08:42.898] rive  wrote pruebas/tomas/047.png
+ok screenshot: pruebas/tomas/047.png
+ok advance
+[00:08:42.947] rive  wrote pruebas/tomas/048.png
+ok screenshot: pruebas/tomas/048.png
+ok advance
+[00:08:42.996] rive  wrote pruebas/tomas/049.png
+ok screenshot: pruebas/tomas/049.png
+ok advance
+[00:08:43.046] rive  wrote pruebas/tomas/050.png
+ok screenshot: pruebas/tomas/050.png
+ok advance
+[00:08:43.094] rive  wrote pruebas/tomas/051.png
+ok screenshot: pruebas/tomas/051.png
+ok advance
+[00:08:43.144] rive  wrote pruebas/tomas/052.png
+ok screenshot: pruebas/tomas/052.png
+ok advance
+[00:08:43.193] rive  wrote pruebas/tomas/053.png
+ok screenshot: pruebas/tomas/053.png
+ok advance
+[00:08:43.240] rive  wrote pruebas/tomas/054.png
+ok screenshot: pruebas/tomas/054.png
+ok advance
+[00:08:43.287] rive  wrote pruebas/tomas/055.png
+ok screenshot: pruebas/tomas/055.png
+ok advance
+[00:08:43.334] rive  wrote pruebas/tomas/056.png
+ok screenshot: pruebas/tomas/056.png
+ok advance
+[00:08:43.382] rive  wrote pruebas/tomas/057.png
+ok screenshot: pruebas/tomas/057.png
+ok advance
+[00:08:43.431] rive  wrote pruebas/tomas/058.png
+ok screenshot: pruebas/tomas/058.png
+ok advance
+[00:08:43.480] rive  wrote pruebas/tomas/059.png
+ok screenshot: pruebas/tomas/059.png
+ok advance
+[00:08:43.529] rive  wrote pruebas/tomas/060.png
+ok screenshot: pruebas/tomas/060.png
+ok advance
+[00:08:43.578] rive  wrote pruebas/tomas/061.png
+ok screenshot: pruebas/tomas/061.png
+ok advance
+[00:08:43.626] rive  wrote pruebas/tomas/062.png
+ok screenshot: pruebas/tomas/062.png
+ok advance
+[00:08:43.674] rive  wrote pruebas/tomas/063.png
+ok screenshot: pruebas/tomas/063.png
+ok advance
+[00:08:43.722] rive  wrote pruebas/tomas/064.png
+ok screenshot: pruebas/tomas/064.png
+ok advance
+[00:08:43.770] rive  wrote pruebas/tomas/065.png
+ok screenshot: pruebas/tomas/065.png
+ok advance
+[00:08:43.817] rive  wrote pruebas/tomas/066.png
+ok screenshot: pruebas/tomas/066.png
+ok advance
+[00:08:43.866] rive  wrote pruebas/tomas/067.png
+ok screenshot: pruebas/tomas/067.png
+ok advance
+[00:08:43.915] rive  wrote pruebas/tomas/068.png
+ok screenshot: pruebas/tomas/068.png
+ok advance
+[00:08:43.965] rive  wrote pruebas/tomas/069.png
+ok screenshot: pruebas/tomas/069.png
+ok advance
+[00:08:44.014] rive  wrote pruebas/tomas/070.png
+ok screenshot: pruebas/tomas/070.png
+ok advance
+[00:08:44.063] rive  wrote pruebas/tomas/071.png
+ok screenshot: pruebas/tomas/071.png
+ok advance
+[00:08:44.113] rive  wrote pruebas/tomas/072.png
+ok screenshot: pruebas/tomas/072.png
+ok advance
+[00:08:44.161] rive  wrote pruebas/tomas/073.png
+ok screenshot: pruebas/tomas/073.png
+ok advance
+[00:08:44.210] rive  wrote pruebas/tomas/074.png
+ok screenshot: pruebas/tomas/074.png
+ok advance
+[00:08:44.257] rive  wrote pruebas/tomas/075.png
+ok screenshot: pruebas/tomas/075.png
+ok advance
+[00:08:44.305] rive  wrote pruebas/tomas/076.png
+ok screenshot: pruebas/tomas/076.png
+ok advance
+[00:08:44.353] rive  wrote pruebas/tomas/077.png
+ok screenshot: pruebas/tomas/077.png
+ok advance
+[00:08:44.400] rive  wrote pruebas/tomas/078.png
+ok screenshot: pruebas/tomas/078.png
+ok advance
+[00:08:44.448] rive  wrote pruebas/tomas/079.png
+ok screenshot: pruebas/tomas/079.png
+ok advance
+[00:08:44.496] rive  wrote pruebas/tomas/080.png
+ok screenshot: pruebas/tomas/080.png
+ok advance
+[00:08:44.545] rive  wrote pruebas/tomas/081.png
+ok screenshot: pruebas/tomas/081.png
+ok advance
+[00:08:44.595] rive  wrote pruebas/tomas/082.png
+ok screenshot: pruebas/tomas/082.png
+ok advance
+[00:08:44.643] rive  wrote pruebas/tomas/083.png
+ok screenshot: pruebas/tomas/083.png
+ok advance
+[00:08:44.690] rive  wrote pruebas/tomas/084.png
+ok screenshot: pruebas/tomas/084.png
+ok advance
+[00:08:44.738] rive  wrote pruebas/tomas/085.png
+ok screenshot: pruebas/tomas/085.png
+ok advance
+[00:08:44.785] rive  wrote pruebas/tomas/086.png
+ok screenshot: pruebas/tomas/086.png
+ok advance
+[00:08:44.832] rive  wrote pruebas/tomas/087.png
+ok screenshot: pruebas/tomas/087.png
+ok advance
+[00:08:44.882] rive  wrote pruebas/tomas/088.png
+ok screenshot: pruebas/tomas/088.png
+ok advance
+[00:08:44.930] rive  wrote pruebas/tomas/089.png
+ok screenshot: pruebas/tomas/089.png
+ok advance
+[00:08:44.979] rive  wrote pruebas/tomas/090.png
+ok screenshot: pruebas/tomas/090.png
+ok advance
+[00:08:45.027] rive  wrote pruebas/tomas/091.png
+ok screenshot: pruebas/tomas/091.png
+ok advance
+[00:08:45.076] rive  wrote pruebas/tomas/092.png
+ok screenshot: pruebas/tomas/092.png
+ok advance
+[00:08:45.124] rive  wrote pruebas/tomas/093.png
+ok screenshot: pruebas/tomas/093.png
+ok advance
+[00:08:45.172] rive  wrote pruebas/tomas/094.png
+ok screenshot: pruebas/tomas/094.png
+ok advance
+[00:08:45.219] rive  wrote pruebas/tomas/095.png
+ok screenshot: pruebas/tomas/095.png
+ok advance
+[00:08:45.267] rive  wrote pruebas/tomas/096.png
+ok screenshot: pruebas/tomas/096.png
+ok advance
+[00:08:45.315] rive  wrote pruebas/tomas/097.png
+ok screenshot: pruebas/tomas/097.png
+ok advance
+[00:08:45.363] rive  wrote pruebas/tomas/098.png
+ok screenshot: pruebas/tomas/098.png
+ok advance
+[00:08:45.412] rive  wrote pruebas/tomas/099.png
+ok screenshot: pruebas/tomas/099.png
+ok advance
+[00:08:45.459] rive  wrote pruebas/tomas/100.png
+ok screenshot: pruebas/tomas/100.png
+ok advance
+[00:08:45.506] rive  wrote pruebas/tomas/101.png
+ok screenshot: pruebas/tomas/101.png
+ok advance
+[00:08:45.554] rive  wrote pruebas/tomas/102.png
+ok screenshot: pruebas/tomas/102.png
+ok advance
+[00:08:45.600] rive  wrote pruebas/tomas/103.png
+ok screenshot: pruebas/tomas/103.png
+ok advance
+[00:08:45.648] rive  wrote pruebas/tomas/104.png
+ok screenshot: pruebas/tomas/104.png
+ok advance
+[00:08:45.695] rive  wrote pruebas/tomas/105.png
+ok screenshot: pruebas/tomas/105.png
+ok advance
+[00:08:45.743] rive  wrote pruebas/tomas/106.png
+ok screenshot: pruebas/tomas/106.png
+ok advance
+[00:08:45.791] rive  wrote pruebas/tomas/107.png
+ok screenshot: pruebas/tomas/107.png
+ok advance
+[00:08:45.837] rive  wrote pruebas/tomas/108.png
+ok screenshot: pruebas/tomas/108.png
+ok advance
+[00:08:45.884] rive  wrote pruebas/tomas/109.png
+ok screenshot: pruebas/tomas/109.png
+ok advance
+[00:08:45.931] rive  wrote pruebas/tomas/110.png
+ok screenshot: pruebas/tomas/110.png
+ok advance
+[00:08:45.979] rive  wrote pruebas/tomas/111.png
+ok screenshot: pruebas/tomas/111.png
+ok advance
+[00:08:46.025] rive  wrote pruebas/tomas/112.png
+ok screenshot: pruebas/tomas/112.png
+ok advance
+[00:08:46.072] rive  wrote pruebas/tomas/113.png
+ok screenshot: pruebas/tomas/113.png
+ok advance
+[00:08:46.118] rive  wrote pruebas/tomas/114.png
+ok screenshot: pruebas/tomas/114.png
+ok advance
+[00:08:46.165] rive  wrote pruebas/tomas/115.png
+ok screenshot: pruebas/tomas/115.png
+ok advance
+[00:08:46.214] rive  wrote pruebas/tomas/116.png
+ok screenshot: pruebas/tomas/116.png
+ok advance
+[00:08:46.263] rive  wrote pruebas/tomas/117.png
+ok screenshot: pruebas/tomas/117.png
+ok advance
+[00:08:46.310] rive  wrote pruebas/tomas/118.png
+ok screenshot: pruebas/tomas/118.png
+ok advance
+[00:08:46.358] rive  wrote pruebas/tomas/119.png
+ok screenshot: pruebas/tomas/119.png
+ok advance
+[00:08:46.405] rive  wrote pruebas/tomas/120.png
+ok screenshot: pruebas/tomas/120.png
+ok advance
+[00:08:46.452] rive  wrote pruebas/tomas/121.png
+ok screenshot: pruebas/tomas/121.png
+ok advance
+[00:08:46.499] rive  wrote pruebas/tomas/122.png
+ok screenshot: pruebas/tomas/122.png
+ok advance
+[00:08:46.547] rive  wrote pruebas/tomas/123.png
+ok screenshot: pruebas/tomas/123.png
+ok advance
+[00:08:46.595] rive  wrote pruebas/tomas/124.png
+ok screenshot: pruebas/tomas/124.png
+ok advance
+[00:08:46.644] rive  wrote pruebas/tomas/125.png
+ok screenshot: pruebas/tomas/125.png
+ok advance
+[00:08:46.691] rive  wrote pruebas/tomas/126.png
+ok screenshot: pruebas/tomas/126.png
+ok advance
+[00:08:46.739] rive  wrote pruebas/tomas/127.png
+ok screenshot: pruebas/tomas/127.png
+ok advance
+[00:08:46.786] rive  wrote pruebas/tomas/128.png
+ok screenshot: pruebas/tomas/128.png
+ok advance
+[00:08:46.832] rive  wrote pruebas/tomas/129.png
+ok screenshot: pruebas/tomas/129.png
+ok advance
+[00:08:46.881] rive  wrote pruebas/tomas/130.png
+ok screenshot: pruebas/tomas/130.png
+ok advance
+[00:08:46.928] rive  wrote pruebas/tomas/131.png
+ok screenshot: pruebas/tomas/131.png
+ok advance
+[00:08:46.977] rive  wrote pruebas/tomas/132.png
+ok screenshot: pruebas/tomas/132.png
+ok advance
+[00:08:47.025] rive  wrote pruebas/tomas/133.png
+ok screenshot: pruebas/tomas/133.png
+ok advance
+[00:08:47.072] rive  wrote pruebas/tomas/134.png
+ok screenshot: pruebas/tomas/134.png
+ok advance
+[00:08:47.119] rive  wrote pruebas/tomas/135.png
+ok screenshot: pruebas/tomas/135.png
+ok advance
+[00:08:47.167] rive  wrote pruebas/tomas/136.png
+ok screenshot: pruebas/tomas/136.png
+ok advance
+[00:08:47.215] rive  wrote pruebas/tomas/137.png
+ok screenshot: pruebas/tomas/137.png
+ok advance
+[00:08:47.264] rive  wrote pruebas/tomas/138.png
+ok screenshot: pruebas/tomas/138.png
+ok advance
+[00:08:47.313] rive  wrote pruebas/tomas/139.png
+ok screenshot: pruebas/tomas/139.png
+ok advance
+[00:08:47.362] rive  wrote pruebas/tomas/140.png
+ok screenshot: pruebas/tomas/140.png
+ok advance
+[00:08:47.412] rive  wrote pruebas/tomas/141.png
+ok screenshot: pruebas/tomas/141.png
+ok advance
+[00:08:47.459] rive  wrote pruebas/tomas/142.png
+ok screenshot: pruebas/tomas/142.png
+ok advance
+[00:08:47.506] rive  wrote pruebas/tomas/143.png
+ok screenshot: pruebas/tomas/143.png
+ok advance
+[00:08:47.554] rive  wrote pruebas/tomas/144.png
+ok screenshot: pruebas/tomas/144.png
+ok advance
+[00:08:47.602] rive  wrote pruebas/tomas/145.png
+ok screenshot: pruebas/tomas/145.png
+ok advance
+[00:08:47.650] rive  wrote pruebas/tomas/146.png
+ok screenshot: pruebas/tomas/146.png
+ok advance
+[00:08:47.699] rive  wrote pruebas/tomas/147.png
+ok screenshot: pruebas/tomas/147.png
+ok advance
+[00:08:47.748] rive  wrote pruebas/tomas/148.png
+ok screenshot: pruebas/tomas/148.png
+[00:08:47.748] rive  data: happy = true (mid-run)
+ok data
+[00:08:47.798] rive  wrote pruebas/tomas/149.png
+ok screenshot: pruebas/tomas/149.png
+ok advance
+[00:08:47.847] rive  wrote pruebas/tomas/150.png
+ok screenshot: pruebas/tomas/150.png
+ok advance
+[00:08:47.895] rive  wrote pruebas/tomas/151.png
+ok screenshot: pruebas/tomas/151.png
+ok advance
+[00:08:47.944] rive  wrote pruebas/tomas/152.png
+ok screenshot: pruebas/tomas/152.png
+ok advance
+[00:08:47.992] rive  wrote pruebas/tomas/153.png
+ok screenshot: pruebas/tomas/153.png
+ok advance
+[00:08:48.040] rive  wrote pruebas/tomas/154.png
+ok screenshot: pruebas/tomas/154.png
+ok advance
+[00:08:48.088] rive  wrote pruebas/tomas/155.png
+ok screenshot: pruebas/tomas/155.png
+ok advance
+[00:08:48.135] rive  wrote pruebas/tomas/156.png
+ok screenshot: pruebas/tomas/156.png
+ok advance
+[00:08:48.184] rive  wrote pruebas/tomas/157.png
+ok screenshot: pruebas/tomas/157.png
+ok advance
+[00:08:48.231] rive  wrote pruebas/tomas/158.png
+ok screenshot: pruebas/tomas/158.png
+ok advance
+[00:08:48.280] rive  wrote pruebas/tomas/159.png
+ok screenshot: pruebas/tomas/159.png
+ok advance
+[00:08:48.328] rive  wrote pruebas/tomas/160.png
+ok screenshot: pruebas/tomas/160.png
+ok advance
+[00:08:48.376] rive  wrote pruebas/tomas/161.png
+ok screenshot: pruebas/tomas/161.png
+ok advance
+[00:08:48.423] rive  wrote pruebas/tomas/162.png
+ok screenshot: pruebas/tomas/162.png
+ok advance
+[00:08:48.470] rive  wrote pruebas/tomas/163.png
+ok screenshot: pruebas/tomas/163.png
+ok advance
+[00:08:48.517] rive  wrote pruebas/tomas/164.png
+ok screenshot: pruebas/tomas/164.png
+ok advance
+[00:08:48.564] rive  wrote pruebas/tomas/165.png
+ok screenshot: pruebas/tomas/165.png
+ok advance
+[00:08:48.613] rive  wrote pruebas/tomas/166.png
+ok screenshot: pruebas/tomas/166.png
+ok advance
+[00:08:48.660] rive  wrote pruebas/tomas/167.png
+ok screenshot: pruebas/tomas/167.png
+ok advance
+[00:08:48.707] rive  wrote pruebas/tomas/168.png
+ok screenshot: pruebas/tomas/168.png
+ok advance
+[00:08:48.754] rive  wrote pruebas/tomas/169.png
+ok screenshot: pruebas/tomas/169.png
+ok advance
+[00:08:48.800] rive  wrote pruebas/tomas/170.png
+ok screenshot: pruebas/tomas/170.png
+ok advance
+[00:08:48.848] rive  wrote pruebas/tomas/171.png
+ok screenshot: pruebas/tomas/171.png
+ok advance
+[00:08:48.895] rive  wrote pruebas/tomas/172.png
+ok screenshot: pruebas/tomas/172.png
+ok advance
+[00:08:48.942] rive  wrote pruebas/tomas/173.png
+ok screenshot: pruebas/tomas/173.png
+ok advance
+[00:08:48.990] rive  wrote pruebas/tomas/174.png
+ok screenshot: pruebas/tomas/174.png
+ok advance
+[00:08:49.038] rive  wrote pruebas/tomas/175.png
+ok screenshot: pruebas/tomas/175.png
+ok advance
+[00:08:49.085] rive  wrote pruebas/tomas/176.png
+ok screenshot: pruebas/tomas/176.png
+ok advance
+[00:08:49.132] rive  wrote pruebas/tomas/177.png
+ok screenshot: pruebas/tomas/177.png
+ok advance
+[00:08:49.180] rive  wrote pruebas/tomas/178.png
+ok screenshot: pruebas/tomas/178.png
+ok advance
+[00:08:49.229] rive  wrote pruebas/tomas/179.png
+ok screenshot: pruebas/tomas/179.png
+ok advance
+[00:08:49.279] rive  wrote pruebas/tomas/180.png
+ok screenshot: pruebas/tomas/180.png
+ok advance
+[00:08:49.327] rive  wrote pruebas/tomas/181.png
+ok screenshot: pruebas/tomas/181.png
+ok advance
+[00:08:49.375] rive  wrote pruebas/tomas/182.png
+ok screenshot: pruebas/tomas/182.png
+ok advance
+[00:08:49.424] rive  wrote pruebas/tomas/183.png
+ok screenshot: pruebas/tomas/183.png
+ok advance
+[00:08:49.472] rive  wrote pruebas/tomas/184.png
+ok screenshot: pruebas/tomas/184.png
+ok advance
+[00:08:49.519] rive  wrote pruebas/tomas/185.png
+ok screenshot: pruebas/tomas/185.png
+ok advance
+[00:08:49.566] rive  wrote pruebas/tomas/186.png
+ok screenshot: pruebas/tomas/186.png
+ok advance
+[00:08:49.615] rive  wrote pruebas/tomas/187.png
+ok screenshot: pruebas/tomas/187.png
+ok advance
+[00:08:49.663] rive  wrote pruebas/tomas/188.png
+ok screenshot: pruebas/tomas/188.png
+ok advance
+[00:08:49.712] rive  wrote pruebas/tomas/189.png
+ok screenshot: pruebas/tomas/189.png
+ok advance
+[00:08:49.761] rive  wrote pruebas/tomas/190.png
+ok screenshot: pruebas/tomas/190.png
+ok advance
+[00:08:49.811] rive  wrote pruebas/tomas/191.png
+ok screenshot: pruebas/tomas/191.png
+ok advance
+[00:08:49.859] rive  wrote pruebas/tomas/192.png
+ok screenshot: pruebas/tomas/192.png
+ok advance
+[00:08:49.907] rive  wrote pruebas/tomas/193.png
+ok screenshot: pruebas/tomas/193.png
+ok advance
+[00:08:49.955] rive  wrote pruebas/tomas/194.png
+ok screenshot: pruebas/tomas/194.png
+ok advance
+[00:08:50.002] rive  wrote pruebas/tomas/195.png
+ok screenshot: pruebas/tomas/195.png
+ok advance
+[00:08:50.050] rive  wrote pruebas/tomas/196.png
+ok screenshot: pruebas/tomas/196.png
+ok advance
+[00:08:50.098] rive  wrote pruebas/tomas/197.png
+ok screenshot: pruebas/tomas/197.png
+ok advance
+[00:08:50.148] rive  wrote pruebas/tomas/198.png
+ok screenshot: pruebas/tomas/198.png
+ok advance
+[00:08:50.197] rive  wrote pruebas/tomas/199.png
+ok screenshot: pruebas/tomas/199.png
+ok advance
+[00:08:50.247] rive  wrote pruebas/tomas/200.png
+ok screenshot: pruebas/tomas/200.png
+ok advance
+[00:08:50.296] rive  wrote pruebas/tomas/201.png
+ok screenshot: pruebas/tomas/201.png
+ok advance
+[00:08:50.346] rive  wrote pruebas/tomas/202.png
+ok screenshot: pruebas/tomas/202.png
+ok advance
+[00:08:50.397] rive  wrote pruebas/tomas/203.png
+ok screenshot: pruebas/tomas/203.png
+ok advance
+[00:08:50.446] rive  wrote pruebas/tomas/204.png
+ok screenshot: pruebas/tomas/204.png
+ok advance
+[00:08:50.494] rive  wrote pruebas/tomas/205.png
+ok screenshot: pruebas/tomas/205.png
+ok advance
+[00:08:50.541] rive  wrote pruebas/tomas/206.png
+ok screenshot: pruebas/tomas/206.png
+ok advance
+[00:08:50.588] rive  wrote pruebas/tomas/207.png
+ok screenshot: pruebas/tomas/207.png
+ok advance
+[00:08:50.635] rive  wrote pruebas/tomas/208.png
+ok screenshot: pruebas/tomas/208.png
+ok advance
+[00:08:50.683] rive  wrote pruebas/tomas/209.png
+ok screenshot: pruebas/tomas/209.png
+ok advance
+[00:08:50.731] rive  wrote pruebas/tomas/210.png
+ok screenshot: pruebas/tomas/210.png
+ok advance
+[00:08:50.780] rive  wrote pruebas/tomas/211.png
+ok screenshot: pruebas/tomas/211.png
+ok advance
+[00:08:50.827] rive  wrote pruebas/tomas/212.png
+ok screenshot: pruebas/tomas/212.png
+ok advance
+[00:08:50.883] rive  wrote pruebas/tomas/213.png
+ok screenshot: pruebas/tomas/213.png
+ok advance
+[00:08:50.930] rive  wrote pruebas/tomas/214.png
+ok screenshot: pruebas/tomas/214.png
+ok advance
+[00:08:50.979] rive  wrote pruebas/tomas/215.png
+ok screenshot: pruebas/tomas/215.png
+ok advance
+[00:08:51.026] rive  wrote pruebas/tomas/216.png
+ok screenshot: pruebas/tomas/216.png
+ok advance
+[00:08:51.073] rive  wrote pruebas/tomas/217.png
+ok screenshot: pruebas/tomas/217.png
+ok advance
+[00:08:51.121] rive  wrote pruebas/tomas/218.png
+ok screenshot: pruebas/tomas/218.png
+ok advance
+[00:08:51.168] rive  wrote pruebas/tomas/219.png
+ok screenshot: pruebas/tomas/219.png
+ok advance
+[00:08:51.214] rive  wrote pruebas/tomas/220.png
+ok screenshot: pruebas/tomas/220.png
+ok advance
+[00:08:51.262] rive  wrote pruebas/tomas/221.png
+ok screenshot: pruebas/tomas/221.png
+ok advance
+[00:08:51.311] rive  wrote pruebas/tomas/222.png
+ok screenshot: pruebas/tomas/222.png
+ok advance
+[00:08:51.358] rive  wrote pruebas/tomas/223.png
+ok screenshot: pruebas/tomas/223.png
+ok advance
+[00:08:51.406] rive  wrote pruebas/tomas/224.png
+ok screenshot: pruebas/tomas/224.png
+ok advance
+[00:08:51.452] rive  wrote pruebas/tomas/225.png
+ok screenshot: pruebas/tomas/225.png
+ok advance
+[00:08:51.498] rive  wrote pruebas/tomas/226.png
+ok screenshot: pruebas/tomas/226.png
+ok advance
+[00:08:51.546] rive  wrote pruebas/tomas/227.png
+ok screenshot: pruebas/tomas/227.png
+ok advance
+[00:08:51.593] rive  wrote pruebas/tomas/228.png
+ok screenshot: pruebas/tomas/228.png
+ok advance
+[00:08:51.640] rive  wrote pruebas/tomas/229.png
+ok screenshot: pruebas/tomas/229.png
+ok advance
+[00:08:51.687] rive  wrote pruebas/tomas/230.png
+ok screenshot: pruebas/tomas/230.png
+ok advance
+[00:08:51.732] rive  wrote pruebas/tomas/231.png
+ok screenshot: pruebas/tomas/231.png
+ok advance
+[00:08:51.781] rive  wrote pruebas/tomas/232.png
+ok screenshot: pruebas/tomas/232.png
+ok advance
+[00:08:51.828] rive  wrote pruebas/tomas/233.png
+ok screenshot: pruebas/tomas/233.png
+ok advance
+[00:08:51.875] rive  wrote pruebas/tomas/234.png
+ok screenshot: pruebas/tomas/234.png
+ok advance
+[00:08:51.922] rive  wrote pruebas/tomas/235.png
+ok screenshot: pruebas/tomas/235.png
+ok advance
+[00:08:51.969] rive  wrote pruebas/tomas/236.png
+ok screenshot: pruebas/tomas/236.png
+ok advance
+[00:08:52.017] rive  wrote pruebas/tomas/237.png
+ok screenshot: pruebas/tomas/237.png
+ok advance
+[00:08:52.064] rive  wrote pruebas/tomas/238.png
+ok screenshot: pruebas/tomas/238.png
+ok advance
+[00:08:52.113] rive  wrote pruebas/tomas/239.png
+ok screenshot: pruebas/tomas/239.png
+ok advance
+[00:08:52.161] rive  wrote pruebas/tomas/240.png
+ok screenshot: pruebas/tomas/240.png
+ok advance
+[00:08:52.210] rive  wrote pruebas/tomas/241.png
+ok screenshot: pruebas/tomas/241.png
+ok advance
+[00:08:52.258] rive  wrote pruebas/tomas/242.png
+ok screenshot: pruebas/tomas/242.png
+ok advance
+[00:08:52.306] rive  wrote pruebas/tomas/243.png
+ok screenshot: pruebas/tomas/243.png
+ok advance
+[00:08:52.354] rive  wrote pruebas/tomas/244.png
+ok screenshot: pruebas/tomas/244.png
+ok advance
+[00:08:52.401] rive  wrote pruebas/tomas/245.png
+ok screenshot: pruebas/tomas/245.png
+ok advance
+[00:08:52.450] rive  wrote pruebas/tomas/246.png
+ok screenshot: pruebas/tomas/246.png
+ok advance
+[00:08:52.500] rive  wrote pruebas/tomas/247.png
+ok screenshot: pruebas/tomas/247.png
+ok advance
+[00:08:52.550] rive  wrote pruebas/tomas/248.png
+ok screenshot: pruebas/tomas/248.png
+ok advance
+[00:08:52.598] rive  wrote pruebas/tomas/249.png
+ok screenshot: pruebas/tomas/249.png
+ok advance
+[00:08:52.649] rive  wrote pruebas/tomas/250.png
+ok screenshot: pruebas/tomas/250.png
+ok advance
+[00:08:52.699] rive  wrote pruebas/tomas/251.png
+ok screenshot: pruebas/tomas/251.png
+ok advance
+[00:08:52.749] rive  wrote pruebas/tomas/252.png
+ok screenshot: pruebas/tomas/252.png
+ok advance
+[00:08:52.798] rive  wrote pruebas/tomas/253.png
+ok screenshot: pruebas/tomas/253.png
+ok advance
+[00:08:52.848] rive  wrote pruebas/tomas/254.png
+ok screenshot: pruebas/tomas/254.png
+ok advance
+[00:08:52.897] rive  wrote pruebas/tomas/255.png
+ok screenshot: pruebas/tomas/255.png
+ok advance
+[00:08:52.947] rive  wrote pruebas/tomas/256.png
+ok screenshot: pruebas/tomas/256.png
+ok advance
+[00:08:52.996] rive  wrote pruebas/tomas/257.png
+ok screenshot: pruebas/tomas/257.png
+ok advance
+[00:08:53.045] rive  wrote pruebas/tomas/258.png
+ok screenshot: pruebas/tomas/258.png
+ok advance
+[00:08:53.095] rive  wrote pruebas/tomas/259.png
+ok screenshot: pruebas/tomas/259.png
+ok advance
+[00:08:53.144] rive  wrote pruebas/tomas/260.png
+ok screenshot: pruebas/tomas/260.png
+ok advance
+[00:08:53.195] rive  wrote pruebas/tomas/261.png
+ok screenshot: pruebas/tomas/261.png
+ok advance
+[00:08:53.246] rive  wrote pruebas/tomas/262.png
+ok screenshot: pruebas/tomas/262.png
+ok advance
+[00:08:53.296] rive  wrote pruebas/tomas/263.png
+ok screenshot: pruebas/tomas/263.png
+ok advance
+[00:08:53.347] rive  wrote pruebas/tomas/264.png
+ok screenshot: pruebas/tomas/264.png
+ok advance
+[00:08:53.403] rive  wrote pruebas/tomas/265.png
+ok screenshot: pruebas/tomas/265.png
+ok advance
+[00:08:53.456] rive  wrote pruebas/tomas/266.png
+ok screenshot: pruebas/tomas/266.png
+ok advance
+[00:08:53.507] rive  wrote pruebas/tomas/267.png
+ok screenshot: pruebas/tomas/267.png
+ok advance
+[00:08:53.556] rive  wrote pruebas/tomas/268.png
+ok screenshot: pruebas/tomas/268.png
+ok advance
+[00:08:53.605] rive  wrote pruebas/tomas/269.png
+ok screenshot: pruebas/tomas/269.png
+ok advance
+[00:08:53.654] rive  wrote pruebas/tomas/270.png
+ok screenshot: pruebas/tomas/270.png
+ok advance
+[00:08:53.703] rive  wrote pruebas/tomas/271.png
+ok screenshot: pruebas/tomas/271.png
+ok advance
+[00:08:53.752] rive  wrote pruebas/tomas/272.png
+ok screenshot: pruebas/tomas/272.png
+ok advance
+[00:08:53.802] rive  wrote pruebas/tomas/273.png
+ok screenshot: pruebas/tomas/273.png
+ok advance
+[00:08:53.851] rive  wrote pruebas/tomas/274.png
+ok screenshot: pruebas/tomas/274.png
+ok advance
+[00:08:53.901] rive  wrote pruebas/tomas/275.png
+ok screenshot: pruebas/tomas/275.png
+ok advance
+[00:08:53.952] rive  wrote pruebas/tomas/276.png
+ok screenshot: pruebas/tomas/276.png
+ok advance
+[00:08:54.001] rive  wrote pruebas/tomas/277.png
+ok screenshot: pruebas/tomas/277.png
+ok advance
+[00:08:54.050] rive  wrote pruebas/tomas/278.png
+ok screenshot: pruebas/tomas/278.png
+ok advance
+[00:08:54.100] rive  wrote pruebas/tomas/279.png
+ok screenshot: pruebas/tomas/279.png
+ok advance
+[00:08:54.150] rive  wrote pruebas/tomas/280.png
+ok screenshot: pruebas/tomas/280.png
+ok advance
+[00:08:54.199] rive  wrote pruebas/tomas/281.png
+ok screenshot: pruebas/tomas/281.png
+ok advance
+[00:08:54.248] rive  wrote pruebas/tomas/282.png
+ok screenshot: pruebas/tomas/282.png
+ok advance
+[00:08:54.296] rive  wrote pruebas/tomas/283.png
+ok screenshot: pruebas/tomas/283.png
+ok advance
+[00:08:54.346] rive  wrote pruebas/tomas/284.png
+ok screenshot: pruebas/tomas/284.png
+ok advance
+[00:08:54.395] rive  wrote pruebas/tomas/285.png
+ok screenshot: pruebas/tomas/285.png
+ok advance
+[00:08:54.445] rive  wrote pruebas/tomas/286.png
+ok screenshot: pruebas/tomas/286.png
+ok advance
+[00:08:54.495] rive  wrote pruebas/tomas/287.png
+ok screenshot: pruebas/tomas/287.png
+ok advance
+[00:08:54.544] rive  wrote pruebas/tomas/288.png
+ok screenshot: pruebas/tomas/288.png
+ok advance
+[00:08:54.592] rive  wrote pruebas/tomas/289.png
+ok screenshot: pruebas/tomas/289.png
+ok advance
+[00:08:54.640] rive  wrote pruebas/tomas/290.png
+ok screenshot: pruebas/tomas/290.png
+ok advance
+[00:08:54.688] rive  wrote pruebas/tomas/291.png
+ok screenshot: pruebas/tomas/291.png
+ok advance
+[00:08:54.735] rive  wrote pruebas/tomas/292.png
+ok screenshot: pruebas/tomas/292.png
+ok advance
+[00:08:54.785] rive  wrote pruebas/tomas/293.png
+ok screenshot: pruebas/tomas/293.png
+ok advance
+[00:08:54.834] rive  wrote pruebas/tomas/294.png
+ok screenshot: pruebas/tomas/294.png
+ok advance
+[00:08:54.882] rive  wrote pruebas/tomas/295.png
+ok screenshot: pruebas/tomas/295.png
+ok advance
+[00:08:54.931] rive  wrote pruebas/tomas/296.png
+ok screenshot: pruebas/tomas/296.png
+ok advance
+[00:08:54.981] rive  wrote pruebas/tomas/297.png
+ok screenshot: pruebas/tomas/297.png
+ok advance
+[00:08:55.030] rive  wrote pruebas/tomas/298.png
+ok screenshot: pruebas/tomas/298.png
+ok advance
+[00:08:55.078] rive  wrote pruebas/tomas/299.png
+ok screenshot: pruebas/tomas/299.png
+ok advance
+[00:08:55.125] rive  wrote pruebas/tomas/300.png
+ok screenshot: pruebas/tomas/300.png
+ok advance
+[00:08:55.173] rive  wrote pruebas/tomas/301.png
+ok screenshot: pruebas/tomas/301.png
+ok advance
+[00:08:55.220] rive  wrote pruebas/tomas/302.png
+ok screenshot: pruebas/tomas/302.png
+ok advance
+[00:08:55.267] rive  wrote pruebas/tomas/303.png
+ok screenshot: pruebas/tomas/303.png
+ok advance
+[00:08:55.315] rive  wrote pruebas/tomas/304.png
+ok screenshot: pruebas/tomas/304.png
+ok advance
+[00:08:55.362] rive  wrote pruebas/tomas/305.png
+ok screenshot: pruebas/tomas/305.png
+ok advance
+[00:08:55.409] rive  wrote pruebas/tomas/306.png
+ok screenshot: pruebas/tomas/306.png
+ok advance
+[00:08:55.456] rive  wrote pruebas/tomas/307.png
+ok screenshot: pruebas/tomas/307.png
+ok advance
+[00:08:55.503] rive  wrote pruebas/tomas/308.png
+ok screenshot: pruebas/tomas/308.png
+ok advance
+[00:08:55.550] rive  wrote pruebas/tomas/309.png
+ok screenshot: pruebas/tomas/309.png

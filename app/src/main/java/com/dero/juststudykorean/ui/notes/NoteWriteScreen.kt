@@ -44,7 +44,7 @@ fun NoteWriteContent(ui: WriteUi, onBack: () -> Unit, onText: (String) -> Unit, 
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val muted = JustStudyTheme.colors.muted
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Write a Note", "노트 쓰기", null, null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Write a Note", "노트 쓰기", scroll, onMore = null, onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

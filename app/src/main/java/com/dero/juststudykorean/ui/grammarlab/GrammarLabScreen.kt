@@ -114,7 +114,7 @@ fun GrammarLabContent(
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var picking by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Grammar Lab", "문법 연습", "Make the forms yourself with your own verbs.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Grammar Lab", "문법 연습", scroll, onMore = null, onBack = onBack)
         val pad = Modifier.padding(horizontal = Tokens.Space4)
         when {
             ui.loading -> LoadingState(modifier = pad)

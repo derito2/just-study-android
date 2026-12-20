@@ -23,29 +23,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
-import kotlin.math.roundToInt
 
 /**
  * Top bar of every destination (design/shell.md, `shell-topbar-*`): a 64 dp row with `page-title` and its Korean
- * (55 %, 60 % opacity) and More (`menu`, 48 dp); below, the `muted` subtitle and its Korean. Scrolling folds the
- * subtitle away and the title becomes `section-title` in the 64 dp row. Second-level screens get `chevron-left`.
+ * (55 %, 60 % opacity) and More (`menu`, 48 dp). No subtitle (D0212-1). When content scrolls under it, the title
+ * becomes `section-title` in the same row. Second-level screens get `chevron-left`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JsTopBar(
     title: String,
     ko: String,
-    subtitle: String?,
-    subtitleKo: String?,
     scrollBehavior: TopAppBarScrollBehavior,
     onMore: (() -> Unit)?,
     onBack: (() -> Unit)?,
@@ -53,9 +46,8 @@ fun JsTopBar(
     forceFolded: Boolean = false,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val state = scrollBehavior.state
-    val folded = forceFolded || state.collapsedFraction > 0.5f || (subtitle == null && subtitleKo == null && state.overlappedFraction > 0f)
+    // Same fold as the subtitle-less bars before D0212-1: content scrolled under the bar.
+    val folded = forceFolded || scrollBehavior.state.overlappedFraction > 0f
     var moreTaps by remember { mutableIntStateOf(0) }
     var backTaps by remember { mutableIntStateOf(0) }
     Column(
@@ -89,23 +81,6 @@ fun JsTopBar(
                 }
             } else {
                 Spacer(Modifier.width(Tokens.Space3))
-            }
-        }
-        if (subtitle != null || subtitleKo != null) {
-            // The subtitle block folds with the scroll: its height is the scroll behaviour's limit.
-            Layout(
-                content = {
-                    Column(Modifier.padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4)) {
-                        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = muted)
-                        if (subtitleKo != null) Text(subtitleKo, style = JustStudyTheme.korean.koBelow, color = muted)
-                    }
-                },
-                modifier = Modifier.clipToBounds(),
-            ) { measurables, constraints ->
-                val block = measurables.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-                state.heightOffsetLimit = -block.height.toFloat()
-                val height = (block.height + state.heightOffset).roundToInt().coerceIn(0, block.height)
-                layout(constraints.maxWidth, height) { block.place(0, height - block.height) }
             }
         }
     }

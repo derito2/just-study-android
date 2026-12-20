@@ -12,7 +12,7 @@ Base: `design/shell.md`. Valores en `design/tokens.json`. Pantalla de 411 × 905
 ## A · Mazos (destino Flashcards)
 
 1. **JsTopBar:** Flashcards · 단어 카드; *Words from your own notes. Review them before you forget them, again.* · *네 노트에서 나온 단어. 또 잊어버리기 전에 복습해.*
-2. **Resumen:** cuatro Card en una fila, con 8 dp entre ellas y relleno de 10 × 4 dp. Etiqueta `label-caps` de 11 sp en `muted` y valor de 24 sp (800): *New · Due now · Learned · Total*.
+2. **Resumen:** cuatro Card en una fila, con 8 dp entre ellas y relleno de 10 × 4 dp. Etiqueta `label-caps` de 11 sp en `muted` y valor de 20 sp (800, D0212-2, igual que el Dashboard): *New · Due now · Learned · Total*.
 3. **Encabezado:** *Continue flashcards* · 단어 카드 계속하기 (`section-title`) y, a la derecha, el lápiz `square-pen` (24 dp, `control`, zona táctil de 48 dp, `aria-label` *Edit decks*). En modo edición, el lápiz pasa a `check` (*Done editing decks*).
 4. **Mazos:** cuadrícula de **2 columnas** de 183 dp, con 12 dp entre ellas. Es el componente DeckCard del sistema:
    - **Card:** relleno de 12 dp y 8 dp entre partes, todo centrado. **Sin marco y con fondo `tint`** (#E6F0FE / #2A2D52; D0202-12); al soltar otro deck encima, el borde de 4 dp `brand` sigue saliendo.

@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.Tokens
@@ -50,8 +52,8 @@ fun streakLook(days: Int): StreakLook {
 }
 
 /**
- * KPI card (StatTile): 2 dp border, radius 16, everything centered; `label-caps` title, 22 sp value and, below,
- * the trend or the 🔥. [bump] makes the value jump once (scale 1.15, 280 ms, spring).
+ * KPI card (StatTile): 2 dp border, radius 16, everything centered; `label-caps` title, 20 sp value (D0212-2) and, below,
+ * the trend or the 🔥. [spoken] is what TalkBack says for a shortened [label]. [bump] makes the value jump once (scale 1.15, 280 ms, spring).
  */
 @Composable
 fun StatTile(
@@ -61,6 +63,7 @@ fun StatTile(
     trend: Trend? = null,
     look: StreakLook? = null,
     bump: Boolean = false,
+    spoken: String = label,
 ) {
     val colors = JustStudyTheme.colors
     val scale = remember { Animatable(1f) }
@@ -81,13 +84,13 @@ fun StatTile(
             .border(Tokens.Border, look?.border ?: colors.line, MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
             .padding(start = Tokens.Space3, end = Tokens.Space3, top = 14.dp, bottom = Tokens.Space3)
-            .clearAndSetSemantics { contentDescription = listOfNotNull(label, value, trendText).joinToString(". ") },
+            .clearAndSetSemantics { contentDescription = listOfNotNull(spoken, value, trendText).joinToString(". ") },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = look?.title ?: colors.muted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Tokens.Space1))
-        Text(value, Modifier.scale(scale.value), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        Text(value, Modifier.scale(scale.value), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         if (trend != null) {
             when (trend.direction) {
                 // P-12: nothing this week, or the first week with something: words, no arrow and no alarm.

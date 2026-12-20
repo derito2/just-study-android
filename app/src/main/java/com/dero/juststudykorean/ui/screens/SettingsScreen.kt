@@ -102,7 +102,7 @@ fun SettingsScreen(onMore: () -> Unit, onBack: () -> Unit, vm: SettingsViewModel
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Settings", "설정", null, null, scroll, onMore = onMore, onBack = onBack)
+            JsTopBar("Settings", "설정", scroll, onMore = onMore, onBack = onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 SettingsRow(Lucide.Moon, "Theme", "System follows your phone.", animateKey = theme)
                 SelectedGroup(

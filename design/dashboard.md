@@ -20,14 +20,14 @@ Base: `design/shell.md` (tema, JsTopBar, JsBottomBar, StickerButton y estados). 
 
 ## 1 · KPI (StatTile)
 
-Card con borde de 2 dp `line`, radio 16 y relleno 14/12/12 dp, todo centrado. Título `label-caps` en `muted`, valor de 22 sp (800) y, debajo, la comparación (11 sp, 800) con su icono de 16 dp.
+Card con borde de 2 dp `line`, radio 16 y relleno 14/12/12 dp, todo centrado. Título `label-caps` en `muted`, valor de 20 sp (800, D0212-2) y, debajo, la comparación (11 sp, 800) con su icono de 16 dp.
 
 | KPI | Valor | Comparación |
 |---|---|---|
 | Study streak | `"{n} day"` / `"{n} days"` | Ninguna. Borde y título según la racha: `streak-7` desde 7 días, `streak-15`, `streak-30`, `streak-50` y `streak-70`, cada uno con su `*-title`. A partir de 100 días, 🔥 bajo el número (🔥🔥 a los 150 y 🔥🔥🔥 a los 200), del mismo tamaño que la comparación. Si la racha sube respecto a la última visita, el número da un salto (`bump`: escala 1.15, 280 ms, spring). |
 | Study time | el formato de `studyTime` de la web (`"6 h 40 min"`) | Ninguna. |
-| Words learned this week | `"{n} word(s)"` | `trending-up` en `correct` / `trending-down` en `wrong` / `minus` en `muted`, más el porcentaje frente a la semana anterior. |
-| Quiz accuracy this week | `"84%"` | Igual que la anterior. |
+| Words learned/wk (TalkBack: «Words learned this week») | `"{n} word(s)"` | `trending-up` en `correct` / `trending-down` en `wrong` / `minus` en `muted`, más el porcentaje frente a la semana anterior. |
+| Quiz accuracy/wk (TalkBack: «Quiz accuracy this week») | `"84%"` | Igual que la anterior. |
 
 - **Cargando:** cada valor muestra `—`.
 - **Error:** el recuadro de error de `shell.md` encima de los KPI, con *Try again*.

@@ -1,0 +1,12 @@
+{"path":"poses/03.svg","result":{"fileInfoTitle":"03.svg","format":"svg","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"03.svg","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":257672,"format":"vectorcraft","path":"poses/03.vectorcraft","warnings":[]},"step":"export"}
+{"path":"poses/03.vectorcraft","result":{"fileInfoTitle":"03.svg","format":"vectorcraft","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"03.vectorcraft","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":64468,"format":"png","path":"control/03_reabierto.png","warnings":[]},"step":"export"}
+{"path":"poses/Intermedia.svg","result":{"fileInfoTitle":"Intermedia.svg","format":"svg","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"Intermedia.svg","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":442936,"format":"vectorcraft","path":"poses/Intermedia.vectorcraft","warnings":[]},"step":"export"}
+{"path":"poses/Intermedia.vectorcraft","result":{"fileInfoTitle":"Intermedia.svg","format":"vectorcraft","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"Intermedia.vectorcraft","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":65551,"format":"png","path":"control/Intermedia_reabierto.png","warnings":[]},"step":"export"}
+{"path":"poses/02.svg","result":{"fileInfoTitle":"02.svg","format":"svg","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"02.svg","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":450138,"format":"vectorcraft","path":"poses/02.vectorcraft","warnings":[]},"step":"export"}
+{"path":"poses/02.vectorcraft","result":{"fileInfoTitle":"02.svg","format":"vectorcraft","index":0,"missingLinks":[],"modifiedLinks":[],"restored":false,"title":"02.vectorcraft","updatedLinks":[],"warnings":[]},"step":"open"}
+{"result":{"bytes":67516,"format":"png","path":"control/02_reabierto.png","warnings":[]},"step":"export"}

@@ -154,7 +154,7 @@ object Tokens {
     val ScreenH = 905.dp
     val BottomBarH = 80.dp
 
-    val PageTitle = TypeToken(32.sp, 1.3f, 800, letterSpacingEm = 0f)
+    val PageTitle = TypeToken(28.sp, 1.3f, 800, letterSpacingEm = 0f)
     val StatValue = TypeToken(24.sp, 1.2f, 800, letterSpacingEm = 0f)
     val KpiValue = TypeToken(22.sp, 1.2f, 800, letterSpacingEm = 0f)
     val SectionTitle = TypeToken(16.sp, 1.4f, 700, letterSpacingEm = 0f)

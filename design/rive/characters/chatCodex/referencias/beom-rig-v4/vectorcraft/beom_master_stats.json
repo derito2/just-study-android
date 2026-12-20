@@ -1,0 +1,84 @@
+{
+ "parts": {
+  "tail": {
+   "shapes": 14,
+   "anchors": 712
+  },
+  "capL": {
+   "shapes": 2,
+   "anchors": 102
+  },
+  "capR": {
+   "shapes": 2,
+   "anchors": 137
+  },
+  "torso": {
+   "shapes": 17,
+   "anchors": 2267
+  },
+  "thighL": {
+   "shapes": 10,
+   "anchors": 501
+  },
+  "thighR": {
+   "shapes": 9,
+   "anchors": 489
+  },
+  "footL": {
+   "shapes": 12,
+   "anchors": 550
+  },
+  "footR": {
+   "shapes": 13,
+   "anchors": 562
+  },
+  "armL": {
+   "shapes": 11,
+   "anchors": 839
+  },
+  "armR": {
+   "shapes": 11,
+   "anchors": 958
+  },
+  "pawL": {
+   "shapes": 10,
+   "anchors": 741
+  },
+  "pawR": {
+   "shapes": 9,
+   "anchors": 592
+  },
+  "earL": {
+   "shapes": 9,
+   "anchors": 367
+  },
+  "earR": {
+   "shapes": 11,
+   "anchors": 530
+  },
+  "head": {
+   "shapes": 11,
+   "anchors": 2079
+  },
+  "eyeL": {
+   "shapes": 14,
+   "anchors": 690
+  },
+  "eyeR": {
+   "shapes": 15,
+   "anchors": 456
+  },
+  "nose": {
+   "shapes": 8,
+   "anchors": 260
+  },
+  "mouth": {
+   "shapes": 5,
+   "anchors": 230
+  }
+ },
+ "total": {
+  "shapes": 193,
+  "anchors": 13062
+ }
+}

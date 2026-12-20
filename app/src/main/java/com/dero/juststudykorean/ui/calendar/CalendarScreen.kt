@@ -63,7 +63,7 @@ fun CalendarContent(
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Calendar", "달력", "Every day you studied, and every day you didn't.", "공부한 날도, 안 한 날도 전부.", scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Calendar", "달력", scroll, onMore = onMore, onBack = onBack)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

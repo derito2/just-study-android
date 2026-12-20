@@ -1,0 +1,935 @@
+[00:08:56.315] rive  deferred replay: inline
+[00:08:56.338] rive  built (16639 bytes, 23ms, 0 errors, 0 warnings)
+[00:08:56.339] rive  showing Beom [1/1]
+[00:08:56.339] rive  viewport 2000x2430 @1x
+ok advance
+[00:08:56.373] rive  wrote pruebas/marcas/frames/000.png
+ok screenshot: pruebas/marcas/frames/000.png
+ok advance
+[00:08:56.392] rive  wrote pruebas/marcas/frames/001.png
+ok screenshot: pruebas/marcas/frames/001.png
+ok advance
+[00:08:56.410] rive  wrote pruebas/marcas/frames/002.png
+ok screenshot: pruebas/marcas/frames/002.png
+ok advance
+[00:08:56.428] rive  wrote pruebas/marcas/frames/003.png
+ok screenshot: pruebas/marcas/frames/003.png
+ok advance
+[00:08:56.446] rive  wrote pruebas/marcas/frames/004.png
+ok screenshot: pruebas/marcas/frames/004.png
+ok advance
+[00:08:56.464] rive  wrote pruebas/marcas/frames/005.png
+ok screenshot: pruebas/marcas/frames/005.png
+ok advance
+[00:08:56.482] rive  wrote pruebas/marcas/frames/006.png
+ok screenshot: pruebas/marcas/frames/006.png
+ok advance
+[00:08:56.502] rive  wrote pruebas/marcas/frames/007.png
+ok screenshot: pruebas/marcas/frames/007.png
+ok advance
+[00:08:56.519] rive  wrote pruebas/marcas/frames/008.png
+ok screenshot: pruebas/marcas/frames/008.png
+ok advance
+[00:08:56.537] rive  wrote pruebas/marcas/frames/009.png
+ok screenshot: pruebas/marcas/frames/009.png
+ok advance
+[00:08:56.555] rive  wrote pruebas/marcas/frames/010.png
+ok screenshot: pruebas/marcas/frames/010.png
+ok advance
+[00:08:56.574] rive  wrote pruebas/marcas/frames/011.png
+ok screenshot: pruebas/marcas/frames/011.png
+ok advance
+[00:08:56.592] rive  wrote pruebas/marcas/frames/012.png
+ok screenshot: pruebas/marcas/frames/012.png
+ok advance
+[00:08:56.610] rive  wrote pruebas/marcas/frames/013.png
+ok screenshot: pruebas/marcas/frames/013.png
+ok advance
+[00:08:56.628] rive  wrote pruebas/marcas/frames/014.png
+ok screenshot: pruebas/marcas/frames/014.png
+ok advance
+[00:08:56.645] rive  wrote pruebas/marcas/frames/015.png
+ok screenshot: pruebas/marcas/frames/015.png
+ok advance
+[00:08:56.663] rive  wrote pruebas/marcas/frames/016.png
+ok screenshot: pruebas/marcas/frames/016.png
+ok advance
+[00:08:56.681] rive  wrote pruebas/marcas/frames/017.png
+ok screenshot: pruebas/marcas/frames/017.png
+ok advance
+[00:08:56.698] rive  wrote pruebas/marcas/frames/018.png
+ok screenshot: pruebas/marcas/frames/018.png
+ok advance
+[00:08:56.716] rive  wrote pruebas/marcas/frames/019.png
+ok screenshot: pruebas/marcas/frames/019.png
+ok advance
+[00:08:56.735] rive  wrote pruebas/marcas/frames/020.png
+ok screenshot: pruebas/marcas/frames/020.png
+ok advance
+[00:08:56.753] rive  wrote pruebas/marcas/frames/021.png
+ok screenshot: pruebas/marcas/frames/021.png
+ok advance
+[00:08:56.771] rive  wrote pruebas/marcas/frames/022.png
+ok screenshot: pruebas/marcas/frames/022.png
+ok advance
+[00:08:56.788] rive  wrote pruebas/marcas/frames/023.png
+ok screenshot: pruebas/marcas/frames/023.png
+ok advance
+[00:08:56.806] rive  wrote pruebas/marcas/frames/024.png
+ok screenshot: pruebas/marcas/frames/024.png
+ok advance
+[00:08:56.823] rive  wrote pruebas/marcas/frames/025.png
+ok screenshot: pruebas/marcas/frames/025.png
+ok advance
+[00:08:56.841] rive  wrote pruebas/marcas/frames/026.png
+ok screenshot: pruebas/marcas/frames/026.png
+ok advance
+[00:08:56.859] rive  wrote pruebas/marcas/frames/027.png
+ok screenshot: pruebas/marcas/frames/027.png
+ok advance
+[00:08:56.877] rive  wrote pruebas/marcas/frames/028.png
+ok screenshot: pruebas/marcas/frames/028.png
+ok advance
+[00:08:56.895] rive  wrote pruebas/marcas/frames/029.png
+ok screenshot: pruebas/marcas/frames/029.png
+ok advance
+[00:08:56.913] rive  wrote pruebas/marcas/frames/030.png
+ok screenshot: pruebas/marcas/frames/030.png
+ok advance
+[00:08:56.930] rive  wrote pruebas/marcas/frames/031.png
+ok screenshot: pruebas/marcas/frames/031.png
+ok advance
+[00:08:56.948] rive  wrote pruebas/marcas/frames/032.png
+ok screenshot: pruebas/marcas/frames/032.png
+ok advance
+[00:08:56.966] rive  wrote pruebas/marcas/frames/033.png
+ok screenshot: pruebas/marcas/frames/033.png
+ok advance
+[00:08:56.984] rive  wrote pruebas/marcas/frames/034.png
+ok screenshot: pruebas/marcas/frames/034.png
+ok advance
+[00:08:57.002] rive  wrote pruebas/marcas/frames/035.png
+ok screenshot: pruebas/marcas/frames/035.png
+ok advance
+[00:08:57.020] rive  wrote pruebas/marcas/frames/036.png
+ok screenshot: pruebas/marcas/frames/036.png
+ok advance
+[00:08:57.037] rive  wrote pruebas/marcas/frames/037.png
+ok screenshot: pruebas/marcas/frames/037.png
+ok advance
+[00:08:57.055] rive  wrote pruebas/marcas/frames/038.png
+ok screenshot: pruebas/marcas/frames/038.png
+ok advance
+[00:08:57.073] rive  wrote pruebas/marcas/frames/039.png
+ok screenshot: pruebas/marcas/frames/039.png
+ok advance
+[00:08:57.090] rive  wrote pruebas/marcas/frames/040.png
+ok screenshot: pruebas/marcas/frames/040.png
+ok advance
+[00:08:57.108] rive  wrote pruebas/marcas/frames/041.png
+ok screenshot: pruebas/marcas/frames/041.png
+ok advance
+[00:08:57.126] rive  wrote pruebas/marcas/frames/042.png
+ok screenshot: pruebas/marcas/frames/042.png
+ok advance
+[00:08:57.143] rive  wrote pruebas/marcas/frames/043.png
+ok screenshot: pruebas/marcas/frames/043.png
+ok advance
+[00:08:57.161] rive  wrote pruebas/marcas/frames/044.png
+ok screenshot: pruebas/marcas/frames/044.png
+ok advance
+[00:08:57.183] rive  wrote pruebas/marcas/frames/045.png
+ok screenshot: pruebas/marcas/frames/045.png
+ok advance
+[00:08:57.201] rive  wrote pruebas/marcas/frames/046.png
+ok screenshot: pruebas/marcas/frames/046.png
+ok advance
+[00:08:57.218] rive  wrote pruebas/marcas/frames/047.png
+ok screenshot: pruebas/marcas/frames/047.png
+ok advance
+[00:08:57.236] rive  wrote pruebas/marcas/frames/048.png
+ok screenshot: pruebas/marcas/frames/048.png
+ok advance
+[00:08:57.253] rive  wrote pruebas/marcas/frames/049.png
+ok screenshot: pruebas/marcas/frames/049.png
+ok advance
+[00:08:57.271] rive  wrote pruebas/marcas/frames/050.png
+ok screenshot: pruebas/marcas/frames/050.png
+ok advance
+[00:08:57.289] rive  wrote pruebas/marcas/frames/051.png
+ok screenshot: pruebas/marcas/frames/051.png
+ok advance
+[00:08:57.306] rive  wrote pruebas/marcas/frames/052.png
+ok screenshot: pruebas/marcas/frames/052.png
+ok advance
+[00:08:57.324] rive  wrote pruebas/marcas/frames/053.png
+ok screenshot: pruebas/marcas/frames/053.png
+ok advance
+[00:08:57.342] rive  wrote pruebas/marcas/frames/054.png
+ok screenshot: pruebas/marcas/frames/054.png
+ok advance
+[00:08:57.360] rive  wrote pruebas/marcas/frames/055.png
+ok screenshot: pruebas/marcas/frames/055.png
+ok advance
+[00:08:57.379] rive  wrote pruebas/marcas/frames/056.png
+ok screenshot: pruebas/marcas/frames/056.png
+ok advance
+[00:08:57.397] rive  wrote pruebas/marcas/frames/057.png
+ok screenshot: pruebas/marcas/frames/057.png
+ok advance
+[00:08:57.415] rive  wrote pruebas/marcas/frames/058.png
+ok screenshot: pruebas/marcas/frames/058.png
+ok advance
+[00:08:57.433] rive  wrote pruebas/marcas/frames/059.png
+ok screenshot: pruebas/marcas/frames/059.png
+ok advance
+[00:08:57.452] rive  wrote pruebas/marcas/frames/060.png
+ok screenshot: pruebas/marcas/frames/060.png
+ok advance
+[00:08:57.471] rive  wrote pruebas/marcas/frames/061.png
+ok screenshot: pruebas/marcas/frames/061.png
+ok advance
+[00:08:57.489] rive  wrote pruebas/marcas/frames/062.png
+ok screenshot: pruebas/marcas/frames/062.png
+ok advance
+[00:08:57.507] rive  wrote pruebas/marcas/frames/063.png
+ok screenshot: pruebas/marcas/frames/063.png
+ok advance
+[00:08:57.525] rive  wrote pruebas/marcas/frames/064.png
+ok screenshot: pruebas/marcas/frames/064.png
+ok advance
+[00:08:57.542] rive  wrote pruebas/marcas/frames/065.png
+ok screenshot: pruebas/marcas/frames/065.png
+ok advance
+[00:08:57.560] rive  wrote pruebas/marcas/frames/066.png
+ok screenshot: pruebas/marcas/frames/066.png
+ok advance
+[00:08:57.578] rive  wrote pruebas/marcas/frames/067.png
+ok screenshot: pruebas/marcas/frames/067.png
+ok advance
+[00:08:57.597] rive  wrote pruebas/marcas/frames/068.png
+ok screenshot: pruebas/marcas/frames/068.png
+ok advance
+[00:08:57.616] rive  wrote pruebas/marcas/frames/069.png
+ok screenshot: pruebas/marcas/frames/069.png
+ok advance
+[00:08:57.635] rive  wrote pruebas/marcas/frames/070.png
+ok screenshot: pruebas/marcas/frames/070.png
+ok advance
+[00:08:57.652] rive  wrote pruebas/marcas/frames/071.png
+ok screenshot: pruebas/marcas/frames/071.png
+ok advance
+[00:08:57.670] rive  wrote pruebas/marcas/frames/072.png
+ok screenshot: pruebas/marcas/frames/072.png
+ok advance
+[00:08:57.688] rive  wrote pruebas/marcas/frames/073.png
+ok screenshot: pruebas/marcas/frames/073.png
+ok advance
+[00:08:57.706] rive  wrote pruebas/marcas/frames/074.png
+ok screenshot: pruebas/marcas/frames/074.png
+ok advance
+[00:08:57.723] rive  wrote pruebas/marcas/frames/075.png
+ok screenshot: pruebas/marcas/frames/075.png
+ok advance
+[00:08:57.741] rive  wrote pruebas/marcas/frames/076.png
+ok screenshot: pruebas/marcas/frames/076.png
+ok advance
+[00:08:57.759] rive  wrote pruebas/marcas/frames/077.png
+ok screenshot: pruebas/marcas/frames/077.png
+ok advance
+[00:08:57.776] rive  wrote pruebas/marcas/frames/078.png
+ok screenshot: pruebas/marcas/frames/078.png
+ok advance
+[00:08:57.794] rive  wrote pruebas/marcas/frames/079.png
+ok screenshot: pruebas/marcas/frames/079.png
+ok advance
+[00:08:57.811] rive  wrote pruebas/marcas/frames/080.png
+ok screenshot: pruebas/marcas/frames/080.png
+ok advance
+[00:08:57.829] rive  wrote pruebas/marcas/frames/081.png
+ok screenshot: pruebas/marcas/frames/081.png
+ok advance
+[00:08:57.846] rive  wrote pruebas/marcas/frames/082.png
+ok screenshot: pruebas/marcas/frames/082.png
+ok advance
+[00:08:57.863] rive  wrote pruebas/marcas/frames/083.png
+ok screenshot: pruebas/marcas/frames/083.png
+ok advance
+[00:08:57.881] rive  wrote pruebas/marcas/frames/084.png
+ok screenshot: pruebas/marcas/frames/084.png
+ok advance
+[00:08:57.899] rive  wrote pruebas/marcas/frames/085.png
+ok screenshot: pruebas/marcas/frames/085.png
+ok advance
+[00:08:57.918] rive  wrote pruebas/marcas/frames/086.png
+ok screenshot: pruebas/marcas/frames/086.png
+ok advance
+[00:08:57.936] rive  wrote pruebas/marcas/frames/087.png
+ok screenshot: pruebas/marcas/frames/087.png
+ok advance
+[00:08:57.953] rive  wrote pruebas/marcas/frames/088.png
+ok screenshot: pruebas/marcas/frames/088.png
+ok advance
+[00:08:57.971] rive  wrote pruebas/marcas/frames/089.png
+ok screenshot: pruebas/marcas/frames/089.png
+ok advance
+[00:08:57.988] rive  wrote pruebas/marcas/frames/090.png
+ok screenshot: pruebas/marcas/frames/090.png
+ok advance
+[00:08:58.006] rive  wrote pruebas/marcas/frames/091.png
+ok screenshot: pruebas/marcas/frames/091.png
+ok advance
+[00:08:58.024] rive  wrote pruebas/marcas/frames/092.png
+ok screenshot: pruebas/marcas/frames/092.png
+ok advance
+[00:08:58.041] rive  wrote pruebas/marcas/frames/093.png
+ok screenshot: pruebas/marcas/frames/093.png
+ok advance
+[00:08:58.059] rive  wrote pruebas/marcas/frames/094.png
+ok screenshot: pruebas/marcas/frames/094.png
+ok advance
+[00:08:58.076] rive  wrote pruebas/marcas/frames/095.png
+ok screenshot: pruebas/marcas/frames/095.png
+ok advance
+[00:08:58.094] rive  wrote pruebas/marcas/frames/096.png
+ok screenshot: pruebas/marcas/frames/096.png
+ok advance
+[00:08:58.112] rive  wrote pruebas/marcas/frames/097.png
+ok screenshot: pruebas/marcas/frames/097.png
+ok advance
+[00:08:58.129] rive  wrote pruebas/marcas/frames/098.png
+ok screenshot: pruebas/marcas/frames/098.png
+ok advance
+[00:08:58.147] rive  wrote pruebas/marcas/frames/099.png
+ok screenshot: pruebas/marcas/frames/099.png
+ok advance
+[00:08:58.164] rive  wrote pruebas/marcas/frames/100.png
+ok screenshot: pruebas/marcas/frames/100.png
+ok advance
+[00:08:58.182] rive  wrote pruebas/marcas/frames/101.png
+ok screenshot: pruebas/marcas/frames/101.png
+ok advance
+[00:08:58.200] rive  wrote pruebas/marcas/frames/102.png
+ok screenshot: pruebas/marcas/frames/102.png
+ok advance
+[00:08:58.218] rive  wrote pruebas/marcas/frames/103.png
+ok screenshot: pruebas/marcas/frames/103.png
+ok advance
+[00:08:58.236] rive  wrote pruebas/marcas/frames/104.png
+ok screenshot: pruebas/marcas/frames/104.png
+ok advance
+[00:08:58.253] rive  wrote pruebas/marcas/frames/105.png
+ok screenshot: pruebas/marcas/frames/105.png
+ok advance
+[00:08:58.271] rive  wrote pruebas/marcas/frames/106.png
+ok screenshot: pruebas/marcas/frames/106.png
+ok advance
+[00:08:58.288] rive  wrote pruebas/marcas/frames/107.png
+ok screenshot: pruebas/marcas/frames/107.png
+ok advance
+[00:08:58.306] rive  wrote pruebas/marcas/frames/108.png
+ok screenshot: pruebas/marcas/frames/108.png
+ok advance
+[00:08:58.323] rive  wrote pruebas/marcas/frames/109.png
+ok screenshot: pruebas/marcas/frames/109.png
+ok advance
+[00:08:58.341] rive  wrote pruebas/marcas/frames/110.png
+ok screenshot: pruebas/marcas/frames/110.png
+ok advance
+[00:08:58.359] rive  wrote pruebas/marcas/frames/111.png
+ok screenshot: pruebas/marcas/frames/111.png
+ok advance
+[00:08:58.376] rive  wrote pruebas/marcas/frames/112.png
+ok screenshot: pruebas/marcas/frames/112.png
+ok advance
+[00:08:58.394] rive  wrote pruebas/marcas/frames/113.png
+ok screenshot: pruebas/marcas/frames/113.png
+ok advance
+[00:08:58.411] rive  wrote pruebas/marcas/frames/114.png
+ok screenshot: pruebas/marcas/frames/114.png
+ok advance
+[00:08:58.429] rive  wrote pruebas/marcas/frames/115.png
+ok screenshot: pruebas/marcas/frames/115.png
+ok advance
+[00:08:58.446] rive  wrote pruebas/marcas/frames/116.png
+ok screenshot: pruebas/marcas/frames/116.png
+ok advance
+[00:08:58.464] rive  wrote pruebas/marcas/frames/117.png
+ok screenshot: pruebas/marcas/frames/117.png
+ok advance
+[00:08:58.481] rive  wrote pruebas/marcas/frames/118.png
+ok screenshot: pruebas/marcas/frames/118.png
+ok advance
+[00:08:58.499] rive  wrote pruebas/marcas/frames/119.png
+ok screenshot: pruebas/marcas/frames/119.png
+ok advance
+[00:08:58.516] rive  wrote pruebas/marcas/frames/120.png
+ok screenshot: pruebas/marcas/frames/120.png
+ok advance
+[00:08:58.534] rive  wrote pruebas/marcas/frames/121.png
+ok screenshot: pruebas/marcas/frames/121.png
+ok advance
+[00:08:58.553] rive  wrote pruebas/marcas/frames/122.png
+ok screenshot: pruebas/marcas/frames/122.png
+ok advance
+[00:08:58.570] rive  wrote pruebas/marcas/frames/123.png
+ok screenshot: pruebas/marcas/frames/123.png
+ok advance
+[00:08:58.589] rive  wrote pruebas/marcas/frames/124.png
+ok screenshot: pruebas/marcas/frames/124.png
+ok advance
+[00:08:58.608] rive  wrote pruebas/marcas/frames/125.png
+ok screenshot: pruebas/marcas/frames/125.png
+ok advance
+[00:08:58.628] rive  wrote pruebas/marcas/frames/126.png
+ok screenshot: pruebas/marcas/frames/126.png
+ok advance
+[00:08:58.647] rive  wrote pruebas/marcas/frames/127.png
+ok screenshot: pruebas/marcas/frames/127.png
+ok advance
+[00:08:58.666] rive  wrote pruebas/marcas/frames/128.png
+ok screenshot: pruebas/marcas/frames/128.png
+ok advance
+[00:08:58.686] rive  wrote pruebas/marcas/frames/129.png
+ok screenshot: pruebas/marcas/frames/129.png
+ok advance
+[00:08:58.705] rive  wrote pruebas/marcas/frames/130.png
+ok screenshot: pruebas/marcas/frames/130.png
+ok advance
+[00:08:58.723] rive  wrote pruebas/marcas/frames/131.png
+ok screenshot: pruebas/marcas/frames/131.png
+ok advance
+[00:08:58.742] rive  wrote pruebas/marcas/frames/132.png
+ok screenshot: pruebas/marcas/frames/132.png
+ok advance
+[00:08:58.761] rive  wrote pruebas/marcas/frames/133.png
+ok screenshot: pruebas/marcas/frames/133.png
+ok advance
+[00:08:58.780] rive  wrote pruebas/marcas/frames/134.png
+ok screenshot: pruebas/marcas/frames/134.png
+ok advance
+[00:08:58.798] rive  wrote pruebas/marcas/frames/135.png
+ok screenshot: pruebas/marcas/frames/135.png
+ok advance
+[00:08:58.818] rive  wrote pruebas/marcas/frames/136.png
+ok screenshot: pruebas/marcas/frames/136.png
+ok advance
+[00:08:58.837] rive  wrote pruebas/marcas/frames/137.png
+ok screenshot: pruebas/marcas/frames/137.png
+ok advance
+[00:08:58.855] rive  wrote pruebas/marcas/frames/138.png
+ok screenshot: pruebas/marcas/frames/138.png
+ok advance
+[00:08:58.873] rive  wrote pruebas/marcas/frames/139.png
+ok screenshot: pruebas/marcas/frames/139.png
+ok advance
+[00:08:58.892] rive  wrote pruebas/marcas/frames/140.png
+ok screenshot: pruebas/marcas/frames/140.png
+ok advance
+[00:08:58.910] rive  wrote pruebas/marcas/frames/141.png
+ok screenshot: pruebas/marcas/frames/141.png
+ok advance
+[00:08:58.929] rive  wrote pruebas/marcas/frames/142.png
+ok screenshot: pruebas/marcas/frames/142.png
+ok advance
+[00:08:58.947] rive  wrote pruebas/marcas/frames/143.png
+ok screenshot: pruebas/marcas/frames/143.png
+ok advance
+[00:08:58.966] rive  wrote pruebas/marcas/frames/144.png
+ok screenshot: pruebas/marcas/frames/144.png
+ok advance
+[00:08:58.985] rive  wrote pruebas/marcas/frames/145.png
+ok screenshot: pruebas/marcas/frames/145.png
+ok advance
+[00:08:59.004] rive  wrote pruebas/marcas/frames/146.png
+ok screenshot: pruebas/marcas/frames/146.png
+ok advance
+[00:08:59.022] rive  wrote pruebas/marcas/frames/147.png
+ok screenshot: pruebas/marcas/frames/147.png
+ok advance
+[00:08:59.040] rive  wrote pruebas/marcas/frames/148.png
+ok screenshot: pruebas/marcas/frames/148.png
+[00:08:59.040] rive  data: happy = true (mid-run)
+ok data
+[00:08:59.058] rive  wrote pruebas/marcas/frames/149.png
+ok screenshot: pruebas/marcas/frames/149.png
+ok advance
+[00:08:59.077] rive  wrote pruebas/marcas/frames/150.png
+ok screenshot: pruebas/marcas/frames/150.png
+ok advance
+[00:08:59.095] rive  wrote pruebas/marcas/frames/151.png
+ok screenshot: pruebas/marcas/frames/151.png
+ok advance
+[00:08:59.113] rive  wrote pruebas/marcas/frames/152.png
+ok screenshot: pruebas/marcas/frames/152.png
+ok advance
+[00:08:59.131] rive  wrote pruebas/marcas/frames/153.png
+ok screenshot: pruebas/marcas/frames/153.png
+ok advance
+[00:08:59.150] rive  wrote pruebas/marcas/frames/154.png
+ok screenshot: pruebas/marcas/frames/154.png
+ok advance
+[00:08:59.169] rive  wrote pruebas/marcas/frames/155.png
+ok screenshot: pruebas/marcas/frames/155.png
+ok advance
+[00:08:59.188] rive  wrote pruebas/marcas/frames/156.png
+ok screenshot: pruebas/marcas/frames/156.png
+ok advance
+[00:08:59.206] rive  wrote pruebas/marcas/frames/157.png
+ok screenshot: pruebas/marcas/frames/157.png
+ok advance
+[00:08:59.225] rive  wrote pruebas/marcas/frames/158.png
+ok screenshot: pruebas/marcas/frames/158.png
+ok advance
+[00:08:59.243] rive  wrote pruebas/marcas/frames/159.png
+ok screenshot: pruebas/marcas/frames/159.png
+ok advance
+[00:08:59.261] rive  wrote pruebas/marcas/frames/160.png
+ok screenshot: pruebas/marcas/frames/160.png
+ok advance
+[00:08:59.279] rive  wrote pruebas/marcas/frames/161.png
+ok screenshot: pruebas/marcas/frames/161.png
+ok advance
+[00:08:59.307] rive  wrote pruebas/marcas/frames/162.png
+ok screenshot: pruebas/marcas/frames/162.png
+ok advance
+[00:08:59.326] rive  wrote pruebas/marcas/frames/163.png
+ok screenshot: pruebas/marcas/frames/163.png
+ok advance
+[00:08:59.344] rive  wrote pruebas/marcas/frames/164.png
+ok screenshot: pruebas/marcas/frames/164.png
+ok advance
+[00:08:59.362] rive  wrote pruebas/marcas/frames/165.png
+ok screenshot: pruebas/marcas/frames/165.png
+ok advance
+[00:08:59.381] rive  wrote pruebas/marcas/frames/166.png
+ok screenshot: pruebas/marcas/frames/166.png
+ok advance
+[00:08:59.399] rive  wrote pruebas/marcas/frames/167.png
+ok screenshot: pruebas/marcas/frames/167.png
+ok advance
+[00:08:59.417] rive  wrote pruebas/marcas/frames/168.png
+ok screenshot: pruebas/marcas/frames/168.png
+ok advance
+[00:08:59.436] rive  wrote pruebas/marcas/frames/169.png
+ok screenshot: pruebas/marcas/frames/169.png
+ok advance
+[00:08:59.454] rive  wrote pruebas/marcas/frames/170.png
+ok screenshot: pruebas/marcas/frames/170.png
+ok advance
+[00:08:59.479] rive  wrote pruebas/marcas/frames/171.png
+ok screenshot: pruebas/marcas/frames/171.png
+ok advance
+[00:08:59.503] rive  wrote pruebas/marcas/frames/172.png
+ok screenshot: pruebas/marcas/frames/172.png
+ok advance
+[00:08:59.524] rive  wrote pruebas/marcas/frames/173.png
+ok screenshot: pruebas/marcas/frames/173.png
+ok advance
+[00:08:59.544] rive  wrote pruebas/marcas/frames/174.png
+ok screenshot: pruebas/marcas/frames/174.png
+ok advance
+[00:08:59.563] rive  wrote pruebas/marcas/frames/175.png
+ok screenshot: pruebas/marcas/frames/175.png
+ok advance
+[00:08:59.581] rive  wrote pruebas/marcas/frames/176.png
+ok screenshot: pruebas/marcas/frames/176.png
+ok advance
+[00:08:59.601] rive  wrote pruebas/marcas/frames/177.png
+ok screenshot: pruebas/marcas/frames/177.png
+ok advance
+[00:08:59.620] rive  wrote pruebas/marcas/frames/178.png
+ok screenshot: pruebas/marcas/frames/178.png
+ok advance
+[00:08:59.640] rive  wrote pruebas/marcas/frames/179.png
+ok screenshot: pruebas/marcas/frames/179.png
+ok advance
+[00:08:59.659] rive  wrote pruebas/marcas/frames/180.png
+ok screenshot: pruebas/marcas/frames/180.png
+ok advance
+[00:08:59.678] rive  wrote pruebas/marcas/frames/181.png
+ok screenshot: pruebas/marcas/frames/181.png
+ok advance
+[00:08:59.697] rive  wrote pruebas/marcas/frames/182.png
+ok screenshot: pruebas/marcas/frames/182.png
+ok advance
+[00:08:59.715] rive  wrote pruebas/marcas/frames/183.png
+ok screenshot: pruebas/marcas/frames/183.png
+ok advance
+[00:08:59.736] rive  wrote pruebas/marcas/frames/184.png
+ok screenshot: pruebas/marcas/frames/184.png
+ok advance
+[00:08:59.757] rive  wrote pruebas/marcas/frames/185.png
+ok screenshot: pruebas/marcas/frames/185.png
+ok advance
+[00:08:59.777] rive  wrote pruebas/marcas/frames/186.png
+ok screenshot: pruebas/marcas/frames/186.png
+ok advance
+[00:08:59.799] rive  wrote pruebas/marcas/frames/187.png
+ok screenshot: pruebas/marcas/frames/187.png
+ok advance
+[00:08:59.819] rive  wrote pruebas/marcas/frames/188.png
+ok screenshot: pruebas/marcas/frames/188.png
+ok advance
+[00:08:59.837] rive  wrote pruebas/marcas/frames/189.png
+ok screenshot: pruebas/marcas/frames/189.png
+ok advance
+[00:08:59.856] rive  wrote pruebas/marcas/frames/190.png
+ok screenshot: pruebas/marcas/frames/190.png
+ok advance
+[00:08:59.874] rive  wrote pruebas/marcas/frames/191.png
+ok screenshot: pruebas/marcas/frames/191.png
+ok advance
+[00:08:59.892] rive  wrote pruebas/marcas/frames/192.png
+ok screenshot: pruebas/marcas/frames/192.png
+ok advance
+[00:08:59.910] rive  wrote pruebas/marcas/frames/193.png
+ok screenshot: pruebas/marcas/frames/193.png
+ok advance
+[00:08:59.928] rive  wrote pruebas/marcas/frames/194.png
+ok screenshot: pruebas/marcas/frames/194.png
+ok advance
+[00:08:59.946] rive  wrote pruebas/marcas/frames/195.png
+ok screenshot: pruebas/marcas/frames/195.png
+ok advance
+[00:08:59.964] rive  wrote pruebas/marcas/frames/196.png
+ok screenshot: pruebas/marcas/frames/196.png
+ok advance
+[00:08:59.982] rive  wrote pruebas/marcas/frames/197.png
+ok screenshot: pruebas/marcas/frames/197.png
+ok advance
+[00:09:00.000] rive  wrote pruebas/marcas/frames/198.png
+ok screenshot: pruebas/marcas/frames/198.png
+ok advance
+[00:09:00.018] rive  wrote pruebas/marcas/frames/199.png
+ok screenshot: pruebas/marcas/frames/199.png
+ok advance
+[00:09:00.036] rive  wrote pruebas/marcas/frames/200.png
+ok screenshot: pruebas/marcas/frames/200.png
+ok advance
+[00:09:00.055] rive  wrote pruebas/marcas/frames/201.png
+ok screenshot: pruebas/marcas/frames/201.png
+ok advance
+[00:09:00.075] rive  wrote pruebas/marcas/frames/202.png
+ok screenshot: pruebas/marcas/frames/202.png
+ok advance
+[00:09:00.094] rive  wrote pruebas/marcas/frames/203.png
+ok screenshot: pruebas/marcas/frames/203.png
+ok advance
+[00:09:00.113] rive  wrote pruebas/marcas/frames/204.png
+ok screenshot: pruebas/marcas/frames/204.png
+ok advance
+[00:09:00.135] rive  wrote pruebas/marcas/frames/205.png
+ok screenshot: pruebas/marcas/frames/205.png
+ok advance
+[00:09:00.154] rive  wrote pruebas/marcas/frames/206.png
+ok screenshot: pruebas/marcas/frames/206.png
+ok advance
+[00:09:00.172] rive  wrote pruebas/marcas/frames/207.png
+ok screenshot: pruebas/marcas/frames/207.png
+ok advance
+[00:09:00.190] rive  wrote pruebas/marcas/frames/208.png
+ok screenshot: pruebas/marcas/frames/208.png
+ok advance
+[00:09:00.208] rive  wrote pruebas/marcas/frames/209.png
+ok screenshot: pruebas/marcas/frames/209.png
+ok advance
+[00:09:00.226] rive  wrote pruebas/marcas/frames/210.png
+ok screenshot: pruebas/marcas/frames/210.png
+ok advance
+[00:09:00.244] rive  wrote pruebas/marcas/frames/211.png
+ok screenshot: pruebas/marcas/frames/211.png
+ok advance
+[00:09:00.262] rive  wrote pruebas/marcas/frames/212.png
+ok screenshot: pruebas/marcas/frames/212.png
+ok advance
+[00:09:00.280] rive  wrote pruebas/marcas/frames/213.png
+ok screenshot: pruebas/marcas/frames/213.png
+ok advance
+[00:09:00.298] rive  wrote pruebas/marcas/frames/214.png
+ok screenshot: pruebas/marcas/frames/214.png
+ok advance
+[00:09:00.315] rive  wrote pruebas/marcas/frames/215.png
+ok screenshot: pruebas/marcas/frames/215.png
+ok advance
+[00:09:00.333] rive  wrote pruebas/marcas/frames/216.png
+ok screenshot: pruebas/marcas/frames/216.png
+ok advance
+[00:09:00.351] rive  wrote pruebas/marcas/frames/217.png
+ok screenshot: pruebas/marcas/frames/217.png
+ok advance
+[00:09:00.369] rive  wrote pruebas/marcas/frames/218.png
+ok screenshot: pruebas/marcas/frames/218.png
+ok advance
+[00:09:00.387] rive  wrote pruebas/marcas/frames/219.png
+ok screenshot: pruebas/marcas/frames/219.png
+ok advance
+[00:09:00.404] rive  wrote pruebas/marcas/frames/220.png
+ok screenshot: pruebas/marcas/frames/220.png
+ok advance
+[00:09:00.422] rive  wrote pruebas/marcas/frames/221.png
+ok screenshot: pruebas/marcas/frames/221.png
+ok advance
+[00:09:00.440] rive  wrote pruebas/marcas/frames/222.png
+ok screenshot: pruebas/marcas/frames/222.png
+ok advance
+[00:09:00.457] rive  wrote pruebas/marcas/frames/223.png
+ok screenshot: pruebas/marcas/frames/223.png
+ok advance
+[00:09:00.475] rive  wrote pruebas/marcas/frames/224.png
+ok screenshot: pruebas/marcas/frames/224.png
+ok advance
+[00:09:00.492] rive  wrote pruebas/marcas/frames/225.png
+ok screenshot: pruebas/marcas/frames/225.png
+ok advance
+[00:09:00.510] rive  wrote pruebas/marcas/frames/226.png
+ok screenshot: pruebas/marcas/frames/226.png
+ok advance
+[00:09:00.528] rive  wrote pruebas/marcas/frames/227.png
+ok screenshot: pruebas/marcas/frames/227.png
+ok advance
+[00:09:00.546] rive  wrote pruebas/marcas/frames/228.png
+ok screenshot: pruebas/marcas/frames/228.png
+ok advance
+[00:09:00.564] rive  wrote pruebas/marcas/frames/229.png
+ok screenshot: pruebas/marcas/frames/229.png
+ok advance
+[00:09:00.582] rive  wrote pruebas/marcas/frames/230.png
+ok screenshot: pruebas/marcas/frames/230.png
+ok advance
+[00:09:00.600] rive  wrote pruebas/marcas/frames/231.png
+ok screenshot: pruebas/marcas/frames/231.png
+ok advance
+[00:09:00.619] rive  wrote pruebas/marcas/frames/232.png
+ok screenshot: pruebas/marcas/frames/232.png
+ok advance
+[00:09:00.638] rive  wrote pruebas/marcas/frames/233.png
+ok screenshot: pruebas/marcas/frames/233.png
+ok advance
+[00:09:00.657] rive  wrote pruebas/marcas/frames/234.png
+ok screenshot: pruebas/marcas/frames/234.png
+ok advance
+[00:09:00.675] rive  wrote pruebas/marcas/frames/235.png
+ok screenshot: pruebas/marcas/frames/235.png
+ok advance
+[00:09:00.693] rive  wrote pruebas/marcas/frames/236.png
+ok screenshot: pruebas/marcas/frames/236.png
+ok advance
+[00:09:00.711] rive  wrote pruebas/marcas/frames/237.png
+ok screenshot: pruebas/marcas/frames/237.png
+ok advance
+[00:09:00.729] rive  wrote pruebas/marcas/frames/238.png
+ok screenshot: pruebas/marcas/frames/238.png
+ok advance
+[00:09:00.747] rive  wrote pruebas/marcas/frames/239.png
+ok screenshot: pruebas/marcas/frames/239.png
+ok advance
+[00:09:00.765] rive  wrote pruebas/marcas/frames/240.png
+ok screenshot: pruebas/marcas/frames/240.png
+ok advance
+[00:09:00.784] rive  wrote pruebas/marcas/frames/241.png
+ok screenshot: pruebas/marcas/frames/241.png
+ok advance
+[00:09:00.801] rive  wrote pruebas/marcas/frames/242.png
+ok screenshot: pruebas/marcas/frames/242.png
+ok advance
+[00:09:00.820] rive  wrote pruebas/marcas/frames/243.png
+ok screenshot: pruebas/marcas/frames/243.png
+ok advance
+[00:09:00.838] rive  wrote pruebas/marcas/frames/244.png
+ok screenshot: pruebas/marcas/frames/244.png
+ok advance
+[00:09:00.855] rive  wrote pruebas/marcas/frames/245.png
+ok screenshot: pruebas/marcas/frames/245.png
+ok advance
+[00:09:00.873] rive  wrote pruebas/marcas/frames/246.png
+ok screenshot: pruebas/marcas/frames/246.png
+ok advance
+[00:09:00.891] rive  wrote pruebas/marcas/frames/247.png
+ok screenshot: pruebas/marcas/frames/247.png
+ok advance
+[00:09:00.908] rive  wrote pruebas/marcas/frames/248.png
+ok screenshot: pruebas/marcas/frames/248.png
+ok advance
+[00:09:00.926] rive  wrote pruebas/marcas/frames/249.png
+ok screenshot: pruebas/marcas/frames/249.png
+ok advance
+[00:09:00.944] rive  wrote pruebas/marcas/frames/250.png
+ok screenshot: pruebas/marcas/frames/250.png
+ok advance
+[00:09:00.961] rive  wrote pruebas/marcas/frames/251.png
+ok screenshot: pruebas/marcas/frames/251.png
+ok advance
+[00:09:00.979] rive  wrote pruebas/marcas/frames/252.png
+ok screenshot: pruebas/marcas/frames/252.png
+ok advance
+[00:09:00.996] rive  wrote pruebas/marcas/frames/253.png
+ok screenshot: pruebas/marcas/frames/253.png
+ok advance
+[00:09:01.014] rive  wrote pruebas/marcas/frames/254.png
+ok screenshot: pruebas/marcas/frames/254.png
+ok advance
+[00:09:01.032] rive  wrote pruebas/marcas/frames/255.png
+ok screenshot: pruebas/marcas/frames/255.png
+ok advance
+[00:09:01.049] rive  wrote pruebas/marcas/frames/256.png
+ok screenshot: pruebas/marcas/frames/256.png
+ok advance
+[00:09:01.067] rive  wrote pruebas/marcas/frames/257.png
+ok screenshot: pruebas/marcas/frames/257.png
+ok advance
+[00:09:01.086] rive  wrote pruebas/marcas/frames/258.png
+ok screenshot: pruebas/marcas/frames/258.png
+ok advance
+[00:09:01.104] rive  wrote pruebas/marcas/frames/259.png
+ok screenshot: pruebas/marcas/frames/259.png
+ok advance
+[00:09:01.122] rive  wrote pruebas/marcas/frames/260.png
+ok screenshot: pruebas/marcas/frames/260.png
+ok advance
+[00:09:01.139] rive  wrote pruebas/marcas/frames/261.png
+ok screenshot: pruebas/marcas/frames/261.png
+ok advance
+[00:09:01.157] rive  wrote pruebas/marcas/frames/262.png
+ok screenshot: pruebas/marcas/frames/262.png
+ok advance
+[00:09:01.174] rive  wrote pruebas/marcas/frames/263.png
+ok screenshot: pruebas/marcas/frames/263.png
+ok advance
+[00:09:01.192] rive  wrote pruebas/marcas/frames/264.png
+ok screenshot: pruebas/marcas/frames/264.png
+ok advance
+[00:09:01.210] rive  wrote pruebas/marcas/frames/265.png
+ok screenshot: pruebas/marcas/frames/265.png
+ok advance
+[00:09:01.227] rive  wrote pruebas/marcas/frames/266.png
+ok screenshot: pruebas/marcas/frames/266.png
+ok advance
+[00:09:01.245] rive  wrote pruebas/marcas/frames/267.png
+ok screenshot: pruebas/marcas/frames/267.png
+ok advance
+[00:09:01.262] rive  wrote pruebas/marcas/frames/268.png
+ok screenshot: pruebas/marcas/frames/268.png
+ok advance
+[00:09:01.280] rive  wrote pruebas/marcas/frames/269.png
+ok screenshot: pruebas/marcas/frames/269.png
+ok advance
+[00:09:01.297] rive  wrote pruebas/marcas/frames/270.png
+ok screenshot: pruebas/marcas/frames/270.png
+ok advance
+[00:09:01.315] rive  wrote pruebas/marcas/frames/271.png
+ok screenshot: pruebas/marcas/frames/271.png
+ok advance
+[00:09:01.332] rive  wrote pruebas/marcas/frames/272.png
+ok screenshot: pruebas/marcas/frames/272.png
+ok advance
+[00:09:01.351] rive  wrote pruebas/marcas/frames/273.png
+ok screenshot: pruebas/marcas/frames/273.png
+ok advance
+[00:09:01.368] rive  wrote pruebas/marcas/frames/274.png
+ok screenshot: pruebas/marcas/frames/274.png
+ok advance
+[00:09:01.387] rive  wrote pruebas/marcas/frames/275.png
+ok screenshot: pruebas/marcas/frames/275.png
+ok advance
+[00:09:01.404] rive  wrote pruebas/marcas/frames/276.png
+ok screenshot: pruebas/marcas/frames/276.png
+ok advance
+[00:09:01.422] rive  wrote pruebas/marcas/frames/277.png
+ok screenshot: pruebas/marcas/frames/277.png
+ok advance
+[00:09:01.439] rive  wrote pruebas/marcas/frames/278.png
+ok screenshot: pruebas/marcas/frames/278.png
+ok advance
+[00:09:01.457] rive  wrote pruebas/marcas/frames/279.png
+ok screenshot: pruebas/marcas/frames/279.png
+ok advance
+[00:09:01.475] rive  wrote pruebas/marcas/frames/280.png
+ok screenshot: pruebas/marcas/frames/280.png
+ok advance
+[00:09:01.492] rive  wrote pruebas/marcas/frames/281.png
+ok screenshot: pruebas/marcas/frames/281.png
+ok advance
+[00:09:01.510] rive  wrote pruebas/marcas/frames/282.png
+ok screenshot: pruebas/marcas/frames/282.png
+ok advance
+[00:09:01.529] rive  wrote pruebas/marcas/frames/283.png
+ok screenshot: pruebas/marcas/frames/283.png
+ok advance
+[00:09:01.547] rive  wrote pruebas/marcas/frames/284.png
+ok screenshot: pruebas/marcas/frames/284.png
+ok advance
+[00:09:01.565] rive  wrote pruebas/marcas/frames/285.png
+ok screenshot: pruebas/marcas/frames/285.png
+ok advance
+[00:09:01.583] rive  wrote pruebas/marcas/frames/286.png
+ok screenshot: pruebas/marcas/frames/286.png
+ok advance
+[00:09:01.600] rive  wrote pruebas/marcas/frames/287.png
+ok screenshot: pruebas/marcas/frames/287.png
+ok advance
+[00:09:01.619] rive  wrote pruebas/marcas/frames/288.png
+ok screenshot: pruebas/marcas/frames/288.png
+ok advance
+[00:09:01.637] rive  wrote pruebas/marcas/frames/289.png
+ok screenshot: pruebas/marcas/frames/289.png
+ok advance
+[00:09:01.656] rive  wrote pruebas/marcas/frames/290.png
+ok screenshot: pruebas/marcas/frames/290.png
+ok advance
+[00:09:01.674] rive  wrote pruebas/marcas/frames/291.png
+ok screenshot: pruebas/marcas/frames/291.png
+ok advance
+[00:09:01.692] rive  wrote pruebas/marcas/frames/292.png
+ok screenshot: pruebas/marcas/frames/292.png
+ok advance
+[00:09:01.710] rive  wrote pruebas/marcas/frames/293.png
+ok screenshot: pruebas/marcas/frames/293.png
+ok advance
+[00:09:01.728] rive  wrote pruebas/marcas/frames/294.png
+ok screenshot: pruebas/marcas/frames/294.png
+ok advance
+[00:09:01.746] rive  wrote pruebas/marcas/frames/295.png
+ok screenshot: pruebas/marcas/frames/295.png
+ok advance
+[00:09:01.763] rive  wrote pruebas/marcas/frames/296.png
+ok screenshot: pruebas/marcas/frames/296.png
+ok advance
+[00:09:01.781] rive  wrote pruebas/marcas/frames/297.png
+ok screenshot: pruebas/marcas/frames/297.png
+ok advance
+[00:09:01.798] rive  wrote pruebas/marcas/frames/298.png
+ok screenshot: pruebas/marcas/frames/298.png
+ok advance
+[00:09:01.816] rive  wrote pruebas/marcas/frames/299.png
+ok screenshot: pruebas/marcas/frames/299.png
+ok advance
+[00:09:01.834] rive  wrote pruebas/marcas/frames/300.png
+ok screenshot: pruebas/marcas/frames/300.png
+ok advance
+[00:09:01.853] rive  wrote pruebas/marcas/frames/301.png
+ok screenshot: pruebas/marcas/frames/301.png
+ok advance
+[00:09:01.870] rive  wrote pruebas/marcas/frames/302.png
+ok screenshot: pruebas/marcas/frames/302.png
+ok advance
+[00:09:01.888] rive  wrote pruebas/marcas/frames/303.png
+ok screenshot: pruebas/marcas/frames/303.png
+ok advance
+[00:09:01.905] rive  wrote pruebas/marcas/frames/304.png
+ok screenshot: pruebas/marcas/frames/304.png
+ok advance
+[00:09:01.923] rive  wrote pruebas/marcas/frames/305.png
+ok screenshot: pruebas/marcas/frames/305.png
+ok advance
+[00:09:01.940] rive  wrote pruebas/marcas/frames/306.png
+ok screenshot: pruebas/marcas/frames/306.png
+ok advance
+[00:09:01.958] rive  wrote pruebas/marcas/frames/307.png
+ok screenshot: pruebas/marcas/frames/307.png
+ok advance
+[00:09:01.977] rive  wrote pruebas/marcas/frames/308.png
+ok screenshot: pruebas/marcas/frames/308.png
+ok advance
+[00:09:01.994] rive  wrote pruebas/marcas/frames/309.png
+ok screenshot: pruebas/marcas/frames/309.png

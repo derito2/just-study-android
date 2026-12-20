@@ -65,7 +65,7 @@ fun MusicImportScreen(onBack: () -> Unit, onReady: () -> Unit, vm: MusicImportVi
 fun MusicImportContent(ui: ImportUi, a: ImportActions) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Add a Song", "노래 추가", null, null, scroll, onMore = null, onBack = a.onBack)
+        JsTopBar("Add a Song", "노래 추가", scroll, onMore = null, onBack = a.onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

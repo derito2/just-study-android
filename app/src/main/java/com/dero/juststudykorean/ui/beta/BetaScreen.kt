@@ -61,7 +61,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (Screen) -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = JustStudyTheme.colors
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Beta", "베타", "New ways to study. They may still change.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Beta", "베타", scroll, onMore = null, onBack = onBack)
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
@@ -95,7 +95,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (Screen) -> Unit) {
 fun ComingSoonScreen(feature: BetaFeature, onBack: () -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar(feature.title, feature.ko, null, null, scroll, onMore = null, onBack = onBack)
+        JsTopBar(feature.title, feature.ko, scroll, onMore = null, onBack = onBack)
         EmptyState(Lucide.FlaskConical, "Coming soon", "준비 중", null, Modifier.padding(horizontal = Tokens.Space4))
     }
 }
