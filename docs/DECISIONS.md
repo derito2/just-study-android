@@ -2,6 +2,12 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-20 — 0.21.1, PR B (segundo intento): Word Sort por significado descartado; sigue con las listas fijas (D0211-2)
+
+- **Decisión:** Word Sort sigue con las 15 listas fijas, como hoy. No hay tabla `word_categories` ni cambios en `WordSortRounds`.
+- **Por qué (segundo intento, sin trampa):** reglas de etiquetado en git antes del conjunto (`d819a1d`) y un conjunto nuevo de 250 palabras inventadas en git antes de medir (`52e8e70`). Umbral y margen elegidos con una mitad y medidos con la otra, en el OPPO. La mejor variante, la palabra de la lista más parecida (umbral 0,80, margen 0,040), da **95,5 % de precisión, 1 palabra de «ninguna» metida y 46 % encontradas** (objetivos: ≥ 97 %, 0 y ≥ 50 %). La media de la categoría: 91,7 %, 1 y 12 %. Detalle: `docs/poc/15-word-sort.md`.
+- **Descartado:** bajar el umbral, cambiar etiquetas después de medir y un tercer intento sin una idea nueva (las similitudes de palabras cortas están demasiado juntas, de 0,77 a 0,88).
+
 ## 2026-12-20 — 0.21.1, PR B: `:nlp` con la app oculta, herramienta QA y Word Sort por significado (D0211-3, D0211-2)
 
 - **D0211-3 · `:nlp` no vuelve a arrancar con la app oculta.** Causa (medida en el OPPO, app QA recién importada, pantalla apagada 10 min): `NlpService` es un servicio *bound*, no *started* (START_STICKY no interviene). Al abrir la app, a los 10 s empieza el indexado de vectores en segundo plano (`MeaningIndex.syncInBackground`). Con la app oculta, `:nlp` se libera, pero el siguiente lote del indexado lo volvía a enlazar (`NlpClient.waiting` → `bindService`): **1 arranque con la pantalla apagada**, 3 s después de liberarse. Además, la liberación «a 1 min» tardó 8 min: `Handler.postDelayed` no cuenta mientras el teléfono duerme.

@@ -27,23 +27,21 @@ def score(half, method, t, m):
     return dict(placed=len(placed), precision=right / len(placed) if placed else 1.0, recall=found / len(themes), nones=nones, themes=len(themes))
 
 
-grid_t = [x / 100 for x in range(30, 90)]
+grid_t = [x / 100 for x in range(30, 95)]
 grid_m = [x / 200 for x in range(0, 41)]
-best = None
-for method in ("centroid", "text"):
+for method in sorted({r["method"] for r in rows}):
+    best = None
     for t in grid_t:
         for m in grid_m:
             s = score("tune", method, t, m)
             if s["precision"] >= 0.97 and s["nones"] == 0:
-                key = (s["recall"], t, m)
+                key = (s["recall"], t, m)  # ties: the stricter pair
                 if best is None or key > best[0]:
-                    best = (key, method, t, m, s)
-if best is None:
-    sys.exit("no threshold reaches 97 % on the tune half")
-_, method, t, m, s = best
-print(f"chosen on tune: method={method} threshold={t:.2f} margin={m:.3f} -> {s}")
-print(f"measure half:   {score('measure', method, t, m)}")
-for other in ("centroid", "text"):
-    print(f"(both halves, {other}, same pair) tune={score('tune', other, t, m)} measure={score('measure', other, t, m)}")
-fixed = sum(1 for r in rows if r["method"] == method and r["fixed"] != "-")
-print(f"left out because a fixed list places them: {fixed}")
+                    best = (key, t, m, s)
+    if best is None:
+        print(f"{method}: no pair reaches 97 % with no 'none' on the tune half")
+        continue
+    _, t, m, s = best
+    me = score("measure", method, t, m)
+    ok = me["precision"] >= 0.97 and me["nones"] == 0 and me["recall"] >= 0.5
+    print(f"{method}: threshold={t:.2f} margin={m:.3f} | tune {s} | measure {me} | {'PASSES' if ok else 'fails'}")
