@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -25,6 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.speech.KoreanSpeech
 import com.dero.juststudykorean.data.speech.SpeechAvailability
@@ -69,8 +74,11 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
     val ui = machine?.state?.collectAsStateWithLifecycle()?.value
     val voice = LocalKoreanVoice.current
     val speakWord = LocalSpeakWord.current.on
-    var done by remember(spec) { mutableStateOf(false) }
-    val started = remember(spec) { System.currentTimeMillis() }
+    // D0211-1: the tries and whether it was done outlive the activity; nothing heard is kept (D9-1).
+    var done by rememberSaveable(spec) { mutableStateOf(false) }
+    var tries by rememberSaveable(spec) { mutableIntStateOf(0) }
+    val started = rememberSaveable(spec) { System.currentTimeMillis() }
+    val seen = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
     val context = LocalContext.current
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -81,16 +89,17 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
     LaunchedEffect(spec) {
         stage.clear()
         val a = speech?.let { runCatchingCancellable { it.availability() }.getOrNull() } ?: SpeechAvailability.Unsupported
-        machine?.start(spec.item.korean, sentence = false, availability = a, permissionDenied = false)
+        machine?.start(spec.item.korean, sentence = false, availability = a, permissionDenied = false, attempts = tries)
     }
-    LaunchedEffect(paused) { if (paused) machine?.close() }
+    // D0211-1: leaving the screen (ON_STOP) stops the recording; back, the microphone is ready to tap again, never asked.
+    LaunchedEffect(paused, seen) { if (paused || !seen) machine?.close() }
+    LaunchedEffect(ui?.attempts) { ui?.attempts?.let { if (it > tries) tries = it } }
     DisposableEffect(machine) { onDispose { machine?.close() } }
     fun finish(skipped: Boolean) {
         if (done) return
         done = true
         machine?.close()
-        val tries = ui?.attempts ?: 0
-        onResult(RoundResult(Outcome.NEUTRAL, (tries - if (skipped) 0 else 1).coerceAtLeast(0), System.currentTimeMillis() - started, spec.targets, if (skipped) spec.targets else emptyList()))
+        onResult(RoundResult(Outcome.NEUTRAL, (maxOf(tries, ui?.attempts ?: 0) - if (skipped) 0 else 1).coerceAtLeast(0), System.currentTimeMillis() - started, spec.targets, if (skipped) spec.targets else emptyList()))
     }
     val matched = ui?.phase == SpeakPhase.Compared && ui.comparison?.matches == true
     LaunchedEffect(matched) {

@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-19 — 0.21.1, PR A: Conjugation Runner y Speak It no pierden su estado (D0211-1)
+
+- **D0211-1 · Estado guardado en los dos juegos que D0201-12 dejó fuera.** Si Android recreaba la pantalla a mitad de ronda (pantalla apagada, ColorOS cerrando la app, modo claro u oscuro), la ronda volvía a empezar.
+  - **Conjugation Runner:** se guardan el ítem, la forma elegida o perdida, los aciertos, las formas falladas y el tiempo que queda (el desvanecido en el propio `Animatable`; el contador de «Remove animations» en milisegundos, con pasos de 100 ms). **El reloj se pausa** mientras la app no se ve (`ON_STOP`, por el ciclo de vida del `LocalLifecycleOwner`) y sigue con lo que quedaba; una pausa pierde como mucho un paso de 100 ms y nunca da tiempo de más.
+  - **Speak It:** se guardan los intentos y si la ronda ya terminó. Lo oído no se guarda (D9-1): al volver, el ítem sale listo para tocar el micrófono, sin la última comparación. Al dejar la pantalla (`ON_STOP`) la grabación se para; el permiso del micrófono solo se pide al tocarlo (D11-6).
+  - **En los dos:** la ronda va con `key(round.toString())` (D0201-1) y una ronda ya terminada no envía su resultado dos veces (además del guardián de `GamesScreen`, cada juego guarda que ya lo envió).
+  - **Pruebas** (`SpeakAndRunnerTest`): recrear con `StateRestorationTester` tras parar la app (igual que la muerte del proceso: todo sale del estado guardado), el reloj parado 3 min con la app oculta y el resultado una sola vez. Las 4 fallan con el código anterior.
+- **Word Path con TalkBack no se arregla:** el dueño no usa TalkBack (2026-12-19).
+
 ## 2026-12-19 — Entrega 0.21.0
 
 - **Versión** 0.21.0 (`versionCode` 21), rama `release/0.21.0` desde `main` con A (#157), B (#158), C (#159), D (#160), E (#161) y F (#162).

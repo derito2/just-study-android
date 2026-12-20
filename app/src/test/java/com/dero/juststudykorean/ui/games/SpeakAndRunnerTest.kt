@@ -25,7 +25,16 @@ import com.dero.juststudykorean.ui.testing.FakeKoreanSpeech
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -162,5 +171,121 @@ class SpeakAndRunnerTest {
         assertEquals("Here it is:", neutralText(RoundSpec.SpeakIt(1, apple), result))
         assertNull(tipOf(RoundSpec.SpeakIt(1, apple)))
         assertNull(tipOf(runner))
+    }
+
+    /** D0211-1: the app seen or not (ON_STOP), driven by the test. */
+    private class Owner : LifecycleOwner {
+        val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+        override val lifecycle: Lifecycle get() = registry
+    }
+
+    /** As on the phone: the app stops (screen off, ColorOS), then the activity is recreated from its saved state. */
+    private fun recreate(restore: StateRestorationTester, owner: Owner) {
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.CREATED }
+        compose.mainClock.autoAdvance = true // the dispose and the restore each need a frame
+        restore.emulateSavedInstanceStateRestore()
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
+        compose.waitForIdle()
+    }
+
+    private fun counter() = compose.onAllNodes(hasText(" s", substring = true)).fetchSemanticsNodes()
+        .flatMap { it.config.getOrElse(SemanticsProperties.Text) { emptyList() } }.map { it.text }.single { Regex("\\d+ s").matches(it) }
+
+    /** D0211-1: recreated (or the process killed) mid-round, the Runner is where it was, with the time it had, and reports once. */
+    @Test
+    fun runnerSurvivesRecreationWithItsTimeLeftAndReportsOnce() {
+        compose.mainClock.autoAdvance = false
+        var results = 0
+        var result: RoundResult? = null
+        val owner = Owner()
+        val restore = StateRestorationTester(compose)
+        restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides true, LocalLifecycleOwner provides owner) { JustStudyTheme { ConjugationRunnerGame(runner, false, { results++; result = it }, StageScope()) } } }
+        for (i in 0 until 2) { compose.onNodeWithText("R$i").performClick(); next() }
+        compose.mainClock.advanceTimeBy(2_000); compose.waitForIdle()
+        val left = counter()
+        assertNotEquals("6 s", left)
+        recreate(restore, owner)
+        compose.onNodeWithContentDescription("3 of 5, 2 right").assertExists()
+        assertEquals(left, counter()) // neither lost nor gained
+        for (i in 2 until 5) { compose.onNodeWithText("R$i").performClick(); next() }
+        assertEquals(Outcome.WON, result?.outcome)
+        assertEquals(0, result?.mistakes)
+        recreate(restore, owner)
+        next()
+        assertEquals(1, results) // a finished round restored does not report again
+    }
+
+    /** D0211-1: the fade, too, goes on from where it was after a recreation. */
+    @Test
+    fun runnerFadeSurvivesRecreation() {
+        compose.mainClock.autoAdvance = false
+        var result: RoundResult? = null
+        val owner = Owner()
+        val restore = StateRestorationTester(compose)
+        restore.setContent { CompositionLocalProvider(LocalFrozenMotion provides false, LocalLifecycleOwner provides owner) { JustStudyTheme { ConjugationRunnerGame(runner.copy(questions = runner.questions.take(1)), false, { result = it }, StageScope()) } } }
+        compose.mainClock.advanceTimeBy(3_500)
+        recreate(restore, owner)
+        compose.mainClock.advanceTimeBy(2_000)
+        assertNull(result) // still playing: it did not run out while away
+        compose.mainClock.advanceTimeBy(1_800) // the rest of the other half of the 7 s: gone, missed
+        compose.mainClock.advanceTimeBy(1_500)
+        assertEquals(Outcome.LOST, result?.outcome)
+    }
+
+    /** D0211-1: while the app is not seen (screen off 3 min) the Runner's clock stops; back, it goes on. */
+    @Test
+    fun runnerClockStopsWhileTheAppIsNotSeen() {
+        compose.mainClock.autoAdvance = false
+        val owner = Owner()
+        compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true, LocalLifecycleOwner provides owner) { JustStudyTheme { ConjugationRunnerGame(runner, false, {}, StageScope()) } } }
+        compose.mainClock.advanceTimeBy(2_000); compose.waitForIdle()
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.CREATED }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle() // it stops within one 100 ms tick
+        val left = counter()
+        assertNotEquals("6 s", left)
+        compose.mainClock.advanceTimeBy(180_000); compose.waitForIdle()
+        assertEquals(left, counter())
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
+        compose.mainClock.advanceTimeBy(1_100); compose.waitForIdle()
+        assertNotEquals(left, counter())
+        compose.onNodeWithContentDescription("1 of 5, 0 right").assertExists()
+    }
+
+    /** D0211-1: Speak It keeps its tries; leaving stops the recording, and back the microphone is ready, never asked by itself. */
+    @Test
+    fun speakItKeepsItsTriesAndStopsTheMicWhenLeft() {
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        val owner = Owner()
+        val speech = FakeKoreanSpeech().apply { script(SpeechEvent.Listening, SpeechEvent.Final(listOf("사자"), null)) } // then it holds
+        var results = 0
+        var result: RoundResult? = null
+        val restore = StateRestorationTester(compose)
+        restore.setContent {
+            CompositionLocalProvider(LocalFrozenMotion provides true, LocalGamesSpeech provides GamesSpeech(speech), LocalLifecycleOwner provides owner) {
+                JustStudyTheme { SpeakItGame(RoundSpec.SpeakIt(1, apple), false, { results++; result = it }, StageScope()) }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Practice out loud").performClick()
+        compose.mainClock.advanceTimeBy(1_000); compose.waitForIdle() // one try, heard something else
+        compose.onNodeWithText("Try again", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Practice out loud").performClick()
+        compose.waitForIdle()
+        assertTrue(speech.open) // recording
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.CREATED }
+        compose.waitForIdle()
+        assertFalse(speech.open) // stopped on leaving
+        compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(2, speech.listens) // not reopened by itself
+        compose.onNodeWithContentDescription("Practice out loud").assertExists()
+        compose.onNodeWithText("SKIP", ignoreCase = true).performClick()
+        compose.waitForIdle()
+        assertEquals(1, result?.mistakes) // the try before the recreation still counts
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(1, results)
     }
 }
