@@ -51,12 +51,12 @@ class SpeakingMachine(
     private var expected = ""
     private var maxMs = WORD_MS
 
-    /** A new spoken question: its answer, its cap (8 s words, 12 s sentences) and what the engine can do now. */
-    fun start(answer: String, sentence: Boolean, availability: SpeechAvailability, permissionDenied: Boolean) {
+    /** A new spoken question: its answer, its cap (8 s words, 12 s sentences) and what the engine can do now; [attempts] restored (D0211-1). */
+    fun start(answer: String, sentence: Boolean, availability: SpeechAvailability, permissionDenied: Boolean, attempts: Int = 0) {
         close()
         expected = answer
         maxMs = if (sentence) SENTENCE_MS else WORD_MS
-        _state.value = SpeakingUi(phase = phaseFor(availability, permissionDenied))
+        _state.value = SpeakingUi(phase = phaseFor(availability, permissionDenied), attempts = attempts)
     }
 
     private fun phaseFor(a: SpeechAvailability, denied: Boolean) = when {

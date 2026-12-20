@@ -451,3 +451,13 @@ Entrena el oído, no la pronunciación. Tres modos; el motor alterna.
 - **Animaciones:** como B al sonar; `Fly` al colocar; al comprobar, cada ficha hace `Pop` (correcta) o `Shake` (incorrecta) y las incorrectas vuelan a su sitio tras 500 ms.
 
 **Sin arrastrar:** todo son toques en los tres modos.
+
+---
+
+## Conjugation Runner y Speak It: estado guardado (D0211-1)
+
+Fichas en `design/beta.md` (7, F7). Como los demás juegos (D0201-12), lo jugado sobrevive a que Android recree la pantalla (pantalla apagada, ColorOS, modo claro u oscuro):
+
+- **Conjugation Runner:** el ítem, lo elegido, los aciertos, las formas falladas y el tiempo que queda (el desvanecido o el contador de 6 s). Mientras la app no se ve, el reloj se para; al volver sigue con lo que quedaba.
+- **Speak It:** los intentos y si ya terminó. Si estaba grabando al salir, la grabación se para; al volver, el micrófono está listo para tocarlo otra vez (nada de lo oído se guarda, D9-1) y el permiso nunca se pide solo.
+- Una ronda ya terminada no envía su resultado dos veces.
