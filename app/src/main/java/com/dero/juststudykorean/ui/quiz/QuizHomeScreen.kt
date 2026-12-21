@@ -145,8 +145,8 @@ fun QuizHomeContent(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                         val ok = form.usableTypes(ai, speech).isNotEmpty() && !(levelsCount && form.levels.isEmpty())
-                        StickerButton("Generate quiz", onGenerate, Modifier.fillMaxWidth(), ko = "퀴즈 만들기", color = StickerColor.Go, enabled = ok) // AJ-30: Default size
-                        StickerButton("Practice saved questions", onPracticeSaved, Modifier.fillMaxWidth(), ko = "저장된 문제 연습")
+                        StickerButton("Generate quiz", onGenerate, Modifier.fillMaxWidth(), ko = "퀴즈 만들기", color = StickerColor.Go, enabled = ok, koreanOnly = true) // AJ-30: Default size; D0212-11: Korean only
+                        StickerButton("Practice saved questions", onPracticeSaved, Modifier.fillMaxWidth()) // D0212-11: English only
                     }
                 }
                 WeaknessPanel(mistakes, onFix, photo = photo)

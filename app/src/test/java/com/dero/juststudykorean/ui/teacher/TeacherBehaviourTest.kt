@@ -87,9 +87,9 @@ class TeacherBehaviourTest {
         assertTrue(!canSend("") && !canSend(" a ") && canSend("ab"))
         var text by mutableStateOf("a")
         compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(text), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) } }
-        compose.onNodeWithText("SEND").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Send").assertIsNotEnabled()
         text = "ab"
-        compose.onNodeWithText("SEND").assertIsEnabled()
+        compose.onNodeWithContentDescription("Send").assertIsEnabled()
         vm.send("a")
         assertTrue(vm.state.value.exchanges.isEmpty())
     }

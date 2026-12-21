@@ -61,7 +61,7 @@ class LibraryAsBeforeTest {
     fun cardHasDeleteButtonAndReprocessIcon() {
         val doc = DocumentsEntity(1, "Notes.pdf", "1.pdf", "sha1", 2, "ready", true, 0, 0, 100, null, null, 0, null)
         show(listOf(LibraryDocument(doc, emptyList(), null)))
-        compose.onNodeWithText("Delete", substring = true, ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Delete").assertExists() // D0212-13: shows 삭제, TalkBack says Delete
         compose.onNodeWithContentDescription("Reprocess").assertExists()
     }
 }

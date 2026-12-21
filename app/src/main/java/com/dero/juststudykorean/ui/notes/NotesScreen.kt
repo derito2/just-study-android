@@ -170,7 +170,7 @@ private fun DeleteDialog(onDismiss: () -> Unit, onDelete: (Boolean) -> Unit) {
     var withCard by rememberSaveable { mutableStateOf(true) }
     JsDialog(
         "Delete this note?", null, null, onDismiss,
-        confirm = { m -> StickerButton("Delete", { onDelete(withCard) }, m, ko = "삭제", color = StickerColor.Danger) },
+        confirm = { m -> StickerButton("Delete", { onDelete(withCard) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) }, // D0212-13
         dismiss = { m -> StickerButton("Cancel", onDismiss, m, ko = "취소", color = StickerColor.Gray) },
     ) {
         Row(

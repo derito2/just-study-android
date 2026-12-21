@@ -95,7 +95,7 @@ class QuizFormAdjustmentsTest {
     fun generateAndPracticeAreDefaultSize() {
         form()
         val h = compose.onNodeWithTag("default").getUnclippedBoundsInRoot().let { it.bottom - it.top }
-        compose.onNodeWithText("Generate quiz", substring = true, ignoreCase = true).assertHeightIsEqualTo(h)
+        compose.onNodeWithContentDescription("Generate quiz").assertHeightIsEqualTo(h) // D0212-11: shows 퀴즈 만들기
         compose.onNodeWithText("Practice saved questions", substring = true, ignoreCase = true).assertHeightIsEqualTo(h)
     }
 

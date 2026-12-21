@@ -127,8 +127,9 @@ internal fun DocumentCard(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            StickerButton("Details", onDetails, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, enabled = state == DocState.Ready)
-            StickerButton("Delete", onDelete, ko = "삭제", color = StickerColor.Danger, size = StickerSize.Small)
+            // D0212-13: flat pills, Korean only.
+            StickerButton("Details", onDetails, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, enabled = state == DocState.Ready, koreanOnly = true, flat = true)
+            StickerButton("Delete", onDelete, ko = "삭제", color = StickerColor.Danger, size = StickerSize.Small, koreanOnly = true, flat = true)
             Spacer(Modifier.weight(1f))
             var taps by remember { mutableIntStateOf(0) }
             IconButton({ taps++; onSave() }, Modifier.size(48.dp)) {

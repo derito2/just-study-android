@@ -40,6 +40,10 @@ class StartupBenchmark {
 
     @Test fun study20Frames() = requireInventedCards().let { frames(CompilationMode.Partial(BaselineProfileMode.Require)) { study20() } }
 
+    @Test fun dashboardScrollFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { scrollTab("Dashboard") }
+
+    @Test fun libraryScrollFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { scrollTab("Library") }
+
     @Test fun tabsFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { tabs() }
 
     @Test fun quizFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { quiz() }

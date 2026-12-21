@@ -2,6 +2,14 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-21 — 0.21.2, PR D: botones nuevos, etiquetas y Progress (D0212-10…13)
+
+- **D0212-10:** todos los `StickerButton` azules (`Action`) y verdes (`Go`) pasan a una **píldora suave** (`CircleShape`), sin canto y con el mismo alto total (Default 48, Large 56, Small 39, Mini 35 dp): degradado vertical leve (arriba, el color con un 10 % de blanco), borde de 1 dp blanco al 20 %, `innerShadow` blanco al 25 % arriba y `dropShadow` del color del botón (14 dp, 4 dp abajo, 35 %; en oscuro 12 dp, 3 dp, 45 %). Pulsado: el color pulsado de siempre, sombra 6 dp / 1 dp y escala 0,98, en 90 ms, sin ripple. Deshabilitado: píldora plana con `disabled-fill`. Fix, Danger y Gray no cambian. Las API de sombra son las de Compose UI 1.12 (BOM 2026.09.00).
+- **D0212-11:** `koreanOnly` muestra solo el coreano en el sitio del texto (TalkBack dice el inglés). Solo 연습하기: *Practice this* (Dashboard y los dos de Mistakes). Solo 파일 선택 / 올리는 중…: *Choose files*. Solo 퀴즈 만들기: *Generate quiz*. Solo inglés: *Ask what to do* y *Practice saved questions*.
+- **D0212-12:** SEND de Teacher: botón redondo de 48 dp, verde con el acabado nuevo, icono Lucide `send-horizontal` (ISC) blanco de 22 dp; TalkBack «Send». Deshabilitado como antes (`canSend` / `busy`).
+- **Medición (macrobenchmark, con el respaldo del dueño, en el OPPO), D frente a `main`:** desplazar el Dashboard, P50 3,4 / 3,3 ms y P90 4,8 / 5,1 ms; Library, P50 1,8 / 1,7 ms y P90 2,7 / 3,2 ms. Las sombras no empeoran más de un 10 %.
+- **D0212-13:** `flat`: píldora plana sin canto ni sombra. Details y Delete de la tarjeta de Library, Details del historial del Quiz y Delete de los diálogos de borrar (documentos, canciones y notas) muestran solo 자세히 / 삭제 con sus colores de siempre (TalkBack: Details / Delete). Progress usa `SlidingPills` (componente nuevo; `SelectedGroup` no cambia en los otros 7 sitios): 일 · 주 · 월 · 년, y el azul del elegido es una sola píldora que se desliza en 300 ms (`EaseInOut`; salta con *Quitar animaciones*). El texto es blanco en las dos, así que su fundido no se nota.
+
 ## 2026-12-21 — 0.21.2, PR C: Music Study entra en el respaldo (D0212-6)
 
 - **D0212-6 (decisión del dueño, sustituye D12-3):** las 4 tablas de Music Study (`songs`, `song_lines`, `song_analyses`, `song_words`) van en el respaldo, en una **sección aparte y opcional** del zip: `phone/music/<tabla>.jsonl` y su apartado `phone_music` en `manifest.json` (filas, sha256 y columnas por tabla). **El formato sigue siendo v1** y las 18 tablas no cambian (mismos bytes y sha256). Fechas en milisegundos, como en el teléfono. Ids conservados, todo en la misma transacción que el resto (si algo falla, no cambia nada).

@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -380,7 +381,8 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
                     inner()
                 },
             )
-            StickerButton("Send", onSend, ko = "보내기", color = StickerColor.Go, enabled = canSend(input.text) && !busy)
+            // D0212-12: a 48 dp round button with the send-horizontal icon; TalkBack says "Send".
+            StickerButton("Send", onSend, Modifier.width(48.dp), color = StickerColor.Go, enabled = canSend(input.text) && !busy, icon = Lucide.SendHorizontal, iconSize = 22.dp, shape = androidx.compose.foundation.shape.CircleShape)
         }
         // D0212-7: the bar's bubble rises over the composer; with the keyboard open the bar is hidden behind it.
         if (!keyboard) Spacer(Modifier.height(com.dero.juststudykorean.ui.components.BarBubbleRise))
