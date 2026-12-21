@@ -61,7 +61,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (Screen) -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = JustStudyTheme.colors
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Beta", "베타", scroll, onMore = null, onBack = onBack)
+        JsTopBar("Beta", "베타", scroll, onMore = null, onBack = onBack, subtitle = "New ways to study. They may still change.")
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),

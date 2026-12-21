@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds the local QA app (com.dero.juststudykorean.qa) and its test APK; how to use it: tools/qa/README.md.
+# Builds the local QA app (com.dero.juststudykorean.qa, shown as "StudyQA") and its test APK; how to use it: tools/qa/README.md.
 # --picker: also the QA game picker (qa/private/harness/picker.patch), applied only for this build and always taken back.
 set -euo pipefail
 cd "${0:A:h}/../.."
