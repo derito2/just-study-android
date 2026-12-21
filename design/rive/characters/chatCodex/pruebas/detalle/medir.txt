@@ -1,6 +1,0 @@
-advance 149
-data happy=true
-advance 51
-screenshot pruebas/d200.png
-advance 15
-screenshot pruebas/d215.png

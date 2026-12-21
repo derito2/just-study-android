@@ -67,3 +67,12 @@ app/src/androidTest/assets/qa_backup.zip
 
 # Kiwi PoC (tools/kiwi/fetch_kiwi.sh): AAR and model, never committed
 third_party/kiwi/
+
+# Owner's Rive/Beom work folders (entered by mistake in #170): local only, never committed
+design/rive/characters/chatCodex/
+design/rive/characters/beom-anim-v3/
+design/rive/characters/beom-rig-v4/
+design/rive/characters/beom-revision-v4-1/
+design/rive/characters/concepts-v2/
+design/rive/fuego-vivo-v1/
+design/rive/pruebas/beom-3d-v1/

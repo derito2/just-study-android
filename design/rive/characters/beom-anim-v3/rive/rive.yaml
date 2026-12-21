@@ -1,9 +1,0 @@
-name: beom-idle-feliz
-workspace: 1750598  # dero
-logs:
-  file: build/rive.log
-  problems: build/problems.log
-main: Beom
-push:
-  projectId: 2093616
-  fileId: 2808077

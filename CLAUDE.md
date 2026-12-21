@@ -31,6 +31,13 @@ El proyecto web ya no está en el Mac. Todo lo necesario (doradas en golden/, c�
 - `android run` (instala y abre en el OPPO) · `android docs <tema>` · `android skills list`
 - `adb devices` · `adb install -r app/build/outputs/apk/debug/app-debug.apk` · `adb logcat`
 
+## Git
+- Nunca `git add .`, `-A` ni carpetas: solo los archivos exactos de la tarea.
+- Antes de cada commit, revisar `git diff --cached --name-only`; si sale algo inesperado, PARAR y preguntar.
+- Si hay archivos o carpetas sin seguimiento que no creaste tú, no tocarlos ni subirlos: preguntar.
+- `design/rive/characters/chatCodex` no se toca hasta que el dueño lo diga.
+- Solo se mergea cuando el dueño dice literalmente «mergea la #N».
+
 ## Seguridad (plan, punto 8)
 - **Permisos permitidos:** `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC`, `USE_BIOMETRIC` (opcional), `RECORD_AUDIO` (D9-1, 2026-11-14: solo para la práctica hablada del Quiz, pedido al tocar el micrófono; nunca se guarda audio ni transcripción).
 - **Prohibidos:** `INTERNET`, `READ_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_*`, `CAMERA`, ubicación, contactos, `QUERY_ALL_PACKAGES`. PDFs por SAF.
