@@ -152,7 +152,7 @@ object Tokens {
     val Border = 2.dp
     val ScreenW = 411.dp
     val ScreenH = 905.dp
-    val BottomBarH = 80.dp
+    val BottomBarH = 68.dp // D0212-8/9: 14 dp of air above the icon and under the label
 
     val PageTitle = TypeToken(28.sp, 1.3f, 800, letterSpacingEm = 0f)
     val StatValue = TypeToken(24.sp, 1.2f, 800, letterSpacingEm = 0f)
@@ -166,7 +166,7 @@ object Tokens {
     val Button = TypeToken(13.sp, 1.2f, 700, letterSpacingEm = 0.053f)
     val ButtonSm = TypeToken(12.sp, 1.2f, 700, letterSpacingEm = 0.053f)
     val Chip = TypeToken(12.sp, 1.33f, 700, letterSpacingEm = 0f)
-    val NavLabel = TypeToken(12.sp, 1.33f, 700, letterSpacingEm = 0f)
+    val NavLabel = TypeToken(11.sp, 1.33f, 700, letterSpacingEm = 0f)
     val KoHero = TypeToken(30.sp, 1.6f, 700, letterSpacingEm = 0f)
     val KoPrompt = TypeToken(20.sp, 1.6f, 700, letterSpacingEm = 0f)
     val KoTitle = TypeToken(18.sp, 1.6f, 800, letterSpacingEm = 0f)

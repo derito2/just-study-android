@@ -50,6 +50,15 @@ fun MacrobenchmarkScope.tap(text: String, timeoutMs: Long = 5_000): Boolean {
     return false
 }
 
+/** D0212-5: 20 tab changes in the bottom bar, each one letting the bubble slide and the icon pop (400 + 460 ms). */
+fun MacrobenchmarkScope.tabs() {
+    val order = listOf("Library", "Flashcards", "Quiz", "Teacher", "Dashboard")
+    repeat(20) { i ->
+        device.wait(Until.findObject(By.desc(order[i % order.size])), 5_000)?.click() ?: error("No tab ${order[i % order.size]}")
+        android.os.SystemClock.sleep(900)
+    }
+}
+
 /** Flashcards: the first deck (since D0202-13 the whole card opens it, "Open {name}"), then show and rate 10 cards (Good). */
 fun MacrobenchmarkScope.flashcards() {
     tap("Flashcards")
@@ -150,10 +159,11 @@ private fun MacrobenchmarkScope.ask(questions: List<String>) {
     }
 }
 
-/** Games (phase 8, task 11): the Games tab (the opening), pause, resume, pause and end: the screen's transitions. */
+/** Games (phase 8, task 11): Games (the opening), pause, resume, pause and end: the screen's transitions. */
 fun MacrobenchmarkScope.games() {
-    // Since phase 10 Games is a tab of the bottom bar (its description only), no longer a row of More.
-    device.wait(Until.findObject(By.desc("Games")), 5_000)?.click() ?: return
+    // D0212-7: Games is a row of More again (it was a tab of the bar from phase 10 to 0.21.2 B).
+    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
+    if (!tap("Games")) return
     device.wait(Until.hasObject(By.desc("Pause game")), 10_000)
     Thread.sleep(2_500) // the opening and the first round's entrance
     device.findObject(By.desc("Pause game"))?.click()

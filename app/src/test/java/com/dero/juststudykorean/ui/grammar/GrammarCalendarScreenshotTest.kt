@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.grammar
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -51,6 +52,19 @@ class GrammarCalendarScreenshotTest {
 
     @Composable
     private fun Calendar(ui: CalendarUi) = CalendarContent(ui, {}, {}, {}, {}, {}, {})
+
+    /** D0212-7: Grammar opened from More, on top of Quiz: back arrow, and Quiz stays selected in the bar. */
+    @Test
+    fun grammarOverQuiz() = listOf(false, true).forEach { dark ->
+        snap("grammar_over_quiz${if (dark) "_dark" else ""}", dark = dark) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
+                    GrammarContent(GrammarUi(points = points), {}, {}, {}, {}, {}, {}, {})
+                }
+                com.dero.juststudykorean.ui.components.JsBottomBar(current = com.dero.juststudykorean.ui.navigation.TopLevel.Quiz, onSelect = {})
+            }
+        }
+    }
 
     @Test
     fun grammarList() = snap("grammar_list") { Grammar(GrammarUi(points = points)) }

@@ -148,7 +148,8 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
                     tab.name + ":" + stack.drop(1).joinToString("\u0001") { r -> r.screen?.let { "~" + Screen.encode(it) } ?: r.section!!.name }
                 }
             },
-            restore = { saved ->
+            // A state saved before D0212-7 may name the old Grammar tab: then start afresh (null = rememberSaveable's init).
+            restore = { saved -> runCatching {
                 val sections = saved.drop(1).associate { line ->
                     val (tab, list) = line.split(":", limit = 2)
                     TopLevel.valueOf(tab) to list.split("\u0001").filter { it.isNotEmpty() }.map { e ->
@@ -156,7 +157,7 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
                     }
                 }
                 AppNavState(TopLevel.valueOf(saved.first()), sections)
-            },
+            }.getOrNull() },
         )
     }
 }

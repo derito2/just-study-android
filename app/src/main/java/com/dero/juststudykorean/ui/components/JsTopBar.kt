@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,8 @@ fun JsTopBar(
     val ink = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val state = scrollBehavior.state
+    // Without the subtitle nothing folds: the default limit (-infinity) made exitUntilCollapsed swallow every upward scroll.
+    if (subtitle == null && subtitleKo == null) SideEffect { state.heightOffsetLimit = 0f }
     val folded = forceFolded || state.collapsedFraction > 0.5f || (subtitle == null && subtitleKo == null && state.overlappedFraction > 0f)
     var moreTaps by remember { mutableIntStateOf(0) }
     var backTaps by remember { mutableIntStateOf(0) }
