@@ -152,7 +152,7 @@ object Tokens {
     val Border = 2.dp
     val ScreenW = 411.dp
     val ScreenH = 905.dp
-    val BottomBarH = 56.dp
+    val BottomBarH = 68.dp // D0212-8: the 12 dp over 56 go under the icon and label, away from the system buttons
 
     val PageTitle = TypeToken(28.sp, 1.3f, 800, letterSpacingEm = 0f)
     val StatValue = TypeToken(24.sp, 1.2f, 800, letterSpacingEm = 0f)
