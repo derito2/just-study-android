@@ -69,7 +69,7 @@ val BarBubbleRise = 20.dp
 private val Bubble = 44.dp
 private val Gap = 9.dp // air between the bubble and the notch (D0212-7)
 private val Fillet = 8.dp // the rounded corners where the notch meets the edge
-private val IconTop = 8.dp
+private val IconTop = 14.dp // D0212-9: the same air above the icon as under the label (icon 24 + 2 + label 14.6 ≈ 68 dp)
 private val Icon = 24.dp // 26 dp in the bubble
 private val LabelGap = 2.dp
 private val BubbleCenterY = Bubble / 2 - BarBubbleRise // below the bar's edge
@@ -189,7 +189,7 @@ private fun BarPlace(
             .heightIn(min = Tokens.BottomBarH)
             .selectable(selected, role = Role.Tab, onClick = onClick)
             .clearAndSetSemantics { contentDescription = item.name; this.selected = selected; role = Role.Tab }
-            .padding(top = IconTop, bottom = 6.dp),
+            .padding(vertical = IconTop),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LabelGap),
     ) {
