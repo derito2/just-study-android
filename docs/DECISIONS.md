@@ -19,6 +19,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
   - Los botones nuevos (연습하기, 파일 선택, 퀴즈 만들기, 자세히 / 삭제, SEND como icono) y Progress con su píldora (Month, Day). ✅
   - Respaldo con Music Study (2 canciones inventadas): exportar → importar, 22 tablas, mismas cifras y sha256. ✅
   - El buffer `crash`, vacío. ✅
+- **Instalada en el teléfono del dueño** (tras su respaldo y su OK) con `adb install -r`, sin desinstalar: `versionName` 0.21.2, `versionCode` 23, `firstInstallTime` 2026-12-04 14:08:59 (el de siempre), buffer `crash` vacío. StudyQA desinstalada.
 
 ## 2026-12-21 — 0.21.2, PR D: botones nuevos, etiquetas y Progress (D0212-10…13)
 
