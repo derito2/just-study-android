@@ -72,8 +72,8 @@ android {
         applicationId = "com.dero.juststudykorean"
         minSdk = 31
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.21.1"
+        versionCode = 23
+        versionName = "0.21.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Only the OPPO (arm64): the other ABIs of MuPDF and SQLite were 32 MB of the APK.
