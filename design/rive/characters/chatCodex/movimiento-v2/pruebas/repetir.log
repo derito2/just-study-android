@@ -1,0 +1,43 @@
+[00:08:55.645] rive  deferred replay: inline
+[00:08:55.902] rive  built (389888 bytes, 256ms, 0 errors, 0 warnings)
+[00:08:55.908] rive  showing Beom [1/1]
+[00:08:55.908] rive  viewport 2000x2430 @1x
+ok advance
+[00:08:55.962] rive  wrote pruebas/idle0.png
+ok screenshot: pruebas/idle0.png
+[00:08:55.962] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:55.994] rive  wrote pruebas/salto0.png
+ok screenshot: pruebas/salto0.png
+[00:08:55.994] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:56.030] rive  wrote pruebas/vuelta0.png
+ok screenshot: pruebas/vuelta0.png
+ok advance
+[00:08:56.058] rive  wrote pruebas/idle1.png
+ok screenshot: pruebas/idle1.png
+[00:08:56.058] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:56.090] rive  wrote pruebas/salto1.png
+ok screenshot: pruebas/salto1.png
+[00:08:56.090] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:56.126] rive  wrote pruebas/vuelta1.png
+ok screenshot: pruebas/vuelta1.png
+ok advance
+[00:08:56.166] rive  wrote pruebas/idle2.png
+ok screenshot: pruebas/idle2.png
+[00:08:56.166] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:56.197] rive  wrote pruebas/salto2.png
+ok screenshot: pruebas/salto2.png
+[00:08:56.197] rive  data: happy = true (mid-run)
+ok data
+ok advance
+[00:08:56.232] rive  wrote pruebas/vuelta2.png
+ok screenshot: pruebas/vuelta2.png

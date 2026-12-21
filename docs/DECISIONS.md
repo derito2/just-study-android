@@ -2,6 +2,15 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-20 — 0.21.2, PR A: cabeceras sin subtítulo y KPIs (D0212-1, D0212-2)
+
+- **D0212-1:** `JsTopBar` ya no tiene subtítulo (`subtitle`/`subtitleKo` fuera, también en sus 25 llamadas). El título y su coreano se quedan; `page-title` baja de 32 a **28 sp** (800, 1.3). La barra queda en la fila de 64 dp y se pliega como las que ya no tenían subtítulo: cuando el contenido pasa por debajo. Teacher con teclado sigue forzando el plegado.
+  - **Corrección (A2): excepciones.** Las pantallas BETA conservan su subtítulo tal como estaba: el menú Beta, Listening Lab, Grammar Lab, My Mistakes, Reader (el nombre del documento), Music Study y sus pantallas (Music Reader: el artista) y Notes y sus pantallas (que ya no tenían). El dueño solo quería quitarlo del resto. `JsTopBar` vuelve a tener `subtitle`/`subtitleKo`, opcionales y al final, y su bloque plegable de antes; el título sigue a 28 sp en todas.
+  - La app QA (`-Pjuststudy.qa`) se llama **StudyQA** en el teléfono (`app/src/qa/res/values/strings.xml`), para no confundirla con la oficial. No toca la release ni la debug.
+- **D0212-2:** títulos del Dashboard «Words learned/wk» y «Quiz accuracy/wk» (TalkBack dice la frase completa con el parámetro `spoken` de `StatTile`). El número de `StatTile` (antes `titleLarge`, 22 sp) y de `StatStrip` con `tiled` (antes `headlineSmall`, 24 sp) pasa a **20 sp, 800**, cambiado en esos componentes, no en los tokens. Nada más cambia en los KPIs.
+  - Resultado (capturas): los 4 KPIs del Dashboard tienen el mismo ancho, pero **no el mismo alto**: la fila de abajo es más alta por la línea de tendencia; al 130 % los títulos cortos se parten en 2 líneas y la diferencia crece. No se añadió código para igualarlos.
+**Descartado:** cambiar `titleLarge`/`headlineSmall` globales (se usan en otros sitios).
+
 ## 2026-12-20 — Entrega 0.21.1
 
 - **Versión** 0.21.1 (`versionCode` 22), rama `release/0.21.1` desde `main` con A (#165, D0211-1), B (#167, D0211-3 y la herramienta QA) y B, segundo intento (#168, D0211-2: Word Sort se queda con las listas fijas).

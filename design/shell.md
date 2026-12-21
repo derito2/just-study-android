@@ -38,7 +38,7 @@ Fuente de verdad visual: el Design System **Just Study Mobile** (claude.ai, arte
 | Componente | Captura | Medidas y reglas |
 |---|---|---|
 | **StickerButton** | `shell-button-*` | Colores `Action` · `Go` · `Fix` (texto `on-fix`) · `Danger` · `Gray`. Default: 44 dp visibles + canto de 4 dp. Small: 36 + 3 dp, con zona táctil de 48 dp. Radio 12. Texto `button` (13 sp, 700, MAYÚSCULAS, tracking 0.053em) y coreano opcional debajo (11 sp, 500, 85 %). Al pulsar: relleno `*-pressed`, baja lo que mide el canto y el canto desaparece (90 ms). Deshabilitado: `disabled-fill` y `disabled-ink`, sin canto. Sin ripple. |
-| **JsTopBar** | `shell-topbar-*` | Large Top App Bar: `page-title` (32 sp, 800) y su coreano al 55 % y 60 % de opacidad; subtítulo `muted` 14 sp y subtítulo coreano 11 sp. Al desplazar se pliega a 64 dp con el título en `section-title`. A la derecha, **More** (icono `menu`, 48 dp), que abre MoreSheet. En pantallas de segundo nivel, flecha `chevron-left` a la izquierda. |
+| **JsTopBar** | `shell-topbar-*` | Fila de 64 dp: `page-title` (28 sp, 800, interlineado 1.3) y su coreano al 55 % y 60 % de opacidad. **Sin subtítulo**, salvo en las pantallas BETA (menú Beta, Listening Lab, Grammar Lab, My Mistakes, Reader con el nombre del documento, Music Study y sus pantallas con el artista, Notes), que lo conservan como antes (D0212-1): `muted` 14 sp y coreano 11 sp, y se pliega al desplazar. Cuando el contenido pasa por debajo, el título se pliega a `section-title` en la misma fila. A la derecha, **More** (icono `menu`, 48 dp), que abre MoreSheet. En pantallas de segundo nivel, flecha `chevron-left` a la izquierda. |
 | **JsBottomBar** | `shell-bottombar-*` | NavigationBar de 80 dp más el inset de gestos, fondo `action`. Destinos: **Dashboard** `layout-grid` · **Library** `book-text` · **Flashcards** `layers` · **Quiz** `circle-help` · **Teacher** `graduation-cap`. Etiquetas `nav-label` (12 sp, 700) en Title Case, blancas. Activo: indicador de 64 × 32 dp `nav-active` e icono con trazo 2.5. El icono se anima una vez al elegirlo. |
 | **MoreSheet** | `shell-moresheet-*` | ModalBottomSheet `surface` con radio superior 16, borde `line` y asa de 32 × 4 dp. Filas de 56 dp: icono 24 dp `control`, nombre `body-bold` y coreano `ko-side` (como en la web: 0.75 em del texto al lado, 700, a 0.45 em; aquí 10.5 sp). Orden: Grammar `languages` 문법 · Calendar `calendar-days` 달력 · divisor · Dark mode `moon` + ThemeSwitch · Settings `settings` 설정. |
 | **ThemeSwitch** | `shell-themeswitch-*` | Como en la web: pista de 36 × 20 dp y círculo de 16 dp, con zona táctil de 48 dp (toda la fila de MoreSheet lo activa). Pista `line` (oscuro: `disabled-fill`); encendida, `nav-active`. Círculo blanco con la sombra de la web (Tailwind `shadow`: 0 1 dp 3 dp y 0 1 dp 2 dp −1 dp, negro al 10 %; solo en claro). En oscuro, como en la web: pista `disabled-fill` encendido o apagado y círculo `background`. 150 ms. |
@@ -50,7 +50,7 @@ Fuente de verdad visual: el Design System **Just Study Mobile** (claude.ai, arte
 
 ## Pantallas provisionales (Fase 2)
 
-Cada destino muestra su JsTopBar con el título, el coreano y el subtítulo **de la web**, y debajo el estado vacío *Coming in phase 3* (icono del destino). Textos:
+Cada destino muestra su JsTopBar con el título, el coreano y el subtítulo **de la web** (el subtítulo se quitó en la 0.21.2, D0212-1), y debajo el estado vacío *Coming in phase 3* (icono del destino). Textos:
 
 | Destino | Título · coreano | Subtítulo · subtítulo coreano |
 |---|---|---|

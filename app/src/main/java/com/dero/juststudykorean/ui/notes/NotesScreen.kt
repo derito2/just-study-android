@@ -103,7 +103,7 @@ fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = Zon
     var menu by remember { mutableStateOf<Int?>(null) }
     var deleting by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Notes", "노트", null, null, scroll, onMore = null, onBack = a.onBack)
+        JsTopBar("Notes", "노트", scroll, onMore = null, onBack = a.onBack)
         if (busy) Text("Updating your notes…", pad.padding(bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
         StickerButton(
             "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), ko = "노트 쓰기", color = StickerColor.Go, size = StickerSize.Large,

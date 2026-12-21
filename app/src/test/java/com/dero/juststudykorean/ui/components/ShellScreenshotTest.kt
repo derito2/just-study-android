@@ -73,13 +73,10 @@ class ShellScreenshotTest {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun TopBar(folded: Boolean, onBack: Boolean = false) {
-        val state = if (folded) rememberTopAppBarState(-10_000f, -10_000f) else rememberTopAppBarState()
         JsTopBar(
             title = "Flashcards", ko = "단어 카드",
-            subtitle = "Words from your own notes. Review them before you forget them, again.",
-            subtitleKo = "네 노트에서 나온 단어. 또 잊어버리기 전에 복습해.",
-            scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state),
-            onMore = {}, onBack = if (onBack) ({}) else null,
+            scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState()),
+            onMore = {}, onBack = if (onBack) ({}) else null, forceFolded = folded,
         )
     }
 

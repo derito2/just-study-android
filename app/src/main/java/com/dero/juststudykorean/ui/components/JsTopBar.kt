@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
 
 /**
  * Top bar of every destination (design/shell.md, `shell-topbar-*`): a 64 dp row with `page-title` and its Korean
- * (55 %, 60 % opacity) and More (`menu`, 48 dp); below, the `muted` subtitle and its Korean. Scrolling folds the
+ * (55 %, 60 % opacity) and More (`menu`, 48 dp); below, only on the BETA screens (D0212-1), the `muted` subtitle and its Korean. Scrolling folds the
  * subtitle away and the title becomes `section-title` in the 64 dp row. Second-level screens get `chevron-left`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,13 +44,13 @@ import kotlin.math.roundToInt
 fun JsTopBar(
     title: String,
     ko: String,
-    subtitle: String?,
-    subtitleKo: String?,
     scrollBehavior: TopAppBarScrollBehavior,
     onMore: (() -> Unit)?,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     forceFolded: Boolean = false,
+    subtitle: String? = null,
+    subtitleKo: String? = null,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant

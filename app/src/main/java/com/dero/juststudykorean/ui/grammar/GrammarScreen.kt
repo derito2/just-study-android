@@ -63,7 +63,7 @@ fun GrammarContent(
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Grammar", "문법", "Explore Korean grammar with clear explanations and examples.", null, scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Grammar", "문법", scroll, onMore = onMore, onBack = onBack)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             GrammarFilter.entries.forEach { f -> FilterPill(f.name, f == ui.filter, { onFilter(f) }) }
         }

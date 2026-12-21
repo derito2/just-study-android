@@ -103,7 +103,7 @@ val LEVEL_GUIDE = linkedMapOf(
 fun QuizGuideScreen(onMore: () -> Unit, onBack: () -> Unit, list: LazyListState = rememberLazyListState()) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Quiz Guide", "퀴즈 안내", "What each question type asks and what Difficulty changes.", null, scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Quiz Guide", "퀴즈 안내", scroll, onMore = onMore, onBack = onBack)
         LazyColumn(
             Modifier.fillMaxSize().testTag("quiz-guide"),
             state = list,

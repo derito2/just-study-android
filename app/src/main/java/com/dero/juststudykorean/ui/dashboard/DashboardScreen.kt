@@ -64,8 +64,7 @@ fun DashboardContent(
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
         JsTopBar(
-            "Dashboard", "대시보드", "No excuses. This is where you really stand.", "변명은 없어. 이게 진짜 네 실력이야.",
-            scroll, onMore = onMore, onBack = null,
+            "Dashboard", "대시보드", scroll, onMore = onMore, onBack = null,
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
@@ -91,12 +90,12 @@ fun DashboardContent(
             }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                 StatTile(
-                    "Words learned this week", w?.let { "$wordsShown ${if (it.wordsThisWeek == 1) "word" else "words"}" } ?: "—",
-                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { wordsTrend(it.wordsThisWeek, it.wordsLastWeek) },
+                    "Words learned/wk", w?.let { "$wordsShown ${if (it.wordsThisWeek == 1) "word" else "words"}" } ?: "—",
+                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { wordsTrend(it.wordsThisWeek, it.wordsLastWeek) }, spoken = "Words learned this week",
                 )
                 StatTile(
-                    "Quiz accuracy this week", w?.let { if (it.accuracyThisWeek == null) "—" else "$accuracyShown%" } ?: "—",
-                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { accuracyTrend(it.accuracyThisWeek, it.accuracyLastWeek) },
+                    "Quiz accuracy/wk", w?.let { if (it.accuracyThisWeek == null) "—" else "$accuracyShown%" } ?: "—",
+                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { accuracyTrend(it.accuracyThisWeek, it.accuracyLastWeek) }, spoken = "Quiz accuracy this week",
                 )
             }
             TodayHero(s?.today, ui.recommended, onPractice, onAsk, photo = photo, notice = ui.notice, hasDocuments = ui.hasDocuments, onGoLibrary = onGoLibrary, onStartQuiz = onStartQuiz)

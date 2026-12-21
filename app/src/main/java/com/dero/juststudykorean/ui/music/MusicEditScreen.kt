@@ -95,7 +95,7 @@ fun MusicEditContent(ui: EditUi, a: EditActions) {
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var sheet by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Check the Lyrics", "가사 확인", null, null, scroll, onMore = null, onBack = a.onBack)
+        JsTopBar("Check the Lyrics", "가사 확인", scroll, onMore = null, onBack = a.onBack)
         if (ui.loading) { LoadingState(modifier = Modifier.padding(horizontal = Tokens.Space4)); return@Column }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4)) {
             item(key = "fields") {

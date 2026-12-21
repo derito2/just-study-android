@@ -107,7 +107,7 @@ fun QuizHomeContent(
     var documentsOpen by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Quiz", "퀴즈", "Questions built only from your own notes. No excuses if you fail.", "네 노트로만 만든 문제. 틀려도 변명은 없어.", scroll, onMore = onMore, onBack = null)
+            JsTopBar("Quiz", "퀴즈", scroll, onMore = onMore, onBack = null)
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

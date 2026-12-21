@@ -89,7 +89,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
     var renaming by remember { mutableStateOf<SongSummary?>(null) }
     var deleting by remember { mutableStateOf<SongSummary?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Music Study", "음악 공부", "Your songs, only on this phone.", null, scroll, onMore = null, onBack = a.onBack)
+        JsTopBar("Music Study", "음악 공부", scroll, onMore = null, onBack = a.onBack, subtitle = "Your songs, only on this phone.")
         when {
             ui.loading -> LoadingState(modifier = pad)
             ui.total == 0 -> EmptyState(

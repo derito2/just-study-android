@@ -154,7 +154,7 @@ fun ListeningContent(
     val typing = ui.mode == ListenMode.Dictation && ui.result == null && item != null && ui.reason == null
     val ime = remember(ui.index, ui.mode) { HangulIme() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Listening Lab", "듣기 연습", "Train your ear with your own sentences.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Listening Lab", "듣기 연습", scroll, onMore = null, onBack = onBack, subtitle = "Train your ear with your own sentences.")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
             SelectedGroup(listOf("Dictation", "Shadowing", "Hands-free"), ListenMode.entries.indexOf(ui.mode), { onMode(ListenMode.entries[it]) }, Modifier.fillMaxWidth())
             if (ui.mode != ListenMode.Shadowing) {

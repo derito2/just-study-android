@@ -72,7 +72,7 @@ fun MusicWordsContent(ui: MusicWordsUi, onBack: () -> Unit, onStudy: (Long) -> U
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     var removing by remember { mutableStateOf<SongWord?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Song Words", "노래 단어", "Words you saved from your songs.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Song Words", "노래 단어", scroll, onMore = null, onBack = onBack, subtitle = "Words you saved from your songs.")
         when {
             ui.loading -> LoadingState(modifier = pad)
             ui.words.isEmpty() -> EmptyState(Lucide.Bookmark, "No song words yet", null, "Analyze a line and save the words you want to keep.", pad)

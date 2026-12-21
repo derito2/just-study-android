@@ -55,7 +55,7 @@ fun AllVocabularyContent(state: VocabularyState, query: String, onBack: () -> Un
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("All vocabulary", "모든 단어", null, null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("All vocabulary", "모든 단어", scroll, onMore = null, onBack = onBack)
         SearchField(
             query, onQuery, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                 .padding(horizontal = Tokens.Space4, vertical = Tokens.Space2),

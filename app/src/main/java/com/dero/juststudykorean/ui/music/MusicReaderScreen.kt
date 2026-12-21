@@ -130,7 +130,7 @@ fun MusicReaderContent(ui: MusicReaderUi, a: ReaderActions) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val c = JustStudyTheme.colors
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar(ui.title, "", ui.artist, null, scroll, onMore = null, onBack = a.onBack)
+        JsTopBar(ui.title, "", scroll, onMore = null, onBack = a.onBack, subtitle = ui.artist)
         if (ui.loading) { LoadingState(modifier = Modifier.padding(horizontal = Tokens.Space4)); return@Column }
         val sel = ui.selection
         Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Tokens.Space2), verticalAlignment = Alignment.CenterVertically) {

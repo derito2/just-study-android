@@ -224,8 +224,7 @@ fun DecksContent(
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
             JsTopBar(
-                "Flashcards", "단어 카드", "Words from your own notes. Review them before you forget them, again.",
-                "네 노트에서 나온 단어. 또 잊어버리기 전에 복습해.", scroll, onMore = onMore, onBack = null,
+                "Flashcards", "단어 카드", scroll, onMore = onMore, onBack = null,
             )
             LazyVerticalGrid(
                 GridCells.Fixed(2), Modifier.fillMaxSize(),

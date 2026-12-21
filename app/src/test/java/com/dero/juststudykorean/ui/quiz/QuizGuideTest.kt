@@ -54,7 +54,7 @@ class QuizGuideTest {
     fun theScreenShowsTypesThenDifficultyAndGoesBack() {
         var back = 0
         compose.setContent { JustStudyTheme(darkTheme = false) { QuizGuideScreen(onMore = {}, onBack = { back++ }) } }
-        compose.onNodeWithText("What each question type asks and what Difficulty changes.").assertExists()
+        compose.onNodeWithText("Quiz Guide").assertExists()
         compose.onNodeWithText(QUIZ_GUIDE.getValue("ko_to_en").text).assertExists()
         compose.onNodeWithTag("quiz-guide").performScrollToNode(hasText(LEVEL_GUIDE.getValue(3)))
         compose.onNodeWithText(DIFFICULTY_GUIDE).assertExists()

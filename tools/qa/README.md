@@ -1,6 +1,7 @@
 # The QA app
 
-A copy of the app with its own id (`com.dero.juststudykorean.qa`) and its own data, for testing on the phone with the
+A copy of the app with its own id (`com.dero.juststudykorean.qa`), its own name on the phone (**StudyQA**, from
+`app/src/qa/res/values/strings.xml`; same icon) and its own data, for testing on the phone with the
 owner's backup. It never replaces the owner's app and is never shipped. It is uninstalled at the end of every test.
 
 ## Build

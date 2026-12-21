@@ -108,7 +108,7 @@ fun ReaderContent(
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
         val doc = ui.document
-        JsTopBar("Reader", "읽기", doc?.let { displayName(it.originalName, 40) } ?: "Tap a word to see your notes.", null, scroll, onMore = null, onBack = onBack)
+        JsTopBar("Reader", "읽기", scroll, onMore = null, onBack = onBack, subtitle = doc?.let { displayName(it.originalName, 40) } ?: "Tap a word to see your notes.")
         when {
             ui.loading -> LoadingState(modifier = pad)
             doc == null && ui.documents.isEmpty() -> EmptyState(Lucide.BookOpen, "Nothing to read yet", null, "Your Ready documents show here.", pad)

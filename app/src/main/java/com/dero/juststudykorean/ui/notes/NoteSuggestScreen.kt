@@ -100,7 +100,7 @@ fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
     // No nestedScroll here: with this two-line title the collapsing bar took every drag and the cards never scrolled
     // (found on the phone; NoteSuggestScrollTest). The bar stays open.
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding()) {
-        JsTopBar("Where It Goes", "어디에 넣을까요", null, null, scroll, onMore = null, onBack = leave)
+        JsTopBar("Where It Goes", "어디에 넣을까요", scroll, onMore = null, onBack = leave)
         LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

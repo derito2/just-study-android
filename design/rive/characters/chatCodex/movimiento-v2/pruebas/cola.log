@@ -1,0 +1,367 @@
+[00:08:33.908] rive  deferred replay: inline
+[00:08:34.170] rive  built (390032 bytes, 261ms, 0 errors, 0 warnings)
+[00:08:34.181] rive  showing Beom [1/1]
+[00:08:34.182] rive  viewport 2000x2430 @1x
+ok advance
+[00:08:34.247] rive  wrote pruebas/cola/000.png
+ok screenshot: pruebas/cola/000.png
+ok advance
+[00:08:34.295] rive  wrote pruebas/cola/001.png
+ok screenshot: pruebas/cola/001.png
+ok advance
+[00:08:34.344] rive  wrote pruebas/cola/002.png
+ok screenshot: pruebas/cola/002.png
+ok advance
+[00:08:34.392] rive  wrote pruebas/cola/003.png
+ok screenshot: pruebas/cola/003.png
+ok advance
+[00:08:34.440] rive  wrote pruebas/cola/004.png
+ok screenshot: pruebas/cola/004.png
+ok advance
+[00:08:34.487] rive  wrote pruebas/cola/005.png
+ok screenshot: pruebas/cola/005.png
+ok advance
+[00:08:34.534] rive  wrote pruebas/cola/006.png
+ok screenshot: pruebas/cola/006.png
+ok advance
+[00:08:34.582] rive  wrote pruebas/cola/007.png
+ok screenshot: pruebas/cola/007.png
+ok advance
+[00:08:34.632] rive  wrote pruebas/cola/008.png
+ok screenshot: pruebas/cola/008.png
+ok advance
+[00:08:34.681] rive  wrote pruebas/cola/009.png
+ok screenshot: pruebas/cola/009.png
+ok advance
+[00:08:34.730] rive  wrote pruebas/cola/010.png
+ok screenshot: pruebas/cola/010.png
+ok advance
+[00:08:34.780] rive  wrote pruebas/cola/011.png
+ok screenshot: pruebas/cola/011.png
+ok advance
+[00:08:34.830] rive  wrote pruebas/cola/012.png
+ok screenshot: pruebas/cola/012.png
+ok advance
+[00:08:34.878] rive  wrote pruebas/cola/013.png
+ok screenshot: pruebas/cola/013.png
+ok advance
+[00:08:34.927] rive  wrote pruebas/cola/014.png
+ok screenshot: pruebas/cola/014.png
+ok advance
+[00:08:34.977] rive  wrote pruebas/cola/015.png
+ok screenshot: pruebas/cola/015.png
+ok advance
+[00:08:35.025] rive  wrote pruebas/cola/016.png
+ok screenshot: pruebas/cola/016.png
+ok advance
+[00:08:35.072] rive  wrote pruebas/cola/017.png
+ok screenshot: pruebas/cola/017.png
+ok advance
+[00:08:35.119] rive  wrote pruebas/cola/018.png
+ok screenshot: pruebas/cola/018.png
+ok advance
+[00:08:35.166] rive  wrote pruebas/cola/019.png
+ok screenshot: pruebas/cola/019.png
+ok advance
+[00:08:35.214] rive  wrote pruebas/cola/020.png
+ok screenshot: pruebas/cola/020.png
+ok advance
+[00:08:35.262] rive  wrote pruebas/cola/021.png
+ok screenshot: pruebas/cola/021.png
+ok advance
+[00:08:35.311] rive  wrote pruebas/cola/022.png
+ok screenshot: pruebas/cola/022.png
+ok advance
+[00:08:35.358] rive  wrote pruebas/cola/023.png
+ok screenshot: pruebas/cola/023.png
+ok advance
+[00:08:35.406] rive  wrote pruebas/cola/024.png
+ok screenshot: pruebas/cola/024.png
+ok advance
+[00:08:35.452] rive  wrote pruebas/cola/025.png
+ok screenshot: pruebas/cola/025.png
+ok advance
+[00:08:35.499] rive  wrote pruebas/cola/026.png
+ok screenshot: pruebas/cola/026.png
+ok advance
+[00:08:35.548] rive  wrote pruebas/cola/027.png
+ok screenshot: pruebas/cola/027.png
+ok advance
+[00:08:35.598] rive  wrote pruebas/cola/028.png
+ok screenshot: pruebas/cola/028.png
+ok advance
+[00:08:35.647] rive  wrote pruebas/cola/029.png
+ok screenshot: pruebas/cola/029.png
+ok advance
+[00:08:35.697] rive  wrote pruebas/cola/030.png
+ok screenshot: pruebas/cola/030.png
+ok advance
+[00:08:35.747] rive  wrote pruebas/cola/031.png
+ok screenshot: pruebas/cola/031.png
+ok advance
+[00:08:35.796] rive  wrote pruebas/cola/032.png
+ok screenshot: pruebas/cola/032.png
+ok advance
+[00:08:35.846] rive  wrote pruebas/cola/033.png
+ok screenshot: pruebas/cola/033.png
+ok advance
+[00:08:35.894] rive  wrote pruebas/cola/034.png
+ok screenshot: pruebas/cola/034.png
+ok advance
+[00:08:35.943] rive  wrote pruebas/cola/035.png
+ok screenshot: pruebas/cola/035.png
+ok advance
+[00:08:35.991] rive  wrote pruebas/cola/036.png
+ok screenshot: pruebas/cola/036.png
+ok advance
+[00:08:36.038] rive  wrote pruebas/cola/037.png
+ok screenshot: pruebas/cola/037.png
+ok advance
+[00:08:36.085] rive  wrote pruebas/cola/038.png
+ok screenshot: pruebas/cola/038.png
+ok advance
+[00:08:36.131] rive  wrote pruebas/cola/039.png
+ok screenshot: pruebas/cola/039.png
+ok advance
+[00:08:36.180] rive  wrote pruebas/cola/040.png
+ok screenshot: pruebas/cola/040.png
+ok advance
+[00:08:36.228] rive  wrote pruebas/cola/041.png
+ok screenshot: pruebas/cola/041.png
+ok advance
+[00:08:36.277] rive  wrote pruebas/cola/042.png
+ok screenshot: pruebas/cola/042.png
+ok advance
+[00:08:36.327] rive  wrote pruebas/cola/043.png
+ok screenshot: pruebas/cola/043.png
+ok advance
+[00:08:36.374] rive  wrote pruebas/cola/044.png
+ok screenshot: pruebas/cola/044.png
+ok advance
+[00:08:36.422] rive  wrote pruebas/cola/045.png
+ok screenshot: pruebas/cola/045.png
+ok advance
+[00:08:36.470] rive  wrote pruebas/cola/046.png
+ok screenshot: pruebas/cola/046.png
+ok advance
+[00:08:36.517] rive  wrote pruebas/cola/047.png
+ok screenshot: pruebas/cola/047.png
+ok advance
+[00:08:36.567] rive  wrote pruebas/cola/048.png
+ok screenshot: pruebas/cola/048.png
+ok advance
+[00:08:36.616] rive  wrote pruebas/cola/049.png
+ok screenshot: pruebas/cola/049.png
+ok advance
+[00:08:36.665] rive  wrote pruebas/cola/050.png
+ok screenshot: pruebas/cola/050.png
+ok advance
+[00:08:36.714] rive  wrote pruebas/cola/051.png
+ok screenshot: pruebas/cola/051.png
+ok advance
+[00:08:36.762] rive  wrote pruebas/cola/052.png
+ok screenshot: pruebas/cola/052.png
+ok advance
+[00:08:36.811] rive  wrote pruebas/cola/053.png
+ok screenshot: pruebas/cola/053.png
+ok advance
+[00:08:36.859] rive  wrote pruebas/cola/054.png
+ok screenshot: pruebas/cola/054.png
+ok advance
+[00:08:36.907] rive  wrote pruebas/cola/055.png
+ok screenshot: pruebas/cola/055.png
+ok advance
+[00:08:36.954] rive  wrote pruebas/cola/056.png
+ok screenshot: pruebas/cola/056.png
+ok advance
+[00:08:37.002] rive  wrote pruebas/cola/057.png
+ok screenshot: pruebas/cola/057.png
+ok advance
+[00:08:37.050] rive  wrote pruebas/cola/058.png
+ok screenshot: pruebas/cola/058.png
+ok advance
+[00:08:37.098] rive  wrote pruebas/cola/059.png
+ok screenshot: pruebas/cola/059.png
+ok advance
+[00:08:37.147] rive  wrote pruebas/cola/060.png
+ok screenshot: pruebas/cola/060.png
+ok advance
+[00:08:37.196] rive  wrote pruebas/cola/061.png
+ok screenshot: pruebas/cola/061.png
+ok advance
+[00:08:37.245] rive  wrote pruebas/cola/062.png
+ok screenshot: pruebas/cola/062.png
+ok advance
+[00:08:37.293] rive  wrote pruebas/cola/063.png
+ok screenshot: pruebas/cola/063.png
+ok advance
+[00:08:37.343] rive  wrote pruebas/cola/064.png
+ok screenshot: pruebas/cola/064.png
+ok advance
+[00:08:37.390] rive  wrote pruebas/cola/065.png
+ok screenshot: pruebas/cola/065.png
+ok advance
+[00:08:37.438] rive  wrote pruebas/cola/066.png
+ok screenshot: pruebas/cola/066.png
+ok advance
+[00:08:37.486] rive  wrote pruebas/cola/067.png
+ok screenshot: pruebas/cola/067.png
+ok advance
+[00:08:37.532] rive  wrote pruebas/cola/068.png
+ok screenshot: pruebas/cola/068.png
+ok advance
+[00:08:37.582] rive  wrote pruebas/cola/069.png
+ok screenshot: pruebas/cola/069.png
+ok advance
+[00:08:37.631] rive  wrote pruebas/cola/070.png
+ok screenshot: pruebas/cola/070.png
+ok advance
+[00:08:37.680] rive  wrote pruebas/cola/071.png
+ok screenshot: pruebas/cola/071.png
+ok advance
+[00:08:37.730] rive  wrote pruebas/cola/072.png
+ok screenshot: pruebas/cola/072.png
+ok advance
+[00:08:37.780] rive  wrote pruebas/cola/073.png
+ok screenshot: pruebas/cola/073.png
+ok advance
+[00:08:37.829] rive  wrote pruebas/cola/074.png
+ok screenshot: pruebas/cola/074.png
+ok advance
+[00:08:37.879] rive  wrote pruebas/cola/075.png
+ok screenshot: pruebas/cola/075.png
+ok advance
+[00:08:37.929] rive  wrote pruebas/cola/076.png
+ok screenshot: pruebas/cola/076.png
+ok advance
+[00:08:37.979] rive  wrote pruebas/cola/077.png
+ok screenshot: pruebas/cola/077.png
+ok advance
+[00:08:38.028] rive  wrote pruebas/cola/078.png
+ok screenshot: pruebas/cola/078.png
+ok advance
+[00:08:38.078] rive  wrote pruebas/cola/079.png
+ok screenshot: pruebas/cola/079.png
+ok advance
+[00:08:38.128] rive  wrote pruebas/cola/080.png
+ok screenshot: pruebas/cola/080.png
+ok advance
+[00:08:38.182] rive  wrote pruebas/cola/081.png
+ok screenshot: pruebas/cola/081.png
+ok advance
+[00:08:38.231] rive  wrote pruebas/cola/082.png
+ok screenshot: pruebas/cola/082.png
+ok advance
+[00:08:38.280] rive  wrote pruebas/cola/083.png
+ok screenshot: pruebas/cola/083.png
+ok advance
+[00:08:38.329] rive  wrote pruebas/cola/084.png
+ok screenshot: pruebas/cola/084.png
+ok advance
+[00:08:38.379] rive  wrote pruebas/cola/085.png
+ok screenshot: pruebas/cola/085.png
+ok advance
+[00:08:38.429] rive  wrote pruebas/cola/086.png
+ok screenshot: pruebas/cola/086.png
+ok advance
+[00:08:38.479] rive  wrote pruebas/cola/087.png
+ok screenshot: pruebas/cola/087.png
+ok advance
+[00:08:38.529] rive  wrote pruebas/cola/088.png
+ok screenshot: pruebas/cola/088.png
+ok advance
+[00:08:38.578] rive  wrote pruebas/cola/089.png
+ok screenshot: pruebas/cola/089.png
+ok advance
+[00:08:38.626] rive  wrote pruebas/cola/090.png
+ok screenshot: pruebas/cola/090.png
+ok advance
+[00:08:38.674] rive  wrote pruebas/cola/091.png
+ok screenshot: pruebas/cola/091.png
+ok advance
+[00:08:38.721] rive  wrote pruebas/cola/092.png
+ok screenshot: pruebas/cola/092.png
+ok advance
+[00:08:38.772] rive  wrote pruebas/cola/093.png
+ok screenshot: pruebas/cola/093.png
+ok advance
+[00:08:38.821] rive  wrote pruebas/cola/094.png
+ok screenshot: pruebas/cola/094.png
+ok advance
+[00:08:38.870] rive  wrote pruebas/cola/095.png
+ok screenshot: pruebas/cola/095.png
+ok advance
+[00:08:38.917] rive  wrote pruebas/cola/096.png
+ok screenshot: pruebas/cola/096.png
+ok advance
+[00:08:38.966] rive  wrote pruebas/cola/097.png
+ok screenshot: pruebas/cola/097.png
+ok advance
+[00:08:39.016] rive  wrote pruebas/cola/098.png
+ok screenshot: pruebas/cola/098.png
+ok advance
+[00:08:39.066] rive  wrote pruebas/cola/099.png
+ok screenshot: pruebas/cola/099.png
+ok advance
+[00:08:39.114] rive  wrote pruebas/cola/100.png
+ok screenshot: pruebas/cola/100.png
+ok advance
+[00:08:39.164] rive  wrote pruebas/cola/101.png
+ok screenshot: pruebas/cola/101.png
+ok advance
+[00:08:39.213] rive  wrote pruebas/cola/102.png
+ok screenshot: pruebas/cola/102.png
+ok advance
+[00:08:39.264] rive  wrote pruebas/cola/103.png
+ok screenshot: pruebas/cola/103.png
+ok advance
+[00:08:39.314] rive  wrote pruebas/cola/104.png
+ok screenshot: pruebas/cola/104.png
+ok advance
+[00:08:39.364] rive  wrote pruebas/cola/105.png
+ok screenshot: pruebas/cola/105.png
+ok advance
+[00:08:39.413] rive  wrote pruebas/cola/106.png
+ok screenshot: pruebas/cola/106.png
+ok advance
+[00:08:39.462] rive  wrote pruebas/cola/107.png
+ok screenshot: pruebas/cola/107.png
+ok advance
+[00:08:39.512] rive  wrote pruebas/cola/108.png
+ok screenshot: pruebas/cola/108.png
+ok advance
+[00:08:39.561] rive  wrote pruebas/cola/109.png
+ok screenshot: pruebas/cola/109.png
+ok advance
+[00:08:39.609] rive  wrote pruebas/cola/110.png
+ok screenshot: pruebas/cola/110.png
+ok advance
+[00:08:39.657] rive  wrote pruebas/cola/111.png
+ok screenshot: pruebas/cola/111.png
+ok advance
+[00:08:39.704] rive  wrote pruebas/cola/112.png
+ok screenshot: pruebas/cola/112.png
+ok advance
+[00:08:39.750] rive  wrote pruebas/cola/113.png
+ok screenshot: pruebas/cola/113.png
+ok advance
+[00:08:39.799] rive  wrote pruebas/cola/114.png
+ok screenshot: pruebas/cola/114.png
+ok advance
+[00:08:39.848] rive  wrote pruebas/cola/115.png
+ok screenshot: pruebas/cola/115.png
+ok advance
+[00:08:39.899] rive  wrote pruebas/cola/116.png
+ok screenshot: pruebas/cola/116.png
+ok advance
+[00:08:39.948] rive  wrote pruebas/cola/117.png
+ok screenshot: pruebas/cola/117.png
+ok advance
+[00:08:39.995] rive  wrote pruebas/cola/118.png
+ok screenshot: pruebas/cola/118.png
+ok advance
+[00:08:40.045] rive  wrote pruebas/cola/119.png
+ok screenshot: pruebas/cola/119.png
+ok advance
+[00:08:40.098] rive  wrote pruebas/cola/120.png
+ok screenshot: pruebas/cola/120.png

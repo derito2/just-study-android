@@ -78,7 +78,7 @@ fun StatStrip(stats: List<Stat>, modifier: Modifier = Modifier, tiled: Boolean =
                 }
                 StatValue(
                     s.value, s.pulse, value,
-                    if (tiled) MaterialTheme.typography.headlineSmall else TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold),
+                    if (tiled) MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) else TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold),
                 )
             }
         }

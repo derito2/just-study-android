@@ -139,7 +139,7 @@ fun LibraryContent(
     var deleting by remember { mutableStateOf(deleteAtStart) }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Library", "자료실", "Your study PDFs. No notes, no progress.", "공부용 PDF. 노트가 없으면 발전도 없어.", scroll, onMore = onMore, onBack = null)
+            JsTopBar("Library", "자료실", scroll, onMore = onMore, onBack = null)
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(Tokens.Space4),

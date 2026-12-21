@@ -1,0 +1,608 @@
+{
+ "02": {
+  "state": "Happy / Greeting (+ Jump)",
+  "pose": {
+   "torso": {
+    "rot": -6,
+    "move": [
+     0,
+     -60
+    ]
+   },
+   "head": {
+    "rot": -8
+   },
+   "armR": {
+    "rot": -150
+   },
+   "armL": {
+    "rot": 35
+   },
+   "thighL": {
+    "rot": 30
+   },
+   "thighR": {
+    "rot": -25
+   },
+   "footL": {
+    "rot": -15
+   },
+   "tail": {
+    "rot": -35
+   },
+   "earL": {
+    "rot": -8
+   },
+   "earR": {
+    "rot": 10
+   },
+   "hide": [
+    "eyeL",
+    "eyeR",
+    "mouth",
+    "pawR"
+   ],
+   "_front": [
+    "armR"
+   ],
+   "add": {
+    "eyeHappyL": {
+     "at": [
+      511,
+      616
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeHappyR": {
+     "at": [
+      957,
+      616
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "mouthOpen": {
+     "at": [
+      724,
+      860
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "pawRaised": {
+     "at": [
+      905,
+      1640
+     ],
+     "parent": "armR",
+     "rot": 165,
+     "scale": 0.85,
+     "after": "top"
+    },
+    "marksExclaim": {
+     "at": [
+      1290,
+      330
+     ],
+     "after": "top"
+    }
+   }
+  },
+  "notes": [
+   "Rig: torso up (jump), arm R up, legs and tail swing",
+   "Face: happy closed eyes + open mouth",
+   "Alt art: raised open paw, ! marks",
+   "Covered by the master rig"
+  ]
+ },
+ "01": {
+  "state": "Angry / Determined (crossed arms)",
+  "pose": {
+   "armL": {
+    "rot": -18
+   },
+   "armR": {
+    "rot": 18
+   },
+   "pawL": {
+    "rot": -25
+   },
+   "pawR": {
+    "rot": 25
+   },
+   "head": {
+    "rot": 4
+   },
+   "earL": {
+    "rot": -12
+   },
+   "earR": {
+    "rot": 12
+   },
+   "hide": [
+    "eyeL",
+    "eyeR"
+   ],
+   "_front": [
+    "armR",
+    "pawR",
+    "armL",
+    "pawL"
+   ],
+   "add": {
+    "eyeAngryL": {
+     "at": [
+      520,
+      630
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeAngryR": {
+     "at": [
+      950,
+      620
+     ],
+     "parent": "head",
+     "scale": 0.8,
+     "after": "head"
+    }
+   }
+  },
+  "notes": [
+   "Rig: arms swing in to the chest (draw-order swap)",
+   "Face: angry eyes and brows",
+   "Alt art: none for the face",
+   "Phase 2: crossed forearms need an elbow bone + a standing body variant"
+  ]
+ },
+ "04": {
+  "state": "Relaxed / Lying (wink)",
+  "pose": {
+   "head": {
+    "rot": 12,
+    "move": [
+     0,
+     40
+    ]
+   },
+   "earL": {
+    "rot": -15
+   },
+   "earR": {
+    "rot": 10
+   },
+   "tail": {
+    "rot": -60
+   },
+   "hide": [
+    "eyeR"
+   ],
+   "add": {
+    "eyeWink": {
+     "at": [
+      957,
+      616
+     ],
+     "parent": "head",
+     "after": "head"
+    }
+   }
+  },
+  "notes": [
+   "Rig: head tilt, ears, tail up",
+   "Face: wink (one eye closed)",
+   "Alt art: wink eye",
+   "Phase 2: lying body = body variant (torso + legs on the floor)"
+  ]
+ },
+ "05": {
+  "state": "Curious / Looking up",
+  "pose": {
+   "torso": {
+    "rot": -3
+   },
+   "head": {
+    "rot": -16,
+    "move": [
+     30,
+     -30
+    ]
+   },
+   "eyeL": {
+    "move": [
+     6,
+     -28
+    ]
+   },
+   "eyeR": {
+    "move": [
+     6,
+     -28
+    ]
+   },
+   "earL": {
+    "rot": 10
+   },
+   "earR": {
+    "rot": 6
+   },
+   "tail": {
+    "rot": -15
+   }
+  },
+  "notes": [
+   "Rig: head turns up, pupils move up",
+   "Face: master eyes, moved",
+   "Alt art: none",
+   "Phase 2: the 3/4 profile needs a head-turn (skinned head)"
+  ]
+ },
+ "06": {
+  "state": "Angry (sitting)",
+  "pose": {
+   "head": {
+    "rot": 8,
+    "move": [
+     0,
+     10
+    ]
+   },
+   "earL": {
+    "rot": -20
+   },
+   "earR": {
+    "rot": 20
+   },
+   "tail": {
+    "rot": 15
+   },
+   "hide": [
+    "eyeL",
+    "eyeR",
+    "mouth"
+   ],
+   "add": {
+    "eyeAngryL": {
+     "at": [
+      520,
+      630
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeAngryR": {
+     "at": [
+      950,
+      620
+     ],
+     "parent": "head",
+     "scale": 0.8,
+     "after": "head"
+    },
+    "mouthPout": {
+     "at": [
+      724,
+      850
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "marksAnger": {
+     "at": [
+      210,
+      300
+     ],
+     "after": "top"
+    }
+   }
+  },
+  "notes": [
+   "Rig: head down/tilt, ears back",
+   "Face: angry eyes + pout mouth",
+   "Alt art: anger mark",
+   "Covered by the master rig"
+  ]
+ },
+ "07": {
+  "state": "Love (hugging heart)",
+  "pose": {
+   "head": {
+    "rot": -5
+   },
+   "armL": {
+    "rot": 6
+   },
+   "armR": {
+    "rot": -6
+   },
+   "pawL": {
+    "rot": -14
+   },
+   "pawR": {
+    "rot": 14
+   },
+   "hide": [
+    "eyeL",
+    "eyeR",
+    "mouth",
+    "footL",
+    "footR"
+   ],
+   "_front": [],
+   "add": {
+    "eyeHappyL": {
+     "at": [
+      511,
+      616
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeHappyR": {
+     "at": [
+      957,
+      616
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "mouthCat": {
+     "at": [
+      724,
+      840
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "heart": {
+     "at": [
+      735,
+      1330
+     ],
+     "parent": "torso",
+     "scale": 1.0,
+     "after": "armR"
+    },
+    "soleL": {
+     "at": [
+      330,
+      1660
+     ],
+     "parent": "thighL",
+     "scale": 0.62,
+     "after": "heart"
+    },
+    "soleR": {
+     "at": [
+      1110,
+      1660
+     ],
+     "parent": "thighR",
+     "scale": 0.62,
+     "after": "heart"
+    }
+   }
+  },
+  "notes": [
+   "Rig: arms close round the heart, paws on its sides",
+   "Face: happy eyes + cat mouth",
+   "Alt art: heart prop, foot soles with pads",
+   "Covered by the master rig"
+  ]
+ },
+ "08": {
+  "state": "Pounce",
+  "pose": {
+   "torso": {
+    "rot": 12,
+    "move": [
+     0,
+     60
+    ]
+   },
+   "head": {
+    "rot": 8,
+    "move": [
+     -20,
+     60
+    ]
+   },
+   "armL": {
+    "rot": 40
+   },
+   "armR": {
+    "rot": 25
+   },
+   "thighR": {
+    "rot": -40
+   },
+   "tail": {
+    "rot": -70
+   },
+   "earL": {
+    "rot": -15
+   },
+   "earR": {
+    "rot": -5
+   },
+   "hide": [
+    "eyeL",
+    "eyeR"
+   ],
+   "add": {
+    "eyeAngryL": {
+     "at": [
+      520,
+      630
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeAngryR": {
+     "at": [
+      950,
+      620
+     ],
+     "parent": "head",
+     "scale": 0.8,
+     "after": "head"
+    }
+   }
+  },
+  "notes": [
+   "Rig: body leans in, front legs reach, tail up",
+   "Face: determined eyes",
+   "Alt art: none",
+   "Phase 2: crouched side body = body variant"
+  ]
+ },
+ "09": {
+  "state": "Sleep / Calm",
+  "pose": {
+   "head": {
+    "rot": 3,
+    "move": [
+     0,
+     18
+    ]
+   },
+   "earL": {
+    "rot": -8
+   },
+   "earR": {
+    "rot": 8
+   },
+   "tail": {
+    "rot": 10
+   },
+   "hide": [
+    "eyeL",
+    "eyeR"
+   ],
+   "add": {
+    "eyeSleepL": {
+     "at": [
+      511,
+      640
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeSleepR": {
+     "at": [
+      957,
+      640
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "zzz": {
+     "at": [
+      1290,
+      300
+     ],
+     "after": "top"
+    }
+   }
+  },
+  "notes": [
+   "Rig: head drops, slow breathing (torso scale)",
+   "Face: sleeping eyes",
+   "Alt art: Zzz",
+   "Covered by the master rig"
+  ]
+ },
+ "10": {
+  "state": "Celebration",
+  "pose": {
+   "torso": {
+    "rot": 5,
+    "move": [
+     0,
+     -30
+    ]
+   },
+   "head": {
+    "rot": -8
+   },
+   "armR": {
+    "rot": -140
+   },
+   "armL": {
+    "rot": 40
+   },
+   "pawL": {
+    "rot": 20
+   },
+   "thighR": {
+    "rot": -40
+   },
+   "footR": {
+    "rot": 20
+   },
+   "tail": {
+    "rot": -20
+   },
+   "hide": [
+    "eyeL",
+    "eyeR",
+    "mouth",
+    "pawR"
+   ],
+   "_front": [
+    "armR"
+   ],
+   "add": {
+    "eyeWideL": {
+     "at": [
+      511,
+      620
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "eyeWideR": {
+     "at": [
+      957,
+      625
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "mouthOpen": {
+     "at": [
+      724,
+      860
+     ],
+     "parent": "head",
+     "after": "head"
+    },
+    "pawRaised": {
+     "at": [
+      905,
+      1640
+     ],
+     "parent": "armR",
+     "rot": 155,
+     "scale": 0.85,
+     "after": "top"
+    },
+    "marksExclaim": {
+     "at": [
+      1290,
+      330
+     ],
+     "after": "top"
+    }
+   }
+  },
+  "notes": [
+   "Rig: arm R up, knee up, bounce",
+   "Face: wide eyes + open mouth",
+   "Alt art: raised open paw, ! marks",
+   "Covered by the master rig"
+  ]
+ }
+}

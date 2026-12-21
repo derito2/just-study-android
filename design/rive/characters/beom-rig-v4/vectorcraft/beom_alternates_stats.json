@@ -1,0 +1,84 @@
+{
+ "parts": {
+  "eyeHappyL": {
+   "shapes": 6,
+   "anchors": 336
+  },
+  "eyeHappyR": {
+   "shapes": 3,
+   "anchors": 110
+  },
+  "eyeSleepL": {
+   "shapes": 6,
+   "anchors": 219
+  },
+  "eyeSleepR": {
+   "shapes": 3,
+   "anchors": 112
+  },
+  "eyeAngryL": {
+   "shapes": 9,
+   "anchors": 374
+  },
+  "eyeAngryR": {
+   "shapes": 17,
+   "anchors": 925
+  },
+  "eyeWink": {
+   "shapes": 10,
+   "anchors": 394
+  },
+  "eyeWideL": {
+   "shapes": 20,
+   "anchors": 1027
+  },
+  "eyeWideR": {
+   "shapes": 19,
+   "anchors": 674
+  },
+  "mouthOpen": {
+   "shapes": 8,
+   "anchors": 873
+  },
+  "mouthPout": {
+   "shapes": 3,
+   "anchors": 77
+  },
+  "mouthCat": {
+   "shapes": 4,
+   "anchors": 206
+  },
+  "pawRaised": {
+   "shapes": 13,
+   "anchors": 764
+  },
+  "soleL": {
+   "shapes": 11,
+   "anchors": 609
+  },
+  "soleR": {
+   "shapes": 16,
+   "anchors": 987
+  },
+  "marksExclaim": {
+   "shapes": 2,
+   "anchors": 76
+  },
+  "marksAnger": {
+   "shapes": 7,
+   "anchors": 754
+  },
+  "zzz": {
+   "shapes": 5,
+   "anchors": 282
+  },
+  "heart": {
+   "shapes": 3,
+   "anchors": 30
+  }
+ },
+ "total": {
+  "shapes": 165,
+  "anchors": 8829
+ }
+}
