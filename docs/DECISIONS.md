@@ -2,6 +2,24 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-21 — Entrega 0.21.2
+
+- **Versión** 0.21.2 (`versionCode` 23), rama `release/0.21.2` desde `main` con A (#170, D0212-1/2) y A2, B (#172, D0212-3…5, 7…9), C (#173, D0212-6) y D (#174, D0212-10…13). (#171 sacó de git las carpetas de Rive subidas por error.)
+- **APK release compilado en el Mac con el modelo en `models/`:** lleva `embeddinggemma-2-text-270m.litertlm` (sha256 `2d079ee2…86fb`, igual que `tools/models/models.sha256`, guardado sin comprimir), los 10 archivos del modelo de Kiwi y `dictionary.db`, los tres con el mismo sha256 que su origen. El modelo no está en git.
+- **Manifiesto unido (release):** sin cambios frente a 0.21.1 (ningún manifiesto ni build de Gradle cambió): los mismos permisos, sin `INTERNET`, solo `MainActivity` exportada. Skills de permisos e Intents: sin hallazgos.
+- **Macrobenchmark contra 0.21.1** (OPPO, modo avión, respaldo de QA importado; 4 rondas alternas, medias de 4):
+  - Arranque en frío (mediana por ronda) 161,5 → 157,0 ms (−2,8 %).
+  - Cambiar de pestaña (P90) 3,15 → 3,43 ms (+8,7 %); una ronda de 0.21.2 salió en 4,6 ms y las otras tres en 2,9–3,2 ms, como 0.21.1.
+  - Los dos dentro del +10 %.
+- **Ronda en StudyQA** (modo avión, respaldo de QA):
+  - Las cabeceras de las 5 pestañas, sin subtítulo (solo título y coreano). ✅
+  - Los KPIs con los títulos nuevos (Study streak, Study time, Words learned this week, Quiz accuracy this week). El número a 20 sp, en las capturas. ✅
+  - La barra de 5 destinos con la burbuja en el elegido; Games y Grammar en More. ✅
+  - Reader con el nombre del documento en la cabecera; las 6 pantallas BETA con su subtítulo. Music Reader, solo en las capturas: el respaldo de QA no tiene canciones. ✅ / ⚠️
+  - Los botones nuevos (연습하기, 파일 선택, 퀴즈 만들기, 자세히 / 삭제, SEND como icono) y Progress con su píldora (Month, Day). ✅
+  - Respaldo con Music Study (2 canciones inventadas): exportar → importar, 22 tablas, mismas cifras y sha256. ✅
+  - El buffer `crash`, vacío. ✅
+
 ## 2026-12-21 — 0.21.2, PR D: botones nuevos, etiquetas y Progress (D0212-10…13)
 
 - **D0212-10:** todos los `StickerButton` azules (`Action`) y verdes (`Go`) pasan a una **píldora suave** (`CircleShape`), sin canto y con el mismo alto total (Default 48, Large 56, Small 39, Mini 35 dp): degradado vertical leve (arriba, el color con un 10 % de blanco), borde de 1 dp blanco al 20 %, `innerShadow` blanco al 25 % arriba y `dropShadow` del color del botón (14 dp, 4 dp abajo, 35 %; en oscuro 12 dp, 3 dp, 45 %). Pulsado: el color pulsado de siempre, sombra 6 dp / 1 dp y escala 0,98, en 90 ms, sin ripple. Deshabilitado: píldora plana con `disabled-fill`. Fix, Danger y Gray no cambian. Las API de sombra son las de Compose UI 1.12 (BOM 2026.09.00).
