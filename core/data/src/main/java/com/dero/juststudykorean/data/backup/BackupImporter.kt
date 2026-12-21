@@ -58,13 +58,16 @@ class BackupImporter @Inject constructor(
             return@withContext ImportResult.Failed(e.error)
         } catch (e: IOException) {
             return@withContext ImportResult.Failed(BackupError.NotABackup) // not a zip, or unreadable
+        } catch (e: JSONException) {
+            return@withContext ImportResult.Failed(BackupError.Corrupt) // a manifest entry of the wrong type
         }
         // extracted/ and pdfs/ go to a staging folder; it replaces the old one only if the transaction commits.
         val dir = File(context.filesDir, BackupFormat.FILES_DIR)
         val staging = File(context.filesDir, BackupFormat.FILES_DIR + ".new").apply { deleteRecursively(); mkdirs() }
         try {
             db.withWriteTransaction {
-                for (table in SCHEMA.keys) usePrepared("DELETE FROM ${BackupFormat.quote(table)}") { it.step() }
+                // D0212-6: Music too, also with a backup from before it (Replace everything: Music is left empty then).
+                for (table in SCHEMA.keys + MUSIC_SCHEMA.keys) usePrepared("DELETE FROM ${BackupFormat.quote(table)}") { it.step() }
                 // Phone-only tables: the notes index is rebuilt from the new extracted/, and no PDF is half processed.
                 for (table in listOf("notes_fts", "processing_jobs")) usePrepared("DELETE FROM $table") { it.step() }
                 zip(uri) { zis ->
@@ -74,8 +77,8 @@ class BackupImporter @Inject constructor(
                             File(staging, name).apply { parentFile!!.mkdirs() }.outputStream().use { zis.copyTo(it) }
                             continue
                         }
-                        val table = BackupFormat.tableOf(name) ?: continue
-                        val cols = SCHEMA.getValue(table).columns
+                        val table = BackupFormat.tableOf(name) ?: BackupFormat.musicOf(name) ?: continue
+                        val cols = (SCHEMA[table] ?: MUSIC_SCHEMA.getValue(table)).columns
                         val sql = "INSERT INTO ${BackupFormat.quote(table)} (${cols.joinToString { BackupFormat.quote(it.name) }}) " +
                             "VALUES (${cols.joinToString { "?" }})"
                         var rows = 0
@@ -107,6 +110,7 @@ class BackupImporter @Inject constructor(
     private fun verify(uri: Uri): Manifest {
         var manifestText: String? = null
         val shas = mutableMapOf<String, String>()
+        val musicShas = mutableMapOf<String, String>()
         val others = mutableMapOf<String, String>() // extracted/, pdfs/ and anything else
         zip(uri) { zis ->
             while (true) {
@@ -124,7 +128,9 @@ class BackupImporter @Inject constructor(
                     val digest = MessageDigest.getInstance("SHA-256")
                     DigestInputStream(zis, digest).copyTo(Discard) // InputStream.nullOutputStream is API 33; minSdk is 31
                     val sha = BackupFormat.sha256Hex(digest)
-                    BackupFormat.tableOf(name)?.let { shas[it] = sha } ?: run { others[name] = sha }
+                    BackupFormat.tableOf(name)?.let { shas[it] = sha }
+                        ?: BackupFormat.musicOf(name)?.let { musicShas[it] = sha }
+                        ?: run { others[name] = sha }
                 }
             }
         }
@@ -146,6 +152,20 @@ class BackupImporter @Inject constructor(
             if (columns != spec.columns.map { it.name }.toSet()) throw Bad(BackupError.Corrupt)
             if (shas[table] != info.optString("sha256")) throw Bad(BackupError.ChecksumMismatch)
             rows[table] = info.getInt("rows")
+        }
+        // D0212-6: the Music section is optional (older backups have none), but if it is there it is whole and checked.
+        val music = json.optJSONObject(BackupFormat.MUSIC_KEY)
+        if (music == null) {
+            if (musicShas.isNotEmpty()) throw Bad(BackupError.Corrupt)
+        } else {
+            if (music.keys().asSequence().toSet() != MUSIC_SCHEMA.keys || musicShas.keys != MUSIC_SCHEMA.keys) throw Bad(BackupError.Corrupt)
+            for ((table, spec) in MUSIC_SCHEMA) {
+                val info = music.getJSONObject(table)
+                val columns = info.getJSONArray("columns").let { a -> List(a.length()) { a.getString(it) }.toSet() }
+                if (columns != spec.columns.map { it.name }.toSet()) throw Bad(BackupError.Corrupt)
+                if (musicShas[table] != info.optString("sha256")) throw Bad(BackupError.ChecksumMismatch)
+                rows[table] = info.getInt("rows")
+            }
         }
         // extracted/<document id>.json and pdfs/<name>: every one listed with its sha256, nothing unlisted.
         val extracted = json.optJSONObject("extracted") ?: JSONObject()

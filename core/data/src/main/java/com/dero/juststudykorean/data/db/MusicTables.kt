@@ -11,8 +11,8 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
-// Phase 12 (FASE_12_PLAN PR 1): Music Study, database v8. Phone-only, like Games (D12-3): never in the backup, lost on
-// uninstall. Lyrics are never logged (D12-8).
+// Phase 12 (FASE_12_PLAN PR 1): Music Study, database v8. Since 0.21.2 (D0212-6, replaces D12-3) in the backup's
+// phone/music/ (data/backup/MusicBackupSchema.kt). Lyrics are never logged (D12-8).
 
 /** [source]: paste, txt or pdf. Dates in epoch millis; [openedAt] null until the song is first opened. */
 @Entity(tableName = "songs")

@@ -46,7 +46,7 @@ class BackupUnchangedTest : GoldenDb() {
         // Phase 11 (PR 3): the labs' attempts are phone-only as well.
         db.grammarDrillAttemptsDao().insert(GrammarDrillAttemptsEntity(1, "-아서/어서", "먹다", "-어서", "Produce", "먹어서", true, NOW.toEpochMilli()))
         db.listeningAttemptsDao().insert(ListeningAttemptsEntity(1, "dictation", "가방", false, NOW.toEpochMilli()))
-        // Phase 12 (D12-3): Music Study's songs, lines, analyses and word origins are phone-only too. Invented text (D12-8).
+        // D0212-6 (was D12-3): Music Study's tables now travel in phone/music/, never in tables/. Invented text (D12-8).
         val t = NOW.toEpochMilli()
         db.songsDao().insert(SongsEntity(1, "Test Song", "Test Artist", null, "paste", false, t, null))
         db.songLinesDao().insert(listOf(SongLinesEntity(1, 1, 0, "작은 고양이가 걸어요", false, "A small cat walks", t)))

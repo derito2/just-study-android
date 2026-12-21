@@ -35,18 +35,22 @@ class BackupExporter @Inject constructor(
         try {
             val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("cannot open")
             val tables = JSONObject()
+            val music = JSONObject()
             var total = 0
             ZipOutputStream(out.buffered()).use { zos ->
                 db.useReaderConnection { c ->
-                  // One snapshot for the 18 tables: a PDF finishing in the background can't leave them from different moments.
+                  // One snapshot for the 18 tables and Music's: a PDF finishing in the background can't leave them from different moments.
                   c.deferredTransaction {
-                    for ((table, spec) in SCHEMA) {
+                    val all = SCHEMA.map { (t, s) -> Triple(t, s, BackupFormat.tableEntry(t) to tables) } +
+                        MUSIC_SCHEMA.map { (t, s) -> Triple(t, s, BackupFormat.musicEntry(t) to music) }
+                    for ((table, spec, place) in all) {
+                        val (entry, section) = place
                         val cols = spec.columns
                         val sorted = cols.withIndex().sortedBy { it.value.name } // Python sort_keys
                         val sql = "SELECT ${cols.joinToString { BackupFormat.quote(it.name) }} FROM ${BackupFormat.quote(table)} " +
                             "ORDER BY ${spec.primaryKey.joinToString { BackupFormat.quote(it) }}"
                         val digest = MessageDigest.getInstance("SHA-256")
-                        zos.putNextEntry(ZipEntry(BackupFormat.tableEntry(table)))
+                        zos.putNextEntry(ZipEntry(entry))
                         val writer = DigestOutputStream(KeepOpen(zos), digest).bufferedWriter()
                         var rows = 0
                         c.usePrepared(sql) { st ->
@@ -67,7 +71,7 @@ class BackupExporter @Inject constructor(
                         writer.flush()
                         zos.closeEntry()
                         total += rows
-                        tables.put(table, JSONObject().put("rows", rows).put("sha256", BackupFormat.sha256Hex(digest)).put("columns", JSONArray(cols.map { it.name })))
+                        section.put(table, JSONObject().put("rows", rows).put("sha256", BackupFormat.sha256Hex(digest)).put("columns", JSONArray(cols.map { it.name })))
                     }
                   }
                 }
@@ -88,12 +92,12 @@ class BackupExporter @Inject constructor(
                     .put("web_commit", JSONObject.NULL).put("alembic_head", JSONObject.NULL)
                     .put("exported_at", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString())
                     .put("source_time_zone", "UTC").put("tables", tables)
-                    .put("extracted", extracted).put("pdfs", pdfs)
+                    .put("extracted", extracted).put("pdfs", pdfs).put(BackupFormat.MUSIC_KEY, music)
                 zos.putNextEntry(ZipEntry(BackupFormat.MANIFEST))
                 zos.write(manifest.toString(1).toByteArray())
                 zos.closeEntry()
             }
-            ExportResult.Ok(tables = SCHEMA.size, rows = total)
+            ExportResult.Ok(tables = SCHEMA.size + MUSIC_SCHEMA.size, rows = total)
         } catch (e: Exception) {
             discard(uri) // a half-written zip in the owner's folder looks like a backup and is not one
             ExportResult.Failed(if (e.isNoSpace()) NO_SPACE else e.javaClass.simpleName) // no file content in messages or logs

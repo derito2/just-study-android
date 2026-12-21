@@ -2,6 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-21 — 0.21.2, PR C: Music Study entra en el respaldo (D0212-6)
+
+- **D0212-6 (decisión del dueño, sustituye D12-3):** las 4 tablas de Music Study (`songs`, `song_lines`, `song_analyses`, `song_words`) van en el respaldo, en una **sección aparte y opcional** del zip: `phone/music/<tabla>.jsonl` y su apartado `phone_music` en `manifest.json` (filas, sha256 y columnas por tabla). **El formato sigue siendo v1** y las 18 tablas no cambian (mismos bytes y sha256). Fechas en milisegundos, como en el teléfono. Ids conservados, todo en la misma transacción que el resto (si algo falla, no cambia nada).
+- **Compatibilidad (opción 1, la elige el dueño):** el importador de 0.21.1 rechaza los archivos del zip que no conoce («The backup is damaged or incomplete», sin cambiar nada), así que **un respaldo nuevo solo se abre en 0.21.2 o posterior**. Los respaldos viejos, sin la sección, se importan y, como *Replace everything*, **dejan Music vacío**.
+- Si la sección está y le falta una tabla, sobra una o un sha256 no cuadra: error claro y nada cambiado.
+- **Otras tablas solo del teléfono (sin cambiar):** con contenido del dueño que no se recalcula, `grammar_drill_attempts` (lo que escribió en Grammar Lab) y `listening_attempts` (si acertó en Listening Lab); son historial de práctica de BETA (D8-3). Notes BETA no tiene tabla propia: escribe en `grammar_points`, `vocabulary` y `examples`, que ya viajan. Fuera, porque se recalculan o son estadísticas: `fsrs_state`, `word_state`, `question_words`, los vectores (`meaning.db`), `notes_fts`, `processing_jobs` y las tablas de Games.
+
 ## 2026-12-21 — 0.21.2, PR B: la barra de navegación con burbuja (D0212-3, D0212-4, D0212-5, D0212-7)
 
 - **D0212-7 (ajustes del dueño en StudyQA, B2), sustituye lo que choque más abajo:**
@@ -595,7 +602,7 @@ Del lienzo `qa/inbox/v0202/DECKS_OPCIONES.md`: colores y Beom de la opción 6, p
 **Decisiones del dueño (2026-11-27/28):**
 - **D12-1:** **Music Study va en BETA y es independiente.** No toca Library, Quiz, Teacher, Games, Grammar ni el Dashboard. Las letras **no** son notas: no entran en Library, ni en la búsqueda de Teacher, ni en Games ni en el Quiz. El tiempo aquí no cuenta como estudio (D11-2).
 - **D12-2:** las explicaciones van **solo en inglés**. La letra puede mezclar coreano e inglés, y esa mezcla es parte central de la función.
-- **D12-3:** las canciones, sus líneas, los análisis y el origen de las palabras guardadas quedan **fuera del respaldo**: son tablas solo del teléfono, como Games, y se pierden al desinstalar.
+- **D12-3** *(sustituida por D0212-6, 2026-12-21: ahora van en el respaldo)*: las canciones, sus líneas, los análisis y el origen de las palabras guardadas quedan **fuera del respaldo**: son tablas solo del teléfono, como Games, y se pierden al desinstalar.
 - **D12-4:** **prompts v3 de la PoC 7.** Explain va **sin ejemplos coreanos del modelo** (los ejemplos salen de tus notas; si no hay, ninguno). *Other readings* **no se muestra**.
 - **D12-5:** Translation lleva la etiqueta **«AI translation · may be wrong»**. Tu traducción por línea es tuya: sin AiMark.
 - **D12-6:** forma base, partícula y terminación las dan **las reglas** (Lookup, ya corregido en #80; EndingMatch). Nano solo explica en inglés.

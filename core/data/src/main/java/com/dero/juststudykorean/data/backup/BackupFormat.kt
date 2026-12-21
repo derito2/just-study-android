@@ -28,6 +28,15 @@ object BackupFormat {
 
     fun extractedEntry(documentId: String) = "extracted/$documentId.json"
 
+    // D0212-6: Music Study's tables, an optional section of v1 next to the 18 (a backup without it still imports).
+    // Only 0.21.2 and later open a backup that has it: 0.21.1 rejects zip entries it doesn't know.
+    const val MUSIC_KEY = "phone_music"
+
+    fun musicEntry(table: String) = "phone/music/$table.jsonl"
+
+    fun musicOf(entry: String): String? =
+        entry.takeIf { it.startsWith("phone/music/") && it.endsWith(".jsonl") }?.removePrefix("phone/music/")?.removeSuffix(".jsonl")
+
     fun pdfEntry(name: String) = "pdfs/$name"
 
     /** A file name from the manifest that is safe to use as a path segment (no folders, no "..", no hidden files). */
