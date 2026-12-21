@@ -2,6 +2,7 @@ package com.dero.juststudykorean.ui.components
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -61,8 +62,10 @@ class TodayHeroTest {
         compose.onNodeWithText("mastery 10 %").assertIsDisplayed()
         compose.onNodeWithText("25 days ago").assertIsDisplayed()
         compose.onNodeWithText("1 card due").assertIsDisplayed()
-        compose.onNodeWithText("PRACTICE THIS").assertIsDisplayed()
+        // D0212-11: Practice this shows only 연습하기 (TalkBack says it in English); Ask what to do only in English.
+        compose.onNodeWithContentDescription("Practice this").assertIsDisplayed()
         compose.onNodeWithText("ASK WHAT TO DO").assertIsDisplayed()
+        compose.onNodeWithText("뭘 할지 묻기").assertDoesNotExist()
         compose.onNodeWithText("아니면").assertDoesNotExist()
         assertFalse(false)
     }

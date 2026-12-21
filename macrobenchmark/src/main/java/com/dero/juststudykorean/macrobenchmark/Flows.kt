@@ -95,6 +95,15 @@ fun MacrobenchmarkScope.decks() {
     }
 }
 
+/** 0.21.2 PR D (D0212-10): a tab scrolled down and up, with its soft buttons and their shadows on screen. */
+fun MacrobenchmarkScope.scrollTab(tab: String) {
+    tap(tab)
+    device.waitForIdle()
+    for (d in listOf(androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.UP, androidx.test.uiautomator.Direction.UP)) {
+        runCatching { device.findObject(By.scrollable(true))?.apply { setGestureMargin(device.displayWidth / 5) }?.fling(d) }
+    }
+}
+
 /** Each run studies the next invented deck: a deck studied once has nothing due left. */
 private var studyDeck = 0
 

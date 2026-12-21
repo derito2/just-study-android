@@ -50,7 +50,7 @@ fun QuizHistoryCard(lines: List<HistoryLine>, onDetails: (String) -> Unit, modif
                     Text(l.title, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (l.leftEarly) "${l.date} · Left early" else l.date, style = MaterialTheme.typography.bodySmall, color = c.muted) // R1-08
                 }
-                StickerButton("Details", { onDetails(l.key) }, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small)
+                StickerButton("Details", { onDetails(l.key) }, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, koreanOnly = true, flat = true) // D0212-13
             }
         }
     }

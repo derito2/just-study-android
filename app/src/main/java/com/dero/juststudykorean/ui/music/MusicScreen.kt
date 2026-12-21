@@ -132,7 +132,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
     deleting?.let { s ->
         JsDialog(
             "Delete \"${s.title}\"?", null, "Its lines, your translations and the saved analyses are deleted.", { deleting = null },
-            confirm = { m -> StickerButton("Delete", { deleting = null; a.onDelete(s.id) }, m, ko = "삭제", color = StickerColor.Danger) },
+            confirm = { m -> StickerButton("Delete", { deleting = null; a.onDelete(s.id) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) }, // D0212-13
             dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
         )
     }

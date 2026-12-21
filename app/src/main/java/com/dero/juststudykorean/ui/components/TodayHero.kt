@@ -163,7 +163,7 @@ private fun FixThisNext(
     val also = recommended.drop(1).joinToString(", ") { shownTopic(it.name) }
     if (also.isNotEmpty()) Text("Also: $also", Modifier.padding(top = Tokens.Space2), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.onHeroSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(Tokens.Space3))
-    StickerButton("Practice this", { onPractice(top.name) }, Modifier.fillMaxWidth(), ko = "연습하기", color = StickerColor.Go)
+    StickerButton("Practice this", { onPractice(top.name) }, Modifier.fillMaxWidth(), ko = "연습하기", color = StickerColor.Go, koreanOnly = true) // D0212-11
     Spacer(Modifier.height(Tokens.Space2))
-    StickerButton("Ask what to do", onAsk, Modifier.fillMaxWidth(), ko = "뭘 할지 묻기", color = StickerColor.Action)
+    StickerButton("Ask what to do", onAsk, Modifier.fillMaxWidth(), color = StickerColor.Action) // D0212-11: English only
 }

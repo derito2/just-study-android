@@ -118,9 +118,10 @@ fun ProgressChart(timeline: Timeline?, unit: TimelineUnit, onUnit: (TimelineUnit
             KoSide("진도", MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurface)
         }
         Spacer(Modifier.height(Tokens.Space3))
-        SelectedGroup(
-            options = TimelineUnit.entries.map { it.name },
-            ko = listOf("일", "주", "월", "년"),
+        // D0212-13: flat pills, Korean only, the chosen color slides.
+        SlidingPills(
+            labels = listOf("일", "주", "월", "년"),
+            spoken = TimelineUnit.entries.map { it.name },
             selected = unit.ordinal,
             onSelect = { onUnit(TimelineUnit.entries[it]) },
             modifier = Modifier.semantics { contentDescription = "Show by" },

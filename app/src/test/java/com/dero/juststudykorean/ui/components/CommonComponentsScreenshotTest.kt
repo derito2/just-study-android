@@ -39,6 +39,29 @@ class CommonComponentsScreenshotTest {
         }
     }
 
+    /** D0212-10: the soft blue and green pill, at rest, pressed and disabled (Fix stays a sticker, for comparison). */
+    @Test
+    fun softButtons() = snap("softbuttons") {
+        for (c in listOf(StickerColor.Action, StickerColor.Go)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = false)
+                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = true)
+                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = false, forcePressed = false)
+            }
+        }
+        StickerButton("Send", {}, Modifier.width(48.dp), null, StickerColor.Go, StickerSize.Default, enabled = true, forcePressed = false, icon = Lucide.SendHorizontal, shape = androidx.compose.foundation.shape.CircleShape, iconSize = 22.dp)
+        StickerButton("Fix", {}, Modifier, "고치기", StickerColor.Fix, StickerSize.Default, enabled = true, forcePressed = false)
+    }
+
+    /** D0212-13: Progress's selector, flat pills in Korean, the chosen one blue (Day, then Year). */
+    @Test
+    fun progressPills() = snap("progresspills") {
+        SlidingPills(listOf("일", "주", "월", "년"), listOf("Day", "Week", "Month", "Year"), 0, {})
+        SlidingPills(listOf("일", "주", "월", "년"), listOf("Day", "Week", "Month", "Year"), 3, {})
+        StickerButton("Details", {}, Modifier, "자세히", StickerColor.Gray, StickerSize.Small, enabled = true, forcePressed = false, koreanOnly = true, flat = true)
+        StickerButton("Delete", {}, Modifier, "삭제", StickerColor.Danger, StickerSize.Small, enabled = true, forcePressed = false, koreanOnly = true, flat = true)
+    }
+
     @Test
     fun resultBanners() = snap("resultbanner") {
         ResultBanner(BannerTone.Correct, "Correct!", ko = "정답!") { Text("Your answer: 도서관", color = com.dero.juststudykorean.ui.theme.JustStudyTheme.colors.fillInk) }

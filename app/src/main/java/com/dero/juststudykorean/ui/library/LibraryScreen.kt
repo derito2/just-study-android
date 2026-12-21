@@ -181,7 +181,7 @@ fun LibraryContent(
             null, null,
             "Delete this document and its extracted text?" + if (d.document.originalName == NOTES_PDF) " This deletes every note you wrote in Notes." else "", // design/notes.md 5
             { deleting = null },
-            confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, ko = "삭제", color = StickerColor.Danger) },
+            confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) },
             dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
         ) {
             Row(
@@ -219,6 +219,6 @@ private fun UploadCard(uploading: Boolean, onUpload: () -> Unit) {
             "Digital PDFs only, one or several at once. Scanned PDFs are not supported (no OCR).",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = c.muted, textAlign = TextAlign.Center,
         )
-        StickerButton(if (uploading) "Uploading…" else "Choose files", onUpload, ko = if (uploading) "올리는 중…" else "파일 선택", enabled = !uploading, size = StickerSize.Default)
+        StickerButton(if (uploading) "Uploading…" else "Choose files", onUpload, ko = if (uploading) "올리는 중…" else "파일 선택", enabled = !uploading, size = StickerSize.Default, koreanOnly = true) // D0212-11
     }
 }

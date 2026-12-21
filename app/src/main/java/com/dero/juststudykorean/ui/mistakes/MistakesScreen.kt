@@ -95,8 +95,8 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
             StickerButton("Quiz me", { onPractice(p) }, ko = "퀴즈 하기")
             StickerButton("Make a deck", { onDeck(p) }, ko = "덱 만들기")
         }
-        if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기")
-        if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기")
+        if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기", koreanOnly = true) // D0212-11
+        if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기", koreanOnly = true)
     }
 }
 
