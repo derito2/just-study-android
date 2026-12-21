@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -89,6 +90,47 @@ class BottomBarTest {
         compose.waitForIdle()
         val after = compose.onNodeWithContentDescription("Grammar").getUnclippedBoundsInRoot()
         assertTrue("Grammar is whole on screen: $after", after.left >= 0.dp && after.right <= 411.dp)
+    }
+
+    // D0212-3: "Flash" on screen, "Flashcards" for TalkBack.
+    @Test
+    fun flashcardsIsShortButSpokenWhole() {
+        compose.setContent { JustStudyTheme(darkTheme = false) { JsBottomBar(current = TopLevel.Flashcards, onSelect = {}) } }
+        compose.onNodeWithText("Flash", useUnmergedTree = true).assertExists()
+        compose.onNodeWithContentDescription("Flashcards").assertIsSelected()
+    }
+
+    // D0212-4: the bubble is centred on its destination and moves with the row's scroll.
+    @Test
+    fun theBubbleFollowsItsDestinationAndTheScroll() {
+        val item = 200 // px
+        assertEquals(100f, bubbleCenterX(0f, item, 0)) // Dash
+        assertEquals(500f, bubbleCenterX(2f, item, 0)) // Flashcards
+        assertEquals(1300f - 300f, bubbleCenterX(6f, item, 300)) // Grammar, with the row scrolled 300 px
+        assertEquals(400f, bubbleCenterX(1.5f, item, 0)) // half way while it slides from Library to Flashcards
+    }
+
+    @Test
+    fun gamesDoesNotChangeTheSelection() {
+        var current by mutableStateOf(TopLevel.Quiz)
+        compose.setContent { JustStudyTheme(darkTheme = false) { JsBottomBar(current = current, onSelect = { current = it }) } }
+        compose.onNodeWithContentDescription("Games").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(TopLevel.Quiz, current)
+        compose.onNodeWithContentDescription("Quiz").assertIsSelected()
+    }
+
+    // D0212-4: the notch is a hole of the bar's shape (the screen shows through it), not a circle drawn on top.
+    @Test
+    fun theNotchIsAHoleInTheBar() {
+        val bar = notchedBar(w = 1000f, h = 160f, cx = 500f, cy = 5f, r = 70f, f = 20f)
+        val region = android.graphics.Region().apply {
+            setPath(bar.asAndroidPath(), android.graphics.Region(-200, -200, 1200, 400))
+        }
+        assertTrue("under the bubble there is no bar", !region.contains(500, 40))
+        assertTrue("beside the notch there is bar", region.contains(200, 40))
+        assertTrue("below the notch there is bar", region.contains(500, 120))
+        assertTrue("nothing above the edge", !region.contains(200, -10))
     }
 
     // AJ-02

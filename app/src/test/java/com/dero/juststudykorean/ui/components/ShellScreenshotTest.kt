@@ -89,15 +89,21 @@ class ShellScreenshotTest {
     @Test
     fun topBarAt130Percent() = snap("topbar_130", fontScale = 1.3f) { TopBar(folded = false) }
 
+    // D0212-4: each destination in its bubble (Grammar with the row scrolled); room above each for the 20 dp it rises.
     @Test
     fun bottomBar() = snap("bottombar") {
-        Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+        Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
             TopLevel.entries.forEach { JsBottomBar(current = it, onSelect = {}) }
         }
     }
 
+    // "Teacher" and "Grammar" whole, or on one line with "…".
     @Test
-    fun bottomBarAt130Percent() = snap("bottombar_130", fontScale = 1.3f) { JsBottomBar(current = TopLevel.Flashcards, onSelect = {}) }
+    fun bottomBarAt130Percent() = snap("bottombar_130", fontScale = 1.3f) {
+        Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            listOf(TopLevel.Flashcards, TopLevel.Teacher, TopLevel.Grammar).forEach { JsBottomBar(current = it, onSelect = {}) }
+        }
+    }
 
     @Test
     fun moreSheet() = snap("moresheet") { dark -> MoreSheetContent(darkMode = dark, onDarkMode = {}, onOpen = {}) }

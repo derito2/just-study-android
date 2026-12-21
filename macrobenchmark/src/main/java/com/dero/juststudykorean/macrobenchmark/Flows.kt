@@ -50,6 +50,15 @@ fun MacrobenchmarkScope.tap(text: String, timeoutMs: Long = 5_000): Boolean {
     return false
 }
 
+/** D0212-5: 20 tab changes in the bottom bar, each one letting the bubble slide and the icon pop (400 + 460 ms). */
+fun MacrobenchmarkScope.tabs() {
+    val order = listOf("Library", "Flashcards", "Quiz", "Teacher", "Dashboard")
+    repeat(20) { i ->
+        device.wait(Until.findObject(By.desc(order[i % order.size])), 5_000)?.click() ?: error("No tab ${order[i % order.size]}")
+        android.os.SystemClock.sleep(900)
+    }
+}
+
 /** Flashcards: the first deck (since D0202-13 the whole card opens it, "Open {name}"), then show and rate 10 cards (Good). */
 fun MacrobenchmarkScope.flashcards() {
     tap("Flashcards")

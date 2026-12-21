@@ -2,6 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-21 — 0.21.2, PR B: la barra de navegación con burbuja (D0212-3, D0212-4, D0212-5)
+
+- **D0212-3 · Tamaños:** `BottomBarH` 80 → **64 dp** (+ inset); iconos 24 → **20 dp** (22 dp en la burbuja); `NavLabel` 12 → **11 sp** (700), una línea con «…». «Flashcards» → **«Flash»** en la barra; TalkBack sigue diciendo «Flashcards». Lo demás igual (7 destinos de 76 dp que se desplazan, Games encima y nunca activo, fondo `action`, blanco).
+- **D0212-4 · Burbuja y muesca:** burbuja de 44 dp `navActive` que sube 20 dp sobre el borde; la muesca es la forma de la barra (`notchedBar`, un `Path`: semicírculo de radio 22 + 6 dp y esquinas de 8 dp), no un círculo encima, así que no tapa la pantalla por encima de la barra. Se dibuja en la caja de la barra con la x del destino menos el desplazamiento de la fila (`bubbleCenterX`), así que sigue a su destino al desplazar. El alto de la barra no cambia: los 20 dp se dibujan sobre el contenido. Los iconos que suben caben en los 15 dp que `horizontalScroll` deja dibujar fuera de la fila.
+- **D0212-5 · Movimiento:** todo con `Motion.EaseInOut`, 400 ms; la burbuja es una posición que se anima (nunca desaparece); el icono nuevo sube −21 dp y ×1.1 y al llegar hace el pop (0.5 → 1.15 → 1, −20° → 6° → 0°, 460 ms) y su animación Lucide; títulos ±3 dp. Games solo hace el pop. Al abrir, todo en su sitio sin animación; con *Quitar animaciones* todo salta (capturas `bottombar_reduce_*` frente a `bottombar_sliding_*`). Sin vibración; TalkBack, pestañas con `selected`.
+**Descartado:** Rive (son formas y desplazamientos de Compose) y un círculo del color del fondo encima de la barra para fingir la muesca (taparía el contenido).
+
 ## 2026-12-20 — 0.21.2, PR A: cabeceras sin subtítulo y KPIs (D0212-1, D0212-2)
 
 - **D0212-1:** `JsTopBar` ya no tiene subtítulo (`subtitle`/`subtitleKo` fuera, también en sus 25 llamadas). El título y su coreano se quedan; `page-title` baja de 32 a **28 sp** (800, 1.3). La barra queda en la fila de 64 dp y se pliega como las que ya no tenían subtítulo: cuando el contenido pasa por debajo. Teacher con teclado sigue forzando el plegado.
