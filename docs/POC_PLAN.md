@@ -274,6 +274,8 @@ juststudy-backup-2026-11-08.jsbackup.zip
 └── pdfs/<stored_name>.pdf         # tus PDFs (se puede omitir con --no-pdfs)
 ```
 
+- **Desde 0.21.2 (D0212-6):** sección opcional `phone/music/<tabla>.jsonl` con las 4 tablas de Music Study (`songs`, `song_lines`, `song_analyses`, `song_words`), con su apartado `"phone_music":{"<tabla>":{"rows","sha256","columns"}}` en `manifest.json`. Fechas en milisegundos (enteros), como en el teléfono. Sigue siendo v1: un respaldo sin la sección se importa (y deja Music vacío); uno con ella **solo se abre en 0.21.2 o posterior**, porque 0.21.1 rechaza los archivos del zip que no conoce.
+
 - Todas las tablas de `models.py` **menos `chunks_index`**, que es de Chroma y se rehace al indexar.
 - `source_time_zone` es la zona de MySQL (`SELECT @@session.time_zone, @@system_time_zone`). Las fechas sin zona del web se pasan a UTC con ella. Si no es UTC, se para y se avisa: hay que confirmar la conversión contigo.
 - Solo lee: `SELECT` en una transacción de solo lectura. Nunca escribe en MySQL.

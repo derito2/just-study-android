@@ -7,7 +7,7 @@ Base: `design/shell.md`, `design/polish.md`, `design/ajustes.md` y `design/beta.
 - Ningún color ni token fuera de `tokens.json` v2. Iconos de Lucide. Labels en Title Case.
 - Todas las pantallas se abren **encima del destino actual, sin barra inferior y con flecha atrás**.
 - Con *Quitar animaciones*, nada se mueve. El teléfono no vibra.
-- **La letra es del dueño y solo vive en el teléfono:** nunca va a los logs, al respaldo ni a git.
+- **La letra es del dueño y vive en el teléfono y en su respaldo** (D0212-6, desde 0.21.2): nunca va a los logs ni a git.
 - Las explicaciones van **solo en inglés**.
 
 ---
@@ -149,4 +149,4 @@ ModalBottomSheet alto (hasta el 90 %), con su SheetHeader *Analyze* · 분석.
 
 ## 7 · Lo que no hay
 
-Sin búsqueda de canciones, sin APIs, sin enlaces a streaming, sin compartir, sin OCR, sin juegos ni quizzes. Sin romanización automática ni detector de romanización (D12-9): el dueño limpia la letra antes de guardarla. El tiempo en Music Study **no** cuenta como estudio (D11-2). Las canciones y sus análisis **no** entran en el respaldo.
+Sin búsqueda de canciones, sin APIs, sin enlaces a streaming, sin compartir, sin OCR, sin juegos ni quizzes. Sin romanización automática ni detector de romanización (D12-9): el dueño limpia la letra antes de guardarla. El tiempo en Music Study **no** cuenta como estudio (D11-2). Las canciones, sus líneas, los análisis y el origen de las palabras **entran en el respaldo** desde 0.21.2 (D0212-6, sustituye D12-3).
