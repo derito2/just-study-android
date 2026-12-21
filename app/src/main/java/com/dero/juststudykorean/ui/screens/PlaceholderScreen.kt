@@ -28,12 +28,12 @@ private val Route.text: ScreenText
         MoreDestination.Calendar -> ScreenText("Calendar", "달력", Lucide.CalendarDays)
         MoreDestination.Settings -> ScreenText("Settings", "설정", Lucide.Settings)
         MoreDestination.QuizGuide -> ScreenText("Quiz Guide", "퀴즈 안내", Lucide.BookOpenText)
+        MoreDestination.Grammar -> ScreenText("Grammar", "문법", Lucide.Languages)
         null -> when (tab) {
             TopLevel.Dashboard -> ScreenText("Dashboard", "대시보드", Lucide.LayoutGrid)
             TopLevel.Library -> ScreenText("Library", "자료실", Lucide.BookText)
             TopLevel.Flashcards -> ScreenText("Flashcards", "단어 카드", Lucide.Layers)
             TopLevel.Quiz -> ScreenText("Quiz", "퀴즈", Lucide.Rocket)
-            TopLevel.Grammar -> ScreenText("Grammar", "문법", Lucide.Languages)
             TopLevel.Teacher -> ScreenText("Teacher", "선생님", Lucide.GraduationCap)
         }
     }

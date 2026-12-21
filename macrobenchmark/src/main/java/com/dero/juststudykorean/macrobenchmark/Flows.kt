@@ -159,10 +159,11 @@ private fun MacrobenchmarkScope.ask(questions: List<String>) {
     }
 }
 
-/** Games (phase 8, task 11): the Games tab (the opening), pause, resume, pause and end: the screen's transitions. */
+/** Games (phase 8, task 11): Games (the opening), pause, resume, pause and end: the screen's transitions. */
 fun MacrobenchmarkScope.games() {
-    // Since phase 10 Games is a tab of the bottom bar (its description only), no longer a row of More.
-    device.wait(Until.findObject(By.desc("Games")), 5_000)?.click() ?: return
+    // D0212-7: Games is a row of More again (it was a tab of the bar from phase 10 to 0.21.2 B).
+    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
+    if (!tap("Games")) return
     device.wait(Until.hasObject(By.desc("Pause game")), 10_000)
     Thread.sleep(2_500) // the opening and the first round's entrance
     device.findObject(By.desc("Pause game"))?.click()

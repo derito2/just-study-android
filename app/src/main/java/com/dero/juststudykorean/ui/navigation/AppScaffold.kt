@@ -104,6 +104,7 @@ fun AppScaffold(
                         )
                         route.section == MoreDestination.Settings -> SettingsScreen(onMore = more, onBack = back)
                         route.section == MoreDestination.Calendar -> CalendarScreen(onMore = more, onBack = back)
+                        route.section == MoreDestination.Grammar -> GrammarScreen(onMore = more, onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
                         route.section == MoreDestination.QuizGuide -> com.dero.juststudykorean.ui.quiz.QuizGuideScreen(onMore = more, onBack = back)
                         route == Route(TopLevel.Dashboard) -> DashboardScreen(
                             onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onAsk = { coachAsks++; nav.select(TopLevel.Teacher) },
@@ -113,7 +114,6 @@ fun AppScaffold(
                             coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
                             onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
                         )
-                        route == Route(TopLevel.Grammar) -> GrammarScreen(onMore = more, onBack = null, onLibrary = { nav.select(TopLevel.Library) })
                         route == Route(TopLevel.Flashcards) -> DecksScreen(onMore = more, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it.id, it.name)) })
                         else -> PlaceholderScreen(route, onMore = more, onBack = if (route.section != null || screen != null) back else null)
                     }
@@ -122,7 +122,7 @@ fun AppScaffold(
         )
     }
     Scaffold(
-        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.current, onSelect = nav::select, onGames = { nav.push(nav.current, Screen.Games) }) },
+        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.current, onSelect = nav::select) },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0), // the top bar handles the status bar; the bottom bar, the navigation bar
     ) { padding ->
@@ -138,6 +138,7 @@ fun AppScaffold(
             onDarkMode = onDarkMode,
             onOpen = { moreOpen = false; nav.open(it) },
             onBeta = { moreOpen = false; nav.push(nav.current, Screen.Beta) },
+            onGames = { moreOpen = false; nav.push(nav.current, Screen.Games) },
             onDismiss = { moreOpen = false },
         )
     }

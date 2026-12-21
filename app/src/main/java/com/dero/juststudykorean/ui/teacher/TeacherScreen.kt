@@ -382,5 +382,7 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
             )
             StickerButton("Send", onSend, ko = "보내기", color = StickerColor.Go, enabled = canSend(input.text) && !busy)
         }
+        // D0212-7: the bar's bubble rises over the composer; with the keyboard open the bar is hidden behind it.
+        if (!keyboard) Spacer(Modifier.height(com.dero.juststudykorean.ui.components.BarBubbleRise))
     }
 }

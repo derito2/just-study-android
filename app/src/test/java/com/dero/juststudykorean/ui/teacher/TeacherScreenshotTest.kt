@@ -105,5 +105,14 @@ class TeacherScreenshotTest {
     /** Robolectric has no keyboard: the composer with a question typed and Send enabled. */
     @Test fun composerKeyboard() = snap("teacher_composer", TeacherUi(), input = "How do I say school in Korean?")
 
+    /** D0212-7: with the keyboard open (Robolectric has none: the keyboard state), no bar and no room for the bubble. */
+    @Test fun keyboardOpen() = listOf(false, true).forEach { dark ->
+        captureRoboImage("src/test/screenshots/teacher_keyboard${if (dark) "_dark" else ""}.png") {
+            JustStudyTheme(darkTheme = dark) {
+                TeacherContent(TeacherUi(), TextFieldValue("How do I say school in Korean?"), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = true)
+            }
+        }
+    }
+
     @Test fun teacherAt130Percent() = snap("teacher_130", one(Exchange(0, "What does 근처 mean?", notes = entry)), fontScale = 1.3f)
 }

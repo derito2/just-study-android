@@ -2,7 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
-## 2026-12-21 — 0.21.2, PR B: la barra de navegación con burbuja (D0212-3, D0212-4, D0212-5)
+## 2026-12-21 — 0.21.2, PR B: la barra de navegación con burbuja (D0212-3, D0212-4, D0212-5, D0212-7)
+
+- **D0212-7 (ajustes del dueño en StudyQA, B2), sustituye lo que choque más abajo:**
+  - **5 destinos** a partes iguales del ancho, sin desplazamiento lateral: Dash, Library, Flash, Quiz, Teacher. **Games y Grammar vuelven a More** (provisional, encima de Beta, con icono y coreano). Grammar es una sección de More (`MoreDestination.Grammar`) que se abre encima de la pestaña actual, con flecha atrás, como Calendar; Games, como siempre, encima. La pestaña seleccionada no cambia. Un estado guardado con la antigua pestaña Grammar empieza de cero en vez de fallar.
+  - **Barra de 56 dp** (+ inset); iconos de **24 dp** (26 dp en la burbuja; la burbuja sigue en 44 dp, no hizo falta subirla); título igual (11 sp) y a **2 dp del icono**; aire de la muesca **9 dp**.
+  - ⚠️ **Título del seleccionado:** el prompt pide 2 dp bajo la burbuja, pero con 9 dp de muesca eso lo deja **dentro del hueco** (blanco sobre el fondo blanco en claro: no se lee). Va a 2 dp bajo el borde de la muesca, que con estas medidas es casi su sitio normal (+1 dp). Pendiente de que el dueño decida.
+  - **Teacher:** el campo y SEND dejan abajo los 20 dp que sobresale la burbuja (`BarBubbleRise`), solo sin teclado (con teclado la barra queda detrás). Las demás pantallas con barra no tienen controles fijos abajo; solo los snackbars temporales (Library, Flashcards, Quiz, Settings) aparecen ahí.
 
 - **D0212-3 · Tamaños:** `BottomBarH` 80 → **64 dp** (+ inset); iconos 24 → **20 dp** (22 dp en la burbuja); `NavLabel` 12 → **11 sp** (700), una línea con «…». «Flashcards» → **«Flash»** en la barra; TalkBack sigue diciendo «Flashcards». Lo demás igual (7 destinos de 76 dp que se desplazan, Games encima y nunca activo, fondo `action`, blanco).
 - **D0212-4 · Burbuja y muesca:** burbuja de 44 dp `navActive` que sube 20 dp sobre el borde; la muesca es la forma de la barra (`notchedBar`, un `Path`: semicírculo de radio 22 + 6 dp y esquinas de 8 dp), no un círculo encima, así que no tapa la pantalla por encima de la barra. Se dibuja en la caja de la barra con la x del destino menos el desplazamiento de la fila (`bubbleCenterX`), así que sigue a su destino al desplazar. El alto de la barra no cambia: los 20 dp se dibujan sobre el contenido. Los iconos que suben caben en los 15 dp que `horizontalScroll` deja dibujar fuera de la fila.
