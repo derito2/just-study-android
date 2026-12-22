@@ -19,6 +19,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.ui.quiz.QuizGuideScreen
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
+import com.dero.juststudykorean.ui.flashcards.ChannelToleranceComparator
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +30,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** design/barra-media-luna.md: the half moon half way, clicking into place, open, without animations and at 130 %. */
+/** The trembling icons are pictures turned a few degrees: Linux smooths their edges up to 21 of 255 unlike the Mac. */
+@OptIn(ExperimentalRoborazziApi::class)
+private val Turned = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(imageComparator = ChannelToleranceComparator(maxSteps = 24), changeThreshold = 0.0001f))
+
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 class HalfMoonScreenshotTest {
     @get:Rule val activity = RegisterComponentActivity()
 
-    private fun snap(name: String, fontScale: Float = 1f, current: BarDestination = BarDestination.Library, order: List<String> = emptyList(), then: MoonState.() -> Unit = {}, set: MoonState.() -> Unit) = listOf(false, true).forEach { dark ->
+    private fun snap(name: String, fontScale: Float = 1f, current: BarDestination = BarDestination.Library, order: List<String> = emptyList(), options: RoborazziOptions = RoborazziOptions(), then: MoonState.() -> Unit = {}, set: MoonState.() -> Unit) = listOf(false, true).forEach { dark ->
         runAndroidComposeUiTest<ComponentActivity> {
             val moon = MoonState(BarDestination.order(order))
             setContent {
@@ -53,7 +60,7 @@ class HalfMoonScreenshotTest {
             waitForIdle()
             runOnIdle { moon.then() }
             waitForIdle()
-            onRoot().captureRoboImage("src/test/screenshots/moon_$name${if (dark) "_dark" else ""}.png")
+            onRoot().captureRoboImage("src/test/screenshots/moon_$name${if (dark) "_dark" else ""}.png", options)
         }
     }
 
@@ -62,7 +69,7 @@ class HalfMoonScreenshotTest {
     @Test fun half() = snap("half") { freeze(0.62f, bulge = 16f) }
     @Test fun click() = snap("click") { freeze(1f, clock = 0.05f) }
     // D022-15: Music Study held over Quiz, and the bar with the new order.
-    @Test fun lifted() = snap("lifted", then = {
+    @Test fun lifted() = snap("lifted", options = Turned, then = {
         turnBy(2); repeat(120) { advance(1 / 60f) }
         lift(12, 206f, 782f); carry(292f, 640f); repeat(30) { advance(1 / 60f) }
         hold()
