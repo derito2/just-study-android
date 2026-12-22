@@ -203,14 +203,20 @@ fun MacrobenchmarkScope.moon() = repeat(20) {
 /** PR C (D022-15): an icon of layer 3 taken to layer 1 and back, 6 times: the order ends as it was. */
 fun MacrobenchmarkScope.swapIcons() {
     check(openMoon()) { "The half moon did not open" }
-    val low = device.findObject(By.desc("Grammar Lab")).visibleCenter
-    val high = device.findObject(By.desc("Quiz")).visibleCenter
+    val low = centerOf("Grammar Lab")
+    val high = centerOf("Quiz")
     repeat(6) {
         device.drag(low.x, low.y, high.x, high.y, 60)
         android.os.SystemClock.sleep(1_200)
-        val up = device.findObject(By.desc("Grammar Lab")).visibleCenter.y < low.y - 200
+        val up = centerOf("Grammar Lab").y < low.y - 200
         check(up == (it % 2 == 0)) { "The icons did not swap" }
     }
+}
+
+/** Where [name] is; asked again if it was recomposed while being read (StaleObjectException). */
+private fun MacrobenchmarkScope.centerOf(name: String): android.graphics.Point {
+    repeat(5) { runCatching { return device.wait(Until.findObject(By.desc(name)), 3_000).visibleCenter }; android.os.SystemClock.sleep(200) }
+    error("No $name")
 }
 
 /** Games (phase 8, task 11): Games (the opening), pause, resume, pause and end: the screen's transitions. */

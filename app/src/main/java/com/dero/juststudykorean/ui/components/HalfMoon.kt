@@ -233,6 +233,8 @@ private fun MoonIcon(state: MoonState, k: Int, current: BarDestination?, onTap: 
                 state.tick
                 translationY = raised().dp.toPx()
                 rotationZ = state.trembleOf(d)
+                // Trembling, its picture is turned: its strokes are not drawn again each frame.
+                compositingStrategy = if (state.tremble > 0f && !held) CompositingStrategy.Offscreen else CompositingStrategy.Auto
                 val s = 1f + (26f / 24f - 1f) * state.liftOf(d) * closed()
                 scaleX = s; scaleY = s
             },
@@ -249,7 +251,7 @@ private fun MoonIcon(state: MoonState, k: Int, current: BarDestination?, onTap: 
     }
 }
 
-/** The moon's outline, made once per frame in the same Path. */
+/** The moon's outline, in the same Path, made again only when it changes. */
 private class MoonEdge {
     private val path = Path()
     private var made = -1
@@ -258,8 +260,8 @@ private class MoonEdge {
     val scratch = MoonPlace()
 
     fun of(state: MoonState, density: Float, heightPx: Float): Path {
-        if (made == state.tick) return path
-        made = state.tick
+        if (made == state.shape) return path
+        made = state.shape
         if (width != state.width) {
             width = state.width
             for (i in across.indices) across[i] = width / 2f * (1f - cos(PI.toFloat() * i / EdgePoints)) // closer together at the steep sides
