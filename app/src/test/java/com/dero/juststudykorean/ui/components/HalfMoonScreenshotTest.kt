@@ -34,9 +34,9 @@ import org.robolectric.annotation.GraphicsMode
 class HalfMoonScreenshotTest {
     @get:Rule val activity = RegisterComponentActivity()
 
-    private fun snap(name: String, fontScale: Float = 1f, current: BarDestination = BarDestination.Library, set: MoonState.() -> Unit) = listOf(false, true).forEach { dark ->
+    private fun snap(name: String, fontScale: Float = 1f, current: BarDestination = BarDestination.Library, order: List<String> = emptyList(), then: MoonState.() -> Unit = {}, set: MoonState.() -> Unit) = listOf(false, true).forEach { dark ->
         runAndroidComposeUiTest<ComponentActivity> {
-            val moon = MoonState()
+            val moon = MoonState(BarDestination.order(order))
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     JustStudyTheme(darkTheme = dark) {
@@ -51,6 +51,8 @@ class HalfMoonScreenshotTest {
             waitForIdle()
             runOnIdle { moon.set() }
             waitForIdle()
+            runOnIdle { moon.then() }
+            waitForIdle()
             onRoot().captureRoboImage("src/test/screenshots/moon_$name${if (dark) "_dark" else ""}.png")
         }
     }
@@ -59,6 +61,13 @@ class HalfMoonScreenshotTest {
     @Test fun closed() = snap("closed") { freeze(0f) }
     @Test fun half() = snap("half") { freeze(0.62f, bulge = 16f) }
     @Test fun click() = snap("click") { freeze(1f, clock = 0.05f) }
+    // D022-15: Music Study held over Quiz, and the bar with the new order.
+    @Test fun lifted() = snap("lifted", then = {
+        turnBy(2); repeat(120) { advance(1 / 60f) }
+        lift(12, 206f, 782f); carry(292f, 640f); repeat(30) { advance(1 / 60f) }
+        hold()
+    }) { freeze(1f) }
+    @Test fun closedInAnotherOrder() = snap("order_130", fontScale = 1.3f, current = BarDestination.Listening, order = listOf("dash", "listening", "grammarlab", "mistakes", "games")) {}
     @Test fun open() = snap("open") { openAll() }
     @Test fun open130() = snap("open_130", fontScale = 1.3f, current = BarDestination.Mistakes) { openAll() }
 

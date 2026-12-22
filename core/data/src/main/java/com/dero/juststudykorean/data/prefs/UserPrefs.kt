@@ -64,6 +64,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
 
     /** Games (design/games.md 9): the clock of the typing games; on by default. */
     val decksLayout: Flow<DecksLayout> = store.data.map { if (it[DECKS_LAYOUT] == "list") DecksLayout.List else DecksLayout.Grid }
+    /** D022-15: the ids of the bar's 14 icons in the owner's order; empty: never changed. The bar repairs it. Not in the backup. */
+    val barOrder: Flow<List<String>> = store.data.map { it[BAR_ORDER]?.split(",").orEmpty() }
+    suspend fun setBarOrder(ids: List<String>) { store.edit { it[BAR_ORDER] = ids.joinToString(",") } }
     suspend fun setDecksLayout(layout: DecksLayout) { store.edit { it[DECKS_LAYOUT] = layout.name.lowercase() } }
     val typingTimer: Flow<Boolean> = store.data.map { it[TYPING_TIMER] ?: true }
     suspend fun setTypingTimer(on: Boolean) { store.edit { it[TYPING_TIMER] = on } }
@@ -136,6 +139,7 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
 
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
+        val BAR_ORDER = stringPreferencesKey("bar_order")
         val DECKS_LAYOUT = stringPreferencesKey("decks_layout")
         val SKIPPED_DUPLICATES = stringSetPreferencesKey("skipped_duplicates")
         val GAMES_SPEAK_WORD = booleanPreferencesKey("games_speak_word")

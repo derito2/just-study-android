@@ -51,7 +51,7 @@ class HalfMoonTest {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().behind(moon)) {
                     Box(Modifier.fillMaxSize().testTag("screen").clickable { under++ })
-                    JsBottomBar(current?.target, onSelect = { t -> current = BarDestination.entries.first { it.target == t } }, Modifier.align(Alignment.BottomCenter), moon)
+                    JsBottomBar(current?.target, onSelect = { t -> current = BarDestination.entries.first { it.target == t } }, Modifier.align(Alignment.BottomCenter), moon, onGames = { opened += BarDestination.Games })
                 }
                 HalfMoon(moon, current, leaving = false, onOpen = { opened += it; if (it.target != null) current = it })
             }
@@ -144,6 +144,54 @@ class HalfMoonTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Grammar").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
+        assertEquals(listOf(BarDestination.Grammar), opened)
+        assertFalse(moon.visible)
+    }
+
+    /** Presses the icon of place [k] for [ms] and, if given, takes it to place [to]. */
+    private fun hold(k: Int, ms: Long, to: Int? = null) {
+        fun at(k: Int) = MoonPlace().also { moon.place(k, it) }.let { Offset(it.x, it.y) * compose.density.density }
+        compose.mainClock.autoAdvance = false // the others tremble while one is held: it is never idle
+        compose.onRoot().performTouchInput { down(at(k)) }
+        compose.mainClock.advanceTimeBy(ms)
+        if (to != null) {
+            compose.onRoot().performTouchInput { for (i in 1..10) moveTo(at(k) + (at(to) - at(k)) * (i / 10f)) }
+            compose.mainClock.advanceTimeBy(500)
+        }
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    // D022-15
+    @Test
+    fun heldAndTakenOverAnotherTheySwap() {
+        show(); open()
+        hold(5, 400, to = 0)
+        assertEquals(BarDestination.Games, moon.slots[0])
+        assertEquals(BarDestination.Dashboard, moon.slots[5])
+        assertTrue(moon.open)
+        assertEquals(emptyList<BarDestination>(), opened)
+        drag(Offset(205f, 200f), Offset(205f, 200f), ms = 50)
+        compose.onNodeWithContentDescription("Games").performClick() // in the closed bar
+        compose.waitForIdle()
+        assertEquals(listOf(BarDestination.Games), opened)
+        compose.onNodeWithContentDescription("Library").assertIsSelected()
+        compose.onNodeWithContentDescription("Dashboard").assertDoesNotExist()
+    }
+
+    @Test
+    fun tapHoldAndTurnAreDifferent() {
+        show(); open()
+        hold(6, 400) // held and let go without moving: nothing
+        assertTrue(moon.open)
+        assertEquals(BarDestination.entries.toList(), moon.slots)
+        assertEquals(emptyList<BarDestination>(), opened)
+        val before = moon.wheel
+        drag(Offset(300f, 860f), Offset(120f, 860f), ms = 600) // slow, but it moves before the hold: it turns
+        assertTrue(moon.wheel != before)
+        assertEquals(BarDestination.entries.toList(), moon.slots)
+        hold(6, 100) // short: a tap
         assertEquals(listOf(BarDestination.Grammar), opened)
         assertFalse(moon.visible)
     }

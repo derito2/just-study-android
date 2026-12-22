@@ -87,6 +87,8 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Light -> false
                 ThemeMode.Dark -> true
             }
+            // Also waited for: the bar comes out in the owner's order from its first frame (D022-15).
+            val barOrder = prefs.barOrder.collectAsState(initial = null).value ?: return@setContent
             val scope = rememberCoroutineScope()
             DisposableEffect(dark) {
                 enableEdgeToEdge(
@@ -105,6 +107,8 @@ class MainActivity : ComponentActivity() {
                         onDarkMode = { on -> scope.launch { prefs.setThemeMode(if (on) ThemeMode.Dark else ThemeMode.Light) } },
                         studyAll = studyAll,
                         onStudyAllOpened = { studyAll = false },
+                        barOrder = barOrder,
+                        onBarOrder = { order -> scope.launch { prefs.setBarOrder(order) } },
                     )
                     SplashOverlay()
                 }

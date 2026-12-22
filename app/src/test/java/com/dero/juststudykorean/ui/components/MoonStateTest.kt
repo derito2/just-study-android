@@ -131,4 +131,84 @@ class MoonStateTest {
         assertEquals(1f, m.gone, 0f)
         assertFalse(m.visible)
     }
+
+    // PR C (D022-15): swapping.
+
+    private fun MoonState.drag(from: Int, x: Float, y: Float) {
+        check(lift(from, at(from).x, at(from).y))
+        carry(x, y)
+        repeat(60) { advance(1 / 120f) }
+    }
+
+    @Test
+    fun swappingKeepsThe14WithoutRepeating() {
+        var saved = emptyList<BarDestination>()
+        val m = MoonState { saved = it }.apply { current = BarDestination.Library; measure(412f, 892f, bar); freeze(1f) }
+        fun swap(a: Int, b: Int) {
+            val (one, other) = m.slots[a] to m.slots[b]
+            m.drag(a, m.at(b).x, m.at(b).y)
+            assertEquals(b, m.over)
+            m.drop()
+            m.settle()
+            assertEquals(listOf(other, one), listOf(m.slots[a], m.slots[b]))
+            assertEquals(14, m.slots.toSet().size)
+            assertEquals(m.slots, saved)
+        }
+        swap(0, 4) // in a layer
+        swap(6, 2) // between layers
+        swap(9, 3)
+        swap(5, 10)
+    }
+
+    @Test
+    fun lettingGoElsewhereOrWithoutMovingChangesNothing() {
+        var saves = 0
+        val m = MoonState { saves++ }.apply { measure(412f, 892f, bar); freeze(1f) }
+        m.drag(6, 206f, 300f)
+        assertEquals(-1, m.over)
+        m.drop()
+        m.settle()
+        m.drag(6, m.at(6).x + 5f, m.at(6).y) // held, but still
+        m.drop()
+        m.settle()
+        m.drag(6, m.at(2).x, m.at(2).y)
+        m.close() // Back while it is held
+        m.settle()
+        assertEquals(BarDestination.entries, m.slots)
+        assertEquals(0, saves)
+        assertEquals(null, m.lifted)
+    }
+
+    @Test
+    fun nearASideLayerThreeTurnsAndThenStopsOnAnIcon() = listOf(false, true).forEach { still ->
+        val m = moon().apply { reduce = still; freeze(1f) }
+        val before = m.wheel
+        m.lift(9, m.at(9).x, m.at(9).y)
+        m.carry(400f, 800f)
+        repeat(120) { m.advance(1 / 120f) }
+        assertTrue("${m.wheel}", m.wheel > before + 1f && m.wheel < before + 8f)
+        m.carry(206f, 300f)
+        m.drop()
+        m.settle()
+        assertEquals(1, (8 until 14).count { abs(m.at(it).x - 206f) < 0.1f })
+    }
+
+    @Test
+    fun outOfLayerOneTheBarIsPlainAndBackThereItHasItsBubble() {
+        val m = moon().apply { freeze(1f) }
+        m.drag(1, m.at(6).x, m.at(6).y); m.drop(); m.settle()
+        assertEquals(0f, m.bubbleGrown, 0f)
+        m.drag(6, m.at(3).x, m.at(3).y); m.drop(); m.settle()
+        assertEquals(1f, m.bubbleGrown, 0f)
+        assertEquals(3f, m.bubble, 0f)
+    }
+
+    @Test
+    fun aBadSavedOrderRepairsItself() {
+        val first = BarDestination.entries.map { it.id }
+        assertEquals(BarDestination.entries, BarDestination.order(emptyList()))
+        assertEquals(first.reversed(), BarDestination.order(first.reversed()).map { it.id })
+        val repaired = BarDestination.order(listOf("music", "gone", "", "music", "quiz")).map { it.id }
+        assertEquals(listOf("music", "quiz") + (first - "music" - "quiz"), repaired)
+    }
 }

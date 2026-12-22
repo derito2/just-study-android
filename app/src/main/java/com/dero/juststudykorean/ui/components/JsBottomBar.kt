@@ -60,8 +60,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-private val items = BarDestination.entries.take(BarDestination.InBar)
-
 /** What the bubble rises over the bar's edge: screens with a control fixed at the bottom (Teacher) leave this room. */
 val BarBubbleRise = 20.dp
 
@@ -114,17 +112,18 @@ private data class Pop(val n: Int, val waitMs: Long)
  * label 2 dp under the bubble; the bubble slides between destinations (400 ms, EaseInOut) and the new icon pops when it
  * arrives. With reduce motion everything jumps to its place. [current] null or not one of the five: a plain bar, without
  * bubble or notch (D022-3); they shrink away and grow back in place. Pulled up it opens [moon], drawn by [HalfMoon] in
- * the bar's place.
+ * the bar's place; the five are the first of its order, and [onGames] opens the one that isn't a destination.
  */
 @Composable
-fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null) {
+fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null, onGames: () -> Unit = {}) {
+    val items = (moon?.slots ?: BarDestination.entries).take(BarDestination.InBar)
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     val blocked = { ime.getBottom(density) > 0 }
     val colors = JustStudyTheme.colors
     val pops = remember { mutableStateMapOf<Int, Pop>() }
     val reduce = reduceMotion()
-    val index = items.indexOfFirst { it.target == current }
+    val index = if (current == null) -1 else items.indexOfFirst { it.target == current }
     val move = if (reduce) snap() else tween<Float>(MoveMs, easing = Motion.EaseInOut)
     val grown by animateFloatAsState(if (index >= 0) 1f else 0f, move, label = "grown")
     val position = remember { Animatable(max(index, 0).toFloat()) }
@@ -159,11 +158,11 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
     ) {
         Row(Modifier.fillMaxWidth().selectableGroup()) {
             items.forEachIndexed { i, item ->
-                val selected = item.target == current
-                BarPlace(item, selected, pops[i], reduce, move, moon?.let { { if (!blocked()) it.openAll() } }, Modifier.weight(1f)) {
+                val selected = i == index
+                androidx.compose.runtime.key(item) { BarPlace(item, selected, pops[i], reduce, move, moon?.let { { if (!blocked()) it.openAll() } }, Modifier.weight(1f)) {
                     if (selected) pops[i] = Pop((pops[i]?.n ?: 0) + 1, 0L)
-                    onSelect(item.target!!) // the first five all have one
-                }
+                    item.target?.let(onSelect) ?: onGames()
+                } }
             }
         }
     }
@@ -227,7 +226,7 @@ private fun BarPlace(
             )
         }
         Text(
-            item.label, Modifier.graphicsLayer { translationY = BarLabelShift.toPx() * lift },
+            item.label, Modifier.padding(horizontal = 2.dp).graphicsLayer { translationY = BarLabelShift.toPx() * lift },
             style = JustStudyTheme.korean.navLabel, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
     }

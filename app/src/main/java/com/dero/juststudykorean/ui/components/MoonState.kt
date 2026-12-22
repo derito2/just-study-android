@@ -34,7 +34,7 @@ private fun ease(rate: Float, dt: Float) = 1f - exp(-dt * rate)
  * [open], [running]) and [tick], read only when drawing: a frame moves the picture without recomposing.
  */
 @Stable
-class MoonState {
+class MoonState(order: List<BarDestination> = BarDestination.entries, private val onOrder: (List<BarDestination>) -> Unit = {}) {
     /** The moon is on screen, in the closed bar's place. */
     var visible by mutableStateOf(false); private set
     /** It is open, or opening on its own: it takes the touches. */
@@ -42,7 +42,8 @@ class MoonState {
     internal var running by mutableStateOf(false); private set
     internal var tick by mutableIntStateOf(0); private set
 
-    internal var slots: List<BarDestination> = BarDestination.entries
+    /** The 14 in their places: the closed bar shows the first five. */
+    internal var slots by mutableStateOf(order); private set
     internal var current: BarDestination? = null
     /** The current screen has no bar (Games): once closed, the moon's bar goes down out of the screen. */
     internal var leaving = false
@@ -73,6 +74,32 @@ class MoonState {
     internal var gone = 0f; private set
     private val lift = FloatArray(BarDestination.entries.size)
     private val pop = FloatArray(BarDestination.entries.size) { Float.NaN }
+
+    /** The icon a finger holds, and where: [grabbed] is how much of its lift is done. */
+    internal var lifted by mutableStateOf<BarDestination?>(null); private set
+    internal var grabbed = 0f; private set
+    private var heldX = 0f
+    private var heldY = 0f
+    private var fingerAtX = 0f
+    private var fingerAtY = 0f
+    private var pressedX = 0f
+    private var pressedY = 0f
+    private var moved = false
+    private var edgeTime = 0f
+    /** The place under the lifted icon, or -1. */
+    internal var over = -1; private set
+    /** How much the others tremble, and how far each makes room for the lifted one. */
+    internal var tremble = 0f; private set
+    private val aside = FloatArray(BarDestination.entries.size)
+    /** Icons flying to their new place: what they lack, and their speed. */
+    private val offX = FloatArray(BarDestination.entries.size)
+    private val offY = FloatArray(BarDestination.entries.size)
+    private val offSpeedX = FloatArray(BarDestination.entries.size)
+    private val offSpeedY = FloatArray(BarDestination.entries.size)
+    /** The rings of the last swap: its two places and the seconds since they opened. */
+    internal val rings = IntArray(2) { -1 }
+    internal var ringTime = Still; private set
+    private var time = 0f
 
     private val cx get() = width / 2f
     private val cy get() = barTop - 44f
@@ -151,6 +178,29 @@ class MoonState {
         }
     }
 
+    /** Puts in [out] where [d] is seen: in its place, flying to it, making room or under the finger. */
+    internal fun where(d: BarDestination, out: MoonPlace) {
+        val i = d.ordinal
+        if (d == lifted) { place(slots.indexOf(d), out); out.x = heldX; out.y = heldY - 30f * grabbed; out.scale *= 1f + 0.3f * grabbed; return }
+        val toward = lifted
+        if (aside[i] > 0f && toward != null) {
+            place(slots.indexOf(toward), out)
+            val gapX = out.x
+            val gapY = out.y
+            place(slots.indexOf(d), out)
+            val far = max(1f, hypot(gapX - out.x, gapY - out.y))
+            out.x += (gapX - out.x) / far * 9f * aside[i]
+            out.y += (gapY - out.y) / far * 9f * aside[i]
+            out.scale *= 1f - 0.16f * aside[i]
+        } else place(slots.indexOf(d), out)
+        out.x += offX[i]
+        out.y += offY[i]
+    }
+
+    /** Degrees the drawing of [d] trembles while another is lifted; its title never does. */
+    internal fun trembleOf(d: BarDestination): Float =
+        if (d == lifted || tremble == 0f) 0f else sin(time * 17f + d.ordinal * 1.9f) * 5f * tremble * (1f - aside[d.ordinal])
+
     internal fun liftOf(d: BarDestination) = lift[d.ordinal]
 
     /** The icon's pop, 1 at rest. */
@@ -162,10 +212,11 @@ class MoonState {
     private val scratch = MoonPlace()
 
     /** The place whose icon is at most [reach] from ([x], [y]), or -1. */
-    private fun nearest(x: Float, y: Float, reach: Float): Int {
+    private fun nearest(x: Float, y: Float, reach: Float, skip: Int = -1): Int {
         var best = -1
         var m = reach
         for (k in slots.indices) {
+            if (k == skip) continue
             place(k, scratch)
             if (scratch.alpha < 0.5f) continue
             val d = hypot(scratch.x - x, scratch.y + 6f - y)
@@ -213,6 +264,7 @@ class MoonState {
     fun close() { if (visible) go(false) }
 
     private fun go(toOpen: Boolean) {
+        if (!toOpen) drop(cancel = true)
         open = toOpen
         arriving = true
         running = true
@@ -239,6 +291,59 @@ class MoonState {
         running = true
     }
 
+    /** A finger held still on the icon of place [k] lifts it; false if the moon isn't in place yet. */
+    internal fun lift(k: Int, x: Float, y: Float): Boolean {
+        if (!open || p <= 0.97f || k !in slots.indices) return false
+        where(slots[k], scratch)
+        heldX = scratch.x; heldY = scratch.y
+        offX[slots[k].ordinal] = 0f; offY[slots[k].ordinal] = 0f
+        fingerAtX = x; fingerAtY = y; pressedX = x; pressedY = y
+        moved = false; grabbed = if (reduce) 1f else 0f; over = -1; edgeTime = 0f
+        lifted = slots[k]
+        settleWheel()
+        return true
+    }
+
+    internal fun carry(x: Float, y: Float) {
+        fingerAtX = x; fingerAtY = y
+        if (hypot(x - pressedX, y - pressedY) > 9f) moved = true
+        running = true
+    }
+
+    /** Lets the lifted icon go: over another they swap places; anywhere else, or on [cancel], it goes back to its own. */
+    internal fun drop(cancel: Boolean = false) {
+        val d = lifted ?: return
+        val from = slots.indexOf(d)
+        val to = if (cancel) -1 else target()
+        val other = if (to >= 0) slots[to] else null
+        where(d, scratch)
+        val x = scratch.x
+        val y = scratch.y
+        var otherX = 0f
+        var otherY = 0f
+        if (other != null) { where(other, scratch); otherX = scratch.x; otherY = scratch.y }
+        lifted = null; over = -1
+        aside.fill(0f)
+        if (other != null) slots = slots.toMutableList().also { it[from] = other; it[to] = d }
+        fly(d, x, y, 0f)
+        if (other != null) {
+            fly(other, otherX, otherY, -260f)
+            if (!reduce) { pop[d.ordinal] = -0.16f; pop[other.ordinal] = -0.16f; rings[0] = from; rings[1] = to; ringTime = -0.16f }
+            onOrder(slots)
+        }
+        settleWheel()
+    }
+
+    private fun fly(d: BarDestination, fromX: Float, fromY: Float, speedY: Float) {
+        if (reduce) return
+        val i = d.ordinal
+        place(slots.indexOf(d), scratch)
+        offX[i] = fromX - scratch.x; offY[i] = fromY - scratch.y
+        offSpeedX[i] = 0f; offSpeedY[i] = speedY
+    }
+
+    private fun target(): Int = lifted?.let { if (moved) nearest(fingerAtX, fingerAtY, 38f, skip = slots.indexOf(it)) else -1 } ?: -1
+
     /** Layer 3 turns [icons] places (TalkBack). */
     internal fun turnBy(icons: Int) { wheelTo = (wheelTo.roundToInt() + icons).toFloat(); running = true }
     internal fun settleWheel() { wheelTo = wheelTo.roundToInt().toFloat(); running = true }
@@ -248,6 +353,7 @@ class MoonState {
     // --- Motion
 
     internal fun advance(seconds: Float) {
+        if (width == 0f) return // not measured yet
         val dt = min(0.04f, seconds)
         val n = max(1, ceil(dt * 240f).toInt())
         repeat(n) { step(dt / n) }
@@ -275,6 +381,7 @@ class MoonState {
             if (!arriving && abs(p - to) < 4e-4f && abs(vp) < 0.004f) { p = to; vp = 0f }
         }
         if (!reduce) stepWave(dt)
+        stepSwap(dt)
         val dragged = wheelDrag
         if (dragged != null) {
             val old = wheel
@@ -296,6 +403,33 @@ class MoonState {
         if (marked) bubble = if (bubbleGrown < 0.05f || p > 0.5f) at.toFloat() else follow(bubble, at.toFloat(), 11f, dt)
         bubbleGrown = follow(bubbleGrown, if (marked) 1f else 0f, 12f, dt)
         gone = follow(gone, if (leaving && !open && p < 0.02f) 1f else 0f, 13f, dt)
+    }
+
+    private fun stepSwap(dt: Float) {
+        time += dt
+        ringTime += dt
+        val held = lifted
+        if (held != null) {
+            grabbed = follow(grabbed, 1f, 16f, dt)
+            heldX = follow(heldX, fingerAtX, 30f, dt)
+            heldY = follow(heldY, fingerAtY, 30f, dt)
+            // Near a side of layer 3, it turns by itself; without animations, an icon at a time.
+            val side = if (!moved || fingerAtY <= wheelTop - 34f) 0f else if (fingerAtX < 46f) -1f else if (fingerAtX > width - 46f) 1f else 0f
+            if (side == 0f) { edgeTime = 0f; wheelTo = wheelTo.roundToInt().toFloat() }
+            else if (!reduce) wheelTo = wheel + side * 0.55f
+            else { edgeTime += dt; if (edgeTime > 0.4f) { edgeTime = 0f; wheelTo += side } }
+            over = target()
+        }
+        tremble = if (reduce) 0f else follow(tremble, if (held != null) 1f else 0f, 10f, dt)
+        for (i in aside.indices) {
+            aside[i] = follow(aside[i], if (over >= 0 && slots[over].ordinal == i) 1f else 0f, 16f, dt)
+            if (offX[i] == 0f && offY[i] == 0f) continue
+            offSpeedX[i] += (-250f * offX[i] - 19f * offSpeedX[i]) * dt
+            offSpeedY[i] += (-170f * offY[i] - 17f * offSpeedY[i]) * dt
+            offX[i] += offSpeedX[i] * dt
+            offY[i] += offSpeedY[i] * dt
+            if (abs(offX[i]) + abs(offY[i]) < 0.2f && abs(offSpeedX[i]) + abs(offSpeedY[i]) < 3f) { offX[i] = 0f; offY[i] = 0f }
+        }
     }
 
     private fun follow(from: Float, to: Float, rate: Float, dt: Float): Float =
@@ -324,10 +458,11 @@ class MoonState {
     }
 
     private fun atRest(): Boolean {
+        if (lifted != null || tremble != 0f || offX.any { it != 0f } || offY.any { it != 0f }) return false
         if (pull != null || wheelDrag != null || p != (if (open) 1f else 0f) || vp != 0f || wheel != wheelTo) return false
         if (reduce) return !leaving || open || gone == 1f
         val marked = slots.indexOf(current) in 0 until BarDestination.InBar
-        return clock > 0.6f && wave.all { abs(it) < 0.05f } && waveSpeed.all { abs(it) < 1f } && pop.all { it.isNaN() } &&
+        return clock > 0.6f && ringTime > RingSeconds && wave.all { abs(it) < 0.05f } && waveSpeed.all { abs(it) < 1f } && pop.all { it.isNaN() } &&
             bubbleGrown == (if (marked) 1f else 0f) && lift.all { it == 0f || it == 1f } && (open || gone == (if (leaving) 1f else 0f))
     }
 
@@ -342,8 +477,12 @@ class MoonState {
         tick++
     }
 
+    /** For the screenshot tests: nothing moves any more. */
+    internal fun hold() { running = false }
+
     companion object {
         private const val Points = 42
+        internal const val RingSeconds = 0.55f
         private const val MaxWave = 34f
         /** Finger travel from closed to open. */
         private const val Travel = 225f
