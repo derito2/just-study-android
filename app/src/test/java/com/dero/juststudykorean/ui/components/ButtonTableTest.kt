@@ -10,7 +10,7 @@ import java.io.File
  * button added without a row in the table fails here (the owner decides its look).
  */
 class ButtonTableTest {
-    private enum class Says { En, Ko, Both, Icon }
+    private enum class Says { En, Ko, Both, Icon, Chance }
     private data class Row(val look: String, val says: Says, val ko: String? = null)
     private data class Call(val file: String, val title: String, val row: Row)
 
@@ -37,11 +37,14 @@ class ButtonTableTest {
             "JellyRound", Says.En, "Check", "Open flashcards", "AI Explain", "Practice sentence", "Open Library", "Practice the ones I missed", "Add to deck",
             "Explain this sentence", "Paste Lyrics", "Analyze this Word", "Save Word", "Open Settings", "Study Song Words",
         )
-        rows("JellyRound", Says.Both, "Show answer")
+        rows("JellyRound", Says.Both, "Show answer") // in the Quiz; a card's is in exceptions
     }
 
     /** Where the table itself gives another language to a title that is also elsewhere (noted for the owner). */
-    private val exceptions = mapOf(("SpeakItGame.kt" to "Skip") to Row("Soft", Says.En))
+    private val exceptions = mapOf(
+        ("SpeakItGame.kt" to "Skip") to Row("Soft", Says.En),
+        ("StudyScreen.kt" to "Show answer") to Row("JellyRound", Says.Chance), // 4: one language per card
+    )
 
     /** The buttons whose title is made on the fly, by a piece of it: their look and all they can say in Korean. */
     private val made = listOf(
@@ -49,7 +52,7 @@ class ButtonTableTest {
         "See results" to Row("JellyRound", Says.Ko, "다음 문제 결과 보기"), "Pause" to Row("JellyRound", Says.Ko, "일시정지 계속하기 시작"),
         "Play again" to Row("JellyRound", Says.Ko, "시작 다시 하기"), "Checking…" to Row("JellyRound", Says.En),
         "label" to Row("JellyRound", Says.Ko, "저장 추가 \$ready/\${ui.items.size} 그래도 추가 추가"),
-        "retryLabel" to Row("Soft", Says.Ko, "다시 시도 Try again"), "rating.name" to Row("Jelly", Says.Both),
+        "retryLabel" to Row("Soft", Says.Ko, "다시 시도 Try again"), "rating.name" to Row("Jelly", Says.Chance),
     )
 
     private val calls: List<Call> by lazy {
@@ -59,7 +62,7 @@ class ButtonTableTest {
                 val args = s.substring(m.range.last + 1, close(s, m.range.last))
                 val look = Regex("""look = ButtonLook\.(\w+)""").find(args)!!.groupValues[1]
                 val ko = Regex("""\bko = (.*?)(?=, \w+ = |,?\s*$)""", RegexOption.DOT_MATCHES_ALL).find(args)?.groupValues?.get(1)?.let { e -> Regex("\"([^\"]*)\"").findAll(e).joinToString(" ") { it.groupValues[1] } }
-                val says = when { "icon = " in args -> Says.Icon; ko == null && "ko = " !in args -> Says.En; "koreanOnly = true" in args -> Says.Ko; else -> Says.Both }
+                val says = when { "icon = " in args -> Says.Icon; ko == null && "ko = " !in args -> Says.En; "koreanOnly = true" in args -> Says.Ko; "koreanOnly = korean" in args -> Says.Chance; else -> Says.Both }
                 Call(f.name, args.trim().let { a -> if (a.startsWith("\"")) a.drop(1).substringBefore("\"") else a.substringBefore(", ") }, Row(look, says, ko))
             }
         }.toList()
@@ -77,7 +80,7 @@ class ButtonTableTest {
         val wrong = calls.mapNotNull { c ->
             val expected = exceptions[c.file to c.title] ?: table[c.title] ?: made.firstOrNull { it.first in c.title }?.second
             when {
-                expected == null -> if (c.title == "Details") null else "${c.file}: \"${c.title}\" is not in the table"
+                expected == null -> "${c.file}: \"${c.title}\" is not in the table"
                 expected.look != c.row.look || expected.says != c.row.says -> "${c.file}: \"${c.title}\" is ${c.row}, not $expected"
                 expected.ko != null && c.title != "Show answer" && expected.ko != c.row.ko -> "${c.file}: \"${c.title}\" says ${c.row.ko}, not ${expected.ko}"
                 else -> null

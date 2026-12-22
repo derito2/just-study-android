@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-22 — Botones nuevos, PR B: Library y la sesión de tarjetas (D022-22…23)
+
+Ficha: `design/botones.md`, secciones 4 y 5.
+
+- **D022-22 · Library:** un bote junto a *All vocabulary* abre el modo borrar (una ✕ roja por archivo) y una flecha abre los detalles; fuera los botones Details y Delete. El diálogo y el borrado son los de antes. En modo borrar, la fila de abajo de cada archivo desaparece, como en el boceto.
+- **D022-23 · Un idioma por tarjeta:** *Show answer* y los cuatro de valorar salen en inglés o en coreano. El sorteo sale de la tarjeta y del repaso que le toca (`koreanFor`), sin guardar nada: es el mismo por los dos lados, al girar, al volver a la sesión y al recrear la app, y se sortea otra vez al valorarla. TalkBack dice siempre el inglés.
+- **El tiempo va junto** (10min, 3d) solo al mostrarlo; `label()` no cambia.
+- **Ronda en StudyQA** (modo avión): @RONDA4@
+**Descartado:** sortear al azar y guardarlo (otro estado que conservar para el mismo resultado).
+
 ## 2026-12-22 — Botones nuevos, PR A: tres estilos y un idioma por botón (D022-18…21)
 
 Ficha: `design/botones.md`. **Sustituye** D0212-10 (píldora con degradado), D0212-11 (idiomas), D0212-12 (Enviar en un círculo) y D0212-13 (píldoras planas) en lo que choque.

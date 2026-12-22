@@ -9,7 +9,7 @@ Sin captura propia. Usa los componentes del Design System: Card, StickerButton, 
    - *Upload a PDF* · PDF 올리기 (`body-bold`);
    - *Digital PDFs only, one or several at once. Scanned PDFs are not supported (no OCR).* (12 sp, `muted`);
    - **Choose files** · 파일 선택 (`Action`), que abre el selector del sistema (SAF, `application/pdf`, varios a la vez). Mientras copia: *Uploading…* · 올리는 중…, deshabilitado.
-3. **All vocabulary** · 모든 단어 (`Fix`, de ancho completo): abre la lista de palabras (sección C).
+3. **All vocabulary** · 모든 단어 (`Fix`): abre la lista de palabras (sección C). A su derecha, el **bote** (`trash-2`, 48 dp; D022-22): modo borrar, abajo en A. Sin archivos, no está.
 4. **Documentos:** una Card por PDF, la más nueva arriba, con 12 dp entre ellas.
 
 ## A · Card de un documento
@@ -32,8 +32,8 @@ Sin captura propia. Usa los componentes del Design System: Card, StickerButton, 
 - **Failed / Not supported:** el mensaje del parser en `wrong` (14 sp), los mismos que la web: escaneado, con imágenes, cifrado o corrupto.
 - **Avisos:** cada uno en una píldora `warn-fill` con texto `fill-warn` (12 sp).
 - **Acciones:**
-  - **Details** · 자세히 (Gray, Small), que despliega *What the app extracted* (sección B);
-  - **Delete** · 삭제 (`Danger`, Small): diálogo *Delete this document and its extracted text?*, con una casilla *Also delete its flashcards and their review history* (sin marcar por defecto) y los botones **Cancel** (Gray) y **Delete** (`Danger`);
+  - una **flecha** (`chevron-down`, 48 dp; TalkBack *Details*, abierto o cerrado), que despliega *What the app extracted* (sección B) y se gira hacia arriba; deshabilitada si el archivo no está listo (D022-22, antes el botón *Details*);
+  - **modo borrar** (D022-22, antes el botón *Delete*): con el bote en rojo desaparecen Reprocess, la flecha y Save PDF, y una **✕** roja ocupa el sitio de Reprocess. Se sale con el bote, con Atrás o al irse de Library; después de borrar uno, sigue. La ✕ abre el diálogo *Delete this document and its extracted text?*, con una casilla *Also delete its flashcards and their review history* (sin marcar por defecto) y los botones **Cancel** (Gray) y **Delete** (`Danger`);
   - a la derecha, **Save PDF** (`download`, 20 dp, `control`): guarda una copia con el selector del sistema (CreateDocument).
 
 ## B · What the app extracted (dentro de la Card)
