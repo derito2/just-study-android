@@ -20,7 +20,7 @@ class ButtonTableTest {
         rows("Jelly", Says.Both, "Go to Library|자료실로", "All vocabulary|모든 단어", "Fix these weaknesses|약점 고치기")
         rows("Jelly", Says.En, "Ask what to do", "Practice saved questions")
         rows(
-            "Soft", Says.En, "Add all", "Add", "Combine", "Leave", "Stay", "Explain more", "Hear sentence", "Copy", "Pick a .txt File", "Pick a PDF",
+            "Soft", Says.En, "Combine", "Leave", "Stay", "Explain more", "Hear sentence", "Copy", "Pick a .txt File", "Pick a PDF",
             "Discard", "Keep Editing", "Remove", "Retry", "Open", "Close", "Download", "Replace", "Ready", "Back",
         )
         rows(
@@ -31,7 +31,7 @@ class ButtonTableTest {
         rows(
             "JellyRound", Says.Ko, "Create cards|카드 만들기", "Back to decks|덱으로 돌아가기", "Generate quiz|퀴즈 만들기", "Next question|다음 문제", "See results|결과 보기",
             "New quiz|새 퀴즈", "Create deck|덱 만들기", "Resume|계속하기", "End session|끝내기", "Done|완료", "Next|다음", "Quiz me|퀴즈 하기",
-            "Make a deck|덱 만들기", "Add a Song|노래 추가", "Continue|계속", "Save|저장", "Analyze|분석", "Write a Note|노트 쓰기",
+            "Make a deck|덱 만들기", "Add a Song|노래 추가", "Continue|계속", "Save|저장", "Analyze|분석", "Write a Note|노트 쓰기", "Add|추가", "Add all|모두 추가",
         )
         rows(
             "JellyRound", Says.En, "Check", "Open flashcards", "AI Explain", "Practice sentence", "Open Library", "Practice the ones I missed", "Add to deck",
@@ -40,11 +40,8 @@ class ButtonTableTest {
         rows("JellyRound", Says.Both, "Show answer") // in the Quiz; a card's is in exceptions
     }
 
-    /** Where the table itself gives another language to a title that is also elsewhere (noted for the owner). */
-    private val exceptions = mapOf(
-        ("SpeakItGame.kt" to "Skip") to Row("Soft", Says.En),
-        ("StudyScreen.kt" to "Show answer") to Row("JellyRound", Says.Chance), // 4: one language per card
-    )
+    /** A title with another language in one place: the study session, one language per card (design 4). */
+    private val exceptions = mapOf(("StudyScreen.kt" to "Show answer") to Row("JellyRound", Says.Chance))
 
     /** The buttons whose title is made on the fly, by a piece of it: their look and all they can say in Korean. */
     private val made = listOf(
