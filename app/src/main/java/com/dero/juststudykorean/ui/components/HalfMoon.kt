@@ -214,8 +214,9 @@ private fun MoonIcon(state: MoonState, k: Int, current: BarDestination?, onTap: 
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawBehind {
+                if (!here || held) return@drawBehind // before reading the tick: only the marked one is drawn again each frame
                 state.tick
-                if (!here || held || (closed() > 0f && k < BarDestination.InBar)) return@drawBehind
+                if (closed() > 0f && k < BarDestination.InBar) return@drawBehind
                 drawCircle(circle, (22f - 3f * state.p.coerceIn(0f, 1f)).dp.toPx(), center + Offset(0f, raised().dp.toPx()))
             }
             .clearAndSetSemantics {
