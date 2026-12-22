@@ -123,7 +123,7 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
         }
         if (!matched) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui?.phase == SpeakPhase.Compared || ui?.phase == SpeakPhase.NoSpeech) StickerButton("Try again", { machine?.tryAgain() }, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft)
-            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Danger, size = StickerSize.Small, enabled = ui?.listening != true, look = ButtonLook.Soft) // GA-20: the app's red
+            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Danger, size = StickerSize.Small, enabled = ui?.listening != true, ko = "건너뛰기", koreanOnly = true, look = ButtonLook.Soft) // GA-20: the app's red
         }
     }
 }

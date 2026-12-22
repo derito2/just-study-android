@@ -86,7 +86,7 @@ data class SpeakActions(
 )
 
 @Composable
-internal fun TextAction(text: String, color: Color, onClick: () -> Unit) =
+private fun TextAction(text: String, color: Color, onClick: () -> Unit) =
     Text(text, Modifier.heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 14.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
 
 /** MicButton, LevelWave, the status line and the fixed note (design B, C and D). */

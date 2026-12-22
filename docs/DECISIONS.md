@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+> **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
+
+## 2026-12-22 — 0.21.3: respuestas del dueño a la barra y los botones (D0213-1…2)
+
+- **D0213-1 · Un idioma también para Skip y Add** (corrige la tabla de `design/botones.md`; `ButtonTableTest` ya no tiene excepciones):
+  - *Skip*: 건너뛰기, 1B, en Library y en Speak It.
+  - *Add*: 추가, 8B redonda, en Library y en Notes. *Add all*: 모두 추가, igual.
+  - *Try again* de la parte hablada del Quiz: de enlace a botón 1B, 다시 시도.
+- **D0213-2 · Aceptado como está:** el velo de la cabecera (#177); la CPU al cambiar de pestaña (P90 2,4 → 4,1 ms) y al arrastrar un icono (8,5–8,6 ms); el contraste mientras se pulsa de Go, Danger y Fix; Fix sobre foto al 94 % al pulsar; y la media luna sin sombra.
+
 ## 2026-12-22 — Botones nuevos, PR A: tres estilos y un idioma por botón (D022-18…21)
 
 Ficha: `design/botones.md`. **Sustituye** D0212-10 (píldora con degradado), D0212-11 (idiomas), D0212-12 (Enviar en un círculo) y D0212-13 (píldoras planas) en lo que choque.
@@ -11,7 +21,7 @@ Ficha: `design/botones.md`. **Sustituye** D0212-10 (píldora con degradado), D02
 - **D022-20 · Solo icono** (`IconAction`, 48 dp): − y +, altavoces (32 y 22 dp), Details del historial del Quiz y Enviar, con su vuelo de 760 ms. En Games el altavoz sigue siendo un botón 1B.
 - **D022-21 · Sobre las dos fotos,** la cara desenfoca lo que tiene detrás (8 dp). La foto se graba una vez en una capa y cada botón dibuja su trozo.
 - **Contraste:** en reposo, todo ≥ 4,5:1 en claro y oscuro, y ≥ 4,98:1 sobre las fotos. ⚠️ Mientras se pulsa se quedan cortos, con los colores de la ficha: Go (4,16) y Danger (3,97) en claro, y Fix (4,12) en oscuro.
-- **La tabla choca con su regla en dos títulos;** se siguió cada fila: *Skip* es coreano en Library e inglés en Speak It, y *Add* es inglés (1B) en Library y coreano (8B redonda) en Notes.
+- **La tabla choca con su regla en dos títulos** (resuelto en D0213-1); se siguió cada fila: *Skip* es coreano en Library e inglés en Speak It, y *Add* es inglés (1B) en Library y coreano (8B redonda) en Notes.
 - **Macrobenchmark** (OPPO, modo avión, respaldo de QA) contra la rama anterior: CPU P90, dos rondas de cada una con el teléfono frío (antes → ahora):
   - Dashboard 7,6 / 7,4 → 8,0 / 7,7 ms (+5 %); Library 3,4 / 2,3 → 2,9 / 2,5 (−5 %); 10 tarjetas 7,6 / 7,3 → 7,8 / 7,0 (−1 %). ✅
   - GPU P90 5 ms antes y ahora en Dashboard y en Library. Fotogramas tarde: 0 en 1.228 (antes, 2 en 1.243). ✅

@@ -42,9 +42,9 @@ Misma Card de `quiz.md` C; cambia solo el bloque de respuesta.
   - **Diferencias:** en las dos líneas, las sílabas que no coinciden van subrayadas con 2 dp `warn` (alineación por sílaba). Sin rojo y sin `x`: no es un error.
   - **Si coincide exactamente** (normalizado: sin espacios ni signos), arriba del recuadro sale **Matches your notes** con `check` (14 sp, 700, `correct`). Es lo único que se celebra; si no coincide, no se dice nada negativo;
   - **Listen** · 듣기 (Gray, Small, `volume-2`) lee la respuesta de tus notas con la voz coreana sin red de la fase 8. Si no hay voz, el botón no existe.
-- **Debajo del recuadro**, dos acciones de texto (14 sp, 700, zona táctil de 48 dp):
-  - **Try again** (`brand-text`): vuelve a *Ready* sin borrar el recuadro;
-  - **Show answer** (`muted`), solo antes del primer intento: muestra *Your notes* sin hablar.
+- **Debajo del recuadro**, dos botones (estilo y texto en `design/botones.md`; zona táctil de 48 dp):
+  - **Try again** · 다시 시도 (Gray, Small, 1B): vuelve a *Ready* sin borrar el recuadro;
+  - **Show answer** (Gray, Small), solo antes del primer intento: muestra *Your notes* sin hablar.
 - **Pie:** **Next question** / **See results**, activo desde el primer intento o desde *Show answer*. Intentos ilimitados.
 
 ## C · Estados

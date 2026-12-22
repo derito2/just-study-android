@@ -164,7 +164,7 @@ class SpeakAndRunnerTest {
         compose.onAllNodesWithText("We heard").assertCountEquals(1)
         compose.onAllNodesWithText("Not quite", substring = true).assertCountEquals(0) // D9-6
         assertNull(result)
-        compose.onNodeWithText("SKIP", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Skip").performClick()
         compose.waitForIdle()
         assertEquals(Outcome.NEUTRAL, result?.outcome)
         assertEquals(listOf(apple.key), result?.failedKeys)
@@ -281,7 +281,7 @@ class SpeakAndRunnerTest {
         compose.waitForIdle()
         assertEquals(2, speech.listens) // not reopened by itself
         compose.onNodeWithContentDescription("Practice out loud").assertExists()
-        compose.onNodeWithText("SKIP", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Skip").performClick()
         compose.waitForIdle()
         assertEquals(1, result?.mistakes) // the try before the recreation still counts
         restore.emulateSavedInstanceStateRestore()

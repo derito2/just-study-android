@@ -49,7 +49,7 @@ Ninguno tiene brillos, degradados ni contorno. Los colores base son los de hoy (
 | Library | Choose files / Uploading… | 8R | KO 파일 선택 / 올리는 중… |
 | | All vocabulary | 8B | EN+KO |
 | | Words · Grammar · Fragments | 1B | EN |
-| | Add all, Add | 1B | EN |
+| | Add all, Add | 8R | KO 모두 추가, 추가 |
 | | Delete / Cancel (diálogo) | 1B | KO 삭제 / 취소 |
 | | Skip / Skip all | 1B | KO 건너뛰기 / 모두 건너뛰기 |
 | Flashcards | Create cards / Creating… | 8R | KO 카드 만들기 / 카드 만드는 중… |
@@ -67,7 +67,7 @@ Ninguno tiene brillos, degradados ni contorno. Los colores base son los de hoy (
 | | Next question, See results, New quiz | 8R | KO 다음 문제, 결과 보기, 새 퀴즈 |
 | | Micrófono | 1B | icono |
 | | Show answer | 8R | EN+KO |
-| | Try again | 1B | KO 다시 시도 |
+| | Try again (también en la parte hablada) | 1B | KO 다시 시도 |
 | | Leave / Stay | 1B | EN |
 | Teacher | Start quiz | 8B | KO 퀴즈 시작 |
 | | Open flashcards | 8R | EN |
@@ -75,7 +75,8 @@ Ninguno tiene brillos, degradados ni contorno. Los colores base son los de hoy (
 | Games | Resume, End session, Play again, Play, Done | 8R | KO 계속하기, 끝내기, 다시 하기, 시작, 완료 |
 | | Check | 8R | EN |
 | | Audio de la ronda | 1B | icono |
-| | Ready, Skip | 1B | EN |
+| | Ready | 1B | EN |
+| | Skip | 1B | KO 건너뛰기 |
 | | Example in a phrase, Try again | 1B | KO 예문, 다시 시도 |
 | | Go to Library (vacío) | 8B | EN+KO |
 | Grammar | Filtros | 1B | EN |
