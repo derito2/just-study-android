@@ -40,13 +40,15 @@ class NotesViewModel @Inject constructor(private val book: NotesBook, private va
 
     init {
         viewModelScope.launch { book.messages.collect { events.send(NotesMessage(it)) } }
-        viewModelScope.launch { book.busy.collect { if (!it) load() } } // after each save, the list as the document has it
+        viewModelScope.launch { book.busy.collect { if (!it) read() } } // after each save, the list as the document has it
     }
 
     /** The Snackbar Where It Goes left (Added to Notes…), once. */
     fun takeSnackbar() = draft.snackbar?.also { draft.snackbar = null }
 
-    private suspend fun load() {
+    fun load() = viewModelScope.launch { if (!busy.value) read() }
+
+    private suspend fun read() {
         _state.value = runCatchingCancellable { NotesUi(false, book.entries()) }.getOrElse { NotesUi(false, error = true) }
     }
 

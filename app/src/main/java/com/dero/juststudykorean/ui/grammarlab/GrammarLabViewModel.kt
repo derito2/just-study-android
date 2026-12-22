@@ -67,6 +67,12 @@ class GrammarLabViewModel @Inject constructor(
         load()
     }
 
+    /** Done, opened from its icon: a new session, as when it opened. */
+    fun restart() {
+        _state.value = GrammarLabUi()
+        open(null, System.currentTimeMillis())
+    }
+
     private fun load() {
         loading?.cancel() // the last point or level chosen wins
         loading = viewModelScope.launch { loadNow() }

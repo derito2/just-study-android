@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.mistakes
 
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.mistakes.Mistake
@@ -29,7 +30,7 @@ class MistakesScreenshotTest {
         captureRoboImage("src/test/screenshots/$name.png") { JustStudyTheme(darkTheme = dark) { content() } }
 
     @Composable
-    private fun Screen(ui: MistakesUi) = MistakesContent(ui, {}, {}, {}, {})
+    private fun Screen(ui: MistakesUi) = MistakesContent(ui, {}, {}, {})
 
     @Test fun patterns() = snap("mistakes_patterns", false) { Screen(full) }
     @Test fun patternsDark() = snap("mistakes_patterns_dark", true) { Screen(full) }
@@ -45,4 +46,6 @@ class MistakesScreenshotTest {
     @Test fun extraEuDark() = snap("mistakes_extra_eu_dark", true) { Screen(extra) }
     @Test fun empty() = snap("mistakes_empty", false) { Screen(MistakesUi(loading = false)) }
     @Test fun emptyDark() = snap("mistakes_empty_dark", true) { Screen(MistakesUi(loading = false)) }
+
+    @Test fun withTheBar() { for (dark in listOf(false, true)) snap("bar_mistakes${if (dark) "_dark" else ""}", dark) { WithBar { Screen(full) } } }
 }

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,9 +78,9 @@ class QuizScreenshotTest {
     @Composable
     private fun Home(open: Boolean = false) = QuizHomeContent(QuizForm(), emptyList(), mistakes, history, remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, openAtStart = open)
 
-    // design/ajustes.md AJ-40: the Quiz Guide at the top and scrolled to Difficulty, light and dark (opened over a tab: no bar).
+    // design/ajustes.md AJ-40: the Quiz Guide at the top and scrolled to Difficulty, light and dark (without the bar in the picture).
     @Composable
-    private fun Guide(atDifficulty: Boolean) = QuizGuideScreen({}, {}, androidx.compose.foundation.lazy.rememberLazyListState(if (atDifficulty) QUIZ_GUIDE.size + 1 else 0))
+    private fun Guide(atDifficulty: Boolean) = QuizGuideScreen({}, androidx.compose.foundation.lazy.rememberLazyListState(if (atDifficulty) QUIZ_GUIDE.size + 1 else 0))
 
     @Test
     fun guideTop() = snap("quiz_guide", bar = false) { Guide(false) }
@@ -167,5 +168,10 @@ class QuizScreenshotTest {
                 )),
             ), {}, {}, {}, {},
         )
+    }
+
+    @Test
+    fun guideWithTheBar() {
+        for (dark in listOf(false, true)) snap("bar_quiz_guide${if (dark) "_dark" else ""}", bar = false, dark = dark) { WithBar { Guide(false) } }
     }
 }

@@ -38,7 +38,9 @@ class MusicViewModel @Inject constructor(
     private val _state = MutableStateFlow(MusicUi())
     val state = _state.asStateFlow()
 
+    /** Each time the screen shows; an import's banner doesn't come back with it. */
     fun load() = viewModelScope.launch {
+        _state.value = _state.value.copy(banner = null)
         val filter = SongFilter.entries.firstOrNull { it.name == prefs.musicFilter.first() } ?: SongFilter.All
         show(filter)
     }

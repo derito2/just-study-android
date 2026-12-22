@@ -2,6 +2,24 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-21 — Barra nueva, PR A: 13 destinos con barra y sin flecha (D022-1…6)
+
+Ficha: `design/barra-media-luna.md` (aquí solo la sección 2: dónde se ve la barra, entrar y salir, y la burbuja). **Sustituye** lo que choque de **D0212-7** (Grammar como sección de More, con flecha) y de **D11-5** (las funciones de BETA encima de la pestaña, sin barra).
+
+- **D022-1 · 13 destinos:** `TopLevel` pasa de 5 a 13 (los 5 de siempre, Grammar, Calendar, Listening Lab, Grammar Lab, My Mistakes, Reader, Music Study y Notes), cada uno con su pila. La barra enseña los 5 de siempre. `MoreDestination` se queda en Settings y Quiz Guide. Games, la sesión, la pregunta del Quiz, Results, All vocabulary y las pantallas interiores no cambian. Atrás del teléfono en un destino lleva a Dashboard.
+- **D022-2 · Sin flecha con barra.** Excepción: Reader con un documento abierto; su flecha, Atrás del teléfono y su icono vuelven a la lista. Grammar Lab, Listening Lab y Reader abiertas desde My Mistakes o Notes conservan la flecha y van sin barra.
+- **D022-3 · Burbuja:** marca el destino abierto si es uno de los 5. Si no lo es, o con Settings o Quiz Guide abiertas, la barra queda lisa: burbuja y muesca encogen en su sitio y vuelven a crecer donde toque.
+- **D022-4 · Seguir donde estabas:** al volver, cada destino está como se dejó. Como sus pantallas ya no se cierran al salir:
+  - Listening Lab para el audio y cierra el micrófono al salir, y tampoco suena una frase que aún se estaba cargando. Reader también calla.
+  - Su *Done* (Hands-free) y el del resumen de Grammar Lab vuelven al principio.
+  - Reader, Notes, My Mistakes y Music releen los datos al volver (Library o un respaldo pueden haberlos cambiado); Listening Lab y Grammar Lab, solo si no tenían nada que practicar; Calendar vuelve a mirar qué día es.
+  - El aviso de canciones importadas no reaparece al volver.
+- **D022-5 · Nada tapado:** los controles fijos de Listening Lab y Grammar Lab dejan los 20 dp de `BarBubbleRise` (sin teclado), el snackbar de Notes también, y las listas acaban con 24 dp.
+- **D022-6 · More (provisional, hasta la PR B):** las mismas filas. Calendar y Grammar van a su destino, Games abre encima y Beta abre su menú, que lleva a los destinos y se quita al elegir uno.
+- **Estado guardado de otra versión:** si nombra una sección o pantalla que ya no existe, se empieza de cero en vez de fallar.
+- Fuera `PlaceholderScreen`: con un `when` completo por destino ya no se usaba.
+**Descartado:** guardar el documento abierto del Reader en la pila (sería una pantalla interior, y la ficha lo quiere con barra).
+
 ## 2026-12-21 — Entrega 0.21.2
 
 - **Versión** 0.21.2 (`versionCode` 23), rama `release/0.21.2` desde `main` con A (#170, D0212-1/2) y A2, B (#172, D0212-3…5, 7…9), C (#173, D0212-6) y D (#174, D0212-10…13). (#171 sacó de git las carpetas de Rive subidas por error.)

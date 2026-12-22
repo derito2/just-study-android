@@ -1,5 +1,12 @@
 package com.dero.juststudykorean.ui.screens
 
+import org.robolectric.annotation.GraphicsMode
+import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.dero.juststudykorean.ui.testing.WithBar
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
@@ -80,7 +87,7 @@ class SettingsScreenTest {
 
     @Test
     fun drawingRunsNothingAndEachRowActsOnlyWhenTouched() {
-        compose.setContent { JustStudyTheme { SettingsScreen(onMore = {}, onBack = {}, vm = vm) } }
+        compose.setContent { JustStudyTheme { SettingsScreen(onMore = {}, vm = vm) } }
         compose.waitForIdle()
         assertNull("nothing is opened just by drawing", started())
         compose.onNodeWithText("Licenses", useUnmergedTree = true).assertExists()
@@ -96,7 +103,7 @@ class SettingsScreenTest {
 
     @Test
     fun theDailyReminderSwitchTurnsOnAndOff() {
-        compose.setContent { JustStudyTheme { SettingsScreen(onMore = {}, onBack = {}, vm = vm) } }
+        compose.setContent { JustStudyTheme { SettingsScreen(onMore = {}, vm = vm) } }
         val switch = compose.onNodeWithContentDescription("Daily Reminder")
         compose.onNodeWithText("8:00 PM").assertDoesNotExist()
         switch.performClick()
@@ -111,4 +118,17 @@ class SettingsScreenTest {
     }
 
     private fun alarms() = shadowOf(app.context.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
+
+    /** D022-2: Settings has the bar, so no arrow. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun withTheBarAndNoArrow() {
+        var dark by mutableStateOf(false)
+        compose.setContent { JustStudyTheme(darkTheme = dark) { WithBar { SettingsScreen(onMore = {}, vm = vm) } } }
+        compose.onNodeWithContentDescription("Back").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("src/test/screenshots/bar_settings.png")
+        dark = true
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("src/test/screenshots/bar_settings_dark.png")
+    }
 }

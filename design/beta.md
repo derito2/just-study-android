@@ -5,7 +5,7 @@ Base: `design/shell.md`, `design/polish.md` y `design/ajustes.md`. Pantalla de 4
 **Reglas:**
 - Solo componentes que ya existen: StickerButton, Card, Pill, ResultBanner, TypedResult, HangulKeys, QuizOption, StatStrip, SheetHeader, JsTopBar, States y AiMark.
 - Ningún color ni token fuera de `tokens.json` v2. Iconos de Lucide. Labels en Title Case, con su coreano debajo como en el resto de la app.
-- Todas las pantallas nuevas se abren **encima del destino actual, sin barra inferior y con flecha atrás**, como Calendar.
+- **Con barra inferior y sin flecha atrás** (D022, `design/barra-media-luna.md` 2): Listening Lab, Grammar Lab, My Mistakes y Reader, abiertas desde su icono (o desde el menú Beta), son destinos con su propia pila. Reader conserva la flecha con un documento abierto (vuelve a la lista). El menú Beta, y Grammar Lab, Listening Lab o Reader abiertas desde My Mistakes o Notes, siguen **encima, sin barra y con flecha atrás**.
 - Las cuatro llevan el estado vacío, el de carga y el de error de `shell.md`.
 - Con *Quitar animaciones*, nada se mueve. El teléfono no vibra.
 

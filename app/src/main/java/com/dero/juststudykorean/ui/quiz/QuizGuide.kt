@@ -100,10 +100,10 @@ val LEVEL_GUIDE = linkedMapOf(
 /** Quiz Guide (design/ajustes.md AJ-40): what each question type asks and what Difficulty changes. Only text. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuizGuideScreen(onMore: () -> Unit, onBack: () -> Unit, list: LazyListState = rememberLazyListState()) {
+fun QuizGuideScreen(onMore: () -> Unit, list: LazyListState = rememberLazyListState()) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Quiz Guide", "퀴즈 안내", scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Quiz Guide", "퀴즈 안내", scroll, onMore = onMore, onBack = null)
         LazyColumn(
             Modifier.fillMaxSize().testTag("quiz-guide"),
             state = list,

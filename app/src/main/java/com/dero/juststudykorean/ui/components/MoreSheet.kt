@@ -31,13 +31,14 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.navigation.MoreDestination
+import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 /** More: Calendar, Quiz Guide, Games, Grammar, Beta · divider · Dark mode with ThemeSwitch · Settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MoreSheet(darkMode: Boolean, onDarkMode: (Boolean) -> Unit, onOpen: (MoreDestination) -> Unit, onBeta: () -> Unit, onGames: () -> Unit, onDismiss: () -> Unit) {
+fun MoreSheet(darkMode: Boolean, onDarkMode: (Boolean) -> Unit, onOpen: (MoreDestination) -> Unit, onDestination: (TopLevel) -> Unit, onBeta: () -> Unit, onGames: () -> Unit, onDismiss: () -> Unit) {
     val shape = RoundedCornerShape(topStart = Tokens.RadiusLg, topEnd = Tokens.RadiusLg)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -52,20 +53,20 @@ fun MoreSheet(darkMode: Boolean, onDarkMode: (Boolean) -> Unit, onOpen: (MoreDes
         SideEffect { generateSequence(view.parent) { it.parent }.filterIsInstance<DialogWindowProvider>().firstOrNull()?.window?.isNavigationBarContrastEnforced = false }
         Column(Modifier.border(Tokens.Border, JustStudyTheme.colors.line, shape).navigationBarsPadding()) {
             SheetHeader("More", "더 보기")
-            MoreSheetContent(darkMode, onDarkMode, onOpen, onBeta, onGames)
+            MoreSheetContent(darkMode, onDarkMode, onOpen, onDestination, onBeta, onGames)
         }
     }
 }
 
 /** The rows of MoreSheet, without the sheet (screenshot tests render this). */
 @Composable
-internal fun MoreSheetContent(darkMode: Boolean, onDarkMode: (Boolean) -> Unit, onOpen: (MoreDestination) -> Unit, onBeta: () -> Unit = {}, onGames: () -> Unit = {}) {
+internal fun MoreSheetContent(darkMode: Boolean, onDarkMode: (Boolean) -> Unit, onOpen: (MoreDestination) -> Unit, onDestination: (TopLevel) -> Unit = {}, onBeta: () -> Unit = {}, onGames: () -> Unit = {}) {
     Column(Modifier.fillMaxWidth().padding(vertical = Tokens.Space2)) {
-        MoreRow(Lucide.CalendarDays, "Calendar", "달력") { onOpen(MoreDestination.Calendar) }
+        MoreRow(Lucide.CalendarDays, "Calendar", "달력") { onDestination(TopLevel.Calendar) }
         MoreRow(Lucide.BookOpenText, "Quiz Guide", "퀴즈 안내") { onOpen(MoreDestination.QuizGuide) }
-        // D0212-7 (provisional): back from the bar, above Beta; both open on top of the current tab.
+        // D022-6 (provisional, until the half moon opens): Calendar and Grammar go to their destination; Games opens on top.
         MoreRow(Lucide.Gamepad2, "Games", "게임", onGames)
-        MoreRow(Lucide.Languages, "Grammar", "문법") { onOpen(MoreDestination.Grammar) }
+        MoreRow(Lucide.Languages, "Grammar", "문법") { onDestination(TopLevel.Grammar) }
         MoreRow(Lucide.FlaskConical, "Beta", "베타", onBeta) // design/beta.md 1 (D11-5): a Screen over the current tab
         HorizontalDivider(Modifier.padding(vertical = Tokens.Space2), thickness = Tokens.Border, color = JustStudyTheme.colors.line)
         var moonTaps by remember { mutableIntStateOf(0) }

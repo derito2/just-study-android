@@ -9,7 +9,7 @@
 - Sexta Card en BETA, después de Music Study: **Notes** · 노트 · *Write what you found. The app files it where it belongs.* Icono `sticky-note` (si no está en el set, `pencil-line`).
 
 ## 2 · My Notes (pantalla principal)
-- **JsTopBar:** Notes · 노트, con atrás.
+- **JsTopBar:** Notes · 노트, sin flecha: es un destino **con barra inferior** (D022, `design/barra-media-luna.md` 2). Write a Note y Where It Goes siguen sin barra y con flecha atrás.
 - Arriba: **Write a Note** · 노트 쓰기 (`Go`, Large, ancho completo).
 - **Lista** (LazyColumn, la más nueva arriba). Una fila por nota:
   - el coreano en `font-hangul` 16 sp (una línea, con elipsis);

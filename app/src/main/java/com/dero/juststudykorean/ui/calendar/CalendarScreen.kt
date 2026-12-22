@@ -43,9 +43,9 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 @Composable
-fun CalendarScreen(onMore: () -> Unit, onBack: () -> Unit, vm: CalendarViewModel = hiltViewModel()) {
+fun CalendarScreen(onMore: () -> Unit, vm: CalendarViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
-    CalendarContent(ui, onMore, onBack, vm::previous, vm::next, vm::select, vm::retry)
+    CalendarContent(ui, onMore, vm::previous, vm::next, vm::select, vm::retry)
 }
 
 /** Calendar (design/grammar-calendar-settings.md): ← month / month →, the month, the chosen day's detail. */
@@ -54,7 +54,6 @@ fun CalendarScreen(onMore: () -> Unit, onBack: () -> Unit, vm: CalendarViewModel
 fun CalendarContent(
     ui: CalendarUi,
     onMore: () -> Unit,
-    onBack: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSelect: (java.time.LocalDate) -> Unit,
@@ -63,7 +62,7 @@ fun CalendarContent(
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Calendar", "달력", scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Calendar", "달력", scroll, onMore = onMore, onBack = null)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),

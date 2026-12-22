@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.notes.NoteEntry
+import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
@@ -66,17 +67,17 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 data class NotesActions(
-    val onBack: () -> Unit = {},
     val onWrite: () -> Unit = {},
     val onEdit: (Int) -> Unit = {},
     val onDelete: (Int, Boolean) -> Unit = { _, _ -> },
 )
 
 @Composable
-fun NotesScreen(onBack: () -> Unit, onWrite: () -> Unit, onEdit: () -> Unit, vm: NotesViewModel = hiltViewModel()) {
+fun NotesScreen(onWrite: () -> Unit, onEdit: () -> Unit, vm: NotesViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) { vm.load() } // the notes may have changed while another destination was open
     LaunchedEffect(vm) {
         vm.takeSnackbar()?.let { launch { snackbar.showSnackbar(it) } }
         vm.messages.collect { m ->
@@ -87,8 +88,8 @@ fun NotesScreen(onBack: () -> Unit, onWrite: () -> Unit, onEdit: () -> Unit, vm:
         }
     }
     Box(Modifier.fillMaxSize()) {
-        NotesContent(ui, busy, NotesActions(onBack, onWrite, { vm.edit(it); onEdit() }, { i, card -> vm.delete(i, card) }))
-        JsSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        NotesContent(ui, busy, NotesActions(onWrite, { vm.edit(it); onEdit() }, { i, card -> vm.delete(i, card) }))
+        JsSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = BarBubbleRise))
     }
 }
 
@@ -103,7 +104,7 @@ fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = Zon
     var menu by remember { mutableStateOf<Int?>(null) }
     var deleting by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Notes", "노트", scroll, onMore = null, onBack = a.onBack)
+        JsTopBar("Notes", "노트", scroll, onMore = null, onBack = null)
         if (busy) Text("Updating your notes…", pad.padding(bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
         StickerButton(
             "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), ko = "노트 쓰기", color = StickerColor.Go, size = StickerSize.Large,
@@ -114,7 +115,7 @@ fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = Zon
             ui.error -> Text("Couldn't read your notes.", pad, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
             ui.entries.isEmpty() -> EmptyState(Lucide.StickyNote, "Nothing here yet", null, "Write a word, a sentence or a grammar rule you found.", pad)
             else -> LazyColumn(
-                Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+                Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Space2),
             ) {
                 val newestFirst = ui.entries.indices.reversed().toList()

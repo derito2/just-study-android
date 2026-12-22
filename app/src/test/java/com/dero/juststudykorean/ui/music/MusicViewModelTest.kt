@@ -87,5 +87,7 @@ class MusicViewModelTest {
         vm.setFilter(SongFilter.Done)
         idleUntil { vm.state.value.filter == SongFilter.Done }
         assertEquals("Added 3 songs.", vm.state.value.banner)
+        vm.load() // D022: back from another destination
+        idleUntil { vm.state.value.banner == null }
     }
 }

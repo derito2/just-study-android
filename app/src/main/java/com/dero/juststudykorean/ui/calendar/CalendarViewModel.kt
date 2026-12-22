@@ -33,8 +33,8 @@ data class CalendarUi(
 /** Calendar (design/grammar-calendar-settings.md): one month at a time, days in the phone's zone. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class CalendarViewModel @Inject constructor(private val progress: ProgressRepository, clock: AppClock) : ViewModel() {
-    private val today = clock.now().atZone(clock.zone).toLocalDate()
+class CalendarViewModel @Inject constructor(private val progress: ProgressRepository, private val clock: AppClock) : ViewModel() {
+    private val today get() = clock.now().atZone(clock.zone).toLocalDate()
     private val month = MutableStateFlow(YearMonth.from(today))
     private val selected = MutableStateFlow<LocalDate?>(null)
     private val retry = MutableStateFlow(0)

@@ -72,6 +72,44 @@ class ListeningViewModelTest {
         assertEquals(NO_SENTENCE_FOR_WORDS, none.state.value.reason)
     }
 
+    /** D022-4: nothing sounds or listens once another destination is open, not even a sentence that was still loading. */
+    @Test
+    fun leavingStopsTheAudioAndTheMicrophone() {
+        val vm = lab(ListenMode.Shadowing)
+        vm.tapMic()
+        idleUntil { vm.speaking.value.phase == SpeakPhase.Listening }
+        vm.leave()
+        idleUntil { vm.speaking.value.phase != SpeakPhase.Listening }
+        vm.setMode(ListenMode.Dictation) // loads…
+        idleUntil { !vm.state.value.loading }
+        voice.said.clear()
+        vm.replay()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(emptyList<Pair<String, Float>>(), voice.said) // …and says nothing
+        val at = vm.state.value
+        vm.open() // back: as it was, and it can sound again
+        assertEquals(at, vm.state.value)
+        vm.replay()
+        idleUntil { voice.said.size == 1 }
+    }
+
+    /** D022-4: hands-free pauses on leaving, and Done (opened from its icon) goes back to the start. */
+    @Test
+    fun handsFreePausesOnLeavingAndRestartsOnDone() {
+        val vm = lab(ListenMode.HandsFree)
+        vm.play()
+        assertTrue(vm.state.value.running)
+        vm.leave()
+        assertFalse(vm.state.value.running)
+        vm.open()
+        repeat(vm.state.value.items.size) { vm.next() }
+        assertTrue(vm.state.value.done)
+        vm.restart()
+        idleUntil { !vm.state.value.loading }
+        assertFalse(vm.state.value.done || vm.state.value.begun)
+        assertEquals(0, vm.state.value.index)
+    }
+
     @Test
     fun replayUsesTheSpeedAndSlowerIsPointSeven() {
         val vm = lab(ListenMode.Dictation)

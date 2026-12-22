@@ -43,11 +43,11 @@ import com.dero.juststudykorean.ui.theme.Tokens
 private val HANGUL = Regex("[가-힣]")
 
 @Composable
-fun MistakesScreen(onBack: () -> Unit, onGrammarLab: (String?) -> Unit, onDictation: (List<String>) -> Unit, onQuiz: (Long) -> Unit, vm: MistakesViewModel = hiltViewModel()) {
+fun MistakesScreen(onGrammarLab: (String?) -> Unit, onDictation: (List<String>) -> Unit, onQuiz: (Long) -> Unit, vm: MistakesViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.setPeriod(vm.state.value.period) }
     val ui by vm.state.collectAsStateWithLifecycle()
     MistakesContent(
-        ui, onBack, onPeriod = { vm.setPeriod(it) },
+        ui, onPeriod = { vm.setPeriod(it) },
         onPractice = { p ->
             when (practiceOf(p.kind)) {
                 Practice.GrammarLab -> onGrammarLab(vm.pointOf(p))
@@ -62,17 +62,17 @@ fun MistakesScreen(onBack: () -> Unit, onGrammarLab: (String?) -> Unit, onDictat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MistakesContent(ui: MistakesUi, onBack: () -> Unit, onPeriod: (Int) -> Unit, onPractice: (Pattern) -> Unit, onDeck: (Pattern) -> Unit, onDictation: (Pattern) -> Unit = {}) {
+fun MistakesContent(ui: MistakesUi, onPeriod: (Int) -> Unit, onPractice: (Pattern) -> Unit, onDeck: (Pattern) -> Unit, onDictation: (Pattern) -> Unit = {}) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("My Mistakes", "내 실수", scroll, onMore = null, onBack = onBack, subtitle = "Where you keep slipping, from every part of the app.")
+        JsTopBar("My Mistakes", "내 실수", scroll, onMore = null, onBack = null, subtitle = "Where you keep slipping, from every part of the app.")
         SelectedGroup(listOf("7 days", "30 days", "All"), ui.period, onPeriod, pad.padding(bottom = Tokens.Space3))
         ui.message?.let { Pill(it, PillTone.Info, pad.padding(bottom = Tokens.Space3)) }
         when {
             ui.loading -> LoadingState(modifier = pad)
             ui.patterns.isEmpty() -> EmptyState(Lucide.NotebookPen, "No mistakes yet in this period.", null, "Do a quiz or a few games and come back.", pad)
-            else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+            else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                 items(ui.patterns, key = { it.kind }) { PatternCard(it, it.kind in ui.dictation, onPractice, onDictation, onDeck) }
             }
         }

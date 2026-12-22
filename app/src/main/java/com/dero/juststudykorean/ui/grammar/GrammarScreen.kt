@@ -41,9 +41,9 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 @Composable
-fun GrammarScreen(onMore: () -> Unit, onBack: (() -> Unit)?, onLibrary: () -> Unit, vm: GrammarViewModel = hiltViewModel()) {
+fun GrammarScreen(onMore: () -> Unit, onLibrary: () -> Unit, vm: GrammarViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
-    GrammarContent(ui, onMore, onBack, onLibrary, vm::setFilter, vm::setQuery, vm::toggle, vm::retry, vm::askClaude)
+    GrammarContent(ui, onMore, onLibrary, vm::setFilter, vm::setQuery, vm::toggle, vm::retry, vm::askClaude)
 }
 
 /** Grammar (design/grammar-calendar-settings.md): filters, search and the cards in a LazyColumn. */
@@ -52,7 +52,6 @@ fun GrammarScreen(onMore: () -> Unit, onBack: (() -> Unit)?, onLibrary: () -> Un
 fun GrammarContent(
     ui: GrammarUi,
     onMore: () -> Unit,
-    onBack: (() -> Unit)?,
     onLibrary: () -> Unit,
     onFilter: (GrammarFilter) -> Unit,
     onQuery: (String) -> Unit,
@@ -63,7 +62,7 @@ fun GrammarContent(
     val c = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Grammar", "문법", scroll, onMore = onMore, onBack = onBack)
+        JsTopBar("Grammar", "문법", scroll, onMore = onMore, onBack = null)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             GrammarFilter.entries.forEach { f -> FilterPill(f.name, f == ui.filter, { onFilter(f) }) }
         }

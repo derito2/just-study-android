@@ -28,22 +28,18 @@ import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.StickerButton
-import com.dero.juststudykorean.ui.navigation.Screen
+import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 /** design/beta.md 1 and design/music.md 1: the BETA functions, in the design's order. */
-enum class BetaFeature(val title: String, val ko: String, val line: String, val icon: Lucide, val tag: String, val screen: Screen) {
-    Listening("Listening Lab", "듣기 연습", "Dictation, shadowing and hands-free review with your sentences.", Lucide.Headphones, "listening", Screen.Listening(null)),
-    Grammar("Grammar Lab", "문법 연습", "Conjugate your verbs with your grammar points.", Lucide.Dumbbell, "grammar", Screen.GrammarLab(null)),
-    Mistakes("My Mistakes", "내 실수", "Your mistakes grouped into patterns, ready to practice.", Lucide.NotebookPen, "mistakes", Screen.Mistakes),
-    Reader("Reader", "읽기", "Read your PDFs and tap a word to see your notes.", Lucide.BookOpen, "reader", Screen.Reader(null)),
-    Music("Music Study", "음악 공부", "Read your songs line by line and understand what they mean.", Lucide.Music, "music", Screen.Music), // design/music.md 1
-    Notes("Notes", "노트", "Write what you found. The app files it where it belongs.", Lucide.StickyNote, "notes", Screen.Notes); // design/notes.md 1
-
-    companion object {
-        fun of(screen: Screen): BetaFeature = entries.first { it.screen::class == screen::class }
-    }
+enum class BetaFeature(val title: String, val ko: String, val line: String, val icon: Lucide, val tag: String, val target: TopLevel) {
+    Listening("Listening Lab", "듣기 연습", "Dictation, shadowing and hands-free review with your sentences.", Lucide.Headphones, "listening", TopLevel.Listening),
+    Grammar("Grammar Lab", "문법 연습", "Conjugate your verbs with your grammar points.", Lucide.Dumbbell, "grammar", TopLevel.GrammarLab),
+    Mistakes("My Mistakes", "내 실수", "Your mistakes grouped into patterns, ready to practice.", Lucide.NotebookPen, "mistakes", TopLevel.Mistakes),
+    Reader("Reader", "읽기", "Read your PDFs and tap a word to see your notes.", Lucide.BookOpen, "reader", TopLevel.Reader),
+    Music("Music Study", "음악 공부", "Read your songs line by line and understand what they mean.", Lucide.Music, "music", TopLevel.Music), // design/music.md 1
+    Notes("Notes", "노트", "Write what you found. The app files it where it belongs.", Lucide.StickyNote, "notes", TopLevel.Notes); // design/notes.md 1
 }
 
 @Composable
@@ -54,10 +50,10 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit)
     ) { content() }
 }
 
-/** BETA (D11-5): opened from More, over the current tab, without the bottom bar. Time here doesn't count (D11-2). */
+/** BETA (D11-5): the menu, opened from More without the bottom bar; each card opens its destination (D022-1). Time here doesn't count (D11-2). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BetaScreen(onBack: () -> Unit, onOpen: (Screen) -> Unit) {
+fun BetaScreen(onBack: () -> Unit, onOpen: (TopLevel) -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = JustStudyTheme.colors
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
@@ -80,7 +76,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (Screen) -> Unit) {
                             Text(f.line, style = MaterialTheme.typography.bodySmall, color = colors.muted) // Caption: 12 sp
                         }
                         Spacer(Modifier.width(Tokens.Space3))
-                        StickerButton("Open", { onOpen(f.screen) }, Modifier.testTag("beta-open-${f.tag}"), ko = "열기")
+                        StickerButton("Open", { onOpen(f.target) }, Modifier.testTag("beta-open-${f.tag}"), ko = "열기")
                     }
                 }
             }

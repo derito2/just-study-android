@@ -48,22 +48,17 @@ class GrammarCalendarScreenshotTest {
         }
 
     @Composable
-    private fun Grammar(ui: GrammarUi) = GrammarContent(ui, {}, {}, {}, {}, {}, {}, {})
+    private fun Grammar(ui: GrammarUi) = GrammarContent(ui, {}, {}, {}, {}, {}, {})
 
     @Composable
-    private fun Calendar(ui: CalendarUi) = CalendarContent(ui, {}, {}, {}, {}, {}, {})
+    private fun Calendar(ui: CalendarUi) = CalendarContent(ui, {}, {}, {}, {}, {})
 
-    /** D0212-7: Grammar opened from More, on top of Quiz: back arrow, and Quiz stays selected in the bar. */
+    /** D022: Grammar and Calendar are destinations: the bar without a bubble, and no arrow. */
     @Test
-    fun grammarOverQuiz() = listOf(false, true).forEach { dark ->
-        snap("grammar_over_quiz${if (dark) "_dark" else ""}", dark = dark) {
-            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
-                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
-                    GrammarContent(GrammarUi(points = points), {}, {}, {}, {}, {}, {}, {})
-                }
-                com.dero.juststudykorean.ui.components.JsBottomBar(current = com.dero.juststudykorean.ui.navigation.TopLevel.Quiz, onSelect = {})
-            }
-        }
+    fun withTheBar() = listOf(false, true).forEach { dark ->
+        val end = if (dark) "_dark" else ""
+        snap("bar_grammar$end", dark = dark) { com.dero.juststudykorean.ui.testing.WithBar { Grammar(GrammarUi(points = points)) } }
+        snap("bar_calendar$end", dark = dark) { com.dero.juststudykorean.ui.testing.WithBar { Calendar(CalendarUi(YearMonth.of(2026, 11), today, month)) } }
     }
 
     @Test

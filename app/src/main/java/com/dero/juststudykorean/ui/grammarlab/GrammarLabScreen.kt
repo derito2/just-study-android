@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,6 +52,7 @@ import com.dero.juststudykorean.korean.grammar.Drill
 import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
+import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsTextField
@@ -72,14 +77,15 @@ import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
+/** [onBack] null: opened from its icon, with the bar and without an arrow; Done starts it again. */
 @Composable
-fun GrammarLabScreen(pointKey: String?, onBack: () -> Unit, onLibrary: () -> Unit, vm: GrammarLabViewModel = hiltViewModel()) {
-    LaunchedEffect(pointKey) { if (vm.state.value.drills.isEmpty()) vm.open(pointKey) }
+fun GrammarLabScreen(pointKey: String?, onBack: (() -> Unit)?, onLibrary: () -> Unit, vm: GrammarLabViewModel = hiltViewModel()) {
+    LaunchedEffect(pointKey) { if (vm.state.value.drills.isEmpty()) vm.open(vm.state.value.pointKey ?: pointKey) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val system by vm.systemKeyboard.collectAsStateWithLifecycle()
     GrammarLabContent(
         ui, system, vm.aiReady(), onBack, onLibrary, vm::setPoint, vm::setLevel, vm::setSystemKeyboard, vm::type, { vm.check(it) },
-        vm::next, vm::explainMore, vm::practiceMissed,
+        vm::next, vm::explainMore, vm::practiceMissed, onDone = onBack ?: vm::restart,
     )
 }
 
@@ -93,13 +99,13 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) = Column(
 ) { content() }
 
 /** Grammar Lab (design/beta.md 3): header (point, level), the drill, its result, the summary; the empty state. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GrammarLabContent(
     ui: GrammarLabUi,
     systemKeyboard: Boolean,
     aiReady: Boolean,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onLibrary: () -> Unit,
     onPoint: (String?) -> Unit,
     onLevel: (Int) -> Unit,
@@ -109,6 +115,7 @@ fun GrammarLabContent(
     onNext: () -> Unit,
     onExplainMore: () -> Unit,
     onPracticeMissed: () -> Unit,
+    onDone: () -> Unit = {},
 ) {
     val colors = JustStudyTheme.colors
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -155,7 +162,7 @@ fun GrammarLabContent(
                         }
                     }
                     when {
-                        ui.done -> Summary(ui, onPracticeMissed, onBack)
+                        ui.done -> Summary(ui, onPracticeMissed, onDone)
                         drill != null -> Exercise(ui, drill, systemKeyboard, aiReady, onType, onCheck, onExplainMore)
                     }
                 }
@@ -176,6 +183,8 @@ fun GrammarLabContent(
                 }
             }
         }
+        // design/barra-media-luna.md 2: the bar's bubble rises over the controls; with the keyboard open the bar is behind it.
+        if (onBack == null && !WindowInsets.isImeVisible) Spacer(Modifier.height(BarBubbleRise))
     }
     if (picking) {
         JsSheet(onDismiss = { picking = false }, title = "Grammar point", ko = "문법") {
