@@ -7,6 +7,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -94,14 +96,7 @@ fun HalfMoon(state: MoonState, current: BarDestination?, leaving: Boolean, onOpe
             .then(if (state.open) Modifier.pointerInput(state) { moonGestures(state, tap) }.semantics { isTraversalGroup = true } else Modifier),
     ) {
         val scrim = MaterialTheme.colorScheme.scrim
-        Box(
-            Modifier.fillMaxSize()
-                .drawBehind { state.tick; drawRect(scrim, alpha = state.p.coerceIn(0f, 1f)) }
-                .then(if (state.open) Modifier.semantics {
-                    contentDescription = "Close"; role = Role.Button; traversalIndex = 1f
-                    onClick { state.close(); true }
-                } else Modifier),
-        )
+        Box(Modifier.fillMaxSize().drawBehind { state.tick; drawRect(scrim, alpha = state.p.coerceIn(0f, 1f)) })
         val action = JustStudyTheme.colors.action
         val marked = JustStudyTheme.colors.navActive
         Box(
@@ -155,6 +150,13 @@ fun HalfMoon(state: MoonState, current: BarDestination?, leaving: Boolean, onOpe
             }
             for (k in 0 until MoonState.LayerThree) MoonIcon(state, k, current, tap)
         }
+        // For TalkBack, over the rest and only above the moon: under the layers it would count as covered, and be skipped.
+        if (state.open) Box(
+            Modifier.fillMaxWidth().height((state.barTop - 260f).coerceAtLeast(48f).dp).semantics {
+                contentDescription = "Close"; role = Role.Button; traversalIndex = 1f
+                onClick { state.close(); true }
+            },
+        )
     }
 }
 
