@@ -48,6 +48,7 @@ import com.dero.juststudykorean.data.grammar.LabPoint
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.grammar.Drill
 import com.dero.juststudykorean.korean.hangul.HangulIme
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.BarBubbleRise
@@ -124,7 +125,7 @@ fun GrammarLabContent(
             ui.points.isEmpty() || ui.empty && ui.pointKey == null -> EmptyState(
                 Lucide.Dumbbell, "Nothing to practice yet", null,
                 "Add grammar points with a Structure line (e.g. \"- A/V + 아서\") and some verbs to your notes.", pad.padding(top),
-                action = "Open Library", onAction = onLibrary, actionColor = StickerColor.Action,
+                action = { StickerButton("Open Library", onLibrary, look = ButtonLook.JellyRound) },
             )
             else -> {
                 val drill = ui.drill
@@ -171,9 +172,9 @@ fun GrammarLabContent(
                     }
                     if (ui.result != null || (typing && systemKeyboard)) Box(Modifier.fillMaxWidth().padding(Tokens.Space3)) {
                         when {
-                            ui.result != null -> StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Go, size = StickerSize.Large)
+                            ui.result != null -> StickerButton("Next", onNext, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, ko = "다음", koreanOnly = true, look = ButtonLook.JellyRound)
                             // With HangulKeys, their own Check key is the Check (no second button under them).
-                            typing && systemKeyboard -> StickerButton("Check", { onCheck(ui.typed) }, Modifier.fillMaxWidth(), ko = "확인", color = StickerColor.Go, size = StickerSize.Large, enabled = ui.typed.isNotBlank())
+                            typing && systemKeyboard -> StickerButton("Check", { onCheck(ui.typed) }, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, enabled = ui.typed.isNotBlank(), look = ButtonLook.JellyRound)
                         }
                     }
                 }
@@ -235,7 +236,7 @@ private fun Exercise(ui: GrammarLabUi, drill: Drill, systemKeyboard: Boolean, ai
                 Text(result.ai, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
             }
         } else if (!result.correct && aiReady) {
-            StickerButton("Explain more", onExplainMore, color = StickerColor.Gray, size = StickerSize.Small, enabled = !result.explaining)
+            StickerButton("Explain more", onExplainMore, color = StickerColor.Gray, size = StickerSize.Small, enabled = !result.explaining, look = ButtonLook.Soft)
         }
     }
 }
@@ -252,8 +253,8 @@ private fun Summary(ui: GrammarLabUi, onPracticeMissed: () -> Unit, onDone: () -
             }
         }
         Spacer(Modifier.size(Tokens.Space1))
-        if (right < ui.answers.size) StickerButton("Practice the ones I missed", onPracticeMissed, Modifier.fillMaxWidth(), color = StickerColor.Action)
-        StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Gray)
+        if (right < ui.answers.size) StickerButton("Practice the ones I missed", onPracticeMissed, Modifier.fillMaxWidth(), color = StickerColor.Action, look = ButtonLook.JellyRound)
+        StickerButton("Done", onDone, Modifier.fillMaxWidth(), color = StickerColor.Gray, ko = "완료", koreanOnly = true, look = ButtonLook.JellyRound)
     }
 }
 

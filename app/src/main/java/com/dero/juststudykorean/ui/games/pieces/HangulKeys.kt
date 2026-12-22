@@ -40,6 +40,7 @@ import com.dero.juststudykorean.korean.hangul.compose
 import com.dero.juststudykorean.korean.hangul.joinTails
 import com.dero.juststudykorean.korean.hangul.joinVowels
 import com.dero.juststudykorean.korean.hangul.shapeOf
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -91,10 +92,10 @@ fun HangulKeyboard(
             // GA-25: docked (the games), no Space key; row 4 is always there with the same height, Check on the right (96 dp)
             // or empty (Crossword, bottomRow = false), so no key moves from one game to another.
             if (docked) Row(Modifier.fillMaxWidth().height(56.dp).testTag("keyboard-row4"), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                if (bottomRow) StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
+                if (bottomRow) StickerButton("Check", onCheck, Modifier.width(96.dp), color = StickerColor.Go, enabled = checkEnabled && enabled, look = ButtonLook.JellyRound)
             } else if (bottomRow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 KeyCap("space", "Space", enabled, width = 0.dp, height = height, modifier = Modifier.weight(1f), onClick = onSpace)
-                StickerButton("Check", onCheck, Modifier.width(96.dp), ko = "확인", color = StickerColor.Go, enabled = checkEnabled && enabled)
+                StickerButton("Check", onCheck, Modifier.width(96.dp), color = StickerColor.Go, enabled = checkEnabled && enabled, look = ButtonLook.JellyRound)
             }
         }
     }

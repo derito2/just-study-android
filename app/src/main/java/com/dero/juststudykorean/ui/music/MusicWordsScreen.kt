@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.SongWord
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
@@ -71,7 +72,7 @@ fun MusicWordsContent(ui: MusicWordsUi, onBack: () -> Unit, onStudy: (Long) -> U
     JsTopBarScreen(
         "Song Words", "노래 단어", onMore = null, onBack = onBack, subtitle = "Words you saved from your songs.", modifier = Modifier.navigationBarsPadding(),
         fixed = {
-            if (!ui.loading && ui.words.isNotEmpty()) StickerButton("Study Song Words", { ui.deckId?.let(onStudy) }, pad, color = StickerColor.Go, enabled = ui.deckId != null)
+            if (!ui.loading && ui.words.isNotEmpty()) StickerButton("Study Song Words", { ui.deckId?.let(onStudy) }, pad, color = StickerColor.Go, enabled = ui.deckId != null, look = ButtonLook.JellyRound)
         },
     ) { top ->
         when {
@@ -87,8 +88,8 @@ fun MusicWordsContent(ui: MusicWordsUi, onBack: () -> Unit, onStudy: (Long) -> U
     removing?.let { w ->
         JsDialog(
             "Remove from Song Words?", null, "Its card leaves your deck Songs.", { removing = null },
-            confirm = { m -> StickerButton("Remove", { removing = null; onRemove(w.cardId) }, m, color = StickerColor.Danger) },
-            dismiss = { m -> StickerButton("Cancel", { removing = null }, m, color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Remove", { removing = null; onRemove(w.cardId) }, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Cancel", { removing = null }, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
         )
     }
 }

@@ -39,27 +39,31 @@ class CommonComponentsScreenshotTest {
         }
     }
 
-    /** D0212-10: the soft blue and green pill, at rest, pressed and disabled (Fix stays a sticker, for comparison). */
+    /** design/botones.md 1: the three looks in their five colours, at rest, pressed and disabled. */
     @Test
-    fun softButtons() = snap("softbuttons") {
-        for (c in listOf(StickerColor.Action, StickerColor.Go)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = false)
-                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = true)
-                StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = false, forcePressed = false)
-            }
+    fun soft() = looks(ButtonLook.Soft, "soft")
+
+    @Test
+    fun jelly() = looks(ButtonLook.Jelly, "jelly")
+
+    @Test
+    fun jellyRound() = looks(ButtonLook.JellyRound, "jellyround")
+
+    private fun looks(look: ButtonLook, name: String) = snap("look_$name") {
+        for (c in StickerColor.entries) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = false, look = look)
+            StickerButton("Save", {}, Modifier, "저장", c, StickerSize.Default, enabled = true, forcePressed = true, look = look)
+            StickerButton("Save", {}, Modifier, null, c, StickerSize.Small, enabled = false, forcePressed = false, look = look)
+            StickerButton("Mic", {}, Modifier, null, c, StickerSize.Small, enabled = true, forcePressed = false, icon = Lucide.Mic, look = look)
         }
-        StickerButton("Send", {}, Modifier.width(48.dp), null, StickerColor.Go, StickerSize.Default, enabled = true, forcePressed = false, icon = Lucide.SendHorizontal, shape = androidx.compose.foundation.shape.CircleShape, iconSize = 22.dp)
-        StickerButton("Fix", {}, Modifier, "고치기", StickerColor.Fix, StickerSize.Default, enabled = true, forcePressed = false)
+        Row { IconAction(Lucide.Volume2, "Listen", {}, color = StickerColor.Action); IconAction(Lucide.Minus, "Fewer", {}); IconAction(Lucide.Plus, "More", {}, enabled = false); IconAction(Lucide.Info, "Details", {}) }
     }
 
-    /** D0212-13: Progress's selector, flat pills in Korean, the chosen one blue (Day, then Year). */
+    /** D0212-13: Progress's selector, 1B pills in Korean, the chosen one blue (Day, then Year). */
     @Test
     fun progressPills() = snap("progresspills") {
         SlidingPills(listOf("일", "주", "월", "년"), listOf("Day", "Week", "Month", "Year"), 0, {})
         SlidingPills(listOf("일", "주", "월", "년"), listOf("Day", "Week", "Month", "Year"), 3, {})
-        StickerButton("Details", {}, Modifier, "자세히", StickerColor.Gray, StickerSize.Small, enabled = true, forcePressed = false, koreanOnly = true, flat = true)
-        StickerButton("Delete", {}, Modifier, "삭제", StickerColor.Danger, StickerSize.Small, enabled = true, forcePressed = false, koreanOnly = true, flat = true)
     }
 
     @Test
@@ -70,7 +74,7 @@ class CommonComponentsScreenshotTest {
             Text("Correct answer: to be short", color = JustStudyTheme.colors.fillInk)
         }
         ResultBanner(BannerTone.Neutral, "Compare it with your notes") { Text("The order of your notes is shown below.", color = JustStudyTheme.colors.fillInk) }
-        ResultBanner(BannerTone.Warn, "Not enough space on the phone.", icon = Lucide.BadgeAlert, action = { StickerButton("Try again", {}, color = StickerColor.Gray, size = StickerSize.Small) }) {
+        ResultBanner(BannerTone.Warn, "Not enough space on the phone.", icon = Lucide.BadgeAlert, action = { StickerButton("Try again", {}, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft) }) {
             Text("Free up some space and try again.", color = JustStudyTheme.colors.fillInk)
         }
     }

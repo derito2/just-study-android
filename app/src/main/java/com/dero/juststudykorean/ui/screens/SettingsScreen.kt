@@ -3,6 +3,7 @@ package com.dero.juststudykorean.ui.screens
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -159,8 +160,8 @@ internal fun ImportDialogs(confirming: Boolean, importing: Boolean, onCancel: ()
         "Replace everything?", null,
         "Everything in the app now is deleted and replaced with the backup. This can't be undone.",
         onCancel,
-        confirm = { m -> StickerButton("Replace", onReplace, m, color = StickerColor.Danger) },
-        dismiss = { m -> StickerButton("Cancel", onCancel, m, color = StickerColor.Gray) },
+        confirm = { m -> StickerButton("Replace", onReplace, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
+        dismiss = { m -> StickerButton("Cancel", onCancel, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
     )
     if (importing) Dialog(onDismissRequest = {}, properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)) {
         Column(
@@ -267,7 +268,7 @@ internal fun OnDeviceAiRow(status: NanoStatus, onDownload: () -> Unit) {
             Box(Modifier.padding(end = Tokens.Space6)) {
                 when (status) {
                     NanoStatus.Available -> Pill("Ready", PillTone.Correct)
-                    NanoStatus.Downloadable -> StickerButton("Download", onDownload, color = StickerColor.Action, size = StickerSize.Small)
+                    NanoStatus.Downloadable -> StickerButton("Download", onDownload, color = StickerColor.Action, size = StickerSize.Small, look = ButtonLook.Soft)
                     is NanoStatus.Downloading -> Text(status.percent?.let { "$it %" } ?: "Downloading…", style = MaterialTheme.typography.bodySmall, color = colors.muted)
                     NanoStatus.Unavailable -> Pill("Not available", PillTone.Neutral)
                 }

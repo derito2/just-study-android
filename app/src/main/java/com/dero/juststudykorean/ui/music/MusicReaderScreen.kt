@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.SongLinesEntity
 import com.dero.juststudykorean.korean.music.englishRanges
 import com.dero.juststudykorean.korean.reader.tokens
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
@@ -88,7 +89,7 @@ fun MusicReaderScreen(songId: Long, onBack: () -> Unit, onSettings: () -> Unit, 
         JsSheet(vm::closeSheet) {
             GlossSheet(ReaderUi(loading = false, gloss = gloss, decks = ui.decks, added = ui.added), sheet)
             if (ui.decks == null) StickerButton(
-                "Analyze this Word", { vm.analyzeWord(gloss.word(), wordLine) }, Modifier.padding(start = Tokens.Space6, top = Tokens.Space3),
+                "Analyze this Word", { vm.analyzeWord(gloss.word(), wordLine) }, Modifier.padding(start = Tokens.Space6, top = Tokens.Space3), look = ButtonLook.JellyRound,
             )
         }
     }
@@ -110,9 +111,9 @@ internal fun SaveWordDialog(s: SaveWordUi, onKorean: (String) -> Unit, onMeaning
         "Save to Your Cards", null, null, onCancel,
         confirm = { m ->
             if (s.already) Text("Already in your cards.", m, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
-            else StickerButton("Save", onSave, m, color = com.dero.juststudykorean.ui.components.StickerColor.Go, enabled = s.korean.isNotBlank() && s.meaning.isNotBlank())
+            else StickerButton("Save", onSave, m, color = com.dero.juststudykorean.ui.components.StickerColor.Go, enabled = s.korean.isNotBlank() && s.meaning.isNotBlank(), ko = "저장", koreanOnly = true, look = ButtonLook.JellyRound)
         },
-        dismiss = { m -> StickerButton("Cancel", onCancel, m, color = com.dero.juststudykorean.ui.components.StickerColor.Gray) },
+        dismiss = { m -> StickerButton("Cancel", onCancel, m, color = com.dero.juststudykorean.ui.components.StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             JsTextField(s.korean, onKorean, Modifier.fillMaxWidth(), placeholder = "Korean", style = JustStudyTheme.korean.koBody)
@@ -141,7 +142,7 @@ fun MusicReaderContent(ui: MusicReaderUi, a: ReaderActions) {
                     } else {
                         val n = sel.last - sel.first + 1
                         Text("$n ${if (n == 1) "line" else "lines"} selected", Modifier.weight(1f).padding(start = Tokens.Space2), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-                        a.onAnalyze?.let { StickerButton("Analyze", it, ko = "분석", color = com.dero.juststudykorean.ui.components.StickerColor.Go) }
+                        a.onAnalyze?.let { StickerButton("Analyze", it, color = com.dero.juststudykorean.ui.components.StickerColor.Go, ko = "분석", koreanOnly = true, look = ButtonLook.JellyRound) }
                         IconBox(Lucide.X, "Clear selection", a.onClear)
                     }
                 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 
 import androidx.compose.ui.text.style.TextDecoration
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.runtime.produceState
@@ -428,7 +429,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionS
     when {
         state is SessionState.Empty -> EmptyState(
             Lucide.Gamepad2, "No notes to play with yet", "아직 노트가 없어요", "Add a PDF in Library and your words become games.",
-            action = "Go to Library", onAction = onLibrary,
+            action = { StickerButton("Go to Library", onLibrary, color = StickerColor.Go, ko = "자료실로", look = ButtonLook.Jelly) },
         )
         state is SessionState.Failed -> ErrorState("Games couldn't start this time.", onRetry)
         round == null -> LoadingState()
@@ -701,8 +702,8 @@ private fun PauseBody(counts: SessionCounts, typingTimer: Boolean, onTypingTimer
             LucideIcon(Lucide.Volume2, contentDescription = null, size = 20.dp, tint = JustStudyTheme.colors.muted)
             Text("Listening games are off: no offline Korean voice on this phone. Install one in Android's text-to-speech settings.", fontSize = 12.sp, color = JustStudyTheme.colors.muted)
         }
-        StickerButton("Resume", onResume, Modifier.fillMaxWidth(), ko = "계속하기", color = StickerColor.Go, size = StickerSize.Large)
-        StickerButton("End session", onEnd, Modifier.fillMaxWidth().padding(top = 0.dp), ko = "끝내기", color = StickerColor.Gray, size = StickerSize.Large)
+        StickerButton("Resume", onResume, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, ko = "계속하기", koreanOnly = true, look = ButtonLook.JellyRound)
+        StickerButton("End session", onEnd, Modifier.fillMaxWidth().padding(top = 0.dp), color = StickerColor.Gray, size = StickerSize.Large, ko = "끝내기", koreanOnly = true, look = ButtonLook.JellyRound)
     }
 }
 
@@ -753,8 +754,8 @@ fun SessionSummaryCard(summary: SessionSummary, counts: SessionCounts, onPlayAga
                 if (canSay) LucideIcon(Lucide.Volume2, contentDescription = "Say ${item.korean}", size = 16.dp, tint = c.muted)
             }
         }
-        StickerButton(if (empty) "Play" else "Play again", onPlayAgain, Modifier.fillMaxWidth(), ko = if (empty) "시작" else "다시 하기", color = StickerColor.Go, size = StickerSize.Large)
-        StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Action, size = StickerSize.Large)
+        StickerButton(if (empty) "Play" else "Play again", onPlayAgain, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, ko = if (empty) "시작" else "다시 하기", koreanOnly = true, look = ButtonLook.JellyRound)
+        StickerButton("Done", onDone, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large, ko = "완료", koreanOnly = true, look = ButtonLook.JellyRound)
     }
 }
 

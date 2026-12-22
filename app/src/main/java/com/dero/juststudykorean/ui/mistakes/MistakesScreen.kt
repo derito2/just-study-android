@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.mistakes.Mistake
 import com.dero.juststudykorean.korean.mistakes.Pattern
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
@@ -93,11 +94,11 @@ private fun PatternCard(p: Pattern, dictation: Boolean, onPractice: (Pattern) ->
         }
         p.examples.forEach { Example(it) }
         if (practiceOf(p.kind) == Practice.Words) Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            StickerButton("Quiz me", { onPractice(p) }, ko = "퀴즈 하기")
-            StickerButton("Make a deck", { onDeck(p) }, ko = "덱 만들기")
+            StickerButton("Quiz me", { onPractice(p) }, ko = "퀴즈 하기", koreanOnly = true, look = ButtonLook.JellyRound)
+            StickerButton("Make a deck", { onDeck(p) }, ko = "덱 만들기", koreanOnly = true, look = ButtonLook.JellyRound)
         }
-        if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기", koreanOnly = true) // D0212-11
-        if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기", koreanOnly = true)
+        if (practiceOf(p.kind) == Practice.Words && dictation) StickerButton("Practice this", { onDictation(p) }, ko = "연습하기", koreanOnly = true, look = ButtonLook.Jelly)
+        if (practiceOf(p.kind) != Practice.Words) StickerButton("Practice this", { onPractice(p) }, ko = "연습하기", koreanOnly = true, look = ButtonLook.Jelly)
     }
 }
 

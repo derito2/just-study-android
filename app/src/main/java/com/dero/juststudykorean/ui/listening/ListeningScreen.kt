@@ -53,8 +53,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.korean.listening.ListenMode
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
@@ -125,10 +127,7 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) = Column(
 
 /** The round 72 dp button of design/beta.md 2.3 (volume-2, white). */
 @Composable
-private fun PlayButton(onClick: () -> Unit) = Box(
-    Modifier.size(72.dp).background(JustStudyTheme.colors.action, CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "Hear it" },
-    contentAlignment = Alignment.Center,
-) { LucideIcon(Lucide.Volume2, contentDescription = null, size = 32.dp, tint = Color.White) }
+private fun PlayButton(onClick: () -> Unit) = IconAction(Lucide.Volume2, "Hear it", onClick, Modifier.size(72.dp), size = 32.dp, color = StickerColor.Action)
 
 /** Listening Lab (design/beta.md 4): mode, speed, and Dictation, Shadowing or Hands-free. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -168,14 +167,14 @@ fun ListeningContent(
                 ui.loading -> LoadingState()
                 ui.reason != null || item == null -> EmptyState(
                     Lucide.Headphones, "Nothing to listen to yet", null, ui.reason ?: "Add sentences with a translation to your notes.",
-                    action = if (ui.reason == NO_SENTENCE_FOR_WORDS) "Back" else null, onAction = onDone, actionColor = StickerColor.Action,
+                    action = if (ui.reason == NO_SENTENCE_FOR_WORDS) ({ StickerButton("Back", onDone, look = ButtonLook.Soft) }) else null,
                 )
                 ui.mode == ListenMode.Dictation -> {
                     Card {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                             PlayButton(onPlay)
-                            StickerButton("Replay", onReplay, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.RotateCcw)
-                            StickerButton("Slower", onSlower, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Turtle)
+                            StickerButton("Replay", onReplay, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.RotateCcw, look = ButtonLook.Soft)
+                            StickerButton("Slower", onSlower, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Turtle, look = ButtonLook.Soft)
                             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                                 Box(Modifier.size(48.dp).clickable(role = Role.Switch) { onSystemKeyboard(!systemKeyboard) }.semantics { contentDescription = if (systemKeyboard) "Use the Hangul keys" else "Use the phone's keyboard" }, contentAlignment = Alignment.Center) {
                                     LucideIcon(Lucide.Keyboard, contentDescription = null, tint = if (systemKeyboard) colors.brand else colors.control)
@@ -198,7 +197,7 @@ fun ListeningContent(
                         Text(item.korean, style = JustStudyTheme.korean.koTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = ink)
                         Text(item.meaning, fontSize = 14.sp, color = colors.muted)
                         // Not while the microphone listens: it would hear the phone's voice.
-                        StickerButton("Replay", onReplay, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.RotateCcw, enabled = speaking.phase != SpeakPhase.Listening)
+                        StickerButton("Replay", onReplay, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.RotateCcw, enabled = speaking.phase != SpeakPhase.Listening, look = ButtonLook.Soft)
                         SpeakingBlock(speaking, speakActions, permissionNeeded)
                     }
                     speaking.comparison?.let { c ->
@@ -225,13 +224,13 @@ fun ListeningContent(
             }
             Column(Modifier.fillMaxWidth().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                 when {
-                    ui.mode == ListenMode.HandsFree && ui.done -> StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Action, size = StickerSize.Large)
+                    ui.mode == ListenMode.HandsFree && ui.done -> StickerButton("Done", onDone, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large, ko = "완료", koreanOnly = true, look = ButtonLook.JellyRound)
                     ui.mode == ListenMode.HandsFree -> {
-                        StickerButton(if (ui.running) "Pause" else if (ui.begun) "Resume" else "Start", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large)
-                        StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Gray, size = StickerSize.Large)
+                        StickerButton(if (ui.running) "Pause" else if (ui.begun) "Resume" else "Start", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large, ko = if (ui.running) "일시정지" else if (ui.begun) "계속하기" else "시작", koreanOnly = true, look = ButtonLook.JellyRound)
+                        StickerButton("Next", onNext, Modifier.fillMaxWidth(), color = StickerColor.Gray, size = StickerSize.Large, ko = "다음", koreanOnly = true, look = ButtonLook.JellyRound)
                     }
-                    typing && systemKeyboard -> StickerButton("Check", onCheck, Modifier.fillMaxWidth(), ko = "확인", color = StickerColor.Go, size = StickerSize.Large, enabled = ui.typed.isNotBlank())
-                    !typing -> StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Go, size = StickerSize.Large)
+                    typing && systemKeyboard -> StickerButton("Check", onCheck, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, enabled = ui.typed.isNotBlank(), look = ButtonLook.JellyRound)
+                    !typing -> StickerButton("Next", onNext, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, ko = "다음", koreanOnly = true, look = ButtonLook.JellyRound)
                 }
             }
         }

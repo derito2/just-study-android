@@ -3,7 +3,10 @@ package com.dero.juststudykorean.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -19,13 +22,13 @@ private val looks = listOf(
 /** P-28: Again · Hard · Good · Easy in one row (8 dp apart), each with the interval it would give ([next]). */
 @Composable
 fun RatingButtons(next: Map<Rating, String>, onRate: (Rating) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
         looks.forEach { (rating, ko, color) ->
             val interval = next[rating].orEmpty()
             StickerButton(
                 rating.name, { onRate(rating) },
-                Modifier.weight(1f).semantics { contentDescription = "${rating.name}, next review in $interval" },
-                ko = ko, color = color, enabled = enabled, detail = interval,
+                Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "${rating.name}, next review in $interval" },
+                ko = ko, color = color, enabled = enabled, detail = interval, look = ButtonLook.Jelly,
             )
         }
     }

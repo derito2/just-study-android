@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.mistakes
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,8 +26,8 @@ class MistakesKoreanTest {
     fun quizMeAndMakeADeckSayItInKorean() {
         val p = Pattern(PatternKind.WrongWord, PatternKind.WrongWord.label, listOf(Mistake("Quiz", "학교", "학생", null, null, 0)), 1, 0)
         compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}) } }
-        compose.onAllNodesWithText("퀴즈 하기").assertCountEquals(1)
-        compose.onAllNodesWithText("덱 만들기").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Quiz me").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Make a deck").assertCountEquals(1)
     }
 
     /** Beta round 2, B-17: "30 wrong letters" means nothing between English answers; only Korean ones count letters. */

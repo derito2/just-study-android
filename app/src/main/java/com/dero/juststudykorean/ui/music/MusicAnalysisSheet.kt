@@ -26,6 +26,7 @@ import com.dero.juststudykorean.korean.ai.meaningSections
 import com.dero.juststudykorean.korean.ai.translationParts
 import com.dero.juststudykorean.korean.ai.wordRows
 import com.dero.juststudykorean.korean.norm
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.FilterPill
@@ -76,16 +77,16 @@ fun AnalysisSheet(an: AnalysisUi, a: AnalysisActions) {
         when (val s = an.tabs[an.tab]) {
             null, TabState.Loading -> {
                 LoadingState("Analyzing…")
-                StickerButton("Cancel", a.onCancel, size = StickerSize.Small, color = StickerColor.Gray)
+                StickerButton("Cancel", a.onCancel, size = StickerSize.Small, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft)
             }
             TabState.NoNano -> {
                 Text("GNano isn't ready. The rules and your own translation still work.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
-                StickerButton("Open Settings", a.onSettings, size = StickerSize.Small)
+                StickerButton("Open Settings", a.onSettings, size = StickerSize.Small, look = ButtonLook.JellyRound)
             }
             TabState.Busy -> Retry("GNano is busy. Try again in a moment.", a.onRetry)
             TabState.Failed -> ResultBanner(
                 BannerTone.Wrong, "Couldn't analyze this text. Try a shorter selection.", Modifier.fillMaxWidth(),
-                action = { StickerButton("Retry", a.onRetry, size = StickerSize.Small, color = StickerColor.Gray) },
+                action = { StickerButton("Retry", a.onRetry, size = StickerSize.Small, color = StickerColor.Gray, look = ButtonLook.Soft) },
             )
             TabState.Cancelled -> Retry("Analysis cancelled.", a.onRetry)
             is TabState.Ok -> Result(an, s.text, a.onSaveWord)
@@ -98,7 +99,7 @@ fun AnalysisSheet(an: AnalysisUi, a: AnalysisActions) {
 @Composable
 private fun Retry(text: String, onRetry: () -> Unit) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
-    StickerButton("Retry", onRetry, size = StickerSize.Small, color = StickerColor.Gray)
+    StickerButton("Retry", onRetry, size = StickerSize.Small, color = StickerColor.Gray, look = ButtonLook.Soft)
 }
 
 @Composable
@@ -132,7 +133,7 @@ private fun Result(an: AnalysisUi, text: String, onSaveWord: (String, String?, S
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space1)) {
                     Title(w); Body(meaning.substringBefore(" — "))
                     // English expressions have a meaning but are not saved (design/music.md 5).
-                    if (HANGUL.containsMatchIn(word)) StickerButton("Save Word", { onSaveWord(word, base, meaning.substringBefore(" — ").trim()) }, size = StickerSize.Small)
+                    if (HANGUL.containsMatchIn(word)) StickerButton("Save Word", { onSaveWord(word, base, meaning.substringBefore(" — ").trim()) }, size = StickerSize.Small, look = ButtonLook.JellyRound)
                 }
             }
         }
@@ -187,6 +188,6 @@ private fun YourTranslation(saved: String?, onSave: (String) -> Unit) {
     Title("Your Translation")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
         JsTextField(text, { text = it }, Modifier.weight(1f), placeholder = "Your translation")
-        StickerButton("Save", { onSave(text) }, size = StickerSize.Small, enabled = text.trim() != saved.orEmpty())
+        StickerButton("Save", { onSave(text) }, size = StickerSize.Small, enabled = text.trim() != saved.orEmpty(), ko = "저장", koreanOnly = true, look = ButtonLook.JellyRound)
     }
 }

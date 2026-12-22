@@ -119,7 +119,7 @@ class GamesBehaviourTest {
         playing()
         Espresso.pressBack()
         until { vm.state.value is SessionState.Paused }
-        compose.onNodeWithText("Resume", ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Resume", ignoreCase = true).assertExists()
     }
 
     @Test
@@ -131,7 +131,7 @@ class GamesBehaviourTest {
         vm.pause()
         until { vm.counts.value.rounds == 1 } // task 10: the pause's figures are the saved session's
         assertEquals(runBlocking { repository.session(1)!!.durationSeconds }, vm.counts.value.seconds.toLong())
-        compose.onNodeWithText("End session", ignoreCase = true).performScrollTo().performClick()
+        compose.onNodeWithContentDescription("End session", ignoreCase = true).performScrollTo().performClick()
         until { vm.state.value is SessionState.Ended }
         compose.onNodeWithText("Nice session").assertExists()
         val ended = vm.state.value as SessionState.Ended
@@ -163,9 +163,9 @@ class GamesBehaviourTest {
         }
         until { failing.state.value is SessionState.Failed }
         compose.onNodeWithText("Games couldn't start this time.").assertExists()
-        compose.onNodeWithText("Try again", ignoreCase = true).assertExists()
-        compose.onNodeWithText("Try again", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Try again", ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Try again", ignoreCase = true).performClick()
         until { failing.state.value is SessionState.Failed } // still broken, but it tried again and did not hang
-        compose.onNodeWithText("Try again", ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Try again", ignoreCase = true).assertExists()
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.notes.NoteEntry
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsCheckbox
@@ -106,7 +107,7 @@ fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = Zon
         fixed = {
             if (busy) Text("Updating your notes…", pad.padding(bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
             StickerButton(
-                "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), ko = "노트 쓰기", color = StickerColor.Go, size = StickerSize.Large,
+                "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), color = StickerColor.Go, size = StickerSize.Large, ko = "노트 쓰기", koreanOnly = true, look = ButtonLook.JellyRound,
             )
             Spacer(Modifier.padding(top = Tokens.Space3))
         },
@@ -172,8 +173,8 @@ private fun DeleteDialog(onDismiss: () -> Unit, onDelete: (Boolean) -> Unit) {
     var withCard by rememberSaveable { mutableStateOf(true) }
     JsDialog(
         "Delete this note?", null, null, onDismiss,
-        confirm = { m -> StickerButton("Delete", { onDelete(withCard) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) }, // D0212-13
-        dismiss = { m -> StickerButton("Cancel", onDismiss, m, ko = "취소", color = StickerColor.Gray) },
+        confirm = { m -> StickerButton("Delete", { onDelete(withCard) }, m, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
+        dismiss = { m -> StickerButton("Cancel", onDismiss, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
     ) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { withCard = !withCard }.padding(vertical = Tokens.Space3),

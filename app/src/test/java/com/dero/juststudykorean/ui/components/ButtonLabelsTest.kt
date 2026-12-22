@@ -28,7 +28,7 @@ class ButtonLabelsTest {
 
     @Test
     fun koreanOnlyShowsTheKoreanAndSpeaksTheEnglish() {
-        compose.setContent { JustStudyTheme(darkTheme = false) { StickerButton("Practice this", {}, ko = "연습하기", koreanOnly = true) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { StickerButton("Practice this", {}, ko = "연습하기", koreanOnly = true, look = ButtonLook.Jelly) } }
         // The Korean is drawn, not spoken (the screenshots show it): TalkBack gets only the English.
         compose.onNodeWithText("연습하기", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText("PRACTICE THIS").assertDoesNotExist()
@@ -37,7 +37,7 @@ class ButtonLabelsTest {
 
     @Test
     fun englishOnlyHasNoKorean() {
-        compose.setContent { JustStudyTheme(darkTheme = false) { StickerButton("Ask what to do", {}) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { StickerButton("Ask what to do", {}, look = ButtonLook.Jelly) } }
         compose.onNodeWithText("ASK WHAT TO DO").assertExists()
         compose.onNodeWithText("뭘 할지 묻기").assertDoesNotExist()
     }

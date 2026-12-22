@@ -36,6 +36,7 @@ import com.dero.juststudykorean.korean.games.Evaluators
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.games.pieces.Tile
@@ -131,7 +132,7 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
                 }
             }
         }
-        if (phase == Phase.Memorize && talkBack) StickerButton("Ready", { phase = Phase.Rebuild; stage.lanterns = n to 0 }, color = StickerColor.Action)
+        if (phase == Phase.Memorize && talkBack) StickerButton("Ready", { phase = Phase.Rebuild; stage.lanterns = n to 0 }, color = StickerColor.Action, look = ButtonLook.Soft)
         if (phase == Phase.Rebuild || phase == Phase.Over) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 spec.tiles.forEachIndexed { t, item ->

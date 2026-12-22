@@ -35,7 +35,7 @@ private fun Modifier.card() = this
     .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
     .padding(Tokens.Space4)
 
-/** Empty: centered card, 40 dp icon (animates once when shown), title with Korean, one `muted` line, `Go` action. */
+/** Empty: centered card, 40 dp icon (animates once when shown), title with Korean, one `muted` line and its button ([action]). */
 @Composable
 fun EmptyState(
     icon: Lucide,
@@ -43,10 +43,7 @@ fun EmptyState(
     ko: String?,
     message: String?,
     modifier: Modifier = Modifier,
-    action: String? = null,
-    actionKo: String? = null,
-    onAction: () -> Unit = {},
-    actionColor: StickerColor = StickerColor.Go,
+    action: (@Composable () -> Unit)? = null,
 ) {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
@@ -62,7 +59,7 @@ fun EmptyState(
         }
         if (action != null) {
             Spacer(Modifier.height(Tokens.Space4))
-            StickerButton(action, onAction, ko = actionKo, color = actionColor)
+            action()
         }
     }
 }
@@ -96,7 +93,7 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
     LaunchedEffect(Unit) { shown = true }
     ResultBanner(
         BannerTone.Wrong, title ?: message, modifier, icon = Lucide.BadgeAlert, iconAnimateKey = shown,
-        action = { StickerButton(retryLabel, onRetry, color = StickerColor.Gray, size = StickerSize.Small) },
+        action = { StickerButton(retryLabel, onRetry, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도".takeIf { retryLabel == "Try again" }, koreanOnly = true, look = ButtonLook.Soft) },
         body = if (title != null) ({ Text(message, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.fillInk) }) else null,
     )
 }

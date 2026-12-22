@@ -55,7 +55,7 @@ class NewGamesBehaviourTest {
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { CrosswordGame(cross2, false, {}, StageScope()) } } }
         compose.onNodeWithContentDescription("Clue 1 across: School").assertExists()
         compose.onAllNodesWithText("2. Classroom").assertCountEquals(0)
-        compose.onAllNodesWithText("DONE", ignoreCase = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Done").assertCountEquals(0)
         compose.onAllNodesWithText("CHECK", ignoreCase = true).assertCountEquals(0)
         compose.onAllNodesWithContentDescription("Next clue").onLast().performClick()
         compose.onNodeWithContentDescription("Clue 2 down: Classroom").assertExists()

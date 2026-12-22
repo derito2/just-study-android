@@ -1,6 +1,18 @@
 package com.dero.juststudykorean.ui.teacher
 
+import com.dero.juststudykorean.ui.theme.reduceMotion
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.IconButton
+import com.dero.juststudykorean.ui.components.IconAction
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import com.dero.juststudykorean.ui.components.AiMark
@@ -290,15 +302,15 @@ internal fun CoachCard(
     Text(e.question, style = JustStudyTheme.korean.bodyBold, color = colors.muted)
     answer.quiz?.let { quiz ->
         Proposal("QUIZ", quiz.words) {
-            StickerButton("Start quiz", { onStartQuiz(e.id, quiz) }, ko = "퀴즈 시작", color = StickerColor.Go)
+            StickerButton("Start quiz", { onStartQuiz(e.id, quiz) }, color = StickerColor.Go, ko = "퀴즈 시작", koreanOnly = true, look = ButtonLook.Jelly)
             e.quizError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.danger) }
         }
     }
     answer.deck?.let { deck ->
         Proposal("NEW DECK", deck.words) {
             when (val state = e.deck) {
-                is DeckState.Created -> StickerButton("Open flashcards", onOpenFlashcards, ko = "플래시카드 열기", color = StickerColor.Go)
-                else -> StickerButton("Create deck", { onCreateDeck(e.id) }, ko = "덱 만들기", color = StickerColor.Action, enabled = state !is DeckState.Creating)
+                is DeckState.Created -> StickerButton("Open flashcards", onOpenFlashcards, color = StickerColor.Go, look = ButtonLook.JellyRound)
+                else -> StickerButton("Create deck", { onCreateDeck(e.id) }, color = StickerColor.Action, enabled = state !is DeckState.Creating, ko = "덱 만들기", koreanOnly = true, look = ButtonLook.JellyRound)
             }
             (e.deck as? DeckState.Failed)?.let { Text(it.message, style = MaterialTheme.typography.bodySmall, color = colors.danger) }
         }
@@ -344,6 +356,49 @@ private fun HowIDecided(steps: List<Step>, openAll: Boolean) {
     }
 }
 
+/**
+ * design/botones.md 3: just the icon. When it sends, it steps back 5 dp, leaves to the right with a wake of 5 dots and
+ * comes in again from the left (760 ms).
+ */
+@Composable
+internal fun SendAction(onSend: () -> Unit, enabled: Boolean, frozenAt: Float? = null) {
+    val scope = rememberCoroutineScope()
+    val flight = remember { Animatable(frozenAt ?: 1f) } // 1: at rest
+    val still = reduceMotion()
+    val dot = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFA5C8FF) else JustStudyTheme.colors.navActive
+    Box(
+        Modifier.drawBehind {
+            val t = flight.value
+            if (t >= 1f) return@drawBehind
+            repeat(5) { i ->
+                // Each dot comes out 40 ms after the one before, goes back and fades.
+                val p = ((t * 760f - 150f - i * 40f) / 420f).coerceIn(0f, 1f)
+                val alpha = 0.8f * if (p < 0.3f) p / 0.3f else (1f - p) / 0.7f
+                drawCircle(dot, (if (i % 2 == 0) 2f else 1.5f).dp.toPx(), center + Offset((-2f - (14f + i * 5f) * p).dp.toPx(), (-6f + i * 3f).dp.toPx()), alpha = alpha.coerceIn(0f, 1f))
+            }
+        },
+    ) {
+        IconAction(
+            Lucide.SendHorizontal, "Send",
+            { onSend(); if (!still) scope.launch { flight.snapTo(0f); flight.animateTo(1f, tween(760, easing = LinearEasing)) } },
+            Modifier.graphicsLayer { val (x, a) = sendFlight(flight.value); translationX = x.dp.toPx(); alpha = a },
+            color = StickerColor.Action, enabled = enabled,
+        )
+    }
+}
+
+private val SendEase = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+
+/** Where the Send icon is (dp from its place) and how much it is seen, at [t] (0–1) of its flight. */
+internal fun sendFlight(t: Float): Pair<Float, Float> {
+    val e = SendEase.transform(t.coerceIn(0f, 1f))
+    return when {
+        e < 0.25f -> -5f * e / 0.25f to 1f
+        e < 0.6f -> ((e - 0.25f) / 0.35f).let { -5f + 31f * it to 1f - it }
+        else -> ((e - 0.6f) / 0.4f).let { -14f * (1f - it) to it }
+    }
+}
+
 /** The templates, the field (1 to 4 lines, 500 characters) and Send, above the keyboard. */
 @Composable
 private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, onSend: () -> Unit, busy: Boolean, keyboard: Boolean) {
@@ -376,8 +431,7 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
                     inner()
                 },
             )
-            // D0212-12: a 48 dp round button with the send-horizontal icon; TalkBack says "Send".
-            StickerButton("Send", onSend, Modifier.width(48.dp), color = StickerColor.Go, enabled = canSend(input.text) && !busy, icon = Lucide.SendHorizontal, iconSize = 22.dp, shape = androidx.compose.foundation.shape.CircleShape)
+            SendAction(onSend, enabled = canSend(input.text) && !busy)
         }
         // D0212-7: the bar's bubble rises over the composer; with the keyboard open the bar is hidden behind it.
         if (!keyboard) Spacer(Modifier.height(com.dero.juststudykorean.ui.components.BarBubbleRise))

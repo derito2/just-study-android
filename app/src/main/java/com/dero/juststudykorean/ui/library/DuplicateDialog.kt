@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.displayName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,8 +33,8 @@ internal fun DuplicateDialog(shown: DuplicatesShown, onSkip: () -> Unit, onSkipA
     }
     JsDialog(
         "Already in the app$count", "이미 있어요", message, onSkipAll,
-        confirm = { m -> StickerButton("Skip", onSkip, m, ko = "건너뛰기", color = StickerColor.Action) },
-        dismiss = { m -> StickerButton("Skip all", onSkipAll, m, ko = "모두 건너뛰기", color = StickerColor.Gray) },
+        confirm = { m -> StickerButton("Skip", onSkip, m, color = StickerColor.Action, ko = "건너뛰기", koreanOnly = true, look = ButtonLook.Soft) },
+        dismiss = { m -> StickerButton("Skip all", onSkipAll, m, color = StickerColor.Gray, ko = "모두 건너뛰기", koreanOnly = true, look = ButtonLook.Soft) },
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             Text(d.text, style = JustStudyTheme.korean.koTitle, color = MaterialTheme.colorScheme.onSurface)

@@ -2,6 +2,20 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-22 — Botones nuevos, PR A: tres estilos y un idioma por botón (D022-18…21)
+
+Ficha: `design/botones.md`. **Sustituye** D0212-10 (píldora con degradado), D0212-11 (idiomas), D0212-12 (Enviar en un círculo) y D0212-13 (píldoras planas) en lo que choque.
+
+- **D022-18 · Tres estilos:** `ButtonLook` = `Soft` (1B), `Jelly` (8B) y `JellyRound`. Es un parámetro obligatorio de `StickerButton`: un botón nuevo no compila sin elegirlo. Fuera `flat`, `shape`, `iconSize` y el tamaño `Mini`. Los altos totales son los de antes.
+- **D022-19 · Un estilo y un idioma por título:** `ButtonTableTest` lee todas las llamadas del código y las compara con la tabla de la ficha. TalkBack dice siempre el inglés; el coreano de debajo ya no se lee.
+- **D022-20 · Solo icono** (`IconAction`, 48 dp): − y +, altavoces (32 y 22 dp), Details del historial del Quiz y Enviar, con su vuelo de 760 ms. En Games el altavoz sigue siendo un botón 1B.
+- **D022-21 · Sobre las dos fotos,** la cara desenfoca lo que tiene detrás (8 dp). La foto se graba una vez en una capa y cada botón dibuja su trozo.
+- **Contraste:** en reposo, todo ≥ 4,5:1 en claro y oscuro, y ≥ 4,98:1 sobre las fotos. ⚠️ Mientras se pulsa se quedan cortos, con los colores de la ficha: Go (4,16) y Danger (3,97) en claro, y Fix (4,12) en oscuro.
+- **La tabla choca con su regla en dos títulos;** se siguió cada fila: *Skip* es coreano en Library e inglés en Speak It, y *Add* es inglés (1B) en Library y coreano (8B redonda) en Notes.
+- **Macrobenchmark** (OPPO, modo avión, respaldo de QA) contra la rama anterior: @BOTONES@
+- **Ronda en StudyQA** (modo avión): @RONDA@
+**Descartado:** un componente por estilo (tres copias de los tamaños, colores y TalkBack).
+
 ## 2026-12-22 — La cabecera con el contenido borroso detrás (D022-7…10)
 
 Ficha: `design/cabecera-borrosa.md`.

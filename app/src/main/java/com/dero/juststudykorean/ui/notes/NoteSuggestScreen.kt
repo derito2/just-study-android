@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.notes.NoteKind
 import com.dero.juststudykorean.korean.notes.NoteTemplate
 import com.dero.juststudykorean.korean.notes.hasHangul
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.JsCheckbox
@@ -113,19 +114,19 @@ fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
                 anyway -> "Add Anyway"
                 else -> "Add"
             }
-            StickerButton(label, a.onAdd, Modifier.fillMaxWidth().testTag("note-add"), ko = if (ui.editing) "저장" else "추가", color = StickerColor.Go, size = StickerSize.Large, enabled = ready > 0)
-            StickerButton("Discard", leave, Modifier.fillMaxWidth(), color = StickerColor.Gray)
+            StickerButton(label, a.onAdd, Modifier.fillMaxWidth().testTag("note-add"), color = StickerColor.Go, size = StickerSize.Large, enabled = ready > 0, ko = when { ui.editing -> "저장"; several -> "추가 $ready/${ui.items.size}"; anyway -> "그래도 추가"; else -> "추가" }, koreanOnly = true, look = ButtonLook.JellyRound)
+            StickerButton("Discard", leave, Modifier.fillMaxWidth(), color = StickerColor.Gray, look = ButtonLook.Soft)
         }
     }
     if (discarding) {
         JsDialog(
             "Discard this note?", null, null, { discarding = false },
-            confirm = { m -> StickerButton("Discard", { discarding = false; a.onDiscard() }, m, color = StickerColor.Danger) },
-            dismiss = { m -> StickerButton("Keep Editing", { discarding = false }, m, color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Discard", { discarding = false; a.onDiscard() }, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Keep Editing", { discarding = false }, m, color = StickerColor.Gray, look = ButtonLook.Soft) },
         )
     }
     template?.let { item ->
-        JsDialog("See as notes", null, null, { template = null }, confirm = { m -> StickerButton("Close", { template = null }, m, color = StickerColor.Gray) }, dismiss = {}) {
+        JsDialog("See as notes", null, null, { template = null }, confirm = { m -> StickerButton("Close", { template = null }, m, color = StickerColor.Gray, look = ButtonLook.Soft) }, dismiss = {}) {
             Text(NoteTemplate.render(item.entry()).joinToString("\n"), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = MaterialTheme.colorScheme.onSurface)
         }
     }
@@ -154,7 +155,7 @@ private fun NoteCard(item: NoteItem, heading: String?, i: Int, a: SuggestActions
             val inGrammar = item.kind == NoteKind.Grammar
             ResultBanner(
                 BannerTone.Neutral, "Already in ${if (inGrammar) "Grammar" else "your notes"}: ${displayName(e.filename, 28)} · p. ${e.page}", Modifier.fillMaxWidth(),
-                action = { StickerButton("Open", { a.onOpen(e.documentId) }, size = StickerSize.Small, color = StickerColor.Gray) },
+                action = { StickerButton("Open", { a.onOpen(e.documentId) }, size = StickerSize.Small, color = StickerColor.Gray, look = ButtonLook.Soft) },
             )
         }
         val g = item.kind == NoteKind.Grammar
@@ -197,9 +198,9 @@ private fun Proposed(label: String, value: String, onKeep: () -> Unit, onClear: 
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            StickerButton("Keep", onKeep, size = StickerSize.Small, color = StickerColor.Go, icon = Lucide.Check)
-            StickerButton("Edit", onKeep, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.SquarePen)
-            StickerButton("Clear", onClear, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.X)
+            StickerButton("Keep", onKeep, size = StickerSize.Small, color = StickerColor.Go, icon = Lucide.Check, look = ButtonLook.Soft)
+            StickerButton("Edit", onKeep, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.SquarePen, look = ButtonLook.Soft)
+            StickerButton("Clear", onClear, size = StickerSize.Small, color = StickerColor.Gray, icon = Lucide.X, look = ButtonLook.Soft)
         }
     }
 }

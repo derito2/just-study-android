@@ -93,8 +93,8 @@ private fun Claude(shown: Boolean, onClaude: () -> Unit) {
     val c = JustStudyTheme.colors
     Box(Modifier.fillMaxWidth().height(2.dp).background(c.line))
     Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-        StickerButton("AI Explain", onClaude, color = StickerColor.Action, size = StickerSize.Small)
-        StickerButton("Practice sentence", onClaude, color = StickerColor.Go, size = StickerSize.Small)
+        StickerButton("AI Explain", onClaude, color = StickerColor.Action, size = StickerSize.Small, look = ButtonLook.JellyRound)
+        StickerButton("Practice sentence", onClaude, color = StickerColor.Go, size = StickerSize.Small, look = ButtonLook.JellyRound)
     }
     if (shown) Column(
         Modifier.fillMaxWidth().background(c.canvas, MaterialTheme.shapes.medium).padding(Tokens.Space3)

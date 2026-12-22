@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -98,7 +99,7 @@ fun HangulTypingGame(spec: RoundSpec.HangulTyping, paused: Boolean, timer: Boole
         val example = remember(spec, notes, songs) { exampleFor(spec.item, notes.map { it.korean }, songs, kotlin.random.Random.Default) }
         var showExample by remember { mutableStateOf(false) }
         if (example != null) {
-            StickerButton("Example in a phrase", { showExample = !showExample }, Modifier.width(240.dp), ko = "예문", color = StickerColor.Gray, size = StickerSize.Small)
+            StickerButton("Example in a phrase", { showExample = !showExample }, Modifier.width(240.dp), color = StickerColor.Gray, size = StickerSize.Small, ko = "예문", koreanOnly = true, look = ButtonLook.Soft)
             if (showExample) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(example.masked, style = JustStudyTheme.korean.koBody, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Text(if (example.fromSong) "From a song" else "From your notes", fontSize = 11.sp, color = c.muted)

@@ -269,7 +269,7 @@ class SpeakAndRunnerTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Practice out loud").performClick()
         compose.mainClock.advanceTimeBy(1_000); compose.waitForIdle() // one try, heard something else
-        compose.onNodeWithText("Try again", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Try again", ignoreCase = true).performClick()
         compose.onNodeWithContentDescription("Practice out loud").performClick()
         compose.waitForIdle()
         assertTrue(speech.open) // recording

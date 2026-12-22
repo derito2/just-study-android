@@ -4,6 +4,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableFloatStateOf
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.FileName
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -142,7 +144,7 @@ fun StudyContent(
             if (!ui.loading) Text("${ui.queue.size} left", style = MaterialTheme.typography.bodySmall, color = colors.muted)
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            directions.forEach { (d, label) -> FilterPill(label, d == direction, { onDirection(d) }) }
+            directions.forEach { (d, label) -> FilterPill(label, d == direction, { onDirection(d) }, look = ButtonLook.JellyRound) }
         }
         // P-27: typing only works on word cards. With none in the deck the switch is locked (unless it is already on, so it can be
         // turned off), and the reason goes under its label, not inside the card.
@@ -177,7 +179,7 @@ fun StudyContent(
                 ui.error != null && card == null -> ErrorState(ui.error, onBack)
                 card == null -> EmptyState(
                     Lucide.Layers, "No cards due in this deck. Don't get comfortable.", null, null,
-                    action = "Back to decks", actionKo = "덱으로 돌아가기", onAction = onBack,
+                    action = { StickerButton("Back to decks", onBack, color = StickerColor.Go, ko = "덱으로 돌아가기", koreanOnly = true, look = ButtonLook.JellyRound) },
                 )
                 else -> {
                     val mode = cardMode(card, ui, gap, listen, voiceReady)
@@ -247,7 +249,7 @@ fun StudyContent(
                 if (!ui.flipped) {
                     val classic = cardMode(card2, ui, gap, listen, voiceReady) == CardMode.Classic
                     val meaning = if (classic && typingFor(typeAnswer, card2, ui.details) && sideFor(direction, card2) != CardDirection.EnToKo) card2.card.front to card2.card.back else null
-                    StickerButton("Show answer", { onFlip(meaning) }, Modifier.fillMaxWidth(), ko = "정답 보기", size = StickerSize.Large)
+                    StickerButton("Show answer", { onFlip(meaning) }, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "정답 보기", look = ButtonLook.JellyRound)
                 } else {
                     RatingButtons(preview(card2, retention), rate, enabled = exit.value == 0f)
                 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -29,8 +30,8 @@ fun MergeDialog(names: List<String>, onCombine: (String) -> Unit, onDismiss: () 
         "Combine into one deck", "합치기",
         "${names.joinToString(" + ")}. Your cards and their progress don't change.",
         onDismiss,
-        confirm = { m -> StickerButton("Combine", { onCombine(name) }, m, ko = "합치기", enabled = name.isNotBlank()) },
-        dismiss = { m -> StickerButton("Cancel", onDismiss, m, ko = "취소", color = StickerColor.Gray) },
+        confirm = { m -> StickerButton("Combine", { onCombine(name) }, m, enabled = name.isNotBlank(), look = ButtonLook.Soft) },
+        dismiss = { m -> StickerButton("Cancel", onDismiss, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
     ) {
         Spacer(Modifier.height(Tokens.Space4))
         Column(Modifier.fillMaxWidth()) {

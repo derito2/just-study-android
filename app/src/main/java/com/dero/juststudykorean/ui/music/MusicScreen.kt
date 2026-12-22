@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.db.SongSummary
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.DeckName
 import com.dero.juststudykorean.ui.components.EmptyState
@@ -94,7 +95,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                     ResultBanner(tone, b, pad.fillMaxWidth().padding(bottom = Tokens.Space3).testTag("music-import-banner"))
                 }
                 Row(pad, verticalAlignment = Alignment.CenterVertically) {
-                    StickerButton("Add a Song", a.onAdd, Modifier.testTag("music-add"), ko = "노래 추가") // no `plus`: with an icon, StickerButton shows only the icon
+                    StickerButton("Add a Song", a.onAdd, Modifier.testTag("music-add"), ko = "노래 추가", koreanOnly = true, look = ButtonLook.JellyRound) // no `plus`: with an icon, StickerButton shows only the icon
                     Spacer(Modifier.weight(1f))
                     SongWordsLink(ui.words, a.onWords)
                 }
@@ -109,7 +110,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
             ui.loading -> LoadingState(modifier = pad.padding(top))
             ui.total == 0 -> EmptyState(
                 Lucide.Music, "No songs yet", "아직 노래가 없어요", "Add the lyrics of a song you like: paste them, or pick a .txt or PDF.", pad.padding(top),
-                action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
+                action = { StickerButton("Add a Song", a.onAdd, color = StickerColor.Go, ko = "노래 추가", koreanOnly = true, look = ButtonLook.JellyRound) },
             )
             else -> {
                 if (ui.songs.isEmpty()) {
@@ -134,8 +135,8 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
     deleting?.let { s ->
         JsDialog(
             "Delete \"${s.title}\"?", null, "Its lines, your translations and the saved analyses are deleted.", { deleting = null },
-            confirm = { m -> StickerButton("Delete", { deleting = null; a.onDelete(s.id) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) }, // D0212-13
-            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Delete", { deleting = null; a.onDelete(s.id) }, m, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
         )
     }
 }
@@ -197,8 +198,8 @@ private fun RenameDialog(s: SongSummary, onDismiss: () -> Unit, onSave: (String,
     var album by rememberSaveable { mutableStateOf(s.album.orEmpty()) }
     JsDialog(
         "Rename", null, null, onDismiss,
-        confirm = { m -> StickerButton("Save", { onSave(title, artist, album) }, m, ko = "저장", color = StickerColor.Go, enabled = title.isNotBlank()) },
-        dismiss = { m -> StickerButton("Cancel", onDismiss, m, ko = "취소", color = StickerColor.Gray) },
+        confirm = { m -> StickerButton("Save", { onSave(title, artist, album) }, m, color = StickerColor.Go, enabled = title.isNotBlank(), ko = "저장", koreanOnly = true, look = ButtonLook.JellyRound) },
+        dismiss = { m -> StickerButton("Cancel", onDismiss, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
             JsTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = "Title")

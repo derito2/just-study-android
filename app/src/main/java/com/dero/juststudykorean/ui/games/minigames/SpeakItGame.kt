@@ -36,6 +36,7 @@ import com.dero.juststudykorean.data.speech.SpeechAvailability
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -121,8 +122,8 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
             if (ui.phase == SpeakPhase.Compared && !matched) Comparison(ui.comparison, null, voice != null, onListen = { scope.launch { runCatching { voice?.speak(spec.item.korean) } } }, showMatch = false, listenBeside = true)
         }
         if (!matched) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (ui?.phase == SpeakPhase.Compared || ui?.phase == SpeakPhase.NoSpeech) StickerButton("Try again", { machine?.tryAgain() }, color = StickerColor.Gray, size = StickerSize.Small)
-            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Danger, size = StickerSize.Small, enabled = ui?.listening != true) // GA-20: the app's red
+            if (ui?.phase == SpeakPhase.Compared || ui?.phase == SpeakPhase.NoSpeech) StickerButton("Try again", { machine?.tryAgain() }, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft)
+            StickerButton("Skip", { finish(skipped = true) }, color = StickerColor.Danger, size = StickerSize.Small, enabled = ui?.listening != true, look = ButtonLook.Soft) // GA-20: the app's red
         }
     }
 }

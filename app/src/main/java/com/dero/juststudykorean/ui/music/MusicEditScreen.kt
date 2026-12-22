@@ -44,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.music.LyricLine
 import com.dero.juststudykorean.korean.music.englishRanges
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsTextField
@@ -79,8 +80,8 @@ fun MusicEditScreen(songId: Long?, onBack: () -> Unit, onSaved: (Long) -> Unit, 
     if (discard) {
         JsDialog(
             "Discard this song?", null, null, { discard = false },
-            confirm = { m -> StickerButton("Discard", { discard = false; onBack() }, m, color = StickerColor.Danger) },
-            dismiss = { m -> StickerButton("Keep Editing", { discard = false }, m, color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Discard", { discard = false; onBack() }, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Keep Editing", { discard = false }, m, color = StickerColor.Gray, look = ButtonLook.Soft) },
         )
     }
 }
@@ -113,9 +114,8 @@ fun MusicEditContent(ui: EditUi, a: EditActions) {
             }
         }
         StickerButton(
-            "Save", a.onSave, Modifier.fillMaxWidth().padding(Tokens.Space4), ko = "저장",
-            color = StickerColor.Go, size = StickerSize.Large, enabled = ui.canSave,
-        )
+                "Save", a.onSave, Modifier.fillMaxWidth().padding(Tokens.Space4), color = StickerColor.Go, size = StickerSize.Large, enabled = ui.canSave, ko = "저장", koreanOnly = true, look = ButtonLook.JellyRound,
+            )
     }
     sheet?.let { i ->
         JsSheet({ sheet = null }) {

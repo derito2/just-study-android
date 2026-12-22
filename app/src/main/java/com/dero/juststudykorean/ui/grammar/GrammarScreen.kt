@@ -1,5 +1,7 @@
 package com.dero.juststudykorean.ui.grammar
 
+import com.dero.juststudykorean.ui.components.ButtonLook
+import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.SearchField
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +74,7 @@ fun GrammarContent(
                 ui.error -> Box(Modifier.padding(top).padding(Tokens.Space4)) { ErrorState("Could not load grammar.", onRetry) }
                 ui.points == null -> Box(Modifier.padding(top).padding(Tokens.Space4)) { LoadingState("Loading grammar…") }
                 !ui.any -> Box(Modifier.padding(top).padding(Tokens.Space4)) {
-                    EmptyState(Lucide.Languages, "No grammar in your notes yet.", null, null, action = "Open Library", onAction = onLibrary, actionColor = com.dero.juststudykorean.ui.components.StickerColor.Action)
+                    EmptyState(Lucide.Languages, "No grammar in your notes yet.", null, null, action = { StickerButton("Open Library", onLibrary, look = ButtonLook.JellyRound) })
                 }
                 ui.points.isEmpty() -> Text("Nothing matches \"${ui.query.trim().ifEmpty { ui.filter.name }}\".", Modifier.padding(top).padding(Tokens.Space4), style = MaterialTheme.typography.bodyMedium, color = c.muted)
                 else -> LazyColumn(
