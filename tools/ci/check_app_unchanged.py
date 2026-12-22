@@ -4,6 +4,7 @@ existed; the version attributes are ignored), or if a merged manifest of the ben
 Phase 19B (D19-21): the dependency baseline was refreshed once to add app.rive:rive-android, on purpose; the manifest is unchanged.
 0.21.0 PR E (D021-4, reverts D18-3): refreshed once more to add litertlm-android 0.18.0 (with gson and kotlin-reflect), for embeddings only; the manifest is unchanged.
 0.21.0 PR F (D021-17): the manifest baseline was refreshed once to add NlpService (android:process=":nlp", not exported, no permission).
+0.22.0 header PR (#177): the dependency baseline was refreshed for Compose BOM 2026.11.01 (androidx only); the manifest is unchanged.
 
     ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/app_release_deps.txt
     ./gradlew :app:processReleaseMainManifest :tools:aibench:processDebugMainManifest
