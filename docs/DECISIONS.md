@@ -26,6 +26,19 @@ Ficha: `design/botones.md`. **Sustituye** D0212-10 (píldora con degradado), D02
 - **Ronda en StudyQA** (modo avión): @RONDA@
 **Descartado:** un componente por estilo (tres copias de los tamaños, colores y TalkBack).
 
+## 2026-12-22 — Barra nueva, PR C: intercambiar iconos (D022-15…17)
+
+Ficha: `design/barra-media-luna.md`.
+
+- **D022-15 · Mantener pulsado (330 ms) levanta un icono:** los demás tiemblan; al soltarlo sobre otro, se cambian el sitio entre cualquiera de las tres capas, y en cualquier otra parte vuelve al suyo. Un toque, o un arrastre corto dentro del mismo icono, sigue abriendo la pantalla.
+- **D022-16 · El orden se guarda** en `UserPrefs.barOrder` con los ids estables. Al leerlo se repara: quita lo desconocido o repetido y añade lo que falte. El primer fotograma espera a leerlo, para que la barra no salte.
+- **D022-17 · La barra cerrada toma los cinco primeros,** con su marca y su burbuja en el sitio nuevo.
+- **Sin vibración:** en StudyQA, el historial de `vibrator_manager` no tiene ninguna de la app.
+- **Macrobenchmark** (OPPO, modo avión, teléfono frío): arrastrar un icono de la capa 3 a la 1 y volver, 6 veces, CPU P90 **8,5–8,6 ms**. ⚠️ Se pasa por 0,3 del límite de 8,3. Era 9,4–9,6 antes de dejar de rehacer el contorno y los iconos en cada fotograma. El P90 llega justo a su tiempo (sobran entre −0,1 y 0,1 ms).
+  - Arranque en frío, medianas: 154,7 y 150,3 ms contra 164,8 y 157,2 de la rama anterior. No empeora. ✅
+- **Ronda en StudyQA** (modo avión): tres intercambios entre las tres capas; el orden sigue tras cerrar la app del todo; buffer `crash` vacío. ✅
+**Descartado:** guardar posiciones en vez de ids (un destino nuevo las movería todas).
+
 ## 2026-12-22 — Barra nueva, PR B: la media luna (D022-11…14)
 
 Ficha: `design/barra-media-luna.md`. **Sustituye** D022-6 (las filas provisionales de More).
