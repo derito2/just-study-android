@@ -13,7 +13,7 @@ Base: `design/shell.md`, `design/polish.md` y `design/ajustes.md`. Pantalla de 4
 
 ## 1 · Entrada: More y la pantalla BETA
 
-**More** gana una fila, entre *Quiz Guide* y el divisor: **Beta** `flask-conical` · 베타.
+**Desde D022-13 el menú Beta no tiene entrada** (sus seis pantallas están en la media luna); el código se conserva. Antes, More tenía una fila, entre *Quiz Guide* y el divisor: **Beta** `flask-conical` · 베타.
 
 **Pantalla BETA**
 - **JsTopBar:** Beta · 베타; *New ways to study. They may still change.* (sin subtítulo coreano).

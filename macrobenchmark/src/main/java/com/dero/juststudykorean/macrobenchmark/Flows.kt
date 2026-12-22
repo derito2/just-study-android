@@ -173,11 +173,36 @@ private fun MacrobenchmarkScope.ask(questions: List<String>) {
     }
 }
 
+/** Pulls the bar up into the half moon (D022-11); false if it isn't there. */
+private fun MacrobenchmarkScope.openMoon(): Boolean {
+    val quiz = device.wait(Until.findObject(By.desc("Quiz")), 5_000)?.visibleCenter ?: return false
+    device.swipe(device.displayWidth / 2, quiz.y, device.displayWidth / 2, quiz.y - device.displayHeight / 3, 12)
+    return device.wait(Until.hasObject(By.desc("Close")), 3_000) && run { android.os.SystemClock.sleep(900); true }
+}
+
+/** Opens [name] from the half moon, turning its bottom layer if it isn't in sight. */
+private fun MacrobenchmarkScope.openFromMoon(name: String): Boolean {
+    if (!openMoon()) return false
+    repeat(3) {
+        device.findObject(By.desc(name))?.takeIf { it.visibleBounds.width() > 60 && it.visibleCenter.x in 60..device.displayWidth - 60 }?.let { it.click(); device.waitForIdle(); return true }
+        val y = device.findObject(By.desc("Grammar Lab"))?.visibleCenter?.y ?: return false
+        device.swipe(device.displayWidth * 7 / 10, y, device.displayWidth * 4 / 10, y, 20)
+        android.os.SystemClock.sleep(700)
+    }
+    return false
+}
+
+/** PR B: the half moon opened and closed 20 times, each time until it rests. */
+fun MacrobenchmarkScope.moon() = repeat(20) {
+    check(openMoon()) { "The half moon did not open" }
+    device.swipe(device.displayWidth / 2, device.displayHeight * 72 / 100, device.displayWidth / 2, device.displayHeight * 98 / 100, 12)
+    check(device.wait(Until.gone(By.desc("Close")), 3_000)) { "The half moon did not close" }
+    android.os.SystemClock.sleep(900)
+}
+
 /** Games (phase 8, task 11): Games (the opening), pause, resume, pause and end: the screen's transitions. */
 fun MacrobenchmarkScope.games() {
-    // D0212-7: Games is a row of More again (it was a tab of the bar from phase 10 to 0.21.2 B).
-    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
-    if (!tap("Games")) return
+    if (!openFromMoon("Games")) return
     device.wait(Until.hasObject(By.desc("Pause game")), 10_000)
     Thread.sleep(2_500) // the opening and the first round's entrance
     device.findObject(By.desc("Pause game"))?.click()
@@ -189,11 +214,9 @@ fun MacrobenchmarkScope.games() {
     device.pressBack()
 }
 
-/** Reader (phase 11, PR 8): More → Beta → Reader, the 30-page document (tools/fixtures/long_pdf.py), then scroll it down and up. */
+/** Reader (phase 11, PR 8): the half moon → Reader, the 30-page document (tools/fixtures/long_pdf.py), then scroll it down and up. */
 fun MacrobenchmarkScope.reader() {
-    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
-    if (!tap("Beta")) return
-    if (!tap("Reader")) return
+    if (!openFromMoon("Reader")) return
     if (!tap("long", 5_000)) return
     device.wait(Until.hasObject(any("Page 1")), 5_000)
     val list = device.findObject(By.scrollable(true)) ?: return
@@ -208,15 +231,11 @@ private const val BENCH_SONG = "Benchmark Song"
 private val BENCH_LINES = (1..400).joinToString("\n") { i -> if (i % 3 == 0) "line $i on a rainy day 비가 와요" else "$i 번째 줄 작은 고양이가 걸어요" }
 
 /**
- * Music Study (phase 12, PR 3): More → Beta → Music Study's Open, the 400-line song (pasted the first time: songs are not
+ * Music Study (phase 12, PR 3): the half moon → Music Study, the 400-line song (pasted the first time: songs are not
  * in the backup, D12-3), then scroll it down and up (FASE_12_PLAN PR 3: P90 ≤ 8.4 ms).
  */
 fun MacrobenchmarkScope.music() {
-    device.wait(Until.findObject(By.desc("More")), 5_000)?.click() ?: return
-    if (!tap("Beta")) return
-    device.wait(Until.hasObject(any("Music Study")), 5_000)
-    device.findObjects(any("Open")).lastOrNull()?.click() ?: return
-    device.waitForIdle()
+    if (!openFromMoon("Music Study")) return
     if (!tap(BENCH_SONG, 3_000)) {
         if (!tap("Add a Song")) return
         if (!tap("Paste Lyrics")) return

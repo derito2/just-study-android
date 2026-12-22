@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -17,8 +18,12 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.dero.juststudykorean.ui.components.BarDestination
+import com.dero.juststudykorean.ui.components.HalfMoon
 import com.dero.juststudykorean.ui.components.JsBottomBar
+import com.dero.juststudykorean.ui.components.MoonState
 import com.dero.juststudykorean.ui.components.MoreSheet
+import com.dero.juststudykorean.ui.components.behind
 import com.dero.juststudykorean.ui.calendar.CalendarScreen
 import com.dero.juststudykorean.ui.dashboard.DashboardScreen
 import com.dero.juststudykorean.ui.grammar.GrammarScreen
@@ -67,7 +72,7 @@ fun AppScaffold(
                         )
                         screen is Screen.Results -> ResultsScreen(screen.key, onClose = back, onNewQuiz = back)
                         screen is Screen.Vocabulary -> AllVocabularyScreen(onBack = back)
-                        // The menu goes when one of its destinations opens, so coming back shows the tab.
+                        // Without a way in since the half moon (design/barra-media-luna.md 1): More will be redesigned.
                         screen is Screen.Beta -> com.dero.juststudykorean.ui.beta.BetaScreen(onBack = back, onOpen = { nav.back(); nav.select(it) })
                         // These three opened from My Mistakes or Notes; from their icon, below.
                         screen is Screen.GrammarLab -> com.dero.juststudykorean.ui.grammarlab.GrammarLabScreen(
@@ -126,8 +131,10 @@ fun AppScaffold(
             },
         )
     }
+    val moon = remember { MoonState() } // not saved: a recreated app comes back with the bar closed
     Scaffold(
-        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.marked, onSelect = nav::select) },
+        modifier = Modifier.behind(moon),
+        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.marked, onSelect = nav::select, moon = moon) },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0), // the top bar handles the status bar; the bottom bar, the navigation bar
     ) { padding ->
@@ -137,14 +144,16 @@ fun AppScaffold(
             onBack = { nav.back() },
         )
     }
+    HalfMoon(
+        moon, current = BarDestination.entries.firstOrNull { it.target != null && it.target == nav.marked }, leaving = nav.fullScreen,
+        // Games opens as from More before: on top of the current destination.
+        onOpen = { d -> d.target?.let(nav::select) ?: nav.push(nav.current, Screen.Games) },
+    )
     if (moreOpen) {
         MoreSheet(
             darkMode = darkMode,
             onDarkMode = onDarkMode,
             onOpen = { moreOpen = false; nav.open(it) },
-            onDestination = { moreOpen = false; nav.select(it) },
-            onBeta = { moreOpen = false; nav.push(nav.current, Screen.Beta) },
-            onGames = { moreOpen = false; nav.push(nav.current, Screen.Games) },
             onDismiss = { moreOpen = false },
         )
     }

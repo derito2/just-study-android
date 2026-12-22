@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** design/ajustes.md AJ-01 and D0212-7: five destinations sharing the width; Games and Grammar are in More. */
+/** design/ajustes.md AJ-01 and D0212-7: five destinations sharing the width; the others are in the half moon (HalfMoonTest). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h905dp-420dpi")
 class BottomBarTest {
@@ -121,21 +121,16 @@ class BottomBarTest {
         assertTrue("nothing above the edge", !region.contains(200, -10))
     }
 
-    // AJ-02
+    // design/barra-media-luna.md 1: the other screens are in the half moon.
     @Test
-    fun moreHasCalendarQuizGuideGamesGrammarBetaDarkModeAndSettings() {
+    fun moreHasOnlyQuizGuideDarkModeAndSettings() {
         val opened = mutableListOf<MoreDestination>()
-        val destinations = mutableListOf<TopLevel>()
-        var games = 0
-        compose.setContent { JustStudyTheme(darkTheme = false) { MoreSheetContent(darkMode = false, onDarkMode = {}, onOpen = { opened += it }, onDestination = { destinations += it }, onGames = { games++ }) } }
-        val top = listOf("Calendar", "Quiz Guide", "Games", "Grammar", "Beta", "Dark mode", "Settings").map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top.value }
+        compose.setContent { JustStudyTheme(darkTheme = false) { MoreSheetContent(darkMode = false, onDarkMode = {}, onOpen = { opened += it }) } }
+        val top = listOf("Quiz Guide", "Dark mode", "Settings").map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top.value }
         assertEquals(top.sorted(), top)
+        for (gone in listOf("Calendar", "Games", "Grammar", "Beta")) compose.onNodeWithText(gone).assertDoesNotExist()
         compose.onNodeWithText("Quiz Guide").performClick()
-        compose.onNodeWithText("Grammar").performClick()
-        compose.onNodeWithText("Calendar").performClick()
-        compose.onNodeWithText("Games").performClick()
-        assertEquals(listOf(MoreDestination.QuizGuide), opened)
-        assertEquals(listOf(TopLevel.Grammar, TopLevel.Calendar), destinations) // D022-6
-        assertEquals(1, games)
+        compose.onNodeWithText("Settings").performClick()
+        assertEquals(listOf(MoreDestination.QuizGuide, MoreDestination.Settings), opened)
     }
 }
