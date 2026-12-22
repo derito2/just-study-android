@@ -56,7 +56,7 @@ class QuizAiStreamTest {
         override suspend fun status() = NanoStatus.Available
         override fun download() = emptyFlow<NanoStatus>()
         override suspend fun generate(system: String, prompt: String, maxTokens: Int, temperature: Float?): String {
-            delay(slowMs)
+            withContext(Dispatchers.Main) { delay(slowMs) } // on the looper's clock, like the deadline: on Default it raced it in real time (CI #175)
             hang?.let { withContext(NonCancellable) { it.await() } } // never answers and ignores cancellation (ML Kit, phase 7)
             if (fail) return "Sorry."
             val source = prompt.substringAfter("SOURCE:\n").substringAfter("\n")
