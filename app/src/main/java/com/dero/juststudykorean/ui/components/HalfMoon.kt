@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitDragOrCancellation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,6 +63,7 @@ import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sign
 
@@ -247,12 +247,23 @@ private class MoonEdge {
 /** What is under the half moon: while it is open, the moon is all there is for TalkBack. */
 fun Modifier.behind(state: MoonState): Modifier = if (state.open) clearAndSetSemantics {} else this
 
-/** The closed bar follows a finger that goes up from it, unless [blocked] (the keyboard is over it). */
+/**
+ * The closed bar follows a finger that goes up from it, unless [blocked] (the keyboard is over it). A finger that slides,
+ * to any side, no longer taps the icon under it (D0213-3).
+ */
 internal suspend fun PointerInputScope.pullUp(state: MoonState, blocked: () -> Boolean) = awaitEachGesture {
     val down = awaitFirstDown(requireUnconsumed = false)
-    val start = awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0f && !blocked()) change.consume() } ?: return@awaitEachGesture
-    val from = state.p
-    followPull(state, start.id, start.position, from)
+    val slop = viewConfiguration.touchSlop
+    var y = down.position.y // where going up counts from: a finger may go down first
+    var slid = false
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+        if (!change.pressed || change.isConsumed) return@awaitEachGesture
+        slid = slid || (change.position - down.position).getDistance() > slop
+        if (slid) change.consume()
+        if (change.position.y - y < -slop && !blocked()) return@awaitEachGesture followPull(state, change.id, change.position, state.p)
+        if (abs(change.position.y - y) > slop) y = change.position.y
+    }
 }
 
 private suspend fun AwaitPointerEventScope.followPull(state: MoonState, id: PointerId, start: Offset, from: Float) {
