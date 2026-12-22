@@ -70,7 +70,7 @@ private val BACKUP_TYPES = arrayOf("application/zip", "application/x-zip-compres
 /** Settings (design/shell.md): Theme, Import backup and Export backup. Files only through SAF. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onMore: () -> Unit, onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onMore: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val theme by vm.themeMode.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val importing by vm.importing.collectAsStateWithLifecycle()
@@ -102,7 +102,7 @@ fun SettingsScreen(onMore: () -> Unit, onBack: () -> Unit, vm: SettingsViewModel
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Settings", "설정", scroll, onMore = onMore, onBack = onBack)
+            JsTopBar("Settings", "설정", scroll, onMore = onMore, onBack = null)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 SettingsRow(Lucide.Moon, "Theme", "System follows your phone.", animateKey = theme)
                 SelectedGroup(

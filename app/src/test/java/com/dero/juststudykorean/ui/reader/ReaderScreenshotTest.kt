@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.reader
 
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -78,4 +79,13 @@ class ReaderScreenshotTest {
     }
 
     private companion object { const val NOT_IN = "Not in your notes." }
+
+    /** D022-2: the list without an arrow; a document with its own. */
+    @Test fun withTheBar() {
+        for (dark in listOf(false, true)) {
+            val end = if (dark) "_dark" else ""
+            snap("bar_reader$end", dark) { WithBar { ReaderContent(ReaderUi(loading = false, documents = docs), null, {}, {}, {}, none) } }
+            snap("bar_reader_document$end", dark) { WithBar { ReaderContent(ReaderUi(loading = false, documents = docs, document = docs[0], pages = listOf(page)), {}, {}, {}, {}, none) } }
+        }
+    }
 }

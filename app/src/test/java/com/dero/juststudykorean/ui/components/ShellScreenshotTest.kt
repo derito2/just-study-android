@@ -93,7 +93,7 @@ class ShellScreenshotTest {
     @Test
     fun bottomBar() = snap("bottombar") {
         Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-            TopLevel.entries.forEach { JsBottomBar(current = it, onSelect = {}) }
+            (TopLevel.entries.take(5) + null).forEach { JsBottomBar(current = it, onSelect = {}) } // null: plain (D022-3)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.music
 
+import com.dero.juststudykorean.ui.testing.finish
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.music.SongRepository
 import com.dero.juststudykorean.data.music.SongSource
@@ -57,8 +58,8 @@ class MusicViewModelTest {
     @Test
     fun theFilterIsRemembered() {
         seed()
-        vm().setFilter(SongFilter.Done)
-        idleUntil { runBlocking { app.prefs.musicFilter.first() } == SongFilter.Done.name }
+        vm().apply { setFilter(SongFilter.Done) }.finish()
+        assertEquals(SongFilter.Done.name, runBlocking { app.prefs.musicFilter.first() })
         assertEquals(SongFilter.Done, vm().state.value.filter)
     }
 
@@ -87,5 +88,8 @@ class MusicViewModelTest {
         vm.setFilter(SongFilter.Done)
         idleUntil { vm.state.value.filter == SongFilter.Done }
         assertEquals("Added 3 songs.", vm.state.value.banner)
+        vm.load() // D022: back from another destination
+        vm.finish()
+        assertEquals(null, vm.state.value.banner)
     }
 }

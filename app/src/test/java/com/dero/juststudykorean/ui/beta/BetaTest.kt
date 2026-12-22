@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.ui.components.MoreSheetContent
-import com.dero.juststudykorean.ui.navigation.Screen
+import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** design/beta.md 1: More opens BETA, and each card's Open opens its screen (Coming soon until its own PR). */
+/** design/beta.md 1: More opens BETA, and each card's Open opens its destination (D022-1). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h905dp-420dpi")
 class BetaTest {
@@ -42,10 +42,10 @@ class BetaTest {
 
     @Test
     fun eachOpenOpensItsScreenInTheDesignsOrder() {
-        val opened = mutableListOf<Screen>()
+        val opened = mutableListOf<TopLevel>()
         compose.setContent { JustStudyTheme { BetaScreen(onBack = {}, onOpen = { opened += it }) } }
-        for (tag in listOf("listening", "grammar", "mistakes", "reader", "music")) compose.onNodeWithTag("beta-open-$tag").performClick()
-        assertEquals(listOf(Screen.Listening(null), Screen.GrammarLab(null), Screen.Mistakes, Screen.Reader(null), Screen.Music), opened)
+        for (tag in listOf("listening", "grammar", "mistakes", "reader", "music", "notes")) compose.onNodeWithTag("beta-open-$tag").performClick()
+        assertEquals(listOf(TopLevel.Listening, TopLevel.GrammarLab, TopLevel.Mistakes, TopLevel.Reader, TopLevel.Music, TopLevel.Notes), opened)
         compose.onNodeWithText("Time here doesn't count toward your streak.").assertExists() // D11-2
     }
 

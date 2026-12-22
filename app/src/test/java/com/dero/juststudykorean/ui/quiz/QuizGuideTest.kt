@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,15 +50,13 @@ class QuizGuideTest {
     }
 
     @Test
-    fun theScreenShowsTypesThenDifficultyAndGoesBack() {
-        var back = 0
-        compose.setContent { JustStudyTheme(darkTheme = false) { QuizGuideScreen(onMore = {}, onBack = { back++ }) } }
+    fun theScreenShowsTypesThenDifficultyWithoutAnArrow() {
+        compose.setContent { JustStudyTheme(darkTheme = false) { QuizGuideScreen(onMore = {}) } }
         compose.onNodeWithText("Quiz Guide").assertExists()
         compose.onNodeWithText(QUIZ_GUIDE.getValue("ko_to_en").text).assertExists()
         compose.onNodeWithTag("quiz-guide").performScrollToNode(hasText(LEVEL_GUIDE.getValue(3)))
         compose.onNodeWithText(DIFFICULTY_GUIDE).assertExists()
         compose.onNodeWithText("Practice · not scored").assertExists()
-        compose.onNodeWithContentDescription("Back").performClick()
-        assertEquals(1, back)
+        compose.onNodeWithContentDescription("Back").assertDoesNotExist() // D022-2: it has the bar
     }
 }

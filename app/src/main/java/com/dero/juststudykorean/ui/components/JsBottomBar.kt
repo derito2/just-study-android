@@ -113,30 +113,39 @@ private data class Pop(val n: Int, val waitMs: Long)
  * 56 dp plus the navigation inset; white 24 dp icons with their 11 sp label 2 dp below. The active one sits in a 44 dp
  * `nav-active` bubble (icon 26 dp) that rises 20 dp over the bar's edge, inside a notch of the bar's own shape, with its
  * label 2 dp under the bubble; the bubble slides between destinations (400 ms, EaseInOut) and the new icon pops when it
- * arrives. With reduce motion everything jumps to its place.
+ * arrives. With reduce motion everything jumps to its place. [current] null or not one of the five: a plain bar, without
+ * bubble or notch (D022-3); they shrink away and grow back in place.
  */
 @Composable
-fun JsBottomBar(current: TopLevel, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
+fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
     val colors = JustStudyTheme.colors
     val pops = remember { mutableStateMapOf<Int, Pop>() }
     val reduce = reduceMotion()
     val index = items.indexOfFirst { it.target == current }
     val move = if (reduce) snap() else tween<Float>(MoveMs, easing = Motion.EaseInOut)
-    val position by animateFloatAsState(index.toFloat(), move, label = "bubble")
+    val grown by animateFloatAsState(if (index >= 0) 1f else 0f, move, label = "grown")
+    val position = remember { Animatable(max(index, 0).toFloat()) }
+    LaunchedEffect(index) {
+        if (index < 0) return@LaunchedEffect
+        if (grown < 0.05f) position.snapTo(index.toFloat()) else position.animateTo(index.toFloat(), move)
+    }
     var shown by remember { mutableStateOf(current) }
     LaunchedEffect(current) {
         if (current == shown) return@LaunchedEffect // opening the app: already in place, no pop
         shown = current
+        if (index < 0) return@LaunchedEffect
         pops[index] = Pop((pops[index]?.n ?: 0) + 1, if (reduce) 0L else MoveMs.toLong())
     }
     Box(
         modifier
             .fillMaxWidth()
             .drawBehind {
-                val cx = bubbleCenterX(position, size.width, items.size)
-                val cy = BubbleCenterY.toPx()
-                drawPath(notchedBar(size.width, size.height, cx, cy, (Bubble / 2 + Gap).toPx(), Fillet.toPx()), colors.action)
-                drawCircle(colors.navActive, (Bubble / 2).toPx(), Offset(cx, cy))
+                val g = grown
+                if (g <= 0f) { drawRect(colors.action); return@drawBehind }
+                val cx = bubbleCenterX(position.value, size.width, items.size)
+                val cy = BubbleCenterY.toPx() * g
+                drawPath(notchedBar(size.width, size.height, cx, cy, (Bubble / 2 + Gap).toPx() * g, Fillet.toPx() * g), colors.action)
+                drawCircle(colors.navActive, (Bubble / 2).toPx() * g, Offset(cx, cy))
             }
             .navigationBarsPadding(),
     ) {

@@ -11,10 +11,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.korean.listening.ListenMode
 import com.dero.juststudykorean.ui.components.BannerTone
+import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBar
@@ -68,8 +74,8 @@ import com.dero.juststudykorean.ui.components.TypedResult
 import com.dero.juststudykorean.ui.components.softBox
 import com.dero.juststudykorean.ui.components.speech.Comparison
 import com.dero.juststudykorean.ui.components.speech.SpeakActions
-import com.dero.juststudykorean.ui.components.speech.SpeakingBlock
 import com.dero.juststudykorean.ui.components.speech.SpeakPhase
+import com.dero.juststudykorean.ui.components.speech.SpeakingBlock
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
 import com.dero.juststudykorean.ui.components.speech.findActivity
 import com.dero.juststudykorean.ui.games.pieces.HangulKeyboard
@@ -78,8 +84,9 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 private val RATES = listOf(0.7f, 1f, 1.2f)
 
+/** [onBack] null: opened from its icon, with the bar and without an arrow; Done starts it again. */
 @Composable
-fun ListeningScreen(keys: List<String>?, onBack: () -> Unit, vm: ListeningViewModel = hiltViewModel()) {
+fun ListeningScreen(keys: List<String>?, onBack: (() -> Unit)?, vm: ListeningViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.open(keys) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val speaking by vm.speaking.collectAsStateWithLifecycle()
@@ -98,10 +105,10 @@ fun ListeningScreen(keys: List<String>?, onBack: () -> Unit, vm: ListeningViewMo
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) { vm.pause(); vm.closeMic() } }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); vm.pause(); vm.closeMic() }
+        onDispose { lifecycle.removeObserver(observer); vm.leave() }
     }
     ListeningContent(
-        ui, speaking, system, voiceReady = ui.reason == null, permissionNeeded = !granted, onBack = onBack, onMode = vm::setMode, onRate = vm::setRate,
+        ui, speaking, system, voiceReady = ui.reason == null, permissionNeeded = !granted, onBack = onBack, onDone = onBack ?: vm::restart, onMode = vm::setMode, onRate = vm::setRate,
         onPlay = vm::play, onReplay = vm::replay, onSlower = vm::slower, onType = vm::type, onCheck = vm::check, onNext = vm::next, onPause = vm::pause,
         onSystemKeyboard = { vm.setSystemKeyboard(it) },
         speakActions = SpeakActions(
@@ -126,7 +133,7 @@ private fun PlayButton(onClick: () -> Unit) = Box(
 ) { LucideIcon(Lucide.Volume2, contentDescription = null, size = 32.dp, tint = Color.White) }
 
 /** Listening Lab (design/beta.md 4): mode, speed, and Dictation, Shadowing or Hands-free. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ListeningContent(
     ui: ListeningUi,
@@ -134,7 +141,8 @@ fun ListeningContent(
     systemKeyboard: Boolean,
     voiceReady: Boolean,
     permissionNeeded: Boolean,
-    onBack: () -> Unit = {},
+    onBack: (() -> Unit)? = {},
+    onDone: () -> Unit = {},
     onMode: (ListenMode) -> Unit = {},
     onRate: (Float) -> Unit = {},
     onPlay: () -> Unit = {},
@@ -164,7 +172,7 @@ fun ListeningContent(
                 ui.loading -> LoadingState()
                 ui.reason != null || item == null -> EmptyState(
                     Lucide.Headphones, "Nothing to listen to yet", null, ui.reason ?: "Add sentences with a translation to your notes.",
-                    action = if (ui.reason == NO_SENTENCE_FOR_WORDS) "Back" else null, onAction = onBack, actionColor = StickerColor.Action,
+                    action = if (ui.reason == NO_SENTENCE_FOR_WORDS) "Back" else null, onAction = onDone, actionColor = StickerColor.Action,
                 )
                 ui.mode == ListenMode.Dictation -> {
                     Card {
@@ -221,7 +229,7 @@ fun ListeningContent(
             }
             Column(Modifier.fillMaxWidth().padding(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                 when {
-                    ui.mode == ListenMode.HandsFree && ui.done -> StickerButton("Done", onBack, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Action, size = StickerSize.Large)
+                    ui.mode == ListenMode.HandsFree && ui.done -> StickerButton("Done", onDone, Modifier.fillMaxWidth(), ko = "완료", color = StickerColor.Action, size = StickerSize.Large)
                     ui.mode == ListenMode.HandsFree -> {
                         StickerButton(if (ui.running) "Pause" else if (ui.begun) "Resume" else "Start", if (ui.running) onPause else onPlay, Modifier.fillMaxWidth(), color = StickerColor.Action, size = StickerSize.Large)
                         StickerButton("Next", onNext, Modifier.fillMaxWidth(), ko = "다음", color = StickerColor.Gray, size = StickerSize.Large)
@@ -231,5 +239,7 @@ fun ListeningContent(
                 }
             }
         }
+        // design/barra-media-luna.md 2: the bar's bubble rises over the controls; with the keyboard open the bar is behind it.
+        if (onBack == null && !WindowInsets.isImeVisible) Spacer(Modifier.height(BarBubbleRise))
     }
 }

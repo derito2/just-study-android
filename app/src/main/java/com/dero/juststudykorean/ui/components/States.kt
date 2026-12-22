@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.Tokens
 import kotlinx.coroutines.delay
 
@@ -73,7 +74,9 @@ fun LoadingState(text: String = "Loading…", modifier: Modifier = Modifier) = L
 @Composable
 internal fun LoadingState(text: String, modifier: Modifier, delayMs: Long, progress: Float?) {
     var visible by remember { mutableStateOf(delayMs == 0L) }
-    LaunchedEffect(Unit) { delay(delayMs); visible = true }
+    // Screenshot tests: the delay is real time, so on a slow machine the endless bar came in and drew frames until memory ran out.
+    val frozen = LocalFrozenMotion.current
+    LaunchedEffect(Unit) { delay(delayMs); if (!frozen) visible = true }
     if (!visible) return
     Column(modifier.card(), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

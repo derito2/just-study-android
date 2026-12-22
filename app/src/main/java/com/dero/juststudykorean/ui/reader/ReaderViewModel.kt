@@ -83,14 +83,15 @@ class ReaderViewModel @Inject constructor(
     /** The tapped word as it was on the page (what 🔊 says). */
     private var tapped = ""
 
+    /** Each time the screen shows: your documents and notes may have changed meanwhile; the open document stays open. */
     fun open(documentId: Long?) {
-        if (opened) return
+        val first = !opened
         opened = true
         startDocument = documentId
         notes = viewModelScope.async { repo.notes() }
         viewModelScope.launch {
             val docs = repo.documents()
-            val doc = docs.firstOrNull { it.id == documentId }
+            val doc = docs.firstOrNull { it.id == if (first) documentId else _state.value.document?.id }
             _state.value = _state.value.copy(loading = false, documents = docs, document = doc, pages = doc?.let { repo.pages(it.id) }.orEmpty())
         }
     }
@@ -118,6 +119,8 @@ class ReaderViewModel @Inject constructor(
     fun closeSheet() { _state.value = _state.value.copy(gloss = null, decks = null, added = null, sentence = null, dictionary = emptyList()) }
 
     private fun say(text: String) = viewModelScope.launch { voice.stop(); runCatchingCancellable { voice.speak(text, 1f) } }
+
+    fun stop() = voice.stop()
 
     fun speakWord() { if (tapped.isNotEmpty()) say(tapped) }
 

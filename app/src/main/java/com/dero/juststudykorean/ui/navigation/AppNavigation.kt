@@ -8,6 +8,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * A screen on a tab's stack: the tab root, a More section opened on top of that tab, or a [Screen] on top
@@ -25,23 +27,20 @@ sealed interface Screen {
     data object Vocabulary : Screen
     /** Games (design/games.md, D8-1): full screen over the tab it was opened from. */
     data object Games : Screen
-    /** Phase 11 (design/beta.md, D11-5): BETA, opened from More, and its four screens. */
+    /** BETA's menu, opened from More. Its functions are destinations ([TopLevel]); below, what opens from another screen. */
     data object Beta : Screen
     /** [pointKey]: norm of a grammar point's pattern; null = all your points. */
     data class GrammarLab(val pointKey: String?) : Screen
     /** [keys]: word_state keys (My Mistakes' Practice this): only a dictation of sentences with them; null = Listening Lab as always. */
     data class Listening(val keys: List<String>?) : Screen
-    data object Mistakes : Screen
     /** [documentId]: null = choose a document first. */
     data class Reader(val documentId: Long?) : Screen
-    /** Phase 12 (design/music.md): My Songs, Add a Song and the editor ([songId]: null = the song being imported). */
-    data object Music : Screen
+    /** Phase 12 (design/music.md): Add a Song and the editor ([songId]: null = the song being imported). */
     data object MusicImport : Screen
     data class MusicEdit(val songId: Long?) : Screen
     data class MusicReader(val songId: Long) : Screen
     data object MusicWords : Screen
-    /** Phase 14 (design/notes.md): My Notes, Write a Note and Where It Goes (the notes being checked, or one to edit). */
-    data object Notes : Screen
+    /** Phase 14 (design/notes.md): Write a Note and Where It Goes (the notes being checked, or one to edit). */
     data object NoteWrite : Screen
     data object NoteSuggest : Screen
 
@@ -55,14 +54,11 @@ sealed interface Screen {
             Beta -> "beta|"
             is GrammarLab -> "grammarlab|${s.pointKey ?: ""}"
             is Listening -> "listening|" + (s.keys?.let { "=" + it.joinToString("\n") } ?: "")
-            Mistakes -> "mistakes|"
             is Reader -> "reader|${s.documentId ?: ""}"
-            Music -> "music|"
             MusicImport -> "musicimport|"
             is MusicEdit -> "musicedit|${s.songId ?: ""}"
             is MusicReader -> "musicreader|${s.songId}"
             MusicWords -> "musicwords|"
-            Notes -> "notes|"
             NoteWrite -> "notewrite|"
             NoteSuggest -> "notesuggest|"
         }
@@ -76,17 +72,15 @@ sealed interface Screen {
                 "beta" -> Beta
                 "grammarlab" -> GrammarLab(p.drop(1).joinToString("|").ifEmpty { null }) // a pattern may hold "|"
                 "listening" -> Listening(p.drop(1).joinToString("|").takeIf { it.startsWith("=") }?.drop(1)?.split("\n")?.filter { it.isNotEmpty() })
-                "mistakes" -> Mistakes
                 "reader" -> Reader(p[1].toLongOrNull())
-                "music" -> Music
                 "musicimport" -> MusicImport
                 "musicedit" -> MusicEdit(p[1].toLongOrNull())
                 "musicreader" -> MusicReader(p[1].toLong())
                 "musicwords" -> MusicWords
-                "notes" -> Notes
                 "notewrite" -> NoteWrite
                 "notesuggest" -> NoteSuggest
-                else -> Results(p.drop(1).joinToString("|"))
+                "results" -> Results(p.drop(1).joinToString("|"))
+                else -> error("unknown screen") // saved by another version: AppNavState starts afresh
             }
         }
     }
@@ -107,6 +101,13 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
     /** The current tab shows a screen without the bottom bar. */
     val fullScreen: Boolean get() = stacks.getValue(current).last().screen != null
 
+    /** What the bar marks: nothing with Settings or Quiz Guide open (D022-3). */
+    val marked: TopLevel? get() = current.takeIf { stacks.getValue(it).last().section == null }
+
+    private val _reselected = MutableSharedFlow<TopLevel>(extraBufferCapacity = 1)
+    /** The current destination's icon was tapped (Reader goes back to its list). */
+    val reselected = _reselected.asSharedFlow()
+
     /** Opens [screen] on top of [tab] (and makes it the current tab). [replace]: instead of the top screen. */
     fun push(tab: TopLevel, screen: Screen, replace: Boolean = false) {
         current = tab
@@ -123,7 +124,7 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
      * drops its More sections (D0202-1), so coming back shows the tab, not Settings.
      */
     fun select(tab: TopLevel) {
-        if (tab == current) { stacks.getValue(tab).let { it.removeRange(1, it.size) }; return }
+        if (tab == current) { stacks.getValue(tab).let { it.removeRange(1, it.size) }; _reselected.tryEmit(tab); return }
         stacks.getValue(current).let { s -> s.indexOfFirst { it.section != null }.takeIf { it > 0 }?.let { s.removeRange(it, s.size) } }
         current = tab
     }
@@ -148,7 +149,7 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
                     tab.name + ":" + stack.drop(1).joinToString("\u0001") { r -> r.screen?.let { "~" + Screen.encode(it) } ?: r.section!!.name }
                 }
             },
-            // A state saved before D0212-7 may name the old Grammar tab: then start afresh (null = rememberSaveable's init).
+            // A state saved by another version may name a section or a screen that no longer exists: then start afresh (null = rememberSaveable's init).
             restore = { saved -> runCatching {
                 val sections = saved.drop(1).associate { line ->
                     val (tab, list) = line.split(":", limit = 2)

@@ -54,30 +54,22 @@ class NavigationTest {
         title("Dashboard").assertIsDisplayed()
     }
 
+    // D022-1: Grammar and Calendar are destinations; Back goes to Dashboard, as in any other.
     @Test
-    fun grammarStacksOverCurrentTab() {
+    fun grammarIsADestination() {
         tab("Quiz").performClick()
         more("Grammar")
         title("Grammar").assertIsDisplayed()
-        Espresso.pressBack()
-        title("Quiz").assertIsDisplayed()
-    }
-
-    @Test
-    fun reselectTabPopsToRoot() {
-        tab("Quiz").performClick()
-        more("Grammar")
-        tab("Quiz").performClick()
-        title("Quiz").assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        Espresso.pressBack()
+        title("Dashboard").assertIsDisplayed()
     }
 
     @Test
-    fun otherTabsKeepTheirStack() {
-        tab("Flashcards").performClick()
-        more("Calendar")
-        tab("Dashboard").performClick()
-        tab("Flashcards").performClick()
-        title("Calendar").assertIsDisplayed()
+    fun anyIconTakesSettingsAway() {
+        tab("Quiz").performClick()
+        more("Settings")
+        tab("Quiz").performClick()
+        title("Quiz").assertIsDisplayed()
     }
 }

@@ -61,7 +61,6 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 /** What My Songs can do; empty by default for the screenshots. */
 data class MusicActions(
-    val onBack: () -> Unit = {},
     val onAdd: () -> Unit = {},
     val onOpen: (Long) -> Unit = {},
     val onEdit: (Long) -> Unit = {},
@@ -73,10 +72,10 @@ data class MusicActions(
 )
 
 @Composable
-fun MusicScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, onWords: () -> Unit, vm: MusicViewModel = hiltViewModel()) {
+fun MusicScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, onWords: () -> Unit, vm: MusicViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.load() }
     val ui by vm.state.collectAsStateWithLifecycle()
-    MusicContent(ui, MusicActions(onBack, onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }, onWords))
+    MusicContent(ui, MusicActions(onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }, onWords))
 }
 
 /** design/music.md 2: My Songs. */
@@ -89,7 +88,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
     var renaming by remember { mutableStateOf<SongSummary?>(null) }
     var deleting by remember { mutableStateOf<SongSummary?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Music Study", "음악 공부", scroll, onMore = null, onBack = a.onBack, subtitle = "Your songs, only on this phone.")
+        JsTopBar("Music Study", "음악 공부", scroll, onMore = null, onBack = null, subtitle = "Your songs, only on this phone.")
         when {
             ui.loading -> LoadingState(modifier = pad)
             ui.total == 0 -> EmptyState(
@@ -114,7 +113,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                     Text("No songs here.", pad, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
                 } else {
                     LazyColumn(
-                        Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+                        Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                         verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
                     ) { items(ui.songs, key = { it.id }) { s -> SongCard(s, { a.onOpen(s.id) }, { a.onFavorite(s.id) }, { menu = s }) } }
                 }

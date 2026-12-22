@@ -1,5 +1,9 @@
 package com.dero.juststudykorean.ui.grammarlab
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.grammar.LabPoint
@@ -44,4 +48,17 @@ class GrammarLabScreenshotTest {
     private val wrong = base.copy(drills = listOf(produce), typed = "먹아서", result = LabResult("먹아서", false, "먹다 + -아서/어서 → 먹어서: 먹 has a final consonant and no ㅏ/ㅗ, so -어."))
     @Test fun result() = snap("grammarlab_result", false) { Lab(wrong) }
     @Test fun resultDark() = snap("grammarlab_result_dark", true) { Lab(wrong) }
+
+    /** D022-5: the controls fixed at the bottom clear the bar and its bubble, also with 130 % letters. */
+    private fun bar(name: String, ui: GrammarLabUi) {
+        for (dark in listOf(false, true)) for (scale in listOf(1f, 1.3f)) {
+            snap("bar_grammarlab_$name${if (scale > 1f) "_130" else ""}${if (dark) "_dark" else ""}", dark) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                    WithBar { GrammarLabContent(ui, systemKeyboard = false, aiReady = false, null, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
+                }
+            }
+        }
+    }
+    @Test fun produceWithTheBar() = bar("produce", base.copy(drills = listOf(produce), typed = "먹어"))
+    @Test fun resultWithTheBar() = bar("result", wrong)
 }

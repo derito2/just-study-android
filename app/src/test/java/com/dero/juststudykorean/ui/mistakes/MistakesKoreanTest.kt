@@ -24,7 +24,7 @@ class MistakesKoreanTest {
     @Test
     fun quizMeAndMakeADeckSayItInKorean() {
         val p = Pattern(PatternKind.WrongWord, PatternKind.WrongWord.label, listOf(Mistake("Quiz", "학교", "학생", null, null, 0)), 1, 0)
-        compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}, {}) } }
+        compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}) } }
         compose.onAllNodesWithText("퀴즈 하기").assertCountEquals(1)
         compose.onAllNodesWithText("덱 만들기").assertCountEquals(1)
     }
@@ -33,7 +33,7 @@ class MistakesKoreanTest {
     @Test
     fun anEnglishAnswerHasNoWrongLettersLine() {
         val p = Pattern(PatternKind.Meaning, PatternKind.Meaning.label, listOf(Mistake("Quiz", "Shoe", "no idea", null, null, 0)), 1, 0)
-        compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}, {}) } }
+        compose.setContent { JustStudyTheme { MistakesContent(MistakesUi(loading = false, patterns = listOf(p)), {}, {}, {}) } }
         compose.onAllNodesWithText("wrong letter", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("Expected: Shoe").assertCountEquals(1)
     }

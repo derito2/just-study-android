@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.notes
 
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -68,4 +69,6 @@ class NotesScreenshotTest {
         "note_suggest_nano_states",
         SuggestUi(listOf(NoteItem(NoteKind.Word, "기린", "giraffe", thinking = true), NoteItem(NoteKind.Word, "하마", aiOff = true))),
     )
+
+    @Test fun withTheBar() = both("bar_notes") { WithBar { NotesContent(list, false, NotesActions(), ZoneId.of("UTC")) } }
 }

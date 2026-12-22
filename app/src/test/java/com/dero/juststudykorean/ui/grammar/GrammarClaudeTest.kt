@@ -40,7 +40,7 @@ class GrammarClaudeTest {
 
     private fun show() = rule.setContent {
         var ui by remember { mutableStateOf(GrammarUi(points = listOf(point), open = 1)) }
-        JustStudyTheme(darkTheme = false) { GrammarContent(ui, {}, {}, {}, {}, {}, {}, {}, onClaude = { ui = ui.copy(claude = ui.claude + it) }) }
+        JustStudyTheme(darkTheme = false) { GrammarContent(ui, {}, {}, {}, {}, {}, {}, onClaude = { ui = ui.copy(claude = ui.claude + it) }) }
     }
 
     @Test

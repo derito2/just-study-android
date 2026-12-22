@@ -93,6 +93,21 @@ class BottomBarTest {
         compose.onNodeWithContentDescription("Quiz").assertIsNotSelected()
     }
 
+    // D022-3: Settings or a destination outside the five leave no destination marked; coming back marks it again.
+    @Test
+    fun withoutOneOfTheFiveNothingIsMarked() {
+        var current by mutableStateOf<TopLevel?>(TopLevel.Library)
+        compose.setContent { JustStudyTheme(darkTheme = false) { JsBottomBar(current = current, onSelect = { current = it }) } }
+        for (other in listOf(null, TopLevel.Reader)) {
+            current = other
+            compose.waitForIdle()
+            names.forEach { compose.onNodeWithContentDescription(it).assertIsNotSelected() }
+            compose.onNodeWithContentDescription("Quiz").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription("Quiz").assertIsSelected()
+        }
+    }
+
     // D0212-4: the notch is a hole of the bar's shape (the screen shows through it), not a circle drawn on top.
     @Test
     fun theNotchIsAHoleInTheBar() {
@@ -110,14 +125,17 @@ class BottomBarTest {
     @Test
     fun moreHasCalendarQuizGuideGamesGrammarBetaDarkModeAndSettings() {
         val opened = mutableListOf<MoreDestination>()
+        val destinations = mutableListOf<TopLevel>()
         var games = 0
-        compose.setContent { JustStudyTheme(darkTheme = false) { MoreSheetContent(darkMode = false, onDarkMode = {}, onOpen = { opened += it }, onGames = { games++ }) } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { MoreSheetContent(darkMode = false, onDarkMode = {}, onOpen = { opened += it }, onDestination = { destinations += it }, onGames = { games++ }) } }
         val top = listOf("Calendar", "Quiz Guide", "Games", "Grammar", "Beta", "Dark mode", "Settings").map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top.value }
         assertEquals(top.sorted(), top)
         compose.onNodeWithText("Quiz Guide").performClick()
         compose.onNodeWithText("Grammar").performClick()
+        compose.onNodeWithText("Calendar").performClick()
         compose.onNodeWithText("Games").performClick()
-        assertEquals(listOf(MoreDestination.QuizGuide, MoreDestination.Grammar), opened)
+        assertEquals(listOf(MoreDestination.QuizGuide), opened)
+        assertEquals(listOf(TopLevel.Grammar, TopLevel.Calendar), destinations) // D022-6
         assertEquals(1, games)
     }
 }

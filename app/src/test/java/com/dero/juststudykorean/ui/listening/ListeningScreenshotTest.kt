@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.listening
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
@@ -48,4 +51,17 @@ class ListeningScreenshotTest {
 
     @Test fun handsFree() = snap("listening_handsfree", false) { Lab(hands) }
     @Test fun handsFreeDark() = snap("listening_handsfree_dark", true) { Lab(hands) }
+
+    /** D022-5: the controls fixed at the bottom clear the bar and its bubble, also with 130 % letters. */
+    private fun bar(name: String, ui: ListeningUi) {
+        for (dark in listOf(false, true)) for (scale in listOf(1f, 1.3f)) {
+            snap("bar_listening_$name${if (scale > 1f) "_130" else ""}${if (dark) "_dark" else ""}", dark) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                    WithBar { ListeningContent(ui, SpeakingUi(), systemKeyboard = false, voiceReady = true, permissionNeeded = true, onBack = null) }
+                }
+            }
+        }
+    }
+    @Test fun dictationWithTheBar() = bar("dictation", base.copy(typed = "학교에"))
+    @Test fun handsFreeWithTheBar() = bar("handsfree", hands)
 }

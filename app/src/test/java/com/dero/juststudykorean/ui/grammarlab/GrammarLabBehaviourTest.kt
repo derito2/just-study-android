@@ -58,6 +58,18 @@ class GrammarLabBehaviourTest {
         assertEquals(2, attempts())
     }
 
+    /** D022-4: Done, opened from its icon, starts it again as when it opened. */
+    @Test
+    fun restartIsANewSession() {
+        val vm = lab()
+        vm.check(answerOf(vm.state.value.drill!!))
+        vm.next()
+        vm.restart()
+        idleUntil { !vm.state.value.loading && vm.state.value.drills.isNotEmpty() }
+        val s = vm.state.value
+        assertEquals(listOf<Any?>(0, 1, null, 0), listOf<Any?>(s.index, s.level, s.pointKey, s.answers.size))
+    }
+
     @Test
     fun afterTheSessionTheSummaryAndThenTheMissedOnesAgain() {
         val vm = lab()

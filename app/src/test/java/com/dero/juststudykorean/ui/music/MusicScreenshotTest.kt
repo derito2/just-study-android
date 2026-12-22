@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.music
 
+import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -42,4 +43,6 @@ class MusicScreenshotTest {
     @Test fun emptyDark() = snap("music_empty_dark", true) { Screen(MusicUi(loading = false)) }
     @Test fun imported() = snap("music_songs_imported", false) { Screen(three.copy(banner = "Added 2 songs. 1 couldn't be read: empty.txt")) }
     @Test fun importedDark() = snap("music_songs_imported_dark", true) { Screen(three.copy(banner = "Added 3 songs.")) }
+
+    @Test fun withTheBar() { for (dark in listOf(false, true)) snap("bar_music${if (dark) "_dark" else ""}", dark) { WithBar { Screen(three) } } }
 }

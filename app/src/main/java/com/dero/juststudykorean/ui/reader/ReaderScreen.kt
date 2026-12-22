@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -71,20 +72,25 @@ import com.dero.juststudykorean.ui.components.displayName
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalKoreanTypography
 import com.dero.juststudykorean.ui.theme.Tokens
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 private const val NOT_IN_NOTES = "Not in your notes."
 
+/** [bar]: opened from its icon; the list has no arrow, a document keeps its own (back to the list), and [reselected] too goes to the list. */
 @Composable
-fun ReaderScreen(documentId: Long?, onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
+fun ReaderScreen(documentId: Long?, onBack: () -> Unit, bar: Boolean = false, reselected: Flow<*> = emptyFlow<Unit>(), vm: ReaderViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.open(documentId) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val back = { if (!vm.back()) onBack() }
     BackHandler(onBack = back)
+    LaunchedEffect(reselected) { reselected.collect { vm.back() } }
+    DisposableEffect(Unit) { onDispose { vm.stop() } } // nothing sounds in another destination
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     ReaderContent(
-        ui, onBack = back, onChoose = { vm.choose(it) }, onTap = { vm.tap(it) }, onLongPress = vm::longPress,
+        ui, onBack = back.takeIf { !bar || ui.document != null }, onChoose = { vm.choose(it) }, onTap = { vm.tap(it) }, onLongPress = vm::longPress,
         sheet = SheetActions(
             onClose = vm::closeSheet, onSpeak = vm::speakWord, onAdd = { vm.chooseDeck() }, onDeck = { vm.addTo(it) },
             onExplain = { vm.explain() }, onHear = vm::hearSentence,
@@ -101,7 +107,7 @@ class SheetActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderContent(
-    ui: ReaderUi, onBack: () -> Unit, onChoose: (DocumentsEntity) -> Unit, onTap: (String) -> Unit,
+    ui: ReaderUi, onBack: (() -> Unit)?, onChoose: (DocumentsEntity) -> Unit, onTap: (String) -> Unit,
     onLongPress: (String) -> Unit, sheet: SheetActions,
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -112,7 +118,7 @@ fun ReaderContent(
         when {
             ui.loading -> LoadingState(modifier = pad)
             doc == null && ui.documents.isEmpty() -> EmptyState(Lucide.BookOpen, "Nothing to read yet", null, "Your Ready documents show here.", pad)
-            doc == null -> LazyColumn(Modifier.weight(1f)) { items(ui.documents, key = { it.id }) { DocumentRow(it) { onChoose(it) } } }
+            doc == null -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Tokens.Space6)) { items(ui.documents, key = { it.id }) { DocumentRow(it) { onChoose(it) } } }
             else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(Tokens.Space4)) {
                 items(ui.pages, key = { it.page }) { page ->
                     Column(Modifier.padding(bottom = Tokens.Space4)) {

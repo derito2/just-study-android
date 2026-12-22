@@ -94,6 +94,8 @@ class ListeningViewModel @Inject constructor(
     private var availability: SpeechAvailability = SpeechAvailability.Unsupported
     private var micDenied = false
     private var started = false
+    /** Another destination is showing: nothing sounds, not even a sentence that was still loading. */
+    private var away = false
     private var modeChosen = false
     private var sound: Job? = null
     private var loop: Job? = null
@@ -109,7 +111,8 @@ class ListeningViewModel @Inject constructor(
     private var keys: List<String>? = null
 
     fun open(keys: List<String>? = null) {
-        if (started) return
+        away = false
+        if (started) { if (_state.value.reason != null) reload(); return } // your notes may have sentences now
         started = true
         this.keys = keys
         if (keys != null) { modeChosen = true; _state.value = _state.value.copy(mode = ListenMode.Dictation) }
@@ -119,6 +122,12 @@ class ListeningViewModel @Inject constructor(
             reload()
         }
     }
+
+    /** The screen goes: the audio and the microphone stop. */
+    fun leave() { away = true; pause(); closeMic() }
+
+    /** Done, opened from its icon: back to the start of the mode. */
+    fun restart() = reload()
 
     private fun reload() {
         pause()
@@ -157,6 +166,7 @@ class ListeningViewModel @Inject constructor(
     private fun say(text: String, rate: Float) {
         sound?.cancel()
         voice.stop()
+        if (away) return
         sound = viewModelScope.launch { runCatchingCancellable { voice.speak(text, rate) } }
     }
 

@@ -5,7 +5,7 @@ Base: `design/shell.md`, `design/polish.md`, `design/ajustes.md` y `design/beta.
 **Reglas:**
 - Solo componentes que ya existen: StickerButton, Card, Pill, ResultBanner, FilterPill, SelectedGroup, TextField, SheetHeader, JsTopBar, States, AiMark, ProgressBar, ThemeSwitch y el Reader de F8.
 - Ningún color ni token fuera de `tokens.json` v2. Iconos de Lucide. Labels en Title Case.
-- Todas las pantallas se abren **encima del destino actual, sin barra inferior y con flecha atrás**.
+- **Con barra inferior y sin flecha atrás** (D022, `design/barra-media-luna.md` 2): Music Study (My Songs), que es un destino con su propia pila. Add a Song, Check the Lyrics, la canción y Song Words siguen **encima, sin barra y con flecha atrás**.
 - Con *Quitar animaciones*, nada se mueve. El teléfono no vibra.
 - **La letra es del dueño y vive en el teléfono y en su respaldo** (D0212-6, desde 0.21.2): nunca va a los logs ni a git.
 - Las explicaciones van **solo en inglés**.

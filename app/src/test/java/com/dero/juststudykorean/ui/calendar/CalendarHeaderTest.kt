@@ -31,7 +31,7 @@ class CalendarHeaderTest {
     /** Showing November 2026 while "today" is [today]: the next chevron works only if today is later. */
     private fun content(today: LocalDate, previous: () -> Unit = {}) = compose.setContent {
         val month = CalendarMonth(2026, 11, zone, emptyList())
-        JustStudyTheme(darkTheme = false) { CalendarContent(CalendarUi(YearMonth.of(2026, 11), today, month), {}, {}, previous, {}, {}, {}) }
+        JustStudyTheme(darkTheme = false) { CalendarContent(CalendarUi(YearMonth.of(2026, 11), today, month), {}, previous, {}, {}, {}) }
     }
 
     @Test
