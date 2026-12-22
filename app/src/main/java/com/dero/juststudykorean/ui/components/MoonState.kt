@@ -41,6 +41,12 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
     var open by mutableStateOf(false); private set
     internal var running by mutableStateOf(false); private set
     internal var tick by mutableIntStateOf(0); private set
+    /** Goes up with each change of the edge: the outline is only made again then. */
+    internal var shape = 0; private set
+    private var shapeP = 0f
+    private var shapeBubble = 0f
+    private var shapeGrown = 0f
+    private var waving = false
 
     /** The 14 in their places: the closed bar shows the first five. */
     internal var slots by mutableStateOf(order); private set
@@ -107,7 +113,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
     private val wheelTop get() = barTop + 2f
     private val turning get() = slots.size - LayerThree
 
-    internal fun measure(widthDp: Float, heightDp: Float, barDp: Float) { width = widthDp; barTop = heightDp - barDp; tick++ }
+    internal fun measure(widthDp: Float, heightDp: Float, barDp: Float) { width = widthDp; barTop = heightDp - barDp; shape++; tick++ }
 
     // --- Shape
 
@@ -268,7 +274,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
         open = toOpen
         arriving = true
         running = true
-        if (reduce) { p = if (toOpen) 1f else 0f; vp = 0f; arriving = false; tick++ }
+        if (reduce) { p = if (toOpen) 1f else 0f; vp = 0f; arriving = false; shape++; tick++ }
     }
 
     /** What is under a finger that goes down: the place of an icon, or -1. */
@@ -361,6 +367,9 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
             running = false
             if (!open) { visible = false; p = 0f }
         }
+        val waved = waving
+        waving = wave.any { it != 0f }
+        if (waved || waving || p != shapeP || bubble != shapeBubble || bubbleGrown != shapeGrown) { shape++; shapeP = p; shapeBubble = bubble; shapeGrown = bubbleGrown }
         tick++
     }
 
@@ -435,6 +444,8 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
     private fun follow(from: Float, to: Float, rate: Float, dt: Float): Float =
         if (reduce || abs(to - from) < 0.002f) to else mix(from, to, ease(rate, dt))
 
+    private fun calm() = wave.all { abs(it) < 0.05f } && waveSpeed.all { abs(it) < 1f }
+
     /** The edge's wave: 42 points joined by springs, pushed by [p]'s speed, and a soft bump under the finger. */
     private fun stepWave(dt: Float) {
         val push = vp.coerceIn(-9f, 9f)
@@ -447,6 +458,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
             waveSpeed[i] += a * dt
         }
         for (i in 0 until Points) wave[i] = (wave[i] + waveSpeed[i] * dt).coerceIn(-MaxWave, MaxWave)
+        if (vp == 0f && pull == null && calm()) { wave.fill(0f); waveSpeed.fill(0f) }
     }
 
     /** It reaches its place: the edge shakes and lights up, and the icons pop one after another (closed, only the bubble's). */
@@ -462,7 +474,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
         if (pull != null || wheelDrag != null || p != (if (open) 1f else 0f) || vp != 0f || wheel != wheelTo) return false
         if (reduce) return !leaving || open || gone == 1f
         val marked = slots.indexOf(current) in 0 until BarDestination.InBar
-        return clock > 0.6f && ringTime > RingSeconds && wave.all { abs(it) < 0.05f } && waveSpeed.all { abs(it) < 1f } && pop.all { it.isNaN() } &&
+        return clock > 0.6f && ringTime > RingSeconds && calm() && pop.all { it.isNaN() } &&
             bubbleGrown == (if (marked) 1f else 0f) && lift.all { it == 0f || it == 1f } && (open || gone == (if (leaving) 1f else 0f))
     }
 
@@ -474,7 +486,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
         p = at
         this.clock = clock
         for (i in 0 until Points) wave[i] = bulge * exp(-(((i / (Points - 1f) - 0.5f) * 412f) / 95f).pow(2)) - bulge * 0.25f
-        tick++
+        shape++; tick++
     }
 
     /** For the screenshot tests: nothing moves any more. */
