@@ -204,7 +204,7 @@ private fun BarPlace(
     Column(
         modifier
             .heightIn(min = Tokens.BottomBarH)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .selectable(selected, interactionSource = null, indication = null, role = Role.Tab, onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = item.spoken; this.selected = selected; role = Role.Tab
                 if (onShowAll != null) customActions = listOf(CustomAccessibilityAction("Show all screens") { onShowAll(); true })

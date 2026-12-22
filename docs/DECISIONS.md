@@ -2,6 +2,11 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-22 — 0.21.3: el cuadro blanco de la barra (D0213-3)
+
+- **D0213-3 · Solo un toque selecciona, y sin cuadro:** los iconos de la barra ya no dibujan la indicación por defecto (`indication = null`), ni al tocar, ni al mantener pulsado, ni al arrastrar. Un dedo que se desliza más del margen de toque del sistema, hacia cualquier lado, deja de ser un toque aunque no salga del icono; antes, un arrastre corto hacia abajo o de lado abría la pantalla. La burbuja, el pop y la animación de los iconos no cambian.
+- **Pruebas** (`HalfMoonTest`): un toque selecciona una vez; deslizar desde cada uno de los cinco no selecciona; y la imagen no cambia ni un píxel con el dedo puesto. Las dos últimas fallaban con el código anterior.
+
 ## 2026-12-22 — Barra nueva, PR C: intercambiar iconos (D022-15…17)
 
 Ficha: `design/barra-media-luna.md`.

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.components
 
+import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,8 +28,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +39,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** design/barra-media-luna.md 2 and 5: what each gesture does, and TalkBack. */
 @RunWith(AndroidJUnit4::class)
@@ -44,6 +51,7 @@ class HalfMoonTest {
     private val moon = MoonState()
     private var current by mutableStateOf<BarDestination?>(BarDestination.Library)
     private val opened = mutableListOf<BarDestination>()
+    private val selected = mutableListOf<TopLevel>()
     private var under = 0
 
     private fun show() = compose.setContent {
@@ -51,7 +59,7 @@ class HalfMoonTest {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().behind(moon)) {
                     Box(Modifier.fillMaxSize().testTag("screen").clickable { under++ })
-                    JsBottomBar(current?.target, onSelect = { t -> current = BarDestination.entries.first { it.target == t } }, Modifier.align(Alignment.BottomCenter), moon, onGames = { opened += BarDestination.Games })
+                    JsBottomBar(current?.target, onSelect = { t -> selected += t; current = BarDestination.entries.first { it.target == t } }, Modifier.align(Alignment.BottomCenter), moon, onGames = { opened += BarDestination.Games })
                 }
                 HalfMoon(moon, current, leaving = false, onOpen = { opened += it; if (it.target != null) current = it })
             }
@@ -68,8 +76,7 @@ class HalfMoonTest {
     @Test
     fun aSwipeUpOnTheBarOpensIt() {
         show()
-        drag(Offset(205f, 845f), Offset(205f, 900f)) // down: the bar stays (a short drag in an icon is still a tap)
-        current = BarDestination.Library
+        drag(Offset(205f, 845f), Offset(205f, 900f)) // down: the bar stays
         assertFalse(moon.visible)
         drag(Offset(205f, 870f), Offset(205f, 830f), ms = 2_000) // a little and slowly: back to the bar
         assertFalse(moon.visible)
@@ -194,6 +201,60 @@ class HalfMoonTest {
         hold(6, 100) // short: a tap
         assertEquals(listOf(BarDestination.Grammar), opened)
         assertFalse(moon.visible)
+    }
+
+    private val five = BarDestination.entries.take(BarDestination.InBar)
+    private fun middle(i: Int) = Offset(411f / 5 * (i + 0.5f), 868f)
+
+    @Test
+    fun aTapSelectsOnce() {
+        show()
+        for ((i, d) in five.withIndex()) {
+            selected.clear()
+            compose.onNodeWithContentDescription(d.spoken).performTouchInput { click() }
+            compose.waitForIdle()
+            assertEquals("icon $i", listOf(d.target), selected)
+        }
+    }
+
+    // D0213-3
+    @Test
+    fun slidingOnTheBarNeverSelects() {
+        show()
+        // Just past what the system still takes for a tap (8 dp on the phone, 16 in Robolectric).
+        val short = compose.activity.run { ViewConfiguration.get(this).scaledTouchSlop / resources.displayMetrics.density } + 1f
+        for (i in five.indices) for (by in listOf(Offset(0f, short), Offset(0f, 30f), Offset(0f, -short), Offset(0f, -200f), Offset(20f, 0f), Offset(-20f, 0f))) {
+            drag(middle(i), middle(i) + by)
+            if (by.y == -200f) { assertTrue(moon.open); compose.runOnIdle { moon.close() }; compose.waitForIdle() }
+            assertFalse("icon $i, $by", moon.visible)
+        }
+        // Down and back to where it started: still not a tap.
+        for (i in five.indices) {
+            compose.onRoot().performTouchInput {
+                fun at(y: Float) = Offset(middle(i).x.dp.toPx(), (middle(i).y + y).dp.toPx())
+                down(at(0f)); moveTo(at(20f)); moveTo(at(0f)); up()
+            }
+            compose.waitForIdle()
+        }
+        assertEquals(emptyList<TopLevel>(), selected)
+        assertEquals(BarDestination.Library, current)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun nothingIsDrawnOverAPressedIcon() {
+        show()
+        compose.waitForIdle()
+        fun pixels() = compose.onRoot().captureToImage().toPixelMap().buffer.copyOf()
+        val before = pixels()
+        compose.mainClock.autoAdvance = false
+        for (i in five.indices) for (ms in listOf(80L, 700L)) {
+            compose.onRoot().performTouchInput { down(Offset(middle(i).x.dp.toPx(), middle(i).y.dp.toPx())) }
+            compose.mainClock.advanceTimeBy(ms)
+            assertArrayEquals("icon $i after $ms ms", before, pixels())
+            compose.onRoot().performTouchInput { cancel() }
+            compose.mainClock.advanceTimeBy(600)
+        }
     }
 
     // At 130 % the bar is taller and the titles wider.
