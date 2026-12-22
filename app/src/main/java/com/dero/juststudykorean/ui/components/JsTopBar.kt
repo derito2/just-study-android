@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -33,15 +34,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurScope
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -98,24 +106,47 @@ fun JsTopBarScreen(
         contentWindowInsets = WindowInsets(0),
     ) { top ->
         // The zone ends 16 dp below the header, and reaches there with the finger: at rest it covers nothing of the content.
-        val zone: Density.() -> Dp = { top.calculateTopPadding() + (-scroll.state.contentOffset).toDp().coerceIn(0.dp, Tokens.Space4) }
-        val blur = remember(top, scroll.state) {
+        // Derived: past those 16 dp nothing changes, so the blur and the veil are not made again on every frame.
+        val density = LocalDensity.current
+        val zone by remember(top, scroll.state, density) {
+            derivedStateOf { top.calculateTopPadding() + with(density) { (-scroll.state.contentOffset).toDp() }.coerceIn(0.dp, Tokens.Space4) }
+        }
+        val blur = remember(top, scroll.state, density) {
             val block: BlurScope.() -> Unit = {
-                val end = if (size.height > 0.dp) zone() / size.height else 0f
+                val end = if (size.height > 0.dp) zone / size.height else 0f
                 if (end > 0f) blurRadiusSpec = BlurRadiusSpec.verticalGradient(HEADER_STOPS.map { BlurStop((it.at * end).coerceAtMost(1f), it.blur) })
             }
             block
         }
-        Column(
-            Modifier.fillMaxSize().semantics { isTraversalGroup = true }
-                .drawWithContent {
-                    drawContent()
-                    val height = zone().toPx()
-                    val veil = HEADER_STOPS.map { it.at to background.copy(alpha = it.veil) }.toTypedArray()
-                    if (height > 0f) drawRect(Brush.verticalGradient(*veil, endY = height), size = Size(size.width, height))
-                }
-                .blur(blur),
-        ) { content(top) }
+        // Only the strip behind the header goes through the blur: over the whole screen it cost the GPU 4 ms a frame.
+        val drawn = rememberGraphicsLayer()
+        val strip: Density.() -> Int = { top.calculateTopPadding().roundToPx() + Tokens.Space4.roundToPx() }
+        Box {
+            Column(
+                Modifier.fillMaxSize().semantics { isTraversalGroup = true }.drawWithContent {
+                    drawn.record { this@drawWithContent.drawContent() }
+                    clipRect(top = strip().toFloat()) { drawLayer(drawn) }
+                },
+            ) { content(top) }
+            Spacer(
+                Modifier.fillMaxWidth()
+                    .layout { measurable, constraints ->
+                        val height = strip().coerceAtMost(constraints.maxHeight)
+                        val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                        layout(placeable.width, height) { placeable.place(0, 0) }
+                    }
+                    .drawWithCache {
+                        val height = zone.toPx()
+                        val veil = Brush.verticalGradient(*HEADER_STOPS.map { it.at to background.copy(alpha = it.veil) }.toTypedArray(), endY = height)
+                        onDrawWithContent {
+                            drawContent()
+                            if (height > 0f) drawRect(veil, size = Size(size.width, height))
+                        }
+                    }
+                    .blur(blur)
+                    .drawBehind { drawLayer(drawn) },
+            )
+        }
     }
 }
 
