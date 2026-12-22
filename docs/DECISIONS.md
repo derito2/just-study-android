@@ -18,6 +18,15 @@ Ficha: `design/barra-media-luna.md` (aquí solo la sección 2: dónde se ve la b
 - **D022-6 · More (provisional, hasta la PR B):** las mismas filas. Calendar y Grammar van a su destino, Games abre encima y Beta abre su menú, que lleva a los destinos y se quita al elegir uno.
 - **Estado guardado de otra versión:** si nombra una sección o pantalla que ya no existe, se empieza de cero en vez de fallar.
 - Fuera `PlaceholderScreen`: con un `when` completo por destino ya no se usaba.
+- **Macrobenchmark contra `main`** (`5921fd7`; OPPO, modo avión, respaldo de QA importado; rondas alternas A, B, B, A): arranque en frío, medianas 164,2 / 152,8 → 154,1 / 151,9 ms (media −3,5 %); cambiar de pestaña, P90 3,0 / 3,1 → 3,0 / 3,1 ms (igual). Dentro del +10 %.
+- **Ronda en StudyQA** (modo avión, respaldo de QA):
+  - Los 13 destinos: con barra, sin flecha y con la barra lisa fuera de los 5. ✅
+  - Reader: el documento sigue abierto al volver de otro destino, y su flecha lleva a la lista. ✅
+  - Listening Lab: Hands-free se pausa al salir, no suena nada en Library, y al volver espera en *Resume*; *Done* vuelve a *Start*. Con el teclado del teléfono, *Check* sube encima y la barra queda detrás. ✅
+  - Settings y Quiz Guide se quitan con un icono; Games, una sesión y un quiz, como antes. ✅
+  - Buffer `crash` vacío. ✅
+  - Sin probar en el teléfono: el micrófono (pide un permiso del sistema) y volver a tocar el icono de Reader (aún no está en la barra); los cubren las pruebas unitarias. ⚠️
+- ⚠️ **Hoja More:** en el OPPO se abre a media altura y la fila Settings queda bajo los botones del sistema hasta que se sube la hoja. Tiene las mismas filas que en `main`; al quitar cuatro en la PR B debería caber.
 **Descartado:** guardar el documento abierto del Reader en la pila (sería una pantalla interior, y la ficha lo quiere con barra).
 
 ## 2026-12-21 — Entrega 0.21.2
