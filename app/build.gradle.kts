@@ -130,7 +130,6 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true // Robolectric/Roborazzi render with the real resources and fonts
-        unitTests.all { it.maxHeapSize = "1g" } // the screenshots peak at ~500 MB, right at Gradle's default of 512
         unitTests.all { it.jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED", "--add-exports=java.base/jdk.internal.access=ALL-UNNAMED") } // Robolectric's FileDescriptor access on new JDKs
     }
     compileOptions {
