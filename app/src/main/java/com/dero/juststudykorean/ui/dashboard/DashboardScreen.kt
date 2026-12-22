@@ -4,7 +4,6 @@ import com.dero.juststudykorean.ui.components.rememberKpiCount
 import com.dero.juststudykorean.ui.components.KpiCountUp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import androidx.compose.material3.Text
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -18,18 +17,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.progress.TimelineUnit
 import com.dero.juststudykorean.ui.components.CalendarMonthCompact
 import com.dero.juststudykorean.ui.components.ErrorState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.ProgressChart
 import com.dero.juststudykorean.ui.components.StatTile
 import com.dero.juststudykorean.ui.components.TodayHero
@@ -61,13 +58,9 @@ fun DashboardContent(
     onGoLibrary: () -> Unit = {},
     onStartQuiz: () -> Unit = {},
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar(
-            "Dashboard", "대시보드", scroll, onMore = onMore, onBack = null,
-        )
+    JsTopBarScreen("Dashboard", "대시보드", onMore = onMore, onBack = null) { top ->
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             if (ui.error) ErrorState("Couldn't load your progress.", onRetry)

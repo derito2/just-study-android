@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.teacher
 
+import com.dero.juststudykorean.ui.testing.captureScrolled
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,4 +116,8 @@ class TeacherScreenshotTest {
     }
 
     @Test fun teacherAt130Percent() = snap("teacher_130", one(Exchange(0, "What does 근처 mean?", notes = entry)), fontScale = 1.3f)
+
+    @Test fun scrolled() = captureScrolled("teacher", up = -200) {
+        Content(TeacherUi(listOf(Exchange(0, "Quiz on my mistakes", coach = coach), Exchange(1, "What does 근처 mean?", notes = entry))), "", false)
+    }
 }

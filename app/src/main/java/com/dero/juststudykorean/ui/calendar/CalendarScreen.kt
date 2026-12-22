@@ -22,11 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -34,7 +32,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.ui.components.CalendarMonthFull
 import com.dero.juststudykorean.ui.components.ErrorState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -60,11 +58,9 @@ fun CalendarContent(
     onRetry: () -> Unit,
 ) {
     val c = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Calendar", "달력", scroll, onMore = onMore, onBack = null)
+    JsTopBarScreen("Calendar", "달력", onMore = onMore, onBack = null) { top ->
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             val prev = ui.month.minusMonths(1)

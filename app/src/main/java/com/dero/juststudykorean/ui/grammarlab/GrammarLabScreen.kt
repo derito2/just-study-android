@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +54,7 @@ import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -118,16 +116,14 @@ fun GrammarLabContent(
     onDone: () -> Unit = {},
 ) {
     val colors = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var picking by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Grammar Lab", "문법 연습", scroll, onMore = null, onBack = onBack, subtitle = "Make the forms yourself with your own verbs.")
+    JsTopBarScreen("Grammar Lab", "문법 연습", onMore = null, onBack = onBack, subtitle = "Make the forms yourself with your own verbs.", modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
         val pad = Modifier.padding(horizontal = Tokens.Space4)
         when {
-            ui.loading -> LoadingState(modifier = pad)
+            ui.loading -> LoadingState(modifier = pad.padding(top))
             ui.points.isEmpty() || ui.empty && ui.pointKey == null -> EmptyState(
                 Lucide.Dumbbell, "Nothing to practice yet", null,
-                "Add grammar points with a Structure line (e.g. \"- A/V + 아서\") and some verbs to your notes.", pad,
+                "Add grammar points with a Structure line (e.g. \"- A/V + 아서\") and some verbs to your notes.", pad.padding(top),
                 action = "Open Library", onAction = onLibrary, actionColor = StickerColor.Action,
             )
             else -> {
@@ -138,7 +134,7 @@ fun GrammarLabContent(
                 val scroll = rememberScrollState()
                 // The result (and the AI's text when it comes) is at the end: bring it above Next.
                 LaunchedEffect(ui.result) { if (ui.result != null) scroll.animateScrollTo(scroll.maxValue) }
-                Column(Modifier.weight(1f).verticalScroll(scroll).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                Column(Modifier.weight(1f).verticalScroll(scroll).padding(top).then(pad), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                     Card {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp).border(Tokens.Border, colors.line, MaterialTheme.shapes.medium)

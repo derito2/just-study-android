@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -55,7 +54,7 @@ import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
@@ -135,14 +134,12 @@ fun LibraryContent(
     onTemplate: () -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var deleting by remember { mutableStateOf(deleteAtStart) }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Library", "자료실", scroll, onMore = onMore, onBack = null)
+        JsTopBarScreen("Library", "자료실", onMore = onMore, onBack = null) { top ->
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(Tokens.Space4),
+                contentPadding = top + PaddingValues(Tokens.Space4),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
             ) {
                 item(key = "upload") { UploadCard(uploading, onUpload) }

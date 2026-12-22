@@ -10,20 +10,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import com.dero.juststudykorean.ui.components.EmptyState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -54,13 +53,11 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BetaScreen(onBack: () -> Unit, onOpen: (TopLevel) -> Unit) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = JustStudyTheme.colors
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Beta", "베타", scroll, onMore = null, onBack = onBack, subtitle = "New ways to study. They may still change.")
+    JsTopBarScreen("Beta", "베타", onMore = null, onBack = onBack, subtitle = "New ways to study. They may still change.") { top ->
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+            contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             items(BetaFeature.entries, key = { it.name }) { f ->
@@ -89,9 +86,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (TopLevel) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ComingSoonScreen(feature: BetaFeature, onBack: () -> Unit) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar(feature.title, feature.ko, scroll, onMore = null, onBack = onBack)
-        EmptyState(Lucide.FlaskConical, "Coming soon", "준비 중", null, Modifier.padding(horizontal = Tokens.Space4))
+    JsTopBarScreen(feature.title, feature.ko, onMore = null, onBack = onBack) { top ->
+        EmptyState(Lucide.FlaskConical, "Coming soon", "준비 중", null, Modifier.padding(top).padding(horizontal = Tokens.Space4))
     }
 }

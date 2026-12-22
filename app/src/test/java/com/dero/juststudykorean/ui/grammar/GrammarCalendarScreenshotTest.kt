@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.grammar
 
+import com.dero.juststudykorean.ui.testing.captureScrolled
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -93,4 +94,6 @@ class GrammarCalendarScreenshotTest {
 
     @Test
     fun calendarAt130Percent() = snap("calendar_130", fontScale = 1.3f) { Calendar(CalendarUi(YearMonth.of(2026, 11), today, month, selected = today)) }
+
+    @Test fun scrolled() = captureScrolled("grammar") { Grammar(GrammarUi(points = points, open = 1)) }
 }

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.mistakes
 
+import com.dero.juststudykorean.ui.testing.captureScrolled
 import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -48,4 +49,6 @@ class MistakesScreenshotTest {
     @Test fun emptyDark() = snap("mistakes_empty_dark", true) { Screen(MistakesUi(loading = false)) }
 
     @Test fun withTheBar() { for (dark in listOf(false, true)) snap("bar_mistakes${if (dark) "_dark" else ""}", dark) { WithBar { Screen(full) } } }
+
+    @Test fun scrolled() = captureScrolled("mistakes") { Screen(full) }
 }

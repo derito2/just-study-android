@@ -1,7 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
 import com.dero.juststudykorean.ui.components.SearchField
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,12 +19,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,7 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.documents.VocabularyWord
 import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -53,21 +50,23 @@ fun AllVocabularyScreen(onBack: () -> Unit, vm: AllVocabularyViewModel = hiltVie
 @Composable
 fun AllVocabularyContent(state: VocabularyState, query: String, onBack: () -> Unit, onQuery: (String) -> Unit, onRetry: () -> Unit) {
     val c = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("All vocabulary", "모든 단어", scroll, onMore = null, onBack = onBack)
-        SearchField(
-            query, onQuery, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = Tokens.Space4, vertical = Tokens.Space2),
-        )
+    JsTopBarScreen(
+        "All vocabulary", "모든 단어", onMore = null, onBack = onBack,
+        fixed = {
+            SearchField(
+                query, onQuery, Modifier.fillMaxWidth()
+                    .padding(horizontal = Tokens.Space4, vertical = Tokens.Space2),
+            )
+        },
+    ) { top ->
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val words = state.words
             when {
-                state.failed -> Box(Modifier.padding(Tokens.Space4)) { ErrorState("Could not load your vocabulary.", onRetry) }
-                words == null -> Box(Modifier.padding(Tokens.Space4)) { LoadingState("Loading…") }
-                words.isEmpty() && state.query.isBlank() -> Message("No vocabulary in your documents yet.")
-                words.isEmpty() && state.similar.isEmpty() -> Message("Nothing matches \"${state.query}\".")
-                else -> LazyColumn(Modifier.fillMaxSize()) {
+                state.failed -> Box(Modifier.padding(top).padding(Tokens.Space4)) { ErrorState("Could not load your vocabulary.", onRetry) }
+                words == null -> Box(Modifier.padding(top).padding(Tokens.Space4)) { LoadingState("Loading…") }
+                words.isEmpty() && state.query.isBlank() -> Box(Modifier.padding(top)) { Message("No vocabulary in your documents yet.") }
+                words.isEmpty() && state.similar.isEmpty() -> Box(Modifier.padding(top)) { Message("Nothing matches \"${state.query}\".") }
+                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = top) {
                     if (words.isEmpty()) item(key = "none") { Message("Nothing matches \"${state.query}\".") }
                     items(words, key = { it.korean }) { w -> WordRow(w, similar = false) }
                     // D021-17: the nearest by meaning, below the exact ones (never one of them)

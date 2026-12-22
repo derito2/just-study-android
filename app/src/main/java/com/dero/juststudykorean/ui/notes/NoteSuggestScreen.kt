@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +45,7 @@ import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -90,19 +90,15 @@ private fun destinations(kind: NoteKind) = when (kind) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var discarding by remember { mutableStateOf(false) }
     var template by remember { mutableStateOf<NoteItem?>(null) }
     val leave = { if (ui.dirty) discarding = true else a.onDiscard() }
     BackHandler(onBack = leave)
     val ready = ui.items.count { it.status == ItemStatus.Ready }
     val several = ui.items.size > 1
-    // No nestedScroll here: with this two-line title the collapsing bar took every drag and the cards never scrolled
-    // (found on the phone; NoteSuggestScrollTest). The bar stays open.
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding()) {
-        JsTopBar("Where It Goes", "어디에 넣을까요", scroll, onMore = null, onBack = leave)
+    JsTopBarScreen("Where It Goes", "어디에 넣을까요", onMore = null, onBack = leave, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
         LazyColumn(
-            Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+            Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             itemsIndexed(ui.items) { i, item ->

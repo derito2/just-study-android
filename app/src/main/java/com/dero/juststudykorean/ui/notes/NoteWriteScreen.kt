@@ -1,6 +1,5 @@
 package com.dero.juststudykorean.ui.notes
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,17 +12,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -41,12 +38,10 @@ fun NoteWriteScreen(onBack: () -> Unit, onChecked: () -> Unit, vm: NoteWriteView
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteWriteContent(ui: WriteUi, onBack: () -> Unit, onText: (String) -> Unit, onCheck: () -> Unit) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val muted = JustStudyTheme.colors.muted
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Write a Note", "노트 쓰기", scroll, onMore = null, onBack = onBack)
+    JsTopBarScreen("Write a Note", "노트 쓰기", onMore = null, onBack = onBack, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             JsTextField(

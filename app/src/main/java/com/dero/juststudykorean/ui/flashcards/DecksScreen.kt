@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -35,7 +36,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +52,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -83,7 +82,7 @@ import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
@@ -152,7 +151,6 @@ fun DecksContent(
     createOpenAtStart: Boolean = false,
 ) {
     val colors = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var editing by rememberSaveable { mutableStateOf(editingAtStart) }
     var over by remember { mutableStateOf<Over?>(mergeAtStart?.let { (t, d) -> ui.decks?.let { Over.Merge(it[t], it[d]) } }) }
     var selectedDocs by rememberSaveable { mutableStateOf(emptySet<Long>()) }
@@ -222,13 +220,10 @@ fun DecksContent(
     }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar(
-                "Flashcards", "단어 카드", scroll, onMore = onMore, onBack = null,
-            )
+        JsTopBarScreen("Flashcards", "단어 카드", onMore = onMore, onBack = null) { top ->
             LazyVerticalGrid(
                 GridCells.Fixed(2), Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+                contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                 horizontalArrangement = Arrangement.spacedBy(Tokens.Space3), verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
                 userScrollEnabled = dragId == null,
             ) {

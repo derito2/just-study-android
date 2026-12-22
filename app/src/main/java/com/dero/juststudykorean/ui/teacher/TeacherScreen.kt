@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -44,7 +45,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -76,7 +75,7 @@ import com.dero.juststudykorean.korean.coach.Step
 import com.dero.juststudykorean.korean.teacher.Source
 import com.dero.juststudykorean.korean.teacher.TeacherAnswer
 import com.dero.juststudykorean.ui.components.ErrorState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -140,17 +139,13 @@ fun TeacherContent(
         wasPending = lastPending
     }
     val mood = beomMood(lastPending, input.text.isNotBlank(), justAnswered)
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val list = rememberLazyListState()
     LaunchedEffect(ui.exchanges.size, ui.exchanges.lastOrNull()?.pending, keyboard) { if (ui.exchanges.isNotEmpty()) list.animateScrollToItem(ui.exchanges.size) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        JsTopBar(
-            "Teacher", "선생님", scroll, onMore = onMore, onBack = null, forceFolded = keyboard,
-        )
+    JsTopBarScreen("Teacher", "선생님", onMore = onMore, onBack = null, forceFolded = keyboard, modifier = Modifier.imePadding()) { top ->
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().nestedScroll(scroll.nestedScrollConnection).testTag("conversation"),
+            Modifier.weight(1f).fillMaxWidth().testTag("conversation"),
             state = list,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(Tokens.Space4),
+            contentPadding = top + androidx.compose.foundation.layout.PaddingValues(Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space4),
         ) {
             if (ui.exchanges.isNotEmpty() && !keyboard) item(key = "clear") {

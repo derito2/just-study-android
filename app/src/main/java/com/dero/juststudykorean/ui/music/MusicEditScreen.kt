@@ -2,7 +2,6 @@ package com.dero.juststudykorean.ui.music
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -49,7 +47,7 @@ import com.dero.juststudykorean.korean.music.englishRanges
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
@@ -91,13 +89,11 @@ fun MusicEditScreen(songId: Long?, onBack: () -> Unit, onSaved: (Long) -> Unit, 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MusicEditContent(ui: EditUi, a: EditActions) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var sheet by remember { mutableStateOf<Int?>(null) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Check the Lyrics", "가사 확인", scroll, onMore = null, onBack = a.onBack)
-        if (ui.loading) { LoadingState(modifier = Modifier.padding(horizontal = Tokens.Space4)); return@Column }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4)) {
+    JsTopBarScreen("Check the Lyrics", "가사 확인", onMore = null, onBack = a.onBack, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
+        if (ui.loading) { LoadingState(modifier = Modifier.padding(top).padding(horizontal = Tokens.Space4)); return@JsTopBarScreen }
+        LazyColumn(Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4)) {
             item(key = "fields") {
                 Column(Modifier.padding(bottom = Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                     JsTextField(ui.title, a.onTitle, Modifier.fillMaxWidth(), placeholder = "Title")

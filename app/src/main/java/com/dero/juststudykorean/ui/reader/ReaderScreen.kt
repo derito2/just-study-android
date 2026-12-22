@@ -17,13 +17,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -59,7 +58,7 @@ import com.dero.juststudykorean.data.dictionary.line
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.FileName
 import com.dero.juststudykorean.ui.components.JsSheet
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -110,16 +109,14 @@ fun ReaderContent(
     ui: ReaderUi, onBack: (() -> Unit)?, onChoose: (DocumentsEntity) -> Unit, onTap: (String) -> Unit,
     onLongPress: (String) -> Unit, sheet: SheetActions,
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        val doc = ui.document
-        JsTopBar("Reader", "읽기", scroll, onMore = null, onBack = onBack, subtitle = doc?.let { displayName(it.originalName, 40) } ?: "Tap a word to see your notes.")
+    val doc = ui.document
+    JsTopBarScreen("Reader", "읽기", onMore = null, onBack = onBack, subtitle = doc?.let { displayName(it.originalName, 40) } ?: "Tap a word to see your notes.", modifier = Modifier.navigationBarsPadding()) { top ->
         when {
-            ui.loading -> LoadingState(modifier = pad)
-            doc == null && ui.documents.isEmpty() -> EmptyState(Lucide.BookOpen, "Nothing to read yet", null, "Your Ready documents show here.", pad)
-            doc == null -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Tokens.Space6)) { items(ui.documents, key = { it.id }) { DocumentRow(it) { onChoose(it) } } }
-            else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(Tokens.Space4)) {
+            ui.loading -> LoadingState(modifier = pad.padding(top))
+            doc == null && ui.documents.isEmpty() -> EmptyState(Lucide.BookOpen, "Nothing to read yet", null, "Your Ready documents show here.", pad.padding(top))
+            doc == null -> LazyColumn(Modifier.weight(1f), contentPadding = top + PaddingValues(bottom = Tokens.Space6)) { items(ui.documents, key = { it.id }) { DocumentRow(it) { onChoose(it) } } }
+            else -> LazyColumn(Modifier.weight(1f), contentPadding = top + PaddingValues(Tokens.Space4)) {
                 items(ui.pages, key = { it.page }) { page ->
                     Column(Modifier.padding(bottom = Tokens.Space4)) {
                         Text("Page ${page.page}", style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)

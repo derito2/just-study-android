@@ -34,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,13 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.prefs.ThemeMode
 import com.dero.juststudykorean.ui.components.ErrorState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
 import com.dero.juststudykorean.ui.components.SelectedGroup
@@ -99,11 +97,9 @@ fun SettingsScreen(onMore: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
         uri?.let { scope.launch { snackbar.showSnackbar(if (saveTemplate(context, it)) TEMPLATE_SAVED else TEMPLATE_FAILED) } }
     }
 
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Settings", "설정", scroll, onMore = onMore, onBack = null)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        JsTopBarScreen("Settings", "설정", onMore = onMore, onBack = null) { top ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top)) {
                 SettingsRow(Lucide.Moon, "Theme", "System follows your phone.", animateKey = theme)
                 SelectedGroup(
                     options = ThemeMode.entries.map { it.name },

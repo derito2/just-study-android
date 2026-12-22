@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.testing.captureScrolled
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -141,4 +142,8 @@ class LibraryScreenshotTest {
     }
 
     @Test fun libraryAt130Percent() = snap("library_130", fontScale = 1.3f) { Library(listOf(processing, warned, failed)) }
+
+    @Test fun scrolled() = captureScrolled("library") { Library(listOf(ready, warned, failed, corrupt)) }
+
+    @Test fun scrolled130() = captureScrolled("library_130", fontScale = 1.3f) { Library(listOf(ready, warned, failed, corrupt)) }
 }

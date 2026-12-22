@@ -4,7 +4,7 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 
 ## Estructura (destino Teacher)
 
-1. **JsTopBar:** Teacher · 선생님; *Your teacher answers from your own notes first. For anything else, GNano is used.* · *선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.* (D0202-15) Al desplazar la conversación, se pliega a 64 dp.
+1. **JsTopBar:** Teacher · 선생님; *Your teacher answers from your own notes first. For anything else, GNano is used.* · *선생님은 먼저 네 노트로 대답해. 나머지는 GNano를 사용해.* (D0202-15) Al desplazar, la conversación pasa por detrás (`design/cabecera-borrosa.md`); con el teclado abierto, el título es pequeño.
 2. **Sin modos (D0202-6):** ya no hay selector. Cada pregunta va a donde diga `route()`: una clara, a su sitio (tus notas o el Coach); una que no está clara, a **tus notas**. *Ask what to do* del Dashboard abre Teacher y envía sola *What should I study?* al Coach. Una pregunta de palabra es clara en todas sus formas: *How do I / do you / to say X (in Korean)?*, *What does X mean?*, *What is 가게?* y la palabra coreana sola (punto 1 de 0.20.2).
 3. **Conversación:** columna con 16 dp entre mensajes; los más nuevos, abajo. Si hay mensajes, arriba a la derecha aparece la **escoba** (D0202-7): `IconButton` de 48 dp con Lucide `brush-cleaning`, tint `control`, TalkBack *Clear answers*, vaivén de ±12° en 500 ms (sin animaciones, quieta). La vacía sin diálogo.
 4. **Plantillas**, encima del composer, en una fila que se desplaza en horizontal (Chip), cada una con su coreano debajo:
