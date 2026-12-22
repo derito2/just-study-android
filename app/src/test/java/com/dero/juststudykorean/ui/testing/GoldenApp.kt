@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.testing
 
+import kotlinx.coroutines.job
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
@@ -52,6 +55,9 @@ class GoldenApp {
 
     fun close() { prefsScope.cancel(); db.close() }
 }
+
+/** Waits for everything the ViewModel launched: closing the database under it fails a later test ("Database is closed"). */
+fun ViewModel.finish() = idleUntil { viewModelScope.coroutineContext.job.children.none { it.isActive } }
 
 /** Runs the main looper (viewModelScope) until [done], waiting for the IO work in between. */
 fun idleUntil(timeoutMs: Long = 10_000, done: () -> Boolean) {

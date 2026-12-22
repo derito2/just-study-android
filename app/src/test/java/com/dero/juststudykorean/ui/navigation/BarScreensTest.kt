@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.navigation
 
+import com.dero.juststudykorean.ui.testing.finish
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -153,6 +154,7 @@ class BarScreensTest {
         compose.waitForIdle()
         assertNotNull(vm.state.value.document)
         arrow(true)
+        vm.finish()
     }
 
     @Composable
