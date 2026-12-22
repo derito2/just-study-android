@@ -2,6 +2,24 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-22 — La cabecera con el contenido borroso detrás (D022-7…10)
+
+Ficha: `design/cabecera-borrosa.md`.
+
+- **D022-7 · Un solo componente:** `JsTopBarScreen` pone la cabecera, lo fijo bajo ella y el contenido, que pasa por detrás más borroso y tenue cuanto más arriba. En reposo empieza justo debajo de la cabecera, como antes. En Android 12 no hay desenfoque progresivo: solo se ve el velo.
+- **D022-8 · El título no se encoge:** se queda a 28 sp al bajar; el subtítulo se sigue plegando. Solo es pequeño en Teacher con el teclado abierto.
+- **D022-9 · Compose BOM 2026.11.01**, que trae el desenfoque progresivo. Mueve 1 dp el nombre largo de un mazo al editarlo (aceptado por el dueño).
+- **D022-10 · Solo se desenfoca la franja de la cabecera**, no la pantalla: la GPU pasa de 3 a 5 ms por fotograma (P90) en vez de a 7.
+- **Los gestos del macrobenchmark empiezan más abajo:** la lista llega ahora hasta detrás de la cabecera, y un gesto que empieza ahí no mueve nada. Las primeras medidas (Library +18 %) comparaban recorridos distintos y no valen.
+- **Macrobenchmark contra `main`** (OPPO, modo avión, respaldo de QA; 6 rondas de cada una, alternas). CPU P90, media y mediana:
+  - Library 2,25 → 2,62 ms (+16 %); mediana 2,20 → 2,40 (+9 %). Pasa del +10 % de media; el dueño aceptó un +18 %.
+  - Dashboard 6,53 → 7,22 ms (+11 %); mediana 6,70 → 7,30 (+9 %). En el límite. ⚠️
+  - **Fotogramas tarde en Dashboard:** entre el 5 y el 10 % (en `main`, entre el 1 y el 5 %). Vienen del desenfoque, no de Compose: con solo la BOM (3 rondas) sale como `main`, también en la GPU.
+- **Ronda en StudyQA** (modo avión, claro y oscuro): todas las pantallas de la ficha, título en inglés siempre legible, Teacher con y sin teclado, buffer `crash` vacío. ✅
+  - ⚠️ El coreano del título compite con el texto de detrás cuando una línea cae a su altura (Reader, Quiz Guide). Son los valores de la ficha.
+  - No se desplazan porque caben enteras con estos datos: Flashcards, Quiz, Calendar, Settings, Beta, los Labs, My Mistakes, Music y Notes. Sin probar en el teléfono: una canción abierta, Song Words, Check the Lyrics y Where It Goes (no hay canciones ni notas en StudyQA).
+**Descartado:** desenfocar toda la pantalla (2 ms más de GPU por fotograma).
+
 ## 2026-12-21 — Barra nueva, PR A: 13 destinos con barra y sin flecha (D022-1…6)
 
 Ficha: `design/barra-media-luna.md` (aquí solo la sección 2: dónde se ve la barra, entrar y salir, y la burbuja). **Sustituye** lo que choque de **D0212-7** (Grammar como sección de More, con flecha) y de **D11-5** (las funciones de BETA encima de la pestaña, sin barra).

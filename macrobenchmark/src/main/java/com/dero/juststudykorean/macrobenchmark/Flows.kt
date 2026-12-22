@@ -4,6 +4,7 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
@@ -91,16 +92,20 @@ fun MacrobenchmarkScope.decks() {
     device.waitForIdle()
     // The list is recomposed while the decks come in: found again before every fling.
     for (d in listOf(androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.UP, androidx.test.uiautomator.Direction.UP)) {
-        runCatching { device.findObject(By.scrollable(true))?.apply { setGestureMargin(device.displayWidth / 5) }?.fling(d) }
+        runCatching { device.findObject(By.scrollable(true))?.apply { clearOfHeader(device) }?.fling(d) }
     }
 }
+
+/** Since D022-7 the list goes behind the header, and a fling that starts there moves nothing: starts well below it. */
+private fun UiObject2.clearOfHeader(device: UiDevice) =
+    setGestureMargins(device.displayWidth / 5, device.displayHeight / 5, device.displayWidth / 5, device.displayHeight / 5)
 
 /** 0.21.2 PR D (D0212-10): a tab scrolled down and up, with its soft buttons and their shadows on screen. */
 fun MacrobenchmarkScope.scrollTab(tab: String) {
     tap(tab)
     device.waitForIdle()
     for (d in listOf(androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Direction.UP, androidx.test.uiautomator.Direction.UP)) {
-        runCatching { device.findObject(By.scrollable(true))?.apply { setGestureMargin(device.displayWidth / 5) }?.fling(d) }
+        runCatching { device.findObject(By.scrollable(true))?.apply { clearOfHeader(device) }?.fling(d) }
     }
 }
 
@@ -192,7 +197,7 @@ fun MacrobenchmarkScope.reader() {
     if (!tap("long", 5_000)) return
     device.wait(Until.hasObject(any("Page 1")), 5_000)
     val list = device.findObject(By.scrollable(true)) ?: return
-    list.setGestureMargin(device.displayWidth / 5)
+    list.clearOfHeader(device)
     repeat(4) { list.fling(androidx.test.uiautomator.Direction.DOWN) }
     repeat(4) { list.fling(androidx.test.uiautomator.Direction.UP) }
     device.pressBack()
@@ -222,7 +227,7 @@ fun MacrobenchmarkScope.music() {
     }
     device.wait(Until.hasObject(By.textContains("of 400 reviewed")), 5_000)
     val list = device.findObject(By.scrollable(true)) ?: return
-    list.setGestureMargin(device.displayWidth / 5)
+    list.clearOfHeader(device)
     repeat(4) { list.fling(androidx.test.uiautomator.Direction.DOWN) }
     repeat(4) { list.fling(androidx.test.uiautomator.Direction.UP) }
     device.pressBack()
