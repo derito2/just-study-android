@@ -39,7 +39,8 @@ private fun anyDesc(text: String) = By.desc(Pattern.compile("(?i)" + Pattern.quo
 /** By its text, or by its description (the bottom bar's tabs have only a description since phase 10). */
 fun MacrobenchmarkScope.tap(text: String, timeoutMs: Long = 5_000): Boolean {
     repeat(2) {
-        val node = device.wait(Until.findObject(any(text)), timeoutMs) ?: device.findObject(anyDesc(text)) ?: return false
+        // The Korean-only buttons have their English as a description.
+        val node = device.findObject(anyDesc(text)) ?: device.wait(Until.findObject(any(text)), timeoutMs) ?: device.findObject(anyDesc(text)) ?: return false
         try {
             node.click()
             device.waitForIdle()
@@ -67,8 +68,7 @@ fun MacrobenchmarkScope.flashcards() {
     deck.click()
     device.waitForIdle()
     repeat(10) {
-        if (!tap("Show answer", 3_000)) return
-        if (!tap("Good", 3_000)) return
+        if (!press("Show answer") || !press("Good")) return
     }
     device.pressBack()
 }
@@ -125,11 +125,17 @@ fun MacrobenchmarkScope.study20() {
     device.pressBack()
 }
 
-/** Clicks [text] (its words) once it shows; the click lands even when the button is recomposed under it (StaleObjectException). */
+/** Clicks [text] (its words, or what TalkBack says) once it shows; the click lands even when the button is recomposed under it (StaleObjectException). */
 private fun MacrobenchmarkScope.press(text: String): Boolean {
     // Sticker buttons join their words with a no-break space: any one character between the words.
-    val words = By.text(Pattern.compile("(?i)" + text.split(" ").joinToString(".") { Pattern.quote(it) }))
-    val node = device.wait(Until.findObject(words), 3_000) ?: return false
+    val words = text.split(" ").joinToString(".") { Pattern.quote(it) }
+    val until = android.os.SystemClock.uptimeMillis() + 3_000
+    var node = device.findObject(By.text(Pattern.compile("(?i)$words")))
+    while (node == null && android.os.SystemClock.uptimeMillis() < until) {
+        android.os.SystemClock.sleep(50)
+        node = device.findObject(By.text(Pattern.compile("(?i)$words"))) ?: device.findObject(By.desc(Pattern.compile("(?i)$words(,.*)?")))
+    }
+    if (node == null) return false
     runCatching { node.click() }
     device.waitForIdle()
     return true
@@ -169,7 +175,7 @@ private fun MacrobenchmarkScope.ask(questions: List<String>) {
         // The field is recomposed while the previous answer comes in: look it up again right before typing.
         repeat(3) { runCatching { device.findObject(By.clazz("android.widget.EditText"))?.text = q }.onSuccess { return@repeat } }
         tap("Send")
-        device.wait(Until.hasObject(any("Send").enabled(true)), 10_000)
+        device.wait(Until.hasObject(anyDesc("Send").enabled(true)), 10_000)
     }
 }
 

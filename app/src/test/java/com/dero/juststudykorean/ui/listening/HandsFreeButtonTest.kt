@@ -1,6 +1,7 @@
 package com.dero.juststudykorean.ui.listening
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -27,7 +28,7 @@ class HandsFreeButtonTest {
 
     private fun label(ui: ListeningUi): String {
         compose.setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { ListeningContent(ui, SpeakingUi(), false, voiceReady = true, permissionNeeded = false) } } }
-        return listOf("Start", "Pause", "Resume").single { compose.onAllNodesWithText(it, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        return listOf("Start", "Pause", "Resume", "Done").single { compose.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun beforeItStartsItSaysStart() = check("Start", label(hands))
@@ -42,7 +43,7 @@ class HandsFreeButtonTest {
 
     @Test fun theNumberIsTheList() = shows(hands.copy(items = hands.items + LabSentence("w:가다", "가다", "to go")), "2 cards due · not rated here")
     @Test fun hardWordsSaySo() = shows(hands.copy(hard = true), "1 hard word · not rated here")
-    @Test fun onceThroughItSaysDone() = shows(hands.copy(begun = true, done = true), "Done")
+    @Test fun onceThroughItSaysDone() = check("Done", label(hands.copy(begun = true, done = true)))
 
     private fun check(expected: String, actual: String) = org.junit.Assert.assertEquals(expected, actual)
 }

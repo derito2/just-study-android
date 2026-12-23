@@ -44,14 +44,14 @@ class TodayHeroTest {
         hero(documents = false, recommended = emptyList(), library = { went = true })
         compose.onNodeWithText("GO TO LIBRARY").assertIsDisplayed().performClick()
         assertTrue(went)
-        compose.onNodeWithText("START A QUIZ").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Start a quiz").assertDoesNotExist()
     }
 
     @Test
     fun withDocumentsAndWithoutAnswersItOffersAQuiz() {
         var went = false
         hero(documents = true, recommended = emptyList(), quiz = { went = true })
-        compose.onNodeWithText("START A QUIZ").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Start a quiz").assertIsDisplayed().performClick()
         assertTrue(went)
         compose.onNodeWithText("GO TO LIBRARY").assertDoesNotExist()
     }

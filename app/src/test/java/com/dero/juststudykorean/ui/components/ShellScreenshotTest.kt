@@ -51,25 +51,6 @@ class ShellScreenshotTest {
         }
     }
 
-    @Test
-    fun buttons() = snap("button") {
-        Column(Modifier.padding(Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            StickerColor.entries.forEach { color ->
-                Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                    StickerButton(color.name, {}, Modifier, null, color, StickerSize.Default, enabled = true, forcePressed = false)
-                    StickerButton("Pressed", {}, Modifier, null, color, StickerSize.Default, enabled = true, forcePressed = true)
-                    StickerButton("Disabled", {}, Modifier, null, color, StickerSize.Default, enabled = false, forcePressed = false)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-                StickerButton("Settings", {}, ko = "설정", size = StickerSize.Small)
-                StickerButton("Clear answers", {}, color = StickerColor.Gray, size = StickerSize.Small)
-                StickerButton("Continue", {}, ko = "계속")
-            }
-            StickerButton("Generate quiz", {}, Modifier.width(379.dp), ko = "퀴즈 만들기", color = StickerColor.Go, size = StickerSize.Large)
-        }
-    }
-
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun TopBar(folded: Boolean, onBack: Boolean = false) {
@@ -122,7 +103,7 @@ class ShellScreenshotTest {
             EmptyState(
                 Lucide.Layers, "You don't have any cards yet", "아직 카드가 없어요",
                 "Create cards from a processed document and its deck will show up here.",
-                action = "Create cards",
+                action = { StickerButton("Create cards", {}, color = StickerColor.Go, ko = "카드 만들기", koreanOnly = true, look = ButtonLook.JellyRound) },
             )
             LoadingState("Loading decks…", Modifier, delayMs = 0, progress = 0.4f)
             ErrorState("Something went wrong reading the database.", onRetry = {}, title = "Couldn't load your decks")

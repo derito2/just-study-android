@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
-/** − n + (design/quiz.md A.2, D021-12): Gray round 32 dp buttons (48 dp touch area) with `minus`/`plus`, the number at 20 sp; [range] limits. */
+/** − n + (design/quiz.md A.2, design/botones.md 3): just the `minus` and `plus` icons (48 dp to touch), the number at 20 sp; [range] limits. */
 @Composable
 fun Stepper(value: Int, onChange: (Int) -> Unit, range: IntRange, label: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-        StickerButton("Fewer", { onChange(value - 1) }, Modifier.width(32.dp), color = StickerColor.Gray, size = StickerSize.Mini, enabled = value > range.first, icon = Lucide.Minus, shape = CircleShape)
+        IconAction(Lucide.Minus, "Fewer", { onChange(value - 1) }, enabled = value > range.first)
         Text("$value", Modifier.widthIn(min = 28.dp).semantics { contentDescription = "$label: $value" }, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-        StickerButton("More", { onChange(value + 1) }, Modifier.width(32.dp), color = StickerColor.Gray, size = StickerSize.Mini, enabled = value < range.last, icon = Lucide.Plus, shape = CircleShape)
+        IconAction(Lucide.Plus, "More", { onChange(value + 1) }, enabled = value < range.last)
     }
 }

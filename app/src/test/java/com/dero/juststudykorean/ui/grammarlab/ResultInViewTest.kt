@@ -1,6 +1,7 @@
 package com.dero.juststudykorean.ui.grammarlab
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,7 +37,7 @@ class ResultInViewTest {
         }
         compose.waitForIdle()
         val ai = compose.onNodeWithText("The ending attaches to the stem directly.").fetchSemanticsNode()
-        val next = compose.onNodeWithText("Next", ignoreCase = true).fetchSemanticsNode().boundsInRoot
+        val next = compose.onNodeWithContentDescription("Next", ignoreCase = true).fetchSemanticsNode().boundsInRoot
         // boundsInRoot is clipped by the scroll: fully shown when it keeps the text's whole height.
         assertTrue("shown ${ai.boundsInRoot}, size ${ai.size}", ai.boundsInRoot.height == ai.size.height.toFloat() && ai.boundsInRoot.bottom <= next.top)
     }

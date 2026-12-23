@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +31,6 @@ import com.dero.juststudykorean.ui.components.speech.SpeakPhase
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
 import com.dero.juststudykorean.ui.components.speech.SpeakingBlock
 import com.dero.juststudykorean.ui.components.speech.Comparison
-import com.dero.juststudykorean.ui.components.speech.TextAction
 
 /** The English meaning of a write_ko question ("Write in Korean: \"Apple\"" → Apple). */
 fun meaningOf(q: QuestionsEntity): String = Regex("^Write in Korean: \"(.*)\"$").find(q.prompt)?.groupValues?.get(1) ?: q.prompt
@@ -68,7 +68,7 @@ fun SpokenQuestion(q: QuestionsEntity, document: String?, speaking: SpeakingUi, 
     val shown = speaking.comparison
     if (shown != null || speaking.shownAnswer) Comparison(shown, if (shown == null) q.correctAnswer else null, voiceReady, actions.onListen)
     Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space4)) {
-        if (speaking.phase == SpeakPhase.Compared) TextAction("Try again", c.brandText, actions.onTryAgain)
-        if (speaking.attempts == 0 && !speaking.shownAnswer && speaking.phase in setOf(SpeakPhase.Ready, SpeakPhase.NoSpeech)) StickerButton("Show answer", actions.onShowAnswer, ko = "답 보기", color = StickerColor.Gray, size = StickerSize.Small)
+        if (speaking.phase == SpeakPhase.Compared) StickerButton("Try again", actions.onTryAgain, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft)
+        if (speaking.attempts == 0 && !speaking.shownAnswer && speaking.phase in setOf(SpeakPhase.Ready, SpeakPhase.NoSpeech)) StickerButton("Show answer", actions.onShowAnswer, color = StickerColor.Gray, size = StickerSize.Small, ko = "답 보기", look = ButtonLook.JellyRound)
     }
 }

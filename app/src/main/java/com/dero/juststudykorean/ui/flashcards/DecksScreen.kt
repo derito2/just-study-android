@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.flashcards
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.displayName
 import com.dero.juststudykorean.ui.components.StatStrip
 import com.dero.juststudykorean.ui.components.FoldSection
@@ -234,7 +235,7 @@ fun DecksContent(
                         EmptyState(
                             Lucide.Layers, "You don't have any cards yet", "아직 카드가 없어요",
                             "Create cards from a processed document and its deck will show up here.",
-                            action = "Create cards", onAction = { onCreate(selectedDocs.toList()) },
+                            action = { StickerButton("Create cards", { onCreate(selectedDocs.toList()) }, color = StickerColor.Go, ko = "카드 만들기", koreanOnly = true, look = ButtonLook.JellyRound) },
                         )
                     }
                     else -> {
@@ -299,8 +300,8 @@ fun DecksContent(
     when (val o = over) {
         is Over.Delete -> JsDialog(
             null, null, "Delete \"${displayName(o.deck.name, 40)}\"? Its cards and their progress are deleted too.", { over = null },
-            confirm = { m -> StickerButton("Yes, delete", { over = null; onDelete(o.deck) }, m, ko = "삭제", color = StickerColor.Danger) },
-            dismiss = { m -> StickerButton("Cancel", { over = null }, m, ko = "취소", color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Yes, delete", { over = null; onDelete(o.deck) }, m, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Cancel", { over = null }, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
         )
         is Over.Merge -> MergeDialog(
             listOf(o.target.name, o.dragged.name),
@@ -368,8 +369,8 @@ private fun CreateBody(selected: Set<Long>, ui: DecksUi, onDocuments: () -> Unit
     Text("Documents", style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
     DocumentsField(selected, ui.documents, onDocuments)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-        StickerButton(if (ui.creating) "Creating…" else "Create cards", onCreate, Modifier.weight(1f), ko = "카드 만들기", color = StickerColor.Go, enabled = !ui.creating)
-        StickerButton("Settings", onOptions, ko = "설정", color = StickerColor.Gray, size = StickerSize.Small)
+        StickerButton(if (ui.creating) "Creating…" else "Create cards", onCreate, Modifier.weight(1f), color = StickerColor.Go, enabled = !ui.creating, ko = if (ui.creating) "카드 만드는 중…" else "카드 만들기", koreanOnly = true, look = ButtonLook.JellyRound)
+        StickerButton("Settings", onOptions, color = StickerColor.Gray, size = StickerSize.Small, ko = "설정", koreanOnly = true, look = ButtonLook.Soft)
     }
     ui.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted) }
 }

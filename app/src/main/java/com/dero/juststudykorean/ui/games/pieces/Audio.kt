@@ -1,5 +1,11 @@
 package com.dero.juststudykorean.ui.games.pieces
 
+import com.dero.juststudykorean.ui.components.posed
+import com.dero.juststudykorean.ui.components.rememberButtonPress
+import com.dero.juststudykorean.ui.components.buttonPaint
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.components.ButtonLook
+import com.dero.juststudykorean.ui.components.ButtonFace
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -10,6 +16,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +128,7 @@ private fun InfiniteTransition.wave(period: Int, offset: Int) = animateFloat(
     0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing), RepeatMode.Restart, initialStartOffset = androidx.compose.animation.core.StartOffset(offset)), label = "wave",
 )
 
-/** ReplayButton (56 dp, action, volume-2): rings while it sounds; dots below, one per replay left. */
+/** ReplayButton (56 dp, 1B in action, volume-2): rings while it sounds; dots below, one per replay left. */
 @Composable
 fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, enabled: Boolean = true, bigDots: Boolean = false) {
     val c = JustStudyTheme.colors
@@ -151,13 +159,19 @@ fun ReplayButton(speaking: Boolean, left: Int, total: Int, onClick: () -> Unit, 
 private fun ReplayFace(can: Boolean, speaking: Boolean, onClick: () -> Unit, left: Int, modifier: Modifier) {
     val c = JustStudyTheme.colors
     val frozen = LocalFrozenMotion.current || reduceMotion()
-    val fill = when { speaking && frozen -> c.brand; can || speaking -> c.action; else -> c.disabledFill }
+    // While it sounds it can't be touched, but it isn't off: its face stays.
+    val paint = buttonPaint(StickerColor.Action, chosen = speaking && frozen)
+    val source = remember { MutableInteractionSource() }
+    val press = rememberButtonPress(ButtonLook.Soft, source)
     Box(
-        modifier.size(56.dp).background(fill, CircleShape)
-            .selectable(false, enabled = can, role = Role.Button, onClick = onClick)
+        modifier.size(56.dp)
+            .selectable(false, source, indication = null, enabled = can, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Play the audio again, $left left" },
         contentAlignment = Alignment.Center,
-    ) { LucideIcon(Lucide.Volume2, contentDescription = null, size = 24.dp, tint = Color.White) }
+    ) {
+        ButtonFace(ButtonLook.Soft, paint, press, Modifier.fillMaxSize(), enabled = can || speaking)
+        LucideIcon(Lucide.Volume2, contentDescription = null, size = 24.dp, tint = if (can || speaking) paint.ink else c.disabledInk, modifier = Modifier.posed(ButtonLook.Soft, press))
+    }
 }
 
 /** VoiceBars: 5 bars of 4 dp that move while it sounds (not the real wave: a "sounding" sign). */

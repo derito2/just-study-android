@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -54,8 +55,7 @@ fun NoteWriteContent(ui: WriteUi, onBack: () -> Unit, onText: (String) -> Unit, 
                 ui.noKorean -> Text("Write the Korean you found.", style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.wrong)
             }
             StickerButton(
-                if (ui.busy) "Checking…" else "Check", onCheck, Modifier.fillMaxWidth().testTag("note-check"), ko = "확인",
-                color = StickerColor.Go, size = StickerSize.Large, enabled = ui.canCheck,
+                if (ui.busy) "Checking…" else "Check", onCheck, Modifier.fillMaxWidth().testTag("note-check"), color = StickerColor.Go, size = StickerSize.Large, enabled = ui.canCheck, look = ButtonLook.JellyRound,
             )
         }
     }

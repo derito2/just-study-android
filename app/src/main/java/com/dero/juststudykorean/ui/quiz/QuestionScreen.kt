@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.speech.findActivity
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
 import com.dero.juststudykorean.ui.components.speech.SpeakActions
@@ -220,16 +221,15 @@ fun QuestionContent(
                 ui.error?.let { Text(it, Modifier.padding(horizontal = Tokens.Space4), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 Box(Modifier.fillMaxWidth().padding(Tokens.Space4)) {
                     when {
-                        ui.isSpoken -> StickerButton( // D9-6: from the first try, Show answer, or when the microphone can't be used
-                            if (ui.index + 1 < total) "Next question" else "See results", onNext, Modifier.fillMaxWidth(),
-                            ko = if (ui.index + 1 < total) "다음 문제" else "결과 보기", enabled = speaking.canGoOn,
-                        )
+                        ui.isSpoken -> StickerButton(
+                if (ui.index + 1 < total) "Next question" else "See results", onNext, Modifier.fillMaxWidth(), enabled = speaking.canGoOn, ko = if (ui.index + 1 < total) "다음 문제" else "결과 보기", koreanOnly = true, look = ButtonLook.JellyRound,
+            )
                         answered != null -> if (ui.index + 1 < total) {
-                            StickerButton("Next question", onNext, Modifier.fillMaxWidth(), ko = "다음 문제", size = StickerSize.Large)
+                            StickerButton("Next question", onNext, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "다음 문제", koreanOnly = true, look = ButtonLook.JellyRound)
                         } else {
-                            StickerButton("See results", onNext, Modifier.fillMaxWidth(), ko = "결과 보기", size = StickerSize.Large)
+                            StickerButton("See results", onNext, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "결과 보기", koreanOnly = true, look = ButtonLook.JellyRound)
                         }
-                        mode != "choice" -> StickerButton("Check", { onAnswer(ui.typed) }, Modifier.fillMaxWidth(), ko = "확인", enabled = ui.typed.isNotBlank(), size = StickerSize.Large)
+                        mode != "choice" -> StickerButton("Check", { onAnswer(ui.typed) }, Modifier.fillMaxWidth(), enabled = ui.typed.isNotBlank(), size = StickerSize.Large, look = ButtonLook.JellyRound)
                     }
                 }
             }
@@ -238,8 +238,8 @@ fun QuestionContent(
     if (leaving) {
         JsDialog(
             null, null, "Leave this quiz? The answers you already gave are saved, but the rest of the quiz is lost.", { leaving = false },
-            confirm = { m -> StickerButton("Leave", { leaving = false; onLeave() }, m, color = StickerColor.Danger) },
-            dismiss = { m -> StickerButton("Stay", { leaving = false }, m, color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Leave", { leaving = false; onLeave() }, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Stay", { leaving = false }, m, color = StickerColor.Gray, look = ButtonLook.Soft) },
         )
     }
 }

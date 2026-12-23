@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.screens
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,7 +27,7 @@ class ImportDialogsTest {
         compose.setContent { JustStudyTheme { ImportDialogs(confirming = true, importing = false, onCancel = { cancelled++ }, onReplace = { replaced++ }) } }
         compose.onNodeWithText("Replace everything?").assertExists()
         compose.onNodeWithText("Everything in the app now is deleted and replaced with the backup. This can't be undone.").assertExists()
-        compose.onNodeWithText("Cancel", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Cancel", ignoreCase = true).performClick()
         compose.onNodeWithText("Replace", ignoreCase = true).performClick()
         assertEquals(1 to 1, cancelled to replaced)
     }

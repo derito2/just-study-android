@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -56,12 +57,12 @@ internal fun ExtractedView(state: ExtractedState?, modifier: Modifier = Modifier
                         Text("Found by GNano in messy notes", Modifier.weight(1f), style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = ink)
                         AiMark(short = true)
                     }
-                    StickerButton("Add all", { onAdd(ai) }, color = StickerColor.Action, size = StickerSize.Small)
+                    StickerButton("Add all", { onAdd(ai) }, color = StickerColor.Action, size = StickerSize.Small, ko = "모두 추가", koreanOnly = true, look = ButtonLook.JellyRound)
                     ai.forEach { p ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(p.korean, Modifier.weight(1f), style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = ink)
                             Text(p.english, Modifier.weight(1f).padding(end = Tokens.Space2), style = MaterialTheme.typography.bodyMedium, color = c.muted, textAlign = TextAlign.End)
-                            StickerButton("Add", { onAdd(listOf(p)) }, color = StickerColor.Gray, size = StickerSize.Small)
+                            StickerButton("Add", { onAdd(listOf(p)) }, color = StickerColor.Gray, size = StickerSize.Small, ko = "추가", koreanOnly = true, look = ButtonLook.JellyRound)
                         }
                     }
                 }

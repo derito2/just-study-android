@@ -68,8 +68,8 @@ TalkBack lee *"Up/Down vs last week: +12%"*.
 Captura: `design/png/dashboard-full.png`. La pantalla Progress no existe en el móvil (tampoco está en el menú de la web): todo el progreso se ve aquí.
 
 - **Contenedor:** Card con relleno de 16 dp y título *Progress* · 진도.
-- **Selector:** ~~SelectedGroup Small *Day 일 · Week 주 · Month 월 · Year 년*~~ **0.21.2 (D0212-13): `SlidingPills`**, píldoras planas solo en coreano *일 · 주 · 월 · 년* (TalkBack: Day, Week, Month, Year); el azul del elegido es una sola píldora que se desliza (300 ms, `EaseInOut`; con *Quitar animaciones*, salta). El periodo elegido se guarda en DataStore.
-- **0.21.2 (D0212-11):** en Today's session, *Practice this* muestra solo **연습하기** y *Ask what to do* solo el inglés.
+- **Selector:** ~~SelectedGroup Small *Day 일 · Week 주 · Month 월 · Year 년*~~ **0.21.2 (D0212-13): `SlidingPills`**, píldoras 1B (`design/botones.md`) solo en coreano *일 · 주 · 월 · 년* (TalkBack: Day, Week, Month, Year); el azul del elegido es una sola píldora que se desliza (300 ms, `EaseInOut`; con *Quitar animaciones*, salta). El periodo elegido se guarda en DataStore.
+- **0.21.2 (D0212-11):** en Today's session, *Practice this* muestra solo **연습하기** y *Ask what to do* solo el inglés. Los dos son 8B; sobre la foto, la cara la desenfoca (`design/botones.md` 1).
 - **Gráfica:** 347 × 170 dp. Los cálculos por periodo son los mismos que en la web (`ProgressChart`).
   - **Barras** (eje izquierdo): por periodo, tres barras juntas con la suma de todos tus mazos al cierre del periodo. New flashcards en `count-new`, Learning en `fix` y Due en `wrong`. Radio 2; no se dibuja una barra si su valor es 0.
   - **Líneas:**

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import com.dero.juststudykorean.data.ai.MessyNotesState
@@ -127,9 +128,8 @@ internal fun DocumentCard(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            // D0212-13: flat pills, Korean only.
-            StickerButton("Details", onDetails, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, enabled = state == DocState.Ready, koreanOnly = true, flat = true)
-            StickerButton("Delete", onDelete, ko = "삭제", color = StickerColor.Danger, size = StickerSize.Small, koreanOnly = true, flat = true)
+            StickerButton("Details", onDetails, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, enabled = state == DocState.Ready, koreanOnly = true, look = ButtonLook.Soft)
+            StickerButton("Delete", onDelete, color = StickerColor.Danger, size = StickerSize.Small, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft)
             Spacer(Modifier.weight(1f))
             var taps by remember { mutableIntStateOf(0) }
             IconButton({ taps++; onSave() }, Modifier.size(48.dp)) {

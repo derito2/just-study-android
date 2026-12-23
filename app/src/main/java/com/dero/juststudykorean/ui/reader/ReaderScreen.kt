@@ -47,11 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.reader.ReaderLine
 import com.dero.juststudykorean.korean.reader.joinWrapped
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.tokens
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.data.dictionary.DictEntry
 import com.dero.juststudykorean.data.dictionary.line
@@ -201,8 +203,8 @@ internal fun GlossSheet(ui: ReaderUi, sheet: SheetActions) {
         if (entry != null && entry.source.isNotEmpty()) Text("From ${displayName(entry.source, 40)}", style = MaterialTheme.typography.bodySmall, color = colors.muted)
         ui.added?.let { Pill(it, PillTone.Correct) }
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3), verticalAlignment = Alignment.CenterVertically) {
-            StickerButton("Listen", sheet.onSpeak, color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
-            if (entry != null) StickerButton("Add to deck", sheet.onAdd, ko = "덱에 추가")
+            IconAction(Lucide.Volume2, "Listen", sheet.onSpeak, color = StickerColor.Action)
+            if (entry != null) StickerButton("Add to deck", sheet.onAdd, look = ButtonLook.JellyRound)
         }
     }
 }
@@ -245,11 +247,11 @@ internal fun SentenceSheet(s: SentenceUi, sheet: SheetActions) {
                     Text(m, style = MaterialTheme.typography.bodyMedium, color = if (m == NOT_IN_NOTES) colors.muted else MaterialTheme.colorScheme.onSurface)
                 }
             }
-            else -> StickerButton("Explain this sentence", sheet.onExplain, modifier = Modifier.fillMaxWidth())
+            else -> StickerButton("Explain this sentence", sheet.onExplain, modifier = Modifier.fillMaxWidth(), look = ButtonLook.JellyRound)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            StickerButton("Hear sentence", sheet.onHear, color = StickerColor.Gray, size = StickerSize.Small)
-            StickerButton("Copy", { sheet.onCopy(s.line) }, color = StickerColor.Gray, size = StickerSize.Small)
+            StickerButton("Hear sentence", sheet.onHear, color = StickerColor.Gray, size = StickerSize.Small, look = ButtonLook.Soft)
+            StickerButton("Copy", { sheet.onCopy(s.line) }, color = StickerColor.Gray, size = StickerSize.Small, look = ButtonLook.Soft)
         }
     }
 }

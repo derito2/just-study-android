@@ -36,6 +36,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dero.juststudykorean.ui.components.StickerColor
+import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.korean.flashcards.Cloze
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -56,18 +58,9 @@ private fun Modifier.face() = this
 
 private val sentenceStyle @Composable get() = JustStudyTheme.korean.koTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold)
 
-/** 🔊 on the face with the Korean: 40 dp (`action`, volume-2 of 20 dp), in a 48 dp touch area. */
+/** 🔊 on the face with the Korean: just the icon (design/botones.md 3). */
 @Composable
-fun SpeakerButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "Hear it" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.size(40.dp).background(JustStudyTheme.colors.action, CircleShape), contentAlignment = Alignment.Center) {
-            LucideIcon(Lucide.Volume2, contentDescription = null, size = 20.dp, tint = Color.White)
-        }
-    }
-}
+fun SpeakerButton(onClick: () -> Unit, modifier: Modifier = Modifier) = IconAction(Lucide.Volume2, "Hear it", onClick, modifier, color = StickerColor.Action)
 
 /** A face with 🔊 at its top right when [speak] is not null (only with the voice ready). */
 @Composable
@@ -120,7 +113,7 @@ fun GapSentence(cloze: Cloze, speak: (() -> Unit)?) {
     }
 }
 
-/** 2.3 front: LISTEN, a 72 dp round button (it sounds when the card comes up, and again on tap); no Korean text. */
+/** 2.3 front: LISTEN, a 32 dp speaker in 72 dp (it sounds when the card comes up, and again on tap); no Korean text. */
 @Composable
 fun ListenFront(onSpeak: () -> Unit, modifier: Modifier = Modifier, typingField: (@Composable () -> Unit)? = null) {
     Column(
@@ -129,11 +122,7 @@ fun ListenFront(onSpeak: () -> Unit, modifier: Modifier = Modifier, typingField:
         verticalArrangement = Arrangement.spacedBy(Tokens.Space4, Alignment.CenterVertically),
     ) {
         Pill("LISTEN", PillTone.Info)
-        Box(
-            Modifier.size(72.dp).background(JustStudyTheme.colors.action, CircleShape).clickable(role = Role.Button, onClick = onSpeak)
-                .semantics { contentDescription = "Hear it again" },
-            contentAlignment = Alignment.Center,
-        ) { LucideIcon(Lucide.Volume2, contentDescription = null, size = 32.dp, tint = Color.White) }
+        IconAction(Lucide.Volume2, "Hear it again", onSpeak, Modifier.size(72.dp), size = 32.dp, color = StickerColor.Action)
         Text("Tap to hear it again.", style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
         if (typingField != null) Box(Modifier.widthIn(max = 320.dp)) { typingField() }
     }

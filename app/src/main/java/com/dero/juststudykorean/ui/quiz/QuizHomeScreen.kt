@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.FoldSection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
@@ -141,8 +142,8 @@ fun QuizHomeContent(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                         val ok = form.usableTypes(ai, speech).isNotEmpty() && !(levelsCount && form.levels.isEmpty())
-                        StickerButton("Generate quiz", onGenerate, Modifier.fillMaxWidth(), ko = "퀴즈 만들기", color = StickerColor.Go, enabled = ok, koreanOnly = true) // AJ-30: Default size; D0212-11: Korean only
-                        StickerButton("Practice saved questions", onPracticeSaved, Modifier.fillMaxWidth()) // D0212-11: English only
+                        StickerButton("Generate quiz", onGenerate, Modifier.fillMaxWidth(), color = StickerColor.Go, enabled = ok, ko = "퀴즈 만들기", koreanOnly = true, look = ButtonLook.JellyRound)
+                        StickerButton("Practice saved questions", onPracticeSaved, Modifier.fillMaxWidth(), look = ButtonLook.Jelly)
                     }
                 }
                 WeaknessPanel(mistakes, onFix, photo = photo)

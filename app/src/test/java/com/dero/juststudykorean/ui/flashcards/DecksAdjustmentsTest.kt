@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -103,7 +102,7 @@ class DecksAdjustmentsTest {
                 )
             }
         }
-        compose.onNodeWithText("Settings", ignoreCase = true).performClick()
+        compose.onNodeWithContentDescription("Settings", ignoreCase = true).performClick()
         compose.onNodeWithText("Desired retention").assertExists()
         compose.onNodeWithText("Higher = more reviews, better memory.").assertExists()
         compose.onNodeWithContentDescription("Desired retention, percent: 95").assertExists()
@@ -152,7 +151,7 @@ class DecksAdjustmentsTest {
         compose.onNodeWithContentDescription("Edit decks").performClick()
         compose.onNodeWithContentDescription("Done editing decks")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On"))
-        compose.onNodeWithText("Done", ignoreCase = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Done", ignoreCase = true).assertDoesNotExist()
         compose.onNodeWithContentDescription("Done editing decks").performClick()
         compose.onNodeWithContentDescription("Edit decks").assertExists()
     }
@@ -185,12 +184,12 @@ class DecksAdjustmentsTest {
     @Test
     fun editModeHasTheCornerCrossAndNoLineOrContinue() {
         show()
-        compose.onAllNodesWithText("Continue", substring = true, ignoreCase = true).assertCountEquals(0) // D0202-13
+        compose.onAllNodesWithContentDescription("Continue", substring = true, ignoreCase = true).assertCountEquals(0) // D0202-13
         compose.onNodeWithContentDescription("Edit decks").performClick()
         compose.onNodeWithText("Drag to move", substring = true).assertDoesNotExist()
         compose.onNodeWithContentDescription("Open Unit 3").assertDoesNotExist() // while editing it does not open
         compose.onNodeWithContentDescription("Delete Unit 3").performClick()
-        compose.onNodeWithText("Yes, delete", ignoreCase = true, substring = true).assertExists()
+        compose.onNodeWithContentDescription("Yes, delete", ignoreCase = true, substring = true).assertExists()
     }
 
     // AJ-27
@@ -202,7 +201,7 @@ class DecksAdjustmentsTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .performClick()
         assertEquals(listOf("Unit 3"), studied)
-        compose.onAllNodesWithText("Continue", substring = true, ignoreCase = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Continue", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test

@@ -16,6 +16,8 @@ Los ID (`P-xx`) son los que usa `docs/FASE_10_PLAN.md`.
 
 ### P-01 · Tres tamaños de botón, con regla de uso
 
+> **D022-18…21:** el aspecto, el movimiento y el idioma de cada botón están ahora en `design/botones.md`; sustituye la nota siguiente. Los altos no cambian.
+>
 > **0.21.2 (D0212-10…13):** los botones azules (`Action`) y verdes (`Go`) son una **píldora suave** sin canto: el mismo alto total (canto incluido), degradado leve (arriba +10 % de blanco), borde de 1 dp blanco al 20 %, brillo interior arriba blanco al 25 % y sombra exterior del color del botón (14 dp, 4 dp abajo, 35 %; en oscuro 12 dp, 3 dp, 45 %). Pulsado: color pulsado, sombra 6 dp / 1 dp y escala 0,98 en 90 ms. Deshabilitado: píldora plana `disabled-fill`. Fix, Danger y Gray siguen con canto. Opciones nuevas: `koreanOnly` (el coreano en el sitio del texto; TalkBack dice el inglés), `flat` (píldora plana: Details y Delete, solo 자세히 / 삭제) e `iconSize` (SEND de Teacher: 48 dp redondo, `send-horizontal` de 22 dp).
 
 Hoy hay dos (44 + 4 y 36 + 3) usados sin criterio: *Practice this* del hero sale pequeño (`dashboard_arriba_claro`), los cuatro de valorar ocupan 150 dp (`flashcards_sesion_reverso_claro`), las píldoras de mes del calendario pesan como una acción (`calendar_mes_oscuro`).

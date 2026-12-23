@@ -33,9 +33,10 @@ data class MistakeLine(val document: String, val detail: String)
 @Composable
 fun WeaknessPanel(mistakes: List<MistakeLine>?, onFix: () -> Unit, modifier: Modifier = Modifier, photo: Boolean = true) {
     val c = JustStudyTheme.colors
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(Tokens.RadiusMd))) {
+    OverPhoto(modifier.fillMaxWidth().clip(RoundedCornerShape(Tokens.RadiusMd)), photo = {
         if (photo) Image(painterResource(R.drawable.flags), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, 0.30f * 2 - 1))
         Box(Modifier.matchParentSize().background(if (photo) c.photoVeilStrong else c.heroIndigo))
+    }) {
         Column(Modifier.padding(Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             Row(Modifier.semantics { heading() }, verticalAlignment = Alignment.Bottom) {
                 Text("Quiz for your weaknesses", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = Color.White)
@@ -54,7 +55,7 @@ fun WeaknessPanel(mistakes: List<MistakeLine>?, onFix: () -> Unit, modifier: Mod
                     }
                 }
             }
-            StickerButton("Fix these weaknesses", onFix, Modifier.fillMaxWidth(), ko = "약점 고치기", color = StickerColor.Fix, enabled = !mistakes.isNullOrEmpty())
+            StickerButton("Fix these weaknesses", onFix, Modifier.fillMaxWidth(), color = StickerColor.Fix, enabled = !mistakes.isNullOrEmpty(), ko = "약점 고치기", look = ButtonLook.Jelly)
         }
     }
 }

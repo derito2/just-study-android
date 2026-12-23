@@ -12,6 +12,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +54,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dero.juststudykorean.ui.components.posed
+import com.dero.juststudykorean.ui.components.rememberButtonPress
+import com.dero.juststudykorean.ui.components.buttonPaint
+import com.dero.juststudykorean.ui.components.ButtonFace
+import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.korean.speech.SpokenComparison
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.softBox
 import com.dero.juststudykorean.ui.components.Lucide
@@ -78,7 +86,7 @@ data class SpeakActions(
 )
 
 @Composable
-internal fun TextAction(text: String, color: Color, onClick: () -> Unit) =
+private fun TextAction(text: String, color: Color, onClick: () -> Unit) =
     Text(text, Modifier.heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 14.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
 
 /** MicButton, LevelWave, the status line and the fixed note (design B, C and D). */
@@ -122,21 +130,23 @@ fun SpeakingBlock(s: SpeakingUi, actions: SpeakActions, permissionNeeded: Boolea
         when {
             s.phase == SpeakPhase.NotDownloaded -> Text("Download it in Android's speech settings, then come back.", fontSize = 12.sp, color = c.muted, textAlign = TextAlign.Center)
             s.phase == SpeakPhase.PermissionDenied -> Text("Turn it on in Android settings to practice out loud.", fontSize = 12.sp, color = c.muted, textAlign = TextAlign.Center)
-            s.phase == SpeakPhase.Unavailable -> StickerButton("Try again", actions.onRetry, color = StickerColor.Gray, size = StickerSize.Small)
+            s.phase == SpeakPhase.Unavailable -> StickerButton("Try again", actions.onRetry, color = StickerColor.Gray, size = StickerSize.Small, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft)
             permissionNeeded && s.phase == SpeakPhase.Ready -> Text("The microphone is used only while you answer. Nothing is recorded or sent.", fontSize = 12.sp, color = c.muted, textAlign = TextAlign.Center)
         }
         Text("Practice only. Your phone's speech recognition can mishear you, so this isn't scored.", fontSize = 12.sp, color = c.muted, textAlign = TextAlign.Center)
     }
 }
 
-/** 72 dp, action (danger while listening); halo while listening, a 270° arc while checking (design D). */
+/** 72 dp, 1B in action (danger while listening); halo while listening, a 270° arc while checking (design D). */
 @Composable
 private fun MicButton(s: SpeakingUi, still: Boolean, blocked: Boolean, onMic: () -> Unit) {
     val c = JustStudyTheme.colors
     val listening = s.phase == SpeakPhase.Listening
     val processing = s.phase == SpeakPhase.Processing
-    val fill = when { blocked -> c.disabledFill; listening -> c.danger; else -> c.action }
-    val edge = when { blocked -> c.disabledFill; listening -> c.dangerEdge; else -> c.actionEdge }
+    val paint = buttonPaint(if (listening) StickerColor.Danger else StickerColor.Action)
+    val source = remember { MutableInteractionSource() }
+    val press = rememberButtonPress(ButtonLook.Soft, source)
+    val ink = if (blocked) c.disabledInk else paint.ink
     val t = if (still) null else rememberInfiniteTransition(label = "mic")
     val halo = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "halo")
     val spin = t?.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "spin")
@@ -165,15 +175,14 @@ private fun MicButton(s: SpeakingUi, still: Boolean, blocked: Boolean, onMic: ()
         Box(
             Modifier.size(72.dp)
                 .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = if (processing) 0.6f else 1f }
-                .drawBehind { drawCircle(edge, size.minDimension / 2, Offset(size.width / 2, size.height / 2 + 4.dp.toPx())) }
-                .background(fill, CircleShape)
-                .clickable(enabled = !blocked && !processing, onClick = onMic)
+                .clickable(source, indication = null, enabled = !blocked && !processing, onClick = onMic)
                 .semantics { role = Role.Button; contentDescription = if (listening) "Stop listening" else "Practice out loud" },
             contentAlignment = Alignment.Center,
         ) {
-            LucideIcon(Lucide.Mic, contentDescription = null, size = 28.dp, tint = Color.White)
+            ButtonFace(ButtonLook.Soft, paint, press, Modifier.fillMaxSize(), enabled = !blocked)
+            LucideIcon(Lucide.Mic, contentDescription = null, size = 28.dp, tint = ink, modifier = Modifier.posed(ButtonLook.Soft, press))
             if (s.phase == SpeakPhase.PermissionDenied) Box(Modifier.size(32.dp).drawBehind { // the mic crossed out
-                drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), 2.5.dp.toPx(), StrokeCap.Round)
+                drawLine(ink, Offset(0f, 0f), Offset(size.width, size.height), 2.5.dp.toPx(), StrokeCap.Round)
             })
         }
     }
@@ -221,10 +230,10 @@ internal fun Comparison(comparison: SpokenComparison?, onlyNotes: String?, voice
             // [listenBeside] (Speak It, GA-20): Listen on the right of the word, in its row and centred on it.
             if (listenBeside) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                 Box(Modifier.weight(1f, fill = false)) { Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value) }
-                if (voiceReady) StickerButton("Listen", onListen, ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+                if (voiceReady) IconAction(Lucide.Volume2, "Listen", onListen, color = StickerColor.Action)
             } else {
                 Marked(comparison?.notes ?: onlyNotes.orEmpty(), comparison?.notesMarks.orEmpty(), enter.value)
-                if (voiceReady) StickerButton("Listen", onListen, Modifier.padding(top = Tokens.Space1), ko = "듣기", color = StickerColor.Gray, size = StickerSize.Small, icon = Lucide.Volume2)
+                if (voiceReady) IconAction(Lucide.Volume2, "Listen", onListen, Modifier.padding(top = Tokens.Space1), color = StickerColor.Action)
             }
         }
     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.quiz.ResultRow
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.AiMark
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
@@ -110,7 +111,7 @@ fun ResultsContent(rows: List<ResultRow>?, onClose: () -> Unit, onNewQuiz: () ->
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().padding(Tokens.Space4)) { StickerButton("New quiz", onNewQuiz, Modifier.fillMaxWidth(), ko = "새 퀴즈", size = StickerSize.Large) }
+        Box(Modifier.fillMaxWidth().padding(Tokens.Space4)) { StickerButton("New quiz", onNewQuiz, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "새 퀴즈", koreanOnly = true, look = ButtonLook.JellyRound) }
     }
 }
 

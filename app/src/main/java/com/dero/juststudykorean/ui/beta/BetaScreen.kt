@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.KoSide
@@ -73,7 +74,7 @@ fun BetaScreen(onBack: () -> Unit, onOpen: (TopLevel) -> Unit) {
                             Text(f.line, style = MaterialTheme.typography.bodySmall, color = colors.muted) // Caption: 12 sp
                         }
                         Spacer(Modifier.width(Tokens.Space3))
-                        StickerButton("Open", { onOpen(f.target) }, Modifier.testTag("beta-open-${f.tag}"), ko = "열기")
+                        StickerButton("Open", { onOpen(f.target) }, Modifier.testTag("beta-open-${f.tag}"), look = ButtonLook.Soft)
                     }
                 }
             }

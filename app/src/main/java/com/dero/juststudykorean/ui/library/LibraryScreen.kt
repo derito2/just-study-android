@@ -50,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.documents.LibraryDocument
 import com.dero.juststudykorean.data.notes.NOTES_PDF
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
@@ -144,7 +145,7 @@ fun LibraryContent(
             ) {
                 item(key = "upload") { UploadCard(uploading, onUpload) }
                 item(key = "vocabulary") {
-                    StickerButton("All vocabulary", onAllVocabulary, Modifier.fillMaxWidth(), ko = "모든 단어", color = StickerColor.Fix)
+                    StickerButton("All vocabulary", onAllVocabulary, Modifier.fillMaxWidth(), color = StickerColor.Fix, ko = "모든 단어", look = ButtonLook.Jelly)
                 }
                 val docs = state.documents
                 when {
@@ -178,8 +179,8 @@ fun LibraryContent(
             null, null,
             "Delete this document and its extracted text?" + if (d.document.originalName == NOTES_PDF) " This deletes every note you wrote in Notes." else "", // design/notes.md 5
             { deleting = null },
-            confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, ko = "삭제", color = StickerColor.Danger, koreanOnly = true, flat = true) },
-            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, ko = "취소", color = StickerColor.Gray) },
+            confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
+            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
         ) {
             Row(
                 Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { withCards = !withCards }.padding(vertical = Tokens.Space3),
@@ -216,6 +217,6 @@ private fun UploadCard(uploading: Boolean, onUpload: () -> Unit) {
             "Digital PDFs only, one or several at once. Scanned PDFs are not supported (no OCR).",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = c.muted, textAlign = TextAlign.Center,
         )
-        StickerButton(if (uploading) "Uploading…" else "Choose files", onUpload, ko = if (uploading) "올리는 중…" else "파일 선택", enabled = !uploading, size = StickerSize.Default, koreanOnly = true) // D0212-11
+        StickerButton(if (uploading) "Uploading…" else "Choose files", onUpload, enabled = !uploading, size = StickerSize.Default, ko = if (uploading) "올리는 중…" else "파일 선택", koreanOnly = true, look = ButtonLook.JellyRound)
     }
 }

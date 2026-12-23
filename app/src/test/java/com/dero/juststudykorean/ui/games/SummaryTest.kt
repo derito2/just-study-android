@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,8 +30,8 @@ class SummaryTest {
         compose.onNodeWithText("No rounds this time.").assertExists()
         compose.onNodeWithText("Nothing to review. Clean session.").assertDoesNotExist()
         compose.onNodeWithText("ROUNDS", ignoreCase = true).assertDoesNotExist()
-        compose.onNodeWithText("Play", ignoreCase = true).assertExists()
-        compose.onNodeWithText("Play again", ignoreCase = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Play", ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Play again", ignoreCase = true).assertDoesNotExist()
     }
 
     @Test
@@ -38,6 +39,6 @@ class SummaryTest {
         show(SessionSummary(4, 4, 4, 120))
         compose.onNodeWithText("Nice session").assertExists()
         compose.onNodeWithText("Nothing to review. Clean session.").assertExists()
-        compose.onNodeWithText("Play again", ignoreCase = true).assertExists()
+        compose.onNodeWithContentDescription("Play again", ignoreCase = true).assertExists()
     }
 }

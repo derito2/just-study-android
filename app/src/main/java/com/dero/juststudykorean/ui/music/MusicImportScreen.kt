@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.JsTextField
 import com.dero.juststudykorean.ui.components.JsTopBarScreen
@@ -70,17 +71,17 @@ fun MusicImportContent(ui: ImportUi, a: ImportActions) {
                 ui.busy -> ui.progress?.let { (i, n) -> LoadingState("Reading $i of $n…", Modifier, delayMs = 0, progress = (i - 1f) / n) } ?: LoadingState("Reading…")
                 error != null -> ResultBanner(
                     BannerTone.Wrong, error, Modifier.fillMaxWidth(),
-                    action = { StickerButton("Try again", a.onTryAgain, size = StickerSize.Small, color = StickerColor.Gray) },
+                    action = { StickerButton("Try again", a.onTryAgain, size = StickerSize.Small, color = StickerColor.Gray, ko = "다시 시도", koreanOnly = true, look = ButtonLook.Soft) },
                 )
                 ui.pasting -> {
                     JsTextField(ui.text, a.onText, Modifier.fillMaxWidth().testTag("music-paste"), placeholder = "Paste the lyrics here", style = JustStudyTheme.korean.koBody, lines = 8)
-                    StickerButton("Continue", a.onContinue, Modifier.fillMaxWidth(), ko = "계속", color = StickerColor.Go, size = StickerSize.Large, enabled = ui.text.isNotBlank())
+                    StickerButton("Continue", a.onContinue, Modifier.fillMaxWidth(), color = StickerColor.Go, size = StickerSize.Large, enabled = ui.text.isNotBlank(), ko = "계속", koreanOnly = true, look = ButtonLook.JellyRound)
                 }
                 else -> {
                     // No icons on these buttons: with one, StickerButton shows only the icon.
-                    StickerButton("Paste Lyrics", a.onPaste, Modifier.fillMaxWidth().testTag("music-import-paste"), ko = "가사 붙여넣기")
-                    StickerButton("Pick a .txt File", a.onTxt, Modifier.fillMaxWidth().testTag("music-import-txt"), color = StickerColor.Gray)
-                    StickerButton("Pick a PDF", a.onPdf, Modifier.fillMaxWidth().testTag("music-import-pdf"), color = StickerColor.Gray)
+                    StickerButton("Paste Lyrics", a.onPaste, Modifier.fillMaxWidth().testTag("music-import-paste"), look = ButtonLook.JellyRound)
+                    StickerButton("Pick a .txt File", a.onTxt, Modifier.fillMaxWidth().testTag("music-import-txt"), color = StickerColor.Gray, look = ButtonLook.Soft)
+                    StickerButton("Pick a PDF", a.onPdf, Modifier.fillMaxWidth().testTag("music-import-pdf"), color = StickerColor.Gray, look = ButtonLook.Soft)
                     Text("Only text PDFs (no scans). Nothing is searched online.", style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
                 }
             }

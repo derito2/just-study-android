@@ -62,7 +62,7 @@ fun TodayHero(
 ) {
     val colors = JustStudyTheme.colors
     val shape = RoundedCornerShape(Tokens.RadiusMd)
-    Box(modifier.fillMaxWidth().clip(shape)) {
+    OverPhoto(modifier.fillMaxWidth().clip(shape), photo = {
         if (photo) {
             Image(
                 painterResource(R.drawable.dashboard), contentDescription = null,
@@ -73,6 +73,7 @@ fun TodayHero(
         } else {
             Box(Modifier.matchParentSize().background(Brush.linearGradient(0f to colors.heroIndigo, 0.3f to colors.heroViolet, 1f to colors.heroSky)))
         }
+    }) {
         Column(Modifier.padding(Tokens.Space5)) {
             Caps("Today's session", "오늘의 공부")
             when {
@@ -136,8 +137,8 @@ private fun FixThisNext(
         Text("Answer some quiz questions first. I can't read your mind.", style = MaterialTheme.typography.bodyMedium, color = colors.onHeroSoft)
         Spacer(Modifier.height(Tokens.Space3))
         // P-10: the way out of the scolding: the Library if there is nothing to study from, a quiz if there is.
-        if (hasDocuments) StickerButton("Start a quiz", onStartQuiz, Modifier.fillMaxWidth(), ko = "퀴즈 시작", color = StickerColor.Go)
-        else StickerButton("Go to Library", onGoLibrary, Modifier.fillMaxWidth(), ko = "자료실로", color = StickerColor.Go)
+        if (hasDocuments) StickerButton("Start a quiz", onStartQuiz, Modifier.fillMaxWidth(), color = StickerColor.Go, ko = "퀴즈 시작", koreanOnly = true, look = ButtonLook.Jelly)
+        else StickerButton("Go to Library", onGoLibrary, Modifier.fillMaxWidth(), color = StickerColor.Go, ko = "자료실로", look = ButtonLook.Jelly)
         return
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
@@ -163,7 +164,7 @@ private fun FixThisNext(
     val also = recommended.drop(1).joinToString(", ") { shownTopic(it.name) }
     if (also.isNotEmpty()) Text("Also: $also", Modifier.padding(top = Tokens.Space2), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.onHeroSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(Tokens.Space3))
-    StickerButton("Practice this", { onPractice(top.name) }, Modifier.fillMaxWidth(), ko = "연습하기", color = StickerColor.Go, koreanOnly = true) // D0212-11
+    StickerButton("Practice this", { onPractice(top.name) }, Modifier.fillMaxWidth(), color = StickerColor.Go, ko = "연습하기", koreanOnly = true, look = ButtonLook.Jelly)
     Spacer(Modifier.height(Tokens.Space2))
-    StickerButton("Ask what to do", onAsk, Modifier.fillMaxWidth(), color = StickerColor.Action) // D0212-11: English only
+    StickerButton("Ask what to do", onAsk, Modifier.fillMaxWidth(), color = StickerColor.Action, look = ButtonLook.Jelly)
 }
