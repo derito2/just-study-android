@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.components.Lucide
+import com.dero.juststudykorean.ui.components.IconAction
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dero.juststudykorean.data.ai.MessyNotesState
@@ -130,12 +133,18 @@ fun LibraryContent(
     onSkip: () -> Unit,
     onSkipAll: () -> Unit,
     deleteAtStart: LibraryDocument? = null,
+    removingAtStart: Boolean = false,
     messy: Map<Long, MessyNotesState> = emptyMap(), // use 6 (phase 6)
     onAddPairs: (Long, List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = { _, _ -> },
     onTemplate: () -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
     var deleting by remember { mutableStateOf(deleteAtStart) }
+    // design/botones.md 5: leaving Library forgets it.
+    var removing by remember { mutableStateOf(removingAtStart) }
+    val hasFiles = state.documents?.isNotEmpty() == true
+    LaunchedEffect(hasFiles, state.documents == null) { if (state.documents != null && !hasFiles) removing = false }
+    BackHandler(removing) { removing = false }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         JsTopBarScreen("Library", "자료실", onMore = onMore, onBack = null) { top ->
             LazyColumn(
@@ -145,7 +154,10 @@ fun LibraryContent(
             ) {
                 item(key = "upload") { UploadCard(uploading, onUpload) }
                 item(key = "vocabulary") {
-                    StickerButton("All vocabulary", onAllVocabulary, Modifier.fillMaxWidth(), color = StickerColor.Fix, ko = "모든 단어", look = ButtonLook.Jelly)
+                    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2), verticalAlignment = Alignment.CenterVertically) {
+                        StickerButton("All vocabulary", onAllVocabulary, Modifier.weight(1f), color = StickerColor.Fix, ko = "모든 단어", look = ButtonLook.Jelly)
+                        if (hasFiles) IconAction(Lucide.Trash2, if (removing) "Done deleting" else "Delete files", { removing = !removing }, color = if (removing) StickerColor.Danger else StickerColor.Gray)
+                    }
                 }
                 val docs = state.documents
                 when {
@@ -165,7 +177,7 @@ fun LibraryContent(
                             d, open == d.document.id, extracted[d.document.id], zone,
                             onReprocess = { onReprocess(d.document.id) }, onDetails = { onDetails(d.document.id) },
                             onDelete = { deleting = d }, onSave = { onSave(d) }, messy = messy[d.document.id],
-                            onAddPairs = { onAddPairs(d.document.id, it) },
+                            onAddPairs = { onAddPairs(d.document.id, it) }, removing = removing,
                         )
                     }
                 }

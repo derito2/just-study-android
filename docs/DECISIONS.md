@@ -15,11 +15,21 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 ## 2026-12-22 — 0.21.3: respuestas del dueño a la barra y los botones (D0213-1…2)
 
-- **D0213-1 · Un idioma también para Skip y Add** (corrige la tabla de `design/botones.md`; `ButtonTableTest` ya no tiene excepciones):
+- **D0213-1 · Un idioma también para Skip y Add** (corrige la tabla de `design/botones.md`; en `ButtonTableTest` la única excepción es *Show answer* de la sesión, D022-23):
   - *Skip*: 건너뛰기, 1B, en Library y en Speak It.
   - *Add*: 추가, 8B redonda, en Library y en Notes. *Add all*: 모두 추가, igual.
   - *Try again* de la parte hablada del Quiz: de enlace a botón 1B, 다시 시도.
 - **D0213-2 · Aceptado como está:** el velo de la cabecera (#177); la CPU al cambiar de pestaña (P90 2,4 → 4,1 ms) y al arrastrar un icono (8,5–8,6 ms); el contraste mientras se pulsa de Go, Danger y Fix; Fix sobre foto al 94 % al pulsar; y la media luna sin sombra.
+
+## 2026-12-22 — Botones nuevos, PR B: Library y la sesión de tarjetas (D022-22…23)
+
+Ficha: `design/botones.md`, secciones 4 y 5.
+
+- **D022-22 · Library:** un bote junto a *All vocabulary* abre el modo borrar (una ✕ roja por archivo) y una flecha abre los detalles; fuera los botones Details y Delete. El diálogo y el borrado son los de antes. En modo borrar, la fila de abajo de cada archivo desaparece, como en el boceto.
+- **D022-23 · Un idioma por tarjeta:** *Show answer* y los cuatro de valorar salen en inglés o en coreano. El sorteo sale de la tarjeta y del repaso que le toca (`koreanFor`), sin guardar nada: es el mismo por los dos lados, al girar, al volver a la sesión y al recrear la app, y se sortea otra vez al valorarla. TalkBack dice siempre el inglés.
+- **El tiempo va junto** (10min, 3d) solo al mostrarlo; `label()` no cambia.
+- **Ronda en StudyQA** (modo avión): la flecha abre y cierra los detalles; el modo borrar se deja con el bote, con Atrás y al irse de Library; dos PDF inventados borrados, uno conservando su tarjeta y otro con ella (contado en la base de datos); 10 tarjetas, 3 en coreano y 7 en inglés, con el mismo idioma por los dos lados; buffer `crash` vacío. ✅
+**Descartado:** sortear al azar y guardarlo (otro estado que conservar para el mismo resultado).
 
 ## 2026-12-22 — Botones nuevos, PR A: tres estilos y un idioma por botón (D022-18…21)
 

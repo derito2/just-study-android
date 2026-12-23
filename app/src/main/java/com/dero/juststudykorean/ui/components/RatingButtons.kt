@@ -19,16 +19,17 @@ private val looks = listOf(
     Triple(Rating.Good, "알맞음", StickerColor.Fix), Triple(Rating.Easy, "쉬움", StickerColor.Go),
 )
 
-/** P-28: Again · Hard · Good · Easy in one row (8 dp apart), each with the interval it would give ([next]). */
+/** P-28: Again · Hard · Good · Easy in one row (8 dp apart), each with the interval it would give ([next]). All in one language ([korean]). */
 @Composable
-fun RatingButtons(next: Map<Rating, String>, onRate: (Rating) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun RatingButtons(next: Map<Rating, String>, onRate: (Rating) -> Unit, korean: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
         looks.forEach { (rating, ko, color) ->
             val interval = next[rating].orEmpty()
+            val said = "${rating.name}, next review in $interval"
             StickerButton(
-                rating.name, { onRate(rating) },
-                Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "${rating.name}, next review in $interval" },
-                ko = ko, color = color, enabled = enabled, detail = interval, look = ButtonLook.Jelly,
+                if (korean) said else rating.name, { onRate(rating) },
+                Modifier.weight(1f).fillMaxHeight().then(if (korean) Modifier else Modifier.semantics { contentDescription = said }),
+                ko = ko.takeIf { korean }, koreanOnly = korean, color = color, enabled = enabled, detail = interval.replace(" ", ""), look = ButtonLook.Jelly,
             )
         }
     }

@@ -67,7 +67,8 @@ Base: `design/shell.md`. Valores en `design/tokens.json`. Pantalla de 411 × 905
   - etiqueta *NEW* (`badge-tint`, MAYÚSCULAS) si es nueva;
   - la palabra (`ko-hero`, 30 sp, 700), o la traducción en inglés si la dirección es English → Korean;
   - con *Type the answer*, un TextField centrado (máximo 320 dp, *Type the meaning* / *Type it in Korean*; Enter muestra la respuesta).
-- **Pie:** **Show answer** · 정답 보기, de ancho completo (`Action`).
+- **Pie:** **Show answer** o **정답 보기**, de ancho completo (`Action`).
+- **Un idioma por tarjeta (D022-23, `design/botones.md` 4):** ese botón y los cuatro de valorar salen en inglés o en coreano, al azar, nunca los dos; el tiempo va junto (*10min*, *3d*).
 - **Reverso:**
   - Card con relleno de 24 dp:
     - el coreano (20 sp, 700);

@@ -84,11 +84,12 @@ class LibraryScreenshotTest {
         open: Long? = null,
         duplicates: DuplicatesShown? = null,
         deleteAtStart: LibraryDocument? = null,
+        removing: Boolean = false,
         error: Boolean = false,
         messy: Map<Long, com.dero.juststudykorean.data.ai.MessyNotesState> = emptyMap(),
     ) = LibraryContent(
         DocumentsState(docs, error), false, open, open?.let { mapOf(it to ExtractedState.Loaded(extracted)) }.orEmpty(), duplicates,
-        remember { SnackbarHostState() }, zone, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, deleteAtStart = deleteAtStart, messy = messy,
+        remember { SnackbarHostState() }, zone, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, deleteAtStart = deleteAtStart, removingAtStart = removing, messy = messy,
     )
 
     @Test fun libraryEmpty() = snap("library_empty") { Library(emptyList()) }
@@ -98,6 +99,19 @@ class LibraryScreenshotTest {
     @Test fun libraryProcessing() = snap("library_processing") { Library(listOf(queued, processing, ready)) }
 
     @Test fun libraryReady() = snap("library_ready") { Library(listOf(ready, warned)) }
+
+    /** design/botones.md 5: as it is, deleting and with the details open. */
+    @Test fun readyDark() = snap("library_ready_dark", dark = true) { Library(listOf(ready, warned)) }
+
+    @Test fun removing() = snap("library_removing") { Library(listOf(ready, warned, processing), removing = true) }
+
+    @Test fun removingDark() = snap("library_removing_dark", dark = true) { Library(listOf(ready, warned, processing), removing = true) }
+
+    @Test fun removing130() = snap("library_removing_130", fontScale = 1.3f) { Library(listOf(ready, warned), removing = true) }
+
+    @Test fun detailsDark() = snap("library_details_words_dark", dark = true) { Library(listOf(warned, ready), open = warned.document.id) }
+
+    @Test fun details130() = snap("library_details_words_130", fontScale = 1.3f) { Library(listOf(warned, ready), open = warned.document.id) }
 
     @Test fun libraryFailed() = snap("library_failed") { Library(listOf(corrupt, failed)) }
 

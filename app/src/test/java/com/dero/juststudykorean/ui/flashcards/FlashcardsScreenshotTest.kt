@@ -210,6 +210,17 @@ class FlashcardsScreenshotTest {
         Study(StudyUi(loading = false, queue = List(12) { near }, flipped = true, details = details, sources = sources))
     }
 
+    /** design/botones.md 4: a card in Korean and one in English, front and back. */
+    @Test
+    fun oneLanguage() {
+        for (korean in listOf(true, false)) for (flipped in listOf(false, true)) for (dark in listOf(false, true)) {
+            val card = near.saying(korean)
+            snap("flashcards_${if (korean) "ko" else "en"}_${if (flipped) "back" else "front"}${if (dark) "_dark" else ""}", bar = false, dark = dark) {
+                Study(StudyUi(loading = false, queue = List(12) { card }, flipped = flipped, details = details.mapKeys { card.card.id }, sources = sources.mapKeys { card.card.id }))
+            }
+        }
+    }
+
     @Test
     fun typedAlmost() = snap("flashcards_typed", bar = false) {
         Study(StudyUi(loading = false, queue = List(11) { library }, flipped = true, typed = "도서간", details = details, sources = sources), CardDirection.EnToKo, typing = true)

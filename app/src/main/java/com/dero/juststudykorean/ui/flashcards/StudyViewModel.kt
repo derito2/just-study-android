@@ -66,6 +66,12 @@ fun sideFor(direction: CardDirection, card: StudyCard): CardDirection = when (di
     else -> direction
 }
 
+/**
+ * design/botones.md 4: the one language of this card's buttons, by chance. It is drawn from the card and the review it is
+ * on, so it is the same on both sides, after a turn of the phone or a restart, and drawn again after each rating.
+ */
+fun koreanFor(card: StudyCard): Boolean = kotlin.random.Random(card.card.id * 1_000_003 + card.card.repetitions * 31 + (card.fsrs.lastReview ?: 0)).nextBoolean()
+
 /** Type the answer only works on word cards. */
 fun typingFor(on: Boolean, card: StudyCard?, details: Map<Long, CardDetails>) =
     on && card != null && isWordCard(card.card.front, details[card.card.id]?.structure?.isNotEmpty() == true)

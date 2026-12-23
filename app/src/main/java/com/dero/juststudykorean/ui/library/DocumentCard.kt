@@ -1,6 +1,13 @@
 package com.dero.juststudykorean.ui.library
 
-import com.dero.juststudykorean.ui.components.ButtonLook
+import com.dero.juststudykorean.ui.theme.reduceMotion
+import com.dero.juststudykorean.ui.theme.Motion
+import com.dero.juststudykorean.ui.components.IconAction
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
 import com.dero.juststudykorean.data.ai.MessyNotesState
@@ -39,9 +46,7 @@ import com.dero.juststudykorean.data.documents.STAGE_PARSING
 import com.dero.juststudykorean.data.documents.STAGE_PENDING
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
-import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
-import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.components.plural
 import com.dero.juststudykorean.ui.components.FileName
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -66,7 +71,7 @@ internal fun stateOf(d: LibraryDocument): DocState = when {
 
 private val STAGES = listOf(STAGE_EXTRACTING to "Extracting text", STAGE_PARSING to "Parsing", STAGE_CHUNKING to "Chunking", STAGE_INDEXING to "Indexing")
 
-/** A document (design/library.md A): name, date, state pill, Reprocess, progress or counts, warnings and actions. */
+/** A document (design/library.md A): name, date, state pill, Reprocess, progress or counts, warnings, Details and Save PDF; [removing] leaves only the red cross. */
 @Composable
 internal fun DocumentCard(
     item: LibraryDocument,
@@ -79,6 +84,7 @@ internal fun DocumentCard(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
     messy: MessyNotesState? = null,
+    removing: Boolean = false,
     onAddPairs: (List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
@@ -98,9 +104,13 @@ internal fun DocumentCard(
             }
             Spacer(Modifier.width(Tokens.Space2))
             StatePill(state)
-            var taps by remember { mutableIntStateOf(0) }
-            IconButton({ taps++; onReprocess() }, Modifier.size(48.dp), enabled = state != DocState.Processing && state != DocState.Queued) {
-                LucideIcon(Lucide.RefreshCw, contentDescription = "Reprocess", size = 20.dp, tint = c.control, animateKey = taps)
+            if (removing) {
+                IconAction(Lucide.X, "Delete ${doc.originalName}", onDelete, color = StickerColor.Danger)
+            } else {
+                var taps by remember { mutableIntStateOf(0) }
+                IconButton({ taps++; onReprocess() }, Modifier.size(48.dp), enabled = state != DocState.Processing && state != DocState.Queued) {
+                    LucideIcon(Lucide.RefreshCw, contentDescription = "Reprocess", size = 20.dp, tint = c.control, animateKey = taps)
+                }
             }
         }
         when (state) {
@@ -127,9 +137,12 @@ internal fun DocumentCard(
                 item.warnings.forEach { Pill(it, PillTone.Warn) }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            StickerButton("Details", onDetails, ko = "자세히", color = StickerColor.Gray, size = StickerSize.Small, enabled = state == DocState.Ready, koreanOnly = true, look = ButtonLook.Soft)
-            StickerButton("Delete", onDelete, color = StickerColor.Danger, size = StickerSize.Small, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft)
+        if (!removing) Row(verticalAlignment = Alignment.CenterVertically) {
+            val turn by animateFloatAsState(if (open) 180f else 0f, tween(if (reduceMotion()) 0 else Motion.Base), label = "details")
+            IconAction(
+                Lucide.ChevronDown, "Details", onDetails,
+                Modifier.semantics { stateDescription = if (open) "Expanded" else "Collapsed" }.graphicsLayer { rotationZ = turn }, enabled = state == DocState.Ready,
+            )
             Spacer(Modifier.weight(1f))
             var taps by remember { mutableIntStateOf(0) }
             IconButton({ taps++; onSave() }, Modifier.size(48.dp)) {

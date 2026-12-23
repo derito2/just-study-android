@@ -48,6 +48,7 @@ enum class Lucide(internal val durationMs: Int) {
     BrushCleaning(500), // D0202-7: Teacher's Clear answers, swings like SquarePen
     SendHorizontal(0), // design/botones.md 3: Teacher's Send; it flies as a whole (SendAction)
     Info(0), // design/botones.md 3: still
+    ChevronDown(0), // design/botones.md 5: Library turns it by itself
 }
 
 /** How one part of an icon moves at progress t (0..1). Pivot in icon units (24 × 24). */
@@ -92,7 +93,7 @@ private fun Lucide.pose(part: Int, t: Float): PartPose = when (this) {
     Lucide.Gamepad2, Lucide.Pause, Lucide.Play, Lucide.Flame, Lucide.Volume2, Lucide.Delete, Lucide.Mic, Lucide.Lightbulb, Lucide.Clock,
     Lucide.SlidersHorizontal, Lucide.Rocket, Lucide.BookOpenText,
     Lucide.FlaskConical, Lucide.Headphones, Lucide.Dumbbell, Lucide.NotebookPen, Lucide.BookOpen, Lucide.Keyboard,
-    Lucide.RotateCcw, Lucide.Turtle, Lucide.Bell, Lucide.Music, Lucide.Star, Lucide.EllipsisVertical, Lucide.Bookmark, Lucide.Clipboard, Lucide.File, Lucide.AArrowDown, Lucide.AArrowUp, Lucide.StickyNote, Lucide.ArrowRight, Lucide.SendHorizontal, Lucide.Info -> PartPose()
+    Lucide.RotateCcw, Lucide.Turtle, Lucide.Bell, Lucide.Music, Lucide.Star, Lucide.EllipsisVertical, Lucide.Bookmark, Lucide.Clipboard, Lucide.File, Lucide.AArrowDown, Lucide.AArrowUp, Lucide.StickyNote, Lucide.ArrowRight, Lucide.SendHorizontal, Lucide.Info, Lucide.ChevronDown -> PartPose()
     Lucide.BadgeAlert -> PartPose(rotation = 8f * sin(4 * PI * t).toFloat() * (1f - t), scale = 1f + 0.1f * wave(t))
 }
 

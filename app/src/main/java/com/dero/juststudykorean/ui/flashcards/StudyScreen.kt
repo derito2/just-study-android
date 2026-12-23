@@ -245,13 +245,14 @@ fun StudyContent(
         }
         val card2 = ui.card
         if (!ui.loading && card2 != null) {
+            val korean = koreanFor(card2)
             Box(Modifier.fillMaxWidth().padding(Tokens.Space3)) {
                 if (!ui.flipped) {
                     val classic = cardMode(card2, ui, gap, listen, voiceReady) == CardMode.Classic
                     val meaning = if (classic && typingFor(typeAnswer, card2, ui.details) && sideFor(direction, card2) != CardDirection.EnToKo) card2.card.front to card2.card.back else null
-                    StickerButton("Show answer", { onFlip(meaning) }, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "정답 보기", look = ButtonLook.JellyRound)
+                    StickerButton("Show answer", { onFlip(meaning) }, Modifier.fillMaxWidth(), size = StickerSize.Large, ko = "정답 보기".takeIf { korean }, koreanOnly = korean, look = ButtonLook.JellyRound)
                 } else {
-                    RatingButtons(preview(card2, retention), rate, enabled = exit.value == 0f)
+                    RatingButtons(preview(card2, retention), rate, korean, enabled = exit.value == 0f)
                 }
             }
         }
