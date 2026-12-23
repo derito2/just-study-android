@@ -46,6 +46,23 @@ class StartupBenchmark {
 
     @Test fun tabsFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { tabs() }
 
+    /** design/deslizar-pantallas.md: P90 of the CPU under 8.3 ms (120 Hz). */
+    @Test fun slideFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { slides() }
+
+    /** The first slide after opening the app: the neighbour has never been composed. */
+    @Test fun firstSlideFrames() = requireBackup().let {
+        rule.measureRepeated(
+            TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 5,
+            setupBlock = { pressHome() },
+        ) {
+            startActivityAndWait()
+            android.os.SystemClock.sleep(4_000) // the splash is over
+            slide(-1)
+            val at = device.findObject(androidx.test.uiautomator.By.selected(true))?.contentDescription
+            check(at == "Library") { "The slide was lost: on $at" }
+        }
+    }
+
     /** design/barra-media-luna.md: P90 of the CPU under 8.3 ms (120 Hz). */
     @Test fun moonFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { moon() }
 

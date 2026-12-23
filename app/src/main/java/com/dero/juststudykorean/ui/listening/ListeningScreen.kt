@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.korean.hangul.HangulIme
 import com.dero.juststudykorean.korean.listening.ListenMode
@@ -87,7 +89,8 @@ private val RATES = listOf(0.7f, 1f, 1.2f)
 /** [onBack] null: opened from its icon, with the bar and without an arrow; Done starts it again. */
 @Composable
 fun ListeningScreen(keys: List<String>?, onBack: (() -> Unit)?, vm: ListeningViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { vm.open(keys) }
+    val peeking by rememberUpdatedState(LocalPeeking.current) // the voice is shared: only seen, it neither starts nor stops it
+    LaunchedEffect(peeking) { if (!peeking) vm.open(keys) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val speaking by vm.speaking.collectAsStateWithLifecycle()
     val system by vm.systemKeyboard.collectAsStateWithLifecycle()
@@ -105,7 +108,7 @@ fun ListeningScreen(keys: List<String>?, onBack: (() -> Unit)?, vm: ListeningVie
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) { vm.pause(); vm.closeMic() } }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); vm.leave() }
+        onDispose { lifecycle.removeObserver(observer); if (!peeking) vm.leave() }
     }
     ListeningContent(
         ui, speaking, system, voiceReady = ui.reason == null, permissionNeeded = !granted, onBack = onBack, onDone = onBack ?: vm::restart, onMode = vm::setMode, onRate = vm::setRate,

@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.teacher
 
+import com.dero.juststudykorean.ui.navigation.ownSwipe
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.luminance
@@ -407,7 +408,7 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
     val ime = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         Back(!keyboard) { // D021-13: the templates stay, with or without a conversation
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4, vertical = Tokens.Space2), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+        Row(Modifier.fillMaxWidth().ownSwipe().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4, vertical = Tokens.Space2), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
             TEMPLATES.forEach { (label, ko, text) ->
                 Column(
                     Modifier.heightIn(min = 48.dp).background(colors.pill, RoundedCornerShape(Tokens.RadiusFull)).clickable { onInput(template(text)); field.requestFocus(); ime?.show() }

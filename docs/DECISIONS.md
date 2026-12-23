@@ -4,6 +4,24 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…6)
+
+Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar el número de versión.
+
+- **D0214-1 · Una escena propia de Navigation 3.** Las raíces de los destinos se dibujan en `PagesScene` (`AppNavDisplay.kt`): la pantalla actual y, solo durante el gesto, su vecina pegada. La vecina no entra en la pila hasta que el deslizamiento llega, y al llegar la escena sigue siendo la misma: `NavDisplay` no anima, no pausa ni vuelve a crear nada. Tocar un icono cambia de escena y conserva su fundido. Atrás no cambia.
+- **D0214-2 · Una sola posición.** `PageSlide.offset` coloca las dos pantallas, la burbuja, la muesca y los iconos. Se lee al colocar y al dibujar: ninguna pantalla se recompone mientras se mueve.
+- **D0214-3 · Nada pasa hasta llegar.** La vecina se ve (`LocalPeeking`), pero no recibe toques ni la lee TalkBack. Si ya tenía datos no los relee; Reader y Listening no arrancan ni paran la voz. En Games solo se ve la noche de su apertura; la partida empieza al completarse.
+- **D0214-4 · Las filas que se mueven de lado** (filtros de Grammar y Music, sugerencias de Teacher) se quedan su gesto con `ownSwipe()`, también en sus extremos.
+- **D0214-5 · También durante el fundido de un toque.** La primera versión ignoraba el dedo los 0,7 s que dura el fundido de tocar un icono; lo encontró el macrobenchmark. Ahora el gesto está alrededor de `NavDisplay` y vale siempre, incluso hacia la pantalla que se está yendo. La velocidad se mide desde que el dedo toca, para no perder un gesto muy breve.
+- **D0214-6 · Mientras se mueven, cada pantalla es una imagen** (`CompositingStrategy.Offscreen`): se pinta una vez y se mueve, en lugar de pintarse en cada fotograma.
+- **Macrobenchmark** (OPPO, modo avión, respaldo de QA):
+  - 20 deslizamientos, P90 de CPU: **7,3 y 7,2 ms** (límite 8,3). Sin D0214-6: 7,9 y 7,6 en las mismas rondas alternas. GPU (`gfxinfo`): P90 5 ms. Fotogramas tarde según `gfxinfo`: 0,5–0,7 %.
+  - Primer deslizamiento tras abrir la app (5 veces): el fotograma que compone la vecina por primera vez tarda 11–13 ms (27 ms en una); 1–3 fotogramas tarde de unos 102.
+  - Contra `main`, 3 rondas de cada una, medias: tocar pestañas P90 5,73 → 5,67 ms; arranque en frío 154,5 → 151,1 ms. Las dos primeras rondas de esta rama son de antes del ajuste del gesto breve y de D0214-6.
+  - ⚠️ Una primera medida dio 5,9 ms con la CPU acelerada (el teléfono aún procesaba el respaldo): no vale.
+- **Ronda en StudyQA:** los cinco, ida y vuelta, despacio y rápido, con dos órdenes de barra; arrepentirse a mitad; bajar con el dedo torcido; media luna abierta; Teacher con y sin teclado; sugerencias; Games desde los dos lados, sin salir deslizando en juego ni en el resumen. Buffer `crash` vacío. ⚠️ El toque muy breve (60–90 ms) simulado por adb se pierde en StudyQA, que es una compilación lenta: adb espera a cada fotograma. En la compilación optimizada pasan 23 de 24.
+**Descartado:** `HorizontalPager` (mantiene su propia posición y su propia lista de páginas, aparte de las pilas de Navigation 3); meter la vecina en la pila al empezar el gesto (habría que deshacerlo al volver).
+
 ## 2026-12-22 — Entrega 0.21.3
 
 - **Versión** 0.21.3 (`versionCode` 24), rama `release/0.21.3` desde `main` con #176 a #183 (D022-1 a D022-23 y D0213-1 a D0213-6).

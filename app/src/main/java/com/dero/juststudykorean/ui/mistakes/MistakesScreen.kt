@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.mistakes.Mistake
 import com.dero.juststudykorean.korean.mistakes.Pattern
@@ -44,7 +45,8 @@ private val HANGUL = Regex("[가-힣]")
 
 @Composable
 fun MistakesScreen(onGrammarLab: (String?) -> Unit, onDictation: (List<String>) -> Unit, onQuiz: (Long) -> Unit, vm: MistakesViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { vm.setPeriod(vm.state.value.period) }
+    val peeking = LocalPeeking.current
+    LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.setPeriod(vm.state.value.period) }
     val ui by vm.state.collectAsStateWithLifecycle()
     MistakesContent(
         ui, onPeriod = { vm.setPeriod(it) },

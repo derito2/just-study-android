@@ -2,6 +2,7 @@ package com.dero.juststudykorean.ui.navigation
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -14,11 +15,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.runtime.rememberDecoratedNavEntries
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
+import androidx.compose.ui.platform.LocalDensity
 import com.dero.juststudykorean.ui.components.BarDestination
 import com.dero.juststudykorean.ui.components.HalfMoon
 import com.dero.juststudykorean.ui.components.JsBottomBar
@@ -58,96 +55,88 @@ fun AppScaffold(
     }
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     var coachAsks by rememberSaveable { mutableIntStateOf(0) } // Dashboard's "Ask what to do": Teacher in the coach's mode
-    // One decorator per tab stack, so a tab keeps its screens' state while another tab is shown.
-    val entries = TopLevel.entries.associateWith { tab ->
-        rememberDecoratedNavEntries(
-            backStack = nav.stacks.getValue(tab),
-            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-            entryProvider = { route ->
-                NavEntry(route, contentKey = "${route.tab}/${route.section}/${route.screen}") {
-                    val more = { moreOpen = true }
-                    val back = { nav.back() }
-                    val screen = route.screen
-                    when {
-                        screen is Screen.Study -> StudyScreen(screen.deckId, screen.deckName, onBack = back)
-                        screen is Screen.Question -> QuestionScreen(
-                            screen.runId, onLeave = back, onResults = { nav.push(TopLevel.Quiz, Screen.Results("run-$it"), replace = true) },
-                        )
-                        screen is Screen.Results -> ResultsScreen(screen.key, onClose = back, onNewQuiz = back)
-                        screen is Screen.Vocabulary -> AllVocabularyScreen(onBack = back)
-                        // Without a way in since the half moon (design/barra-media-luna.md 1): More will be redesigned.
-                        screen is Screen.Beta -> com.dero.juststudykorean.ui.beta.BetaScreen(onBack = back, onOpen = { nav.back(); nav.select(it) })
-                        // These three opened from My Mistakes or Notes; from their icon, below.
-                        screen is Screen.GrammarLab -> com.dero.juststudykorean.ui.grammarlab.GrammarLabScreen(
-                            screen.pointKey, onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) },
-                        )
-                        screen is Screen.Listening -> com.dero.juststudykorean.ui.listening.ListeningScreen(screen.keys, onBack = back)
-                        screen is Screen.Reader -> com.dero.juststudykorean.ui.reader.ReaderScreen(screen.documentId, onBack = back)
-                        screen is Screen.MusicImport -> com.dero.juststudykorean.ui.music.MusicImportScreen(
-                            onBack = back, onReady = { nav.push(route.tab, Screen.MusicEdit(null), replace = true) },
-                        )
-                        // design/music.md 3.2: Save opens the reader in the editor's place.
-                        screen is Screen.MusicEdit -> com.dero.juststudykorean.ui.music.MusicEditScreen(
-                            screen.songId, onBack = back, onSaved = { nav.push(route.tab, Screen.MusicReader(it), replace = true) },
-                        )
-                        screen is Screen.MusicWords -> com.dero.juststudykorean.ui.music.MusicWordsScreen(onBack = back, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it, com.dero.juststudykorean.data.music.SONGS_DECK)) })
-                        screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back, onSettings = { nav.open(MoreDestination.Settings) })
-                        screen is Screen.NoteWrite -> com.dero.juststudykorean.ui.notes.NoteWriteScreen(onBack = back, onChecked = { nav.push(route.tab, Screen.NoteSuggest, replace = true) })
-                        screen is Screen.NoteSuggest -> com.dero.juststudykorean.ui.notes.NoteSuggestScreen(onBack = back, onOpen = { nav.push(route.tab, Screen.Reader(it)) })
-                        screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
-                        route.section == MoreDestination.Settings -> SettingsScreen(onMore = more)
-                        route.section == MoreDestination.QuizGuide -> com.dero.juststudykorean.ui.quiz.QuizGuideScreen(onMore = more)
-                        else -> when (route.tab) {
-                            TopLevel.Dashboard -> DashboardScreen(
-                                onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onAsk = { coachAsks++; nav.select(TopLevel.Teacher) },
-                                onGoLibrary = { nav.select(TopLevel.Library) }, onStartQuiz = { nav.select(TopLevel.Quiz) },
-                            )
-                            TopLevel.Library -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
-                            TopLevel.Flashcards -> DecksScreen(onMore = more, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it.id, it.name)) })
-                            TopLevel.Quiz -> QuizHomeScreen(
-                                onMore = more, onGenerate = { nav.push(TopLevel.Quiz, Screen.Question(null)) },
-                                onOpenRun = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onDetails = { nav.push(TopLevel.Quiz, Screen.Results(it)) },
-                            )
-                            TopLevel.Teacher -> TeacherScreen(
-                                coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
-                                onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
-                            )
-                            TopLevel.Grammar -> GrammarScreen(onMore = more, onLibrary = { nav.select(TopLevel.Library) })
-                            TopLevel.Calendar -> CalendarScreen(onMore = more)
-                            TopLevel.Listening -> com.dero.juststudykorean.ui.listening.ListeningScreen(null, onBack = null)
-                            TopLevel.GrammarLab -> com.dero.juststudykorean.ui.grammarlab.GrammarLabScreen(null, onBack = null, onLibrary = { nav.select(TopLevel.Library) })
-                            TopLevel.Mistakes -> com.dero.juststudykorean.ui.mistakes.MistakesScreen(
-                                onGrammarLab = { nav.push(route.tab, Screen.GrammarLab(it)) }, onDictation = { nav.push(route.tab, Screen.Listening(it)) },
-                                onQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
-                            )
-                            TopLevel.Reader -> com.dero.juststudykorean.ui.reader.ReaderScreen(null, onBack = back, bar = true, reselected = nav.reselected)
-                            TopLevel.Music -> com.dero.juststudykorean.ui.music.MusicScreen(
-                                onAdd = { nav.push(route.tab, Screen.MusicImport) }, onWords = { nav.push(route.tab, Screen.MusicWords) },
-                                onOpen = { nav.push(route.tab, Screen.MusicReader(it)) }, onEdit = { nav.push(route.tab, Screen.MusicEdit(it)) },
-                            )
-                            TopLevel.Notes -> com.dero.juststudykorean.ui.notes.NotesScreen(
-                                onWrite = { nav.push(route.tab, Screen.NoteWrite) }, onEdit = { nav.push(route.tab, Screen.NoteSuggest) },
-                            )
-                        }
-                    }
-                }
-            },
-        )
-    }
     val saveOrder by rememberUpdatedState(onBarOrder)
     val openGames = { nav.push(nav.current, Screen.Games) } // as from More before: on top of the current destination
     val moon = remember { MoonState(BarDestination.order(barOrder)) { saveOrder(it.map(BarDestination::id)) } } // not saved: a recreated app comes back with the bar closed
+    val slide = remember { PageSlide(nav, { moon.slots }, openGames) }
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    slide.blocked = { moon.visible || ime.getBottom(density) > 0 }
     Scaffold(
         modifier = Modifier.behind(moon),
-        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.marked, onSelect = nav::select, moon = moon, onGames = openGames) },
+        bottomBar = {
+            if (!nav.fullScreen) JsBottomBar(nav.marked, { slide.hurry(); nav.select(it) }, moon = moon, onGames = { slide.hurry(); openGames() }, slide = slide)
+        },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0), // the top bar handles the status bar; the bottom bar, the navigation bar
     ) { padding ->
-        NavDisplay(
-            entries = nav.visibleTabs.flatMap { entries.getValue(it) },
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding), // so a screen's imePadding doesn't add the bottom bar again
-            onBack = { nav.back() },
-        )
+        AppNavDisplay(nav, slide, Modifier.padding(padding).consumeWindowInsets(padding)) { route -> // so a screen's imePadding doesn't add the bottom bar again
+            val more = { moreOpen = true }
+            val back = { nav.back() }
+            val screen = route.screen
+            when {
+                screen is Screen.Study -> StudyScreen(screen.deckId, screen.deckName, onBack = back)
+                screen is Screen.Question -> QuestionScreen(
+                    screen.runId, onLeave = back, onResults = { nav.push(TopLevel.Quiz, Screen.Results("run-$it"), replace = true) },
+                )
+                screen is Screen.Results -> ResultsScreen(screen.key, onClose = back, onNewQuiz = back)
+                screen is Screen.Vocabulary -> AllVocabularyScreen(onBack = back)
+                // Without a way in since the half moon (design/barra-media-luna.md 1): More will be redesigned.
+                screen is Screen.Beta -> com.dero.juststudykorean.ui.beta.BetaScreen(onBack = back, onOpen = { nav.back(); nav.select(it) })
+                // These three opened from My Mistakes or Notes; from their icon, below.
+                screen is Screen.GrammarLab -> com.dero.juststudykorean.ui.grammarlab.GrammarLabScreen(
+                    screen.pointKey, onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) },
+                )
+                screen is Screen.Listening -> com.dero.juststudykorean.ui.listening.ListeningScreen(screen.keys, onBack = back)
+                screen is Screen.Reader -> com.dero.juststudykorean.ui.reader.ReaderScreen(screen.documentId, onBack = back)
+                screen is Screen.MusicImport -> com.dero.juststudykorean.ui.music.MusicImportScreen(
+                    onBack = back, onReady = { nav.push(route.tab, Screen.MusicEdit(null), replace = true) },
+                )
+                // design/music.md 3.2: Save opens the reader in the editor's place.
+                screen is Screen.MusicEdit -> com.dero.juststudykorean.ui.music.MusicEditScreen(
+                    screen.songId, onBack = back, onSaved = { nav.push(route.tab, Screen.MusicReader(it), replace = true) },
+                )
+                screen is Screen.MusicWords -> com.dero.juststudykorean.ui.music.MusicWordsScreen(onBack = back, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it, com.dero.juststudykorean.data.music.SONGS_DECK)) })
+                screen is Screen.MusicReader -> com.dero.juststudykorean.ui.music.MusicReaderScreen(screen.songId, onBack = back, onSettings = { nav.open(MoreDestination.Settings) })
+                screen is Screen.NoteWrite -> com.dero.juststudykorean.ui.notes.NoteWriteScreen(onBack = back, onChecked = { nav.push(route.tab, Screen.NoteSuggest, replace = true) })
+                screen is Screen.NoteSuggest -> com.dero.juststudykorean.ui.notes.NoteSuggestScreen(onBack = back, onOpen = { nav.push(route.tab, Screen.Reader(it)) })
+                screen is Screen.Games -> com.dero.juststudykorean.ui.games.GamesScreen(onBack = back, onLibrary = { nav.back(); nav.select(TopLevel.Library) })
+                route.section == MoreDestination.Settings -> SettingsScreen(onMore = more)
+                route.section == MoreDestination.QuizGuide -> com.dero.juststudykorean.ui.quiz.QuizGuideScreen(onMore = more)
+                else -> when (route.tab) {
+                    TopLevel.Dashboard -> DashboardScreen(
+                        onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onAsk = { coachAsks++; nav.select(TopLevel.Teacher) },
+                        onGoLibrary = { nav.select(TopLevel.Library) }, onStartQuiz = { nav.select(TopLevel.Quiz) },
+                    )
+                    TopLevel.Library -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
+                    TopLevel.Flashcards -> DecksScreen(onMore = more, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it.id, it.name)) })
+                    TopLevel.Quiz -> QuizHomeScreen(
+                        onMore = more, onGenerate = { nav.push(TopLevel.Quiz, Screen.Question(null)) },
+                        onOpenRun = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onDetails = { nav.push(TopLevel.Quiz, Screen.Results(it)) },
+                    )
+                    TopLevel.Teacher -> TeacherScreen(
+                        coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
+                        onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
+                    )
+                    TopLevel.Grammar -> GrammarScreen(onMore = more, onLibrary = { nav.select(TopLevel.Library) })
+                    TopLevel.Calendar -> CalendarScreen(onMore = more)
+                    TopLevel.Listening -> com.dero.juststudykorean.ui.listening.ListeningScreen(null, onBack = null)
+                    TopLevel.GrammarLab -> com.dero.juststudykorean.ui.grammarlab.GrammarLabScreen(null, onBack = null, onLibrary = { nav.select(TopLevel.Library) })
+                    TopLevel.Mistakes -> com.dero.juststudykorean.ui.mistakes.MistakesScreen(
+                        onGrammarLab = { nav.push(route.tab, Screen.GrammarLab(it)) }, onDictation = { nav.push(route.tab, Screen.Listening(it)) },
+                        onQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
+                    )
+                    TopLevel.Reader -> com.dero.juststudykorean.ui.reader.ReaderScreen(null, onBack = back, bar = true, reselected = nav.reselected)
+                    TopLevel.Music -> com.dero.juststudykorean.ui.music.MusicScreen(
+                        onAdd = { nav.push(route.tab, Screen.MusicImport) }, onWords = { nav.push(route.tab, Screen.MusicWords) },
+                        onOpen = { nav.push(route.tab, Screen.MusicReader(it)) }, onEdit = { nav.push(route.tab, Screen.MusicEdit(it)) },
+                    )
+                    TopLevel.Notes -> com.dero.juststudykorean.ui.notes.NotesScreen(
+                        onWrite = { nav.push(route.tab, Screen.NoteWrite) }, onEdit = { nav.push(route.tab, Screen.NoteSuggest) },
+                    )
+                }
+            }
+        }
     }
     HalfMoon(
         moon, current = BarDestination.entries.firstOrNull { it.target != null && it.target == nav.marked }, leaving = nav.fullScreen,

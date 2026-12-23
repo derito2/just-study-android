@@ -29,6 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.reader.ReaderLine
@@ -82,12 +84,13 @@ private const val NOT_IN_NOTES = "Not in your notes."
 /** [bar]: opened from its icon; the list has no arrow, a document keeps its own (back to the list), and [reselected] too goes to the list. */
 @Composable
 fun ReaderScreen(documentId: Long?, onBack: () -> Unit, bar: Boolean = false, reselected: Flow<*> = emptyFlow<Unit>(), vm: ReaderViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { vm.open(documentId) }
+    val peeking by rememberUpdatedState(LocalPeeking.current)
+    LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.open(documentId) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val back = { if (!vm.back()) onBack() }
-    BackHandler(onBack = back)
+    BackHandler(!peeking, onBack = back)
     LaunchedEffect(reselected) { reselected.collect { vm.back() } }
-    DisposableEffect(Unit) { onDispose { vm.stop() } } // nothing sounds in another destination
+    DisposableEffect(Unit) { onDispose { if (!peeking) vm.stop() } } // nothing sounds in another destination
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     ReaderContent(

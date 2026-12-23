@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.grammar
 
+import com.dero.juststudykorean.ui.navigation.ownSwipe
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.SearchField
@@ -63,7 +64,7 @@ fun GrammarContent(
     JsTopBarScreen(
         "Grammar", "문법", onMore = onMore, onBack = null,
         fixed = {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+            Row(Modifier.fillMaxWidth().ownSwipe().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
                 GrammarFilter.entries.forEach { f -> FilterPill(f.name, f == ui.filter, { onFilter(f) }) }
             }
             SearchField(ui.query, onQuery, Modifier.fillMaxWidth().padding(horizontal = Tokens.Space4, vertical = Tokens.Space2))

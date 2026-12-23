@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
+import com.dero.juststudykorean.ui.navigation.ownSwipe
 import com.dero.juststudykorean.data.db.SongSummary
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BannerTone
@@ -73,7 +75,8 @@ data class MusicActions(
 
 @Composable
 fun MusicScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit, onWords: () -> Unit, vm: MusicViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { vm.load() }
+    val peeking = LocalPeeking.current
+    LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.load() }
     val ui by vm.state.collectAsStateWithLifecycle()
     MusicContent(ui, MusicActions(onAdd, onOpen, onEdit, { vm.setFilter(it) }, { vm.toggleFavorite(it) }, { id, t, a, al -> vm.rename(id, t, a, al) }, { vm.delete(it) }, onWords))
 }
@@ -100,7 +103,7 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                     SongWordsLink(ui.words, a.onWords)
                 }
                 Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(Tokens.Space4),
+                    Modifier.fillMaxWidth().ownSwipe().horizontalScroll(rememberScrollState()).padding(Tokens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.Space2),
                 ) { SongFilter.entries.forEach { f -> FilterPill(f.label, f == ui.filter, { a.onFilter(f) }) } }
             }
