@@ -205,7 +205,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
 
     /** Degrees the drawing of [d] trembles while another is lifted; its title never does. */
     internal fun trembleOf(d: BarDestination): Float =
-        if (d == lifted || tremble == 0f) 0f else sin(time * 17f + d.ordinal * 1.9f) * 5f * tremble * (1f - aside[d.ordinal])
+        if (d == lifted || d == BarDestination.Dashboard || tremble == 0f) 0f else sin(time * 17f + d.ordinal * 1.9f) * 5f * tremble * (1f - aside[d.ordinal])
 
     internal fun liftOf(d: BarDestination) = lift[d.ordinal]
 
@@ -299,7 +299,7 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
 
     /** A finger held still on the icon of place [k] lifts it; false if the moon isn't in place yet. */
     internal fun lift(k: Int, x: Float, y: Float): Boolean {
-        if (!open || p <= 0.97f || k !in slots.indices) return false
+        if (!open || p <= 0.97f || k !in slots.indices || fixed(k)) return false
         where(slots[k], scratch)
         heldX = scratch.x; heldY = scratch.y
         offX[slots[k].ordinal] = 0f; offY[slots[k].ordinal] = 0f
@@ -348,7 +348,10 @@ class MoonState(order: List<BarDestination> = BarDestination.entries, private va
         offSpeedX[i] = 0f; offSpeedY[i] = speedY
     }
 
-    private fun target(): Int = lifted?.let { if (moved) nearest(fingerAtX, fingerAtY, 38f, skip = slots.indexOf(it)) else -1 } ?: -1
+    private fun target(): Int = lifted?.let { if (moved) nearest(fingerAtX, fingerAtY, 38f, skip = slots.indexOf(it)) else -1 }?.takeIf { it >= 0 && !fixed(it) } ?: -1
+
+    /** Dashboard stays in the first place: it isn't lifted and nothing takes its place (D0214-10). */
+    private fun fixed(k: Int) = slots[k] == BarDestination.Dashboard
 
     /** Layer 3 turns [icons] places (TalkBack). */
     internal fun turnBy(icons: Int) { wheelTo = (wheelTo.roundToInt() + icons).toFloat(); running = true }

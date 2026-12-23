@@ -174,9 +174,9 @@ class HalfMoonTest {
     @Test
     fun heldAndTakenOverAnotherTheySwap() {
         show(); open()
-        hold(5, 400, to = 0)
-        assertEquals(BarDestination.Games, moon.slots[0])
-        assertEquals(BarDestination.Dashboard, moon.slots[5])
+        hold(5, 400, to = 2)
+        assertEquals(BarDestination.Games, moon.slots[2])
+        assertEquals(BarDestination.Flashcards, moon.slots[5])
         assertTrue(moon.open)
         assertEquals(emptyList<BarDestination>(), opened)
         drag(Offset(205f, 200f), Offset(205f, 200f), ms = 50)
@@ -184,7 +184,7 @@ class HalfMoonTest {
         compose.waitForIdle()
         assertEquals(listOf(BarDestination.Games), opened)
         compose.onNodeWithContentDescription("Library").assertIsSelected()
-        compose.onNodeWithContentDescription("Dashboard").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Flashcards").assertDoesNotExist()
     }
 
     @Test

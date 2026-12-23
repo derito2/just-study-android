@@ -4,7 +4,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…9)
+## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…10)
 
 Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar el número de versión.
 
@@ -17,6 +17,7 @@ Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar
 - **D0214-7 · Las dos vecinas esperan listas** (tras probarla el dueño: «un poco de lag o corte»). Componer la vecina al mover el dedo costaba un fotograma de 11–41 ms en cada gesto; el P90 lo escondía. Ahora, en reposo, se componen las dos vecinas fuera de la vista. Cambia lo que decía la ficha («solo durante el gesto o justo antes»); las otras siguen sin mantenerse vivas. Mientras esperan no reciben toques, ni Atrás, ni mensajes, ni animaciones sin fin, y dejan de escuchar datos a los 2 s.
 - **D0214-8 · Muelle de rigidez 1500** en lugar de 400: el cambio se sentía lento.
 - **D0214-9 · StudyQA ya no es depurable:** era mucho más lenta que la app y no servía para juzgar la fluidez. A cambio, sus recordatorios usan el margen normal, no el de 1 minuto.
+- **D0214-10 · Dashboard, siempre el primero de la barra** (petición del dueño): no se levanta, no tiembla y ningún icono ocupa su sitio. Un orden guardado de antes lo recoloca al leerlo; los demás conservan su orden. Así se puede deslizar nada más abrir la app.
 - **Medidas** (OPPO, modo avión, respaldo de QA), antes → después de D0214-7 y 8:
   - Peor fotograma de cada gesto, 20 gestos: media 16,1 → 6,6 ms; máximo 41 → 8 ms.
   - Fotogramas tarde por culpa de la app durante el gesto: 18 → 0. En reposo, al preparar las vecinas, 16.
