@@ -113,7 +113,7 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".qa"
-            isDebuggable = true
+            isDebuggable = false // as quick as the real app: a debuggable one is several times slower and can't be judged by hand
             optimization { enable = false }
             matchingFallbacks += listOf("release")
         }

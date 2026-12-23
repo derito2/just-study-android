@@ -27,7 +27,7 @@ Decisiones del dueño (2026-12-21). Boceto interactivo: `qa/inbox/barra/prototip
 | Deslizar la barra cerrada hacia arriba | La barra sigue al dedo y se abre |
 | Tocar un icono (sin arrastrar), abierta o cerrada | Entra en su pantalla. Si estaba abierta, se cierra a la vez |
 | Arrastrar la capa 3 a los lados | Gira sin fin, con inercia, y se para con un icono en el centro |
-| Mantener pulsado un icono y arrastrarlo a otro | Se intercambian, entre capas o en la misma |
+| Mantener pulsado un icono y arrastrarlo a otro | Se intercambian, entre capas o en la misma. Dashboard no: siempre es el primero (D0214-10) |
 | Soltarlo donde no hay otro icono | Vuelve a su sitio |
 | Deslizar hacia abajo sobre la media luna, tocar fuera o Atrás | Se cierra |
 

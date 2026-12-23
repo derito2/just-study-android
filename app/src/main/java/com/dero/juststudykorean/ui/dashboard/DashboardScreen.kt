@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.dashboard
 
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.rememberKpiCount
 import com.dero.juststudykorean.ui.components.KpiCountUp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -40,7 +41,8 @@ import com.dero.juststudykorean.ui.theme.Tokens
 @Composable
 fun DashboardScreen(onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onAsk: () -> Unit, onGoLibrary: () -> Unit, onStartQuiz: () -> Unit, viewModel: DashboardViewModel = hiltViewModel()) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel) { viewModel.openQuiz.collect(onOpenQuiz) }
+    val peeking = LocalPeeking.current
+    LaunchedEffect(viewModel, peeking) { if (!peeking) viewModel.openQuiz.collect(onOpenQuiz) }
     DashboardContent(ui, onMore = onMore, onUnit = viewModel::setUnit, onPractice = { viewModel.practice(it) }, onAsk = onAsk, onRetry = viewModel::retry, onGoLibrary = onGoLibrary, onStartQuiz = onStartQuiz)
 }
 

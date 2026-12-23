@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.FoldSection
 import androidx.compose.ui.platform.LocalDensity
@@ -72,7 +73,9 @@ fun QuizHomeScreen(onMore: () -> Unit, onGenerate: () -> Unit, onOpenRun: (Long)
     val ai by vm.ai.collectAsStateWithLifecycle()
     val speech by vm.speech.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm) {
+    val peeking = LocalPeeking.current
+    LaunchedEffect(vm, peeking) {
+        if (peeking) return@LaunchedEffect // its messages wait until you are here
         vm.messages.collect { e -> when (e) { is QuizEvent.Open -> onOpenRun(e.runId); is QuizEvent.Message -> snackbar.showSnackbar(e.text) } }
     }
     QuizHomeContent(

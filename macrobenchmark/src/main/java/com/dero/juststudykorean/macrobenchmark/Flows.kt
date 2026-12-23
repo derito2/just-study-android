@@ -61,6 +61,24 @@ fun MacrobenchmarkScope.tabs() {
     }
 }
 
+/** design/deslizar-pantallas.md: from one of the five to the next with a finger ([dir] -1: to the one on the right), and its landing. */
+fun MacrobenchmarkScope.slide(dir: Int) {
+    val w = device.displayWidth
+    val y = device.displayHeight / 2
+    device.swipe(w / 2 - dir * w * 3 / 10, y, w / 2 + dir * w * 3 / 10, y, 40) // some 200 ms
+    android.os.SystemClock.sleep(900)
+}
+
+/** 20 slides through the five, there and back. It ends where it started, or a slide was lost and the numbers aren't valid. */
+fun MacrobenchmarkScope.slides() {
+    device.wait(Until.findObject(By.desc("Dashboard")), 5_000)?.click() ?: error("No bar")
+    android.os.SystemClock.sleep(900)
+    repeat(20) { i ->
+        slide(if (i % 8 < 4) -1 else 1)
+        if (i % 8 == 3) check(device.findObject(By.desc("Teacher"))?.isSelected == true) { "A slide was lost" }
+    }
+}
+
 /** Flashcards: the first deck (since D0202-13 the whole card opens it, "Open {name}"), then show and rate 10 cards (Good). */
 fun MacrobenchmarkScope.flashcards() {
     tap("Flashcards")

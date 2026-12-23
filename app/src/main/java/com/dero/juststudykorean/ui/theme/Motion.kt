@@ -47,8 +47,8 @@ fun reduceMotion(): Boolean {
 }
 
 /**
- * True in screenshot tests: endless animations stand still on their first frame. An endless animation keeps
+ * True in screenshot tests, and in a screen that waits beside the current one (PageSlide): endless animations stand still on their first frame. An endless animation keeps
  * Robolectric drawing frames while Roborazzi waits for the screen to settle, which made those tests take minutes
  * or never end in CI.
  */
-val LocalFrozenMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
+val LocalFrozenMotion = androidx.compose.runtime.compositionLocalOf { false }

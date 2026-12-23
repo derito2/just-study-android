@@ -48,6 +48,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.navigation.TopLevel
+import com.dero.juststudykorean.ui.navigation.PageSlide
+import androidx.compose.runtime.withFrameNanos
+import kotlin.math.abs
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.Tokens
@@ -112,14 +115,14 @@ private data class Pop(val n: Int, val waitMs: Long)
  * label 2 dp under the bubble; the bubble slides between destinations (400 ms, EaseInOut) and the new icon pops when it
  * arrives. With reduce motion everything jumps to its place. [current] null or not one of the five: a plain bar, without
  * bubble or notch (D022-3); they shrink away and grow back in place. Pulled up it opens [moon], drawn by [HalfMoon] in
- * the bar's place; the five are the first of its order, and [onGames] opens the one that isn't a destination.
+ * the bar's place; [slide], while a finger goes to the next screen, has the bubble; the five are the first of its order, and [onGames] opens the one that isn't a destination.
  */
 @Composable
-fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null, onGames: () -> Unit = {}) {
+fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null, onGames: () -> Unit = {}, slide: PageSlide? = null) {
     val items = (moon?.slots ?: BarDestination.entries).take(BarDestination.InBar)
     val ime = WindowInsets.ime
     val density = LocalDensity.current
-    val blocked = { ime.getBottom(density) > 0 }
+    val blocked = { ime.getBottom(density) > 0 || slide?.moving == true }
     val colors = JustStudyTheme.colors
     val pops = remember { mutableStateMapOf<Int, Pop>() }
     val reduce = reduceMotion()
@@ -127,16 +130,21 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
     val move = if (reduce) snap() else tween<Float>(MoveMs, easing = Motion.EaseInOut)
     val grown by animateFloatAsState(if (index >= 0) 1f else 0f, move, label = "grown")
     val position = remember { Animatable(max(index, 0).toFloat()) }
+    val arrived = index >= 0 && slide?.landed == index
     LaunchedEffect(index) {
         if (index < 0) return@LaunchedEffect
-        if (grown < 0.05f) position.snapTo(index.toFloat()) else position.animateTo(index.toFloat(), move)
+        if (arrived) { // the finger has already taken the bubble there: the slide lets go of it once everything is in place
+            position.snapTo(index.toFloat())
+            repeat(2) { withFrameNanos {} }
+            slide?.landed = null
+        } else if (grown < 0.05f) position.snapTo(index.toFloat()) else position.animateTo(index.toFloat(), move)
     }
     var shown by remember { mutableStateOf(current) }
     LaunchedEffect(current) {
         if (current == shown) return@LaunchedEffect // opening the app: already in place, no pop
         shown = current
         if (index < 0) return@LaunchedEffect
-        pops[index] = Pop((pops[index]?.n ?: 0) + 1, if (reduce) 0L else MoveMs.toLong())
+        pops[index] = Pop((pops[index]?.n ?: 0) + 1, if (reduce || arrived) 0L else MoveMs.toLong())
     }
     Box(
         modifier
@@ -149,7 +157,7 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
             .drawBehind {
                 val g = grown
                 if (g <= 0f) { drawRect(colors.action); return@drawBehind }
-                val cx = bubbleCenterX(position.value, size.width, items.size)
+                val cx = bubbleCenterX(slide?.bubble(index) ?: position.value, size.width, items.size)
                 val cy = BubbleCenterY.toPx() * g
                 drawPath(notchedBar(size.width, size.height, cx, cy, (Bubble / 2 + Gap).toPx() * g, Fillet.toPx() * g), colors.action)
                 drawCircle(colors.navActive, (Bubble / 2).toPx() * g, Offset(cx, cy))
@@ -159,7 +167,7 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
         Row(Modifier.fillMaxWidth().selectableGroup()) {
             items.forEachIndexed { i, item ->
                 val selected = i == index
-                androidx.compose.runtime.key(item) { BarPlace(item, selected, pops[i], reduce, move, moon?.let { { if (!blocked()) it.openAll() } }, Modifier.weight(1f)) {
+                androidx.compose.runtime.key(item) { BarPlace(item, selected, pops[i], reduce, if (arrived) snap() else move, { slide?.bubble(index)?.let { (1f - abs(i - it)).coerceAtLeast(0f) } }, moon?.let { { if (!blocked()) it.openAll() } }, Modifier.weight(1f)) {
                     if (selected) pops[i] = Pop((pops[i]?.n ?: 0) + 1, 0L)
                     item.target?.let(onSelect) ?: onGames()
                 } }
@@ -175,11 +183,13 @@ private fun BarPlace(
     pop: Pop?,
     reduce: Boolean,
     move: androidx.compose.animation.core.AnimationSpec<Float>,
+    slid: () -> Float?, // how far up a slide has the icon; null: its own lift
     onShowAll: (() -> Unit)?,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val lift by animateFloatAsState(if (selected) 1f else 0f, move, label = "lift")
+    val own by animateFloatAsState(if (selected) 1f else 0f, move, label = "lift")
+    val lift = { slid() ?: own }
     val popScale = remember { Animatable(1f) }
     val popTurn = remember { Animatable(0f) }
     var iconKey by remember { mutableStateOf(0) }
@@ -217,8 +227,8 @@ private fun BarPlace(
             LucideIcon(
                 item.icon, contentDescription = null, size = Icon, tint = Color.White, strokeWidth = if (selected) 2.5f else 2f, animateKey = iconKey,
                 modifier = Modifier.graphicsLayer {
-                    translationY = -BarIconLift.toPx() * lift
-                    val s = (1f + (26f / 24f - 1f) * lift) * popScale.value // 24 dp in the bar, 26 dp in the bubble
+                    translationY = -BarIconLift.toPx() * lift()
+                    val s = (1f + (26f / 24f - 1f) * lift()) * popScale.value // 24 dp in the bar, 26 dp in the bubble
                     scaleX = s
                     scaleY = s
                     rotationZ = popTurn.value
@@ -226,7 +236,7 @@ private fun BarPlace(
             )
         }
         Text(
-            item.label, Modifier.padding(horizontal = 2.dp).graphicsLayer { translationY = BarLabelShift.toPx() * lift },
+            item.label, Modifier.padding(horizontal = 2.dp).graphicsLayer { translationY = BarLabelShift.toPx() * lift() },
             style = JustStudyTheme.korean.navLabel, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
     }

@@ -155,7 +155,7 @@ class MoonStateTest {
             assertEquals(14, m.slots.toSet().size)
             assertEquals(m.slots, saved)
         }
-        swap(0, 4) // in a layer
+        swap(1, 4) // in a layer
         swap(6, 2) // between layers
         swap(9, 3)
         swap(5, 10)
@@ -178,6 +178,21 @@ class MoonStateTest {
         assertEquals(BarDestination.entries, m.slots)
         assertEquals(0, saves)
         assertEquals(null, m.lifted)
+    }
+
+    // D0214-10
+    @Test
+    fun dashboardStaysInTheFirstPlace() {
+        var saves = 0
+        val m = MoonState { saves++ }.apply { measure(412f, 892f, bar); freeze(1f) }
+        assertEquals(false, m.lift(0, m.at(0).x, m.at(0).y))
+        assertEquals(null, m.lifted)
+        m.drag(1, m.at(0).x, m.at(0).y) // another over it
+        assertEquals(-1, m.over)
+        m.drop()
+        m.settle()
+        assertEquals(BarDestination.entries, m.slots)
+        assertEquals(0, saves)
     }
 
     @Test
@@ -208,8 +223,9 @@ class MoonStateTest {
     fun aBadSavedOrderRepairsItself() {
         val first = BarDestination.entries.map { it.id }
         assertEquals(BarDestination.entries, BarDestination.order(emptyList()))
-        assertEquals(first.reversed(), BarDestination.order(first.reversed()).map { it.id })
+        assertEquals("dash", first.first())
+        assertEquals(listOf("dash") + first.drop(1).reversed(), BarDestination.order(first.reversed()).map { it.id }) // saved before D0214-10
         val repaired = BarDestination.order(listOf("music", "gone", "", "music", "quiz")).map { it.id }
-        assertEquals(listOf("music", "quiz") + (first - "music" - "quiz"), repaired)
+        assertEquals(listOf("dash", "music", "quiz") + (first - "dash" - "music" - "quiz"), repaired)
     }
 }

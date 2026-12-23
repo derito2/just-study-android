@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.korean.notes.NoteEntry
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.BarBubbleRise
@@ -77,8 +78,10 @@ fun NotesScreen(onWrite: () -> Unit, onEdit: () -> Unit, vm: NotesViewModel = hi
     val ui by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { vm.load() } // the notes may have changed while another destination was open
-    LaunchedEffect(vm) {
+    val peeking = LocalPeeking.current
+    LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.load() } // the notes may have changed while another destination was open
+    LaunchedEffect(vm, peeking) {
+        if (peeking) return@LaunchedEffect // its messages wait until you are here
         vm.takeSnackbar()?.let { launch { snackbar.showSnackbar(it) } }
         vm.messages.collect { m ->
             launch {
