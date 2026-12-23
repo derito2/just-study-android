@@ -9,6 +9,10 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **D0213-3 · Solo un toque selecciona, y sin cuadro:** los iconos de la barra ya no dibujan la indicación por defecto (`indication = null`), ni al tocar, ni al mantener pulsado, ni al arrastrar. Un dedo que se desliza más del margen de toque del sistema, hacia cualquier lado, deja de ser un toque aunque no salga del icono; antes, un arrastre corto hacia abajo o de lado abría la pantalla. La burbuja, el pop y la animación de los iconos no cambian.
 - **Pruebas** (`HalfMoonTest`): un toque selecciona una vez; deslizar desde cada uno de los cinco no selecciona; y la imagen no cambia ni un píxel con el dedo puesto. Las dos últimas fallaban con el código anterior.
 
+## 2026-12-22 — 0.21.3: nombres cortos bajo los iconos (D0213-4)
+
+- **D0213-4 · Bajo el icono,** en la barra y en la media luna: *MStudy* (Music Study), *LLab* (Listening Lab), *GLab* (Grammar Lab) y *Mistakes* (My Mistakes). El título de cada pantalla y lo que dice TalkBack siguen completos.
+
 ## 2026-12-22 — 0.21.3: respuestas del dueño a la barra y los botones (D0213-1…2)
 
 - **D0213-1 · Un idioma también para Skip y Add** (corrige la tabla de `design/botones.md`; `ButtonTableTest` ya no tiene excepciones):

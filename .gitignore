@@ -70,6 +70,7 @@ third_party/kiwi/
 
 # Owner's Rive/Beom work folders (entered by mistake in #170): local only, never committed
 design/rive/characters/chatCodex/
+design/rive/characters/claudeCode/
 design/rive/characters/beom-anim-v3/
 design/rive/characters/beom-rig-v4/
 design/rive/characters/beom-revision-v4-1/
