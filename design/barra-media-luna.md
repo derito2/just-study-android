@@ -13,9 +13,9 @@ Decisiones del dueño (2026-12-21). Boceto interactivo: `qa/inbox/barra/prototip
 |---|---|---|
 | 1 (arriba): los de la barra | 5 | Dash · Library · Flash · Quiz · Teacher |
 | 2 (en medio) | 3 | Games · Grammar · Calendar |
-| 3 (abajo, gira) | 6 | Listening Lab · Grammar Lab · My Mistakes · Reader · Music Study · Notes |
+| 3 (abajo, gira) | 6 | LLab · GLab · Mistakes · Reader · MStudy · Notes |
 
-- Iconos Lucide y nombres, los que ya usa la app (`JsBottomBar`, `MoreSheet`, `BetaFeature`). TalkBack dice el nombre completo («Dashboard», «Flashcards»).
+- Iconos Lucide y nombres, los que ya usa la app (`JsBottomBar`, `MoreSheet`, `BetaFeature`). Bajo el icono van cortos LLab (Listening Lab), GLab (Grammar Lab), Mistakes (My Mistakes) y MStudy (Music Study); sus pantallas conservan el título completo (D0213-4). TalkBack dice el nombre completo («Dashboard», «Flashcards», «Listening Lab»).
 - Dónde se ve la barra: sección 2.
 - **Ni More, ni Settings, ni Quiz Guide tienen icono en la barra.**
 - **More (☰)** se queda como está, en la cabecera, con **Quiz Guide, Dark mode y Settings**. Salen Calendar, Games, Grammar y Beta. El menú Beta (`BetaScreen`) se queda sin entrada: **no se borra su código** (el dueño rediseñará More más adelante).
