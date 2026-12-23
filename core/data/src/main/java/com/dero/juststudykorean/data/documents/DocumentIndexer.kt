@@ -150,7 +150,7 @@ class DocumentIndexer @Inject constructor(
 
     /** CHUNKING: the notes index, without chunks identical to an earlier document's (the tutor would cite them twice). */
     suspend fun index(documentId: Long): Int = db.withWriteTransaction {
-        val doc = db.documentsDao().all().first { it.id == documentId }
+        val doc = db.documentsDao().all().firstOrNull { it.id == documentId } ?: return@withWriteTransaction 0 // deleted meanwhile
         db.notesFtsDao().deleteDocument(documentId)
         val known = db.notesFtsDao().hashesBefore(documentId).toSet()
         val rows = notes.chunks(doc).map { c ->
@@ -164,7 +164,8 @@ class DocumentIndexer @Inject constructor(
     }
 
     /** INDEXING: a topic per section name (found case-insensitively or created) and its pages in this document. */
-    suspend fun syncTopics(documentId: Long) = db.withWriteTransaction {
+    suspend fun syncTopics(documentId: Long): Unit = db.withWriteTransaction {
+        if (db.documentsDao().all().none { it.id == documentId }) return@withWriteTransaction // deleted meanwhile
         db.documentTopicsDao().all().filter { it.documentId == documentId }.forEach { db.documentTopicsDao().delete(it) }
         val groups = LinkedHashMap<String, MutableList<NotesFtsEntity>>()
         for (row in db.notesFtsDao().forDocument(documentId).sortedBy { it.rowId }) {
