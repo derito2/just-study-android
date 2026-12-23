@@ -188,12 +188,13 @@ class DocumentRepository @Inject constructor(
     /** Deletes the document, its PDF, its text and its index; [withCards]: also its deck and the deck's history. */
     suspend fun delete(documentId: Long, withCards: Boolean) {
         val doc = document(documentId)
-        queue.cancel(documentId) // deleting the one being processed stops it first; nothing of it is left behind
-        if (withCards) try { cards.delete(documentId) } catch (e: FlashcardException) { /* it had no cards */ }
-        indexer.discard(documentId)
-        db.withWriteTransaction {
-            db.processingJobsDao().delete(documentId)
-            db.documentsDao().delete(doc)
+        queue.whileDeleting(documentId) { // deleting the one being processed stops it first; nothing of it is left behind
+            if (withCards) try { cards.delete(documentId) } catch (e: FlashcardException) { /* it had no cards */ }
+            indexer.discard(documentId)
+            db.withWriteTransaction {
+                db.processingJobsDao().delete(documentId)
+                db.documentsDao().delete(doc)
+            }
         }
         files.deletePdf(doc.storedName)
         indexer.cleanupAfterDelete()

@@ -4,6 +4,16 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-22 — 0.21.3: borrar un PDF mientras se procesa (D0213-5)
+
+- **D0213-5 · Un documento que se está borrando no se procesa.** Había dos huecos reales en `ProcessingQueue` (issue #163), y los dos dejaban trozos en el índice de búsqueda y temas de un PDF ya borrado:
+  1. `runAll` apuntaba qué documento procesa después de empezar: un borrado en ese instante no paraba nada.
+  2. Tras pararlo, su fila seguía en la cola: `runAll` podía cogerlo otra vez mientras se borraba.
+- **Arreglo:** `whileDeleting` marca el documento durante todo el borrado; la cola lo para, no lo coge y no lo cuenta como trabajo pendiente. `index` y `syncTopics` no escriben nada de un documento que ya no existe.
+- **Si la app se cierra a medias:** la fila de la cola se borra junto con el documento, no antes. Un borrado cortado lo deja en la cola y se procesa desde el principio, porque su texto puede haberse borrado ya.
+- **Pruebas** (`ProcessingQueueTest`): una por hueco, que para cada lado en el paso exacto, sin esperas de tiempo; con el código anterior fallan siempre. `deleteWhileProcessingCancelsCleanly`, 200 veces sin fallos y otras 200 con el procesador ocupado. ⚠️ Esas repeticiones solas no prueban el arreglo: con el código anterior tampoco falló en 600 en el Mac, solo a veces en el CI.
+**Descartado:** borrar la fila de la cola antes de parar el trabajo (si la app se cierra ahí, el documento se queda en «processing» para siempre).
+
 ## 2026-12-22 — 0.21.3: el cuadro blanco de la barra (D0213-3)
 
 - **D0213-3 · Solo un toque selecciona, y sin cuadro:** los iconos de la barra ya no dibujan la indicación por defecto (`indication = null`), ni al tocar, ni al mantener pulsado, ni al arrastrar. Un dedo que se desliza más del margen de toque del sistema, hacia cualquier lado, deja de ser un toque aunque no salga del icono; antes, un arrastre corto hacia abajo o de lado abría la pantalla. La burbuja, el pop y la animación de los iconos no cambian.

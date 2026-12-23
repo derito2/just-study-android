@@ -21,6 +21,8 @@ import com.dero.juststudykorean.pdf.ParsedDocument
 import com.dero.juststudykorean.pdf.PdfError
 import com.dero.juststudykorean.pdf.PdfParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -33,6 +35,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -71,7 +74,11 @@ class ProcessingQueue @Inject constructor(
     private val reader: PdfReader,
 ) : GateGuard {
     private val running = Mutex()
+    /** Where the stages run; only the tests change it, to stop at an exact step. */
+    internal var dispatcher: CoroutineDispatcher = Dispatchers.Default
     @Volatile private var current: Pair<Long, Job>? = null
+    /** Being deleted: runAll does not take them. Their rows stay until the document goes, so a delete cut short loses nothing. */
+    private val deleting: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     /** Copies the chosen PDF to private storage and queues it (save_upload). Nothing else is read. */
     suspend fun upload(input: InputStream, filename: String?): UploadResult = withContext(Dispatchers.IO) {
@@ -111,21 +118,34 @@ class ProcessingQueue @Inject constructor(
     /** Processes every queued document, one at a time, starting each at its first unfinished stage. */
     suspend fun runAll(onStage: (documentId: Long, stage: String) -> Unit = { _, _ -> }) = running.withLock {
         while (true) {
-            val job = db.processingJobsDao().all().firstOrNull() ?: break
+            val job = queued().firstOrNull() ?: break
             coroutineScope {
-                val work = launch(Dispatchers.Default) { process(job, onStage) }
+                // Sets [current], then looks at [deleting]; whileDeleting does the opposite, so one always sees the other.
+                val work = launch(dispatcher, CoroutineStart.LAZY) { process(job, onStage) }
                 current = job.documentId to work
+                if (job.documentId in deleting) work.cancel()
                 work.join()
                 current = null
             }
         }
     }
 
-    /** Stops [documentId] if it is the one being processed (Delete while it runs); its rows are then removed by the caller. */
-    suspend fun cancel(documentId: Long) {
-        current?.takeIf { it.first == documentId }?.second?.let { it.cancel(); it.join() }
-        db.processingJobsDao().delete(documentId)
+    /**
+     * Runs [delete], which removes [documentId] and its row of the queue, with its processing stopped and not taken again
+     * meanwhile. If the delete doesn't end, the document is still queued, from the start (its text may be gone).
+     */
+    suspend fun whileDeleting(documentId: Long, delete: suspend () -> Unit) {
+        deleting += documentId
+        try {
+            current?.takeIf { it.first == documentId }?.second?.let { it.cancel(); it.join() }
+            stage(documentId, STAGE_PENDING)
+            delete()
+        } finally {
+            deleting -= documentId
+        }
     }
+
+    private suspend fun queued() = db.processingJobsDao().all().filter { it.documentId !in deleting }
 
     private suspend fun stage(documentId: Long, stage: String) =
         db.processingJobsDao().get(documentId)?.let { db.processingJobsDao().upsert(it.copy(stage = stage)) }
@@ -191,7 +211,7 @@ class ProcessingQueue @Inject constructor(
     }
 
     /** True while there is something to process (the foreground service runs until this is false). */
-    suspend fun hasWork() = db.processingJobsDao().all().isNotEmpty()
+    suspend fun hasWork() = queued().isNotEmpty()
 
     override suspend fun pdfsQueued() = hasWork()
 }
