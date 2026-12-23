@@ -123,6 +123,8 @@ class SettingsScreenTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun withTheBarAndNoArrow() {
+        // the version the screenshot shows, so a release does not change it
+        ApplicationProvider.getApplicationContext<android.content.Context>().let { shadowOf(it.packageManager).getInternalMutablePackageInfo(it.packageName).versionName = "0.21.2" }
         var dark by mutableStateOf(false)
         compose.setContent { JustStudyTheme(darkTheme = dark) { WithBar { SettingsScreen(onMore = {}, vm = vm) } } }
         compose.onNodeWithContentDescription("Back").assertDoesNotExist()
