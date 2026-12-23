@@ -3,8 +3,12 @@ package com.dero.juststudykorean.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -12,33 +16,144 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurScope
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 import kotlin.math.roundToInt
 
+/** design/cabecera-borrosa.md 4: height inside the header's zone (0 = top) → blur and veil of the background colour. */
+private class HeaderStop(val at: Float, val blur: Dp, val veil: Float)
+
+private val HEADER_STOPS = listOf(
+    HeaderStop(0f, 14.dp, 0.74f), HeaderStop(0.45f, 9.dp, 0.74f), HeaderStop(0.60f, 5.dp, 0.58f),
+    HeaderStop(0.72f, 3.dp, 0.44f), HeaderStop(0.86f, 1.dp, 0.22f), HeaderStop(1f, 0.dp, 0f),
+)
+
+/**
+ * A screen with [JsTopBar] (design/cabecera-borrosa.md): the content takes the whole height and passes behind the title
+ * and whatever is [fixed] under it, more blurred and fainter the higher it is. The content scrolls with [content]'s
+ * padding on top, so at rest it starts right below the header. Android 12 has no progressive blur: only the veil shows.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JsTopBarScreen(
+    title: String,
+    ko: String,
+    onMore: (() -> Unit)?,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    forceFolded: Boolean = false,
+    subtitle: String? = null,
+    subtitleKo: String? = null,
+    fixed: @Composable ColumnScope.() -> Unit = {},
+    content: @Composable ColumnScope.(top: PaddingValues) -> Unit,
+) {
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val background = MaterialTheme.colorScheme.background
+    Scaffold(
+        Modifier.fillMaxSize().background(background).then(modifier).nestedScroll(scroll.nestedScrollConnection),
+        topBar = {
+            // TalkBack reads it first, and it takes the touches: nothing behind it can be pressed.
+            Column(Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }.pointerInput(Unit) {}) {
+                JsTopBar(title, ko, scroll, onMore, onBack, forceFolded = forceFolded, subtitle = subtitle, subtitleKo = subtitleKo)
+                fixed()
+            }
+        },
+        containerColor = Color.Transparent,
+        contentColor = LocalContentColor.current,
+        contentWindowInsets = WindowInsets(0),
+    ) { top ->
+        // The zone ends 16 dp below the header, and reaches there with the finger: at rest it covers nothing of the content.
+        // Derived: past those 16 dp nothing changes, so the blur and the veil are not made again on every frame.
+        val density = LocalDensity.current
+        val zone by remember(top, scroll.state, density) {
+            derivedStateOf { top.calculateTopPadding() + with(density) { (-scroll.state.contentOffset).toDp() }.coerceIn(0.dp, Tokens.Space4) }
+        }
+        val blur = remember(top, scroll.state, density) {
+            val block: BlurScope.() -> Unit = {
+                val end = if (size.height > 0.dp) zone / size.height else 0f
+                if (end > 0f) blurRadiusSpec = BlurRadiusSpec.verticalGradient(HEADER_STOPS.map { BlurStop((it.at * end).coerceAtMost(1f), it.blur) })
+            }
+            block
+        }
+        // Only the strip behind the header goes through the blur: over the whole screen it cost the GPU 4 ms a frame.
+        val drawn = rememberGraphicsLayer()
+        val strip: Density.() -> Int = { top.calculateTopPadding().roundToPx() + Tokens.Space4.roundToPx() }
+        Box {
+            Column(
+                Modifier.fillMaxSize().semantics { isTraversalGroup = true }.drawWithContent {
+                    drawn.record { this@drawWithContent.drawContent() }
+                    clipRect(top = strip().toFloat()) { drawLayer(drawn) }
+                },
+            ) { content(top) }
+            Spacer(
+                Modifier.fillMaxWidth()
+                    .layout { measurable, constraints ->
+                        val height = strip().coerceAtMost(constraints.maxHeight)
+                        val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                        layout(placeable.width, height) { placeable.place(0, 0) }
+                    }
+                    .drawWithCache {
+                        val height = zone.toPx()
+                        val veil = Brush.verticalGradient(*HEADER_STOPS.map { it.at to background.copy(alpha = it.veil) }.toTypedArray(), endY = height)
+                        onDrawWithContent {
+                            drawContent()
+                            if (height > 0f) drawRect(veil, size = Size(size.width, height))
+                        }
+                    }
+                    .blur(blur)
+                    .drawBehind { drawLayer(drawn) },
+            )
+        }
+    }
+}
+
 /**
  * Top bar of every destination (design/shell.md, `shell-topbar-*`): a 64 dp row with `page-title` and its Korean
  * (55 %, 60 % opacity) and More (`menu`, 48 dp); below, only on the BETA screens (D0212-1), the `muted` subtitle and its Korean. Scrolling folds the
- * subtitle away and the title becomes `section-title` in the 64 dp row. Second-level screens get `chevron-left`.
+ * subtitle away and the title keeps its size; only [forceFolded] makes it `section-title`. Second-level screens get `chevron-left`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,13 +173,11 @@ fun JsTopBar(
     val state = scrollBehavior.state
     // Without the subtitle nothing folds: the default limit (-infinity) made exitUntilCollapsed swallow every upward scroll.
     if (subtitle == null && subtitleKo == null) SideEffect { state.heightOffsetLimit = 0f }
-    val folded = forceFolded || state.collapsedFraction > 0.5f || (subtitle == null && subtitleKo == null && state.overlappedFraction > 0f)
     var moreTaps by remember { mutableIntStateOf(0) }
     var backTaps by remember { mutableIntStateOf(0) }
     Column(
         modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(TopAppBarDefaults.windowInsets),
     ) {
         Row(
@@ -77,7 +190,7 @@ fun JsTopBar(
                 }
             }
             Box(Modifier.weight(1f)) {
-                if (folded) {
+                if (forceFolded) {
                     Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 } else {
                     Row(verticalAlignment = Alignment.Bottom) {

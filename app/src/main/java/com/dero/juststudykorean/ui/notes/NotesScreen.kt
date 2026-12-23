@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,7 +26,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,7 +48,7 @@ import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -99,23 +98,25 @@ private val DATE = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = ZoneId.systemDefault()) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     var menu by remember { mutableStateOf<Int?>(null) }
     var deleting by remember { mutableStateOf<Int?>(null) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Notes", "노트", scroll, onMore = null, onBack = null)
-        if (busy) Text("Updating your notes…", pad.padding(bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
-        StickerButton(
-            "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), ko = "노트 쓰기", color = StickerColor.Go, size = StickerSize.Large,
-        )
-        Spacer(Modifier.padding(top = Tokens.Space3))
+    JsTopBarScreen(
+        "Notes", "노트", onMore = null, onBack = null, modifier = Modifier.navigationBarsPadding(),
+        fixed = {
+            if (busy) Text("Updating your notes…", pad.padding(bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = JustStudyTheme.colors.muted)
+            StickerButton(
+                "Write a Note", a.onWrite, pad.fillMaxWidth().testTag("notes-write"), ko = "노트 쓰기", color = StickerColor.Go, size = StickerSize.Large,
+            )
+            Spacer(Modifier.padding(top = Tokens.Space3))
+        },
+    ) { top ->
         when {
-            ui.loading -> LoadingState(modifier = pad)
-            ui.error -> Text("Couldn't read your notes.", pad, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
-            ui.entries.isEmpty() -> EmptyState(Lucide.StickyNote, "Nothing here yet", null, "Write a word, a sentence or a grammar rule you found.", pad)
+            ui.loading -> LoadingState(modifier = pad.padding(top))
+            ui.error -> Text("Couldn't read your notes.", pad.padding(top), style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
+            ui.entries.isEmpty() -> EmptyState(Lucide.StickyNote, "Nothing here yet", null, "Write a word, a sentence or a grammar rule you found.", pad.padding(top))
             else -> LazyColumn(
-                Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+                Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Space2),
             ) {
                 val newestFirst = ui.entries.indices.reversed().toList()

@@ -10,25 +10,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.mistakes.Mistake
 import com.dero.juststudykorean.korean.mistakes.Pattern
 import com.dero.juststudykorean.ui.components.EmptyState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.Pill
@@ -63,16 +62,18 @@ fun MistakesScreen(onGrammarLab: (String?) -> Unit, onDictation: (List<String>) 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MistakesContent(ui: MistakesUi, onPeriod: (Int) -> Unit, onPractice: (Pattern) -> Unit, onDeck: (Pattern) -> Unit, onDictation: (Pattern) -> Unit = {}) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("My Mistakes", "내 실수", scroll, onMore = null, onBack = null, subtitle = "Where you keep slipping, from every part of the app.")
-        SelectedGroup(listOf("7 days", "30 days", "All"), ui.period, onPeriod, pad.padding(bottom = Tokens.Space3))
-        ui.message?.let { Pill(it, PillTone.Info, pad.padding(bottom = Tokens.Space3)) }
+    JsTopBarScreen(
+        "My Mistakes", "내 실수", onMore = null, onBack = null, subtitle = "Where you keep slipping, from every part of the app.", modifier = Modifier.navigationBarsPadding(),
+        fixed = {
+            SelectedGroup(listOf("7 days", "30 days", "All"), ui.period, onPeriod, pad.padding(bottom = Tokens.Space3))
+            ui.message?.let { Pill(it, PillTone.Info, pad.padding(bottom = Tokens.Space3)) }
+        },
+    ) { top ->
         when {
-            ui.loading -> LoadingState(modifier = pad)
-            ui.patterns.isEmpty() -> EmptyState(Lucide.NotebookPen, "No mistakes yet in this period.", null, "Do a quiz or a few games and come back.", pad)
-            else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+            ui.loading -> LoadingState(modifier = pad.padding(top))
+            ui.patterns.isEmpty() -> EmptyState(Lucide.NotebookPen, "No mistakes yet in this period.", null, "Do a quiz or a few games and come back.", pad.padding(top))
+            else -> LazyColumn(Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                 items(ui.patterns, key = { it.kind }) { PatternCard(it, it.kind in ui.dictation, onPractice, onDictation, onDeck) }
             }
         }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +24,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
@@ -52,7 +51,7 @@ import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
 import com.dero.juststudykorean.ui.components.JsTextField
 import androidx.compose.material3.SnackbarHostState
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -127,27 +126,31 @@ internal fun SaveWordDialog(s: SaveWordUi, onKorean: (String) -> Unit, onMeaning
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicReaderContent(ui: MusicReaderUi, a: ReaderActions) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val c = JustStudyTheme.colors
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar(ui.title, "", scroll, onMore = null, onBack = a.onBack, subtitle = ui.artist)
-        if (ui.loading) { LoadingState(modifier = Modifier.padding(horizontal = Tokens.Space4)); return@Column }
-        val sel = ui.selection
-        Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Tokens.Space2), verticalAlignment = Alignment.CenterVertically) {
-            if (sel == null) {
-                IconBox(Lucide.AArrowDown, "Smaller text") { a.onFont(-1) }
-                IconBox(Lucide.AArrowUp, "Larger text") { a.onFont(+1) }
-                Spacer(Modifier.weight(1f))
-                Text("${ui.progress.reviewed} of ${ui.progress.total} reviewed", Modifier.padding(end = Tokens.Space2), fontSize = 12.sp, color = c.muted)
-            } else {
-                val n = sel.last - sel.first + 1
-                Text("$n ${if (n == 1) "line" else "lines"} selected", Modifier.weight(1f).padding(start = Tokens.Space2), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-                a.onAnalyze?.let { StickerButton("Analyze", it, ko = "분석", color = com.dero.juststudykorean.ui.components.StickerColor.Go) }
-                IconBox(Lucide.X, "Clear selection", a.onClear)
+    val sel = ui.selection
+    JsTopBarScreen(
+        ui.title, "", onMore = null, onBack = a.onBack, subtitle = ui.artist, modifier = Modifier.navigationBarsPadding(),
+        fixed = {
+            if (!ui.loading) {
+                Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Tokens.Space2), verticalAlignment = Alignment.CenterVertically) {
+                    if (sel == null) {
+                        IconBox(Lucide.AArrowDown, "Smaller text") { a.onFont(-1) }
+                        IconBox(Lucide.AArrowUp, "Larger text") { a.onFont(+1) }
+                        Spacer(Modifier.weight(1f))
+                        Text("${ui.progress.reviewed} of ${ui.progress.total} reviewed", Modifier.padding(end = Tokens.Space2), fontSize = 12.sp, color = c.muted)
+                    } else {
+                        val n = sel.last - sel.first + 1
+                        Text("$n ${if (n == 1) "line" else "lines"} selected", Modifier.weight(1f).padding(start = Tokens.Space2), style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
+                        a.onAnalyze?.let { StickerButton("Analyze", it, ko = "분석", color = com.dero.juststudykorean.ui.components.StickerColor.Go) }
+                        IconBox(Lucide.X, "Clear selection", a.onClear)
+                    }
+                }
+                if (ui.tooMany) Pill("Up to 4 lines at a time.", PillTone.Warn, Modifier.padding(horizontal = Tokens.Space4))
             }
-        }
-        if (ui.tooMany) Pill("Up to 4 lines at a time.", PillTone.Warn, Modifier.padding(horizontal = Tokens.Space4))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space2, end = Tokens.Space4, bottom = Tokens.Space6)) {
+        },
+    ) { top ->
+        if (ui.loading) { LoadingState(modifier = Modifier.padding(top).padding(horizontal = Tokens.Space4)); return@JsTopBarScreen }
+        LazyColumn(Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space2, end = Tokens.Space4, bottom = Tokens.Space6)) {
             itemsIndexed(ui.lines, key = { _, l -> l.id }) { i, line ->
                 if (line.stanzaBreak) Spacer(Modifier.height(16.dp))
                 LyricRow(line, ui.fontSize, selected = sel != null && i in sel, selecting = sel != null, a, i)

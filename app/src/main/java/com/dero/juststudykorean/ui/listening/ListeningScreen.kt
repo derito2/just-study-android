@@ -29,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -61,7 +59,7 @@ import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.BarBubbleRise
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -157,13 +155,11 @@ fun ListeningContent(
 ) {
     val colors = JustStudyTheme.colors
     val ink = MaterialTheme.colorScheme.onSurface
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val item = ui.current
     val typing = ui.mode == ListenMode.Dictation && ui.result == null && item != null && ui.reason == null
     val ime = remember(ui.index, ui.mode) { HangulIme() }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Listening Lab", "듣기 연습", scroll, onMore = null, onBack = onBack, subtitle = "Train your ear with your own sentences.")
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+    JsTopBarScreen("Listening Lab", "듣기 연습", onMore = null, onBack = onBack, subtitle = "Train your ear with your own sentences.", modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top).padding(horizontal = Tokens.Space4), verticalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
             SelectedGroup(listOf("Dictation", "Shadowing", "Hands-free"), ListenMode.entries.indexOf(ui.mode), { onMode(ListenMode.entries[it]) }, Modifier.fillMaxWidth())
             if (ui.mode != ListenMode.Shadowing) {
                 SelectedGroup(listOf("0.7×", "1×", "1.2×"), RATES.indexOf(ui.rate).coerceAtLeast(0), { onRate(RATES[it]) }, Modifier.fillMaxWidth())

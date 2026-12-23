@@ -3,7 +3,6 @@ package com.dero.juststudykorean.ui.music
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,18 +15,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.ui.components.BannerTone
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.ResultBanner
 import com.dero.juststudykorean.ui.components.StickerButton
@@ -63,11 +60,9 @@ fun MusicImportScreen(onBack: () -> Unit, onReady: () -> Unit, vm: MusicImportVi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicImportContent(ui: ImportUi, a: ImportActions) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().imePadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Add a Song", "노래 추가", scroll, onMore = null, onBack = a.onBack)
+    JsTopBarScreen("Add a Song", "노래 추가", onMore = null, onBack = a.onBack, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             val error = if (ui.tooMany) "Pick up to $MAX_PICK files." else ui.error?.message()

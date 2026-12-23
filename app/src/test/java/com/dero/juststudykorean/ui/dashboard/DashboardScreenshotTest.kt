@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.dashboard
 
+import com.dero.juststudykorean.ui.testing.captureScrolled
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -148,4 +149,6 @@ class DashboardScreenshotTest {
     fun niceMaxRoundsUpLikeTheWeb() {
         assertEquals(listOf(5, 5, 7, 10, 20, 40, 100, 200), listOf(0, 5, 7, 10, 12, 33, 95, 101).map(::niceMax))
     }
+
+    @Test fun scrolled() = captureScrolled("dashboard") { DashboardContent(studied, onMore = {}, onUnit = {}, onPractice = {}, onAsk = {}, onRetry = {}) }
 }

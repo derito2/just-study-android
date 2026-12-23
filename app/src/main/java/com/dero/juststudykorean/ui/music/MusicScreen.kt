@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -48,7 +47,7 @@ import com.dero.juststudykorean.ui.components.FilterPill
 import com.dero.juststudykorean.ui.components.JsDialog
 import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.JsTextField
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
@@ -82,20 +81,14 @@ fun MusicScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Uni
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicContent(ui: MusicUi, a: MusicActions) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     var menu by remember { mutableStateOf<SongSummary?>(null) }
     var renaming by remember { mutableStateOf<SongSummary?>(null) }
     var deleting by remember { mutableStateOf<SongSummary?>(null) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().nestedScroll(scroll.nestedScrollConnection)) {
-        JsTopBar("Music Study", "음악 공부", scroll, onMore = null, onBack = null, subtitle = "Your songs, only on this phone.")
-        when {
-            ui.loading -> LoadingState(modifier = pad)
-            ui.total == 0 -> EmptyState(
-                Lucide.Music, "No songs yet", "아직 노래가 없어요", "Add the lyrics of a song you like: paste them, or pick a .txt or PDF.", pad,
-                action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
-            )
-            else -> {
+    JsTopBarScreen(
+        "Music Study", "음악 공부", onMore = null, onBack = null, subtitle = "Your songs, only on this phone.", modifier = Modifier.navigationBarsPadding(),
+        fixed = {
+            if (!ui.loading && ui.total > 0) {
                 ui.banner?.let { b ->
                     val tone = if ("couldn't be read" in b) BannerTone.Warn else BannerTone.Correct
                     ResultBanner(tone, b, pad.fillMaxWidth().padding(bottom = Tokens.Space3).testTag("music-import-banner"))
@@ -109,11 +102,21 @@ fun MusicContent(ui: MusicUi, a: MusicActions) {
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(Tokens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.Space2),
                 ) { SongFilter.entries.forEach { f -> FilterPill(f.label, f == ui.filter, { a.onFilter(f) }) } }
+            }
+        },
+    ) { top ->
+        when {
+            ui.loading -> LoadingState(modifier = pad.padding(top))
+            ui.total == 0 -> EmptyState(
+                Lucide.Music, "No songs yet", "아직 노래가 없어요", "Add the lyrics of a song you like: paste them, or pick a .txt or PDF.", pad.padding(top),
+                action = "Add a Song", actionKo = "노래 추가", onAction = a.onAdd,
+            )
+            else -> {
                 if (ui.songs.isEmpty()) {
-                    Text("No songs here.", pad, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
+                    Text("No songs here.", pad.padding(top), style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
                 } else {
                     LazyColumn(
-                        Modifier.weight(1f), contentPadding = PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+                        Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                         verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
                     ) { items(ui.songs, key = { it.id }) { s -> SongCard(s, { a.onOpen(s.id) }, { a.onFavorite(s.id) }, { menu = s }) } }
                 }

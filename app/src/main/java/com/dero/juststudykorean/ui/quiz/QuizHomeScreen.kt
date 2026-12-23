@@ -21,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -51,7 +49,7 @@ import com.dero.juststudykorean.ui.components.DocumentsSheet
 import com.dero.juststudykorean.ui.components.HistoryLine
 import com.dero.juststudykorean.ui.components.JsCheckbox
 import com.dero.juststudykorean.ui.components.JsSnackbarHost
-import com.dero.juststudykorean.ui.components.JsTopBar
+import com.dero.juststudykorean.ui.components.JsTopBarScreen
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.MistakeLine
 import com.dero.juststudykorean.ui.components.QuizHistoryCard
@@ -103,13 +101,11 @@ fun QuizHomeContent(
     openAtStart: Boolean = false, // screenshots only: Question types and Difficulty open
 ) {
     val c = JustStudyTheme.colors
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var documentsOpen by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-            JsTopBar("Quiz", "퀴즈", scroll, onMore = onMore, onBack = null)
+        JsTopBarScreen("Quiz", "퀴즈", onMore = onMore, onBack = null) { top ->
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space6),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
             ) {
                 Column(
