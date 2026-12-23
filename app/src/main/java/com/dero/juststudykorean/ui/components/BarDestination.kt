@@ -16,11 +16,11 @@ enum class BarDestination(val id: String, val label: String, val icon: Lucide, v
     Games("games", "Games", Lucide.Gamepad2, null),
     Grammar("grammar", "Grammar", Lucide.Languages, TopLevel.Grammar),
     Calendar("calendar", "Calendar", Lucide.CalendarDays, TopLevel.Calendar),
-    Listening("listening", "Listening Lab", Lucide.Headphones, TopLevel.Listening),
-    GrammarLab("grammarlab", "Grammar Lab", Lucide.Dumbbell, TopLevel.GrammarLab),
-    Mistakes("mistakes", "My Mistakes", Lucide.NotebookPen, TopLevel.Mistakes),
+    Listening("listening", "LLab", Lucide.Headphones, TopLevel.Listening, "Listening Lab"),
+    GrammarLab("grammarlab", "GLab", Lucide.Dumbbell, TopLevel.GrammarLab, "Grammar Lab"),
+    Mistakes("mistakes", "Mistakes", Lucide.NotebookPen, TopLevel.Mistakes, "My Mistakes"),
     Reader("reader", "Reader", Lucide.BookOpen, TopLevel.Reader),
-    Music("music", "Music Study", Lucide.Music, TopLevel.Music),
+    Music("music", "MStudy", Lucide.Music, TopLevel.Music, "Music Study"),
     Notes("notes", "Notes", Lucide.StickyNote, TopLevel.Notes);
 
     companion object {

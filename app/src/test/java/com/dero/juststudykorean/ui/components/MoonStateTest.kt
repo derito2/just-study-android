@@ -21,7 +21,8 @@ class MoonStateTest {
         assertEquals(com.dero.juststudykorean.ui.navigation.TopLevel.entries.toSet(), all.mapNotNull { it.target }.toSet())
         assertEquals(listOf("Games"), all.filter { it.target == null }.map { it.spoken })
         assertTrue(all.none { it.spoken in listOf("Settings", "Quiz Guide", "More") })
-        assertEquals(listOf("Dash", "Library", "Flash", "Quiz", "Teacher", "Games", "Grammar", "Calendar", "Listening Lab", "Grammar Lab", "My Mistakes", "Reader", "Music Study", "Notes"), all.map { it.label })
+        assertEquals(listOf("Dash", "Library", "Flash", "Quiz", "Teacher", "Games", "Grammar", "Calendar", "LLab", "GLab", "Mistakes", "Reader", "MStudy", "Notes"), all.map { it.label })
+        assertEquals(listOf("Listening Lab", "Grammar Lab", "My Mistakes", "Reader", "Music Study", "Notes"), all.drop(8).map { it.spoken }) // TalkBack: in full
     }
 
     @Test
