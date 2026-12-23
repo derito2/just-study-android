@@ -4,6 +4,25 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-22 — Entrega 0.21.3
+
+- **Versión** 0.21.3 (`versionCode` 24), rama `release/0.21.3` desde `main` con #176 a #183 (D022-1 a D022-23 y D0213-1 a D0213-6).
+- **APK release compilado en el Mac con el modelo en `models/`:** `embeddinggemma-2-text-270m.litertlm` (sha256 igual que `tools/models/models.sha256`), los 10 archivos de Kiwi y `dictionary.db`, idénticos a su origen. Misma firma que la app instalada.
+- **Manifiesto unido (release):** sin cambios frente a 0.21.2: los mismos permisos, sin `INTERNET`, solo `MainActivity` exportada. Skills de permisos e Intents: sin hallazgos. Única dependencia que cambia: Compose BOM 2026.09.00 → 2026.11.01.
+- **Macrobenchmark contra 0.21.2** (OPPO, modo avión, respaldo de QA; 4 rondas de cada una en orden alterno, medias de 4):
+  - Arranque en frío (mediana por ronda) 164,8 → 164,6 ms (−0,1 %).
+  - Cambiar de pestaña (P90) 2,27 → 2,40 ms (+5,5 %).
+  - Los dos dentro del +10 %. El coste de la cabecera borrosa al desplazar (Library, +18 % de CPU, aceptado; Dashboard, +11 %) se midió en la #177 y no se repitió aquí.
+- **Ronda en StudyQA** (OPPO, modo avión, respaldo de QA, documentos inventados):
+  - Borrar un PDF en cada etapa y en la cola: sin restos, y el otro termina. Cerrar la app a medias: continúa al abrirla. ✅
+  - Ocho PDF subidos entre 0 y 0,5 s después de otro: todos arrancan solos (D0213-6). ✅
+  - Borrar desde Library con y sin tarjetas. ✅
+  - Quiz completo y su Details en el historial; un crucigrama ganado, con la voz al final. ✅
+  - Cabeceras de una canción abierta, Song Words (vacía), Check the Lyrics y Where It Goes. ✅
+  - Barra: 50 vueltas, 20 arrastres cortos y 5 toques, sin cuadro blanco. ✅
+  - Respaldo con Music Study (2 canciones inventadas): exportar → importar. ✅
+  - El buffer `crash`, vacío. ✅
+
 ## 2026-12-22 — 0.21.3: un PDF subido justo después de otro (D0213-6)
 
 - **D0213-6 · Cada subida arranca su propio trabajo.** Un PDF subido mientras el servicio preparaba la búsqueda por significado del anterior (D021-17) se quedaba en espera hasta volver a abrir la app: `ProcessingService` ignoraba el aviso porque aún estaba trabajando, y la cola ya la había mirado. Estaba desde la 0.21.0 y salió en la ronda del OPPO (subiéndolo 0,1 s después).
