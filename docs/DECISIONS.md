@@ -22,6 +22,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
   - Barra: 50 vueltas, 20 arrastres cortos y 5 toques, sin cuadro blanco. ✅
   - Respaldo con Music Study (2 canciones inventadas): exportar → importar. ✅
   - El buffer `crash`, vacío. ✅
+- **Instalada en el teléfono del dueño** (tras su respaldo y su OK) con `adb install -r`, sin desinstalar: `versionName` 0.21.3, `versionCode` 24, `firstInstallTime` 2026-12-04 14:08:59 (el de siempre), buffer `crash` vacío. StudyQA se queda instalada; la app de medir, desinstalada.
 
 ## 2026-12-22 — 0.21.3: un PDF subido justo después de otro (D0213-6)
 
