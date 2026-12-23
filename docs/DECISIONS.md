@@ -4,6 +4,13 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-22 — 0.21.3: un PDF subido justo después de otro (D0213-6)
+
+- **D0213-6 · Cada subida arranca su propio trabajo.** Un PDF subido mientras el servicio preparaba la búsqueda por significado del anterior (D021-17) se quedaba en espera hasta volver a abrir la app: `ProcessingService` ignoraba el aviso porque aún estaba trabajando, y la cola ya la había mirado. Estaba desde la 0.21.0 y salió en la ronda del OPPO (subiéndolo 0,1 s después).
+- **Arreglo:** cada `onStartCommand` recorre la cola y luego prepara la búsqueda. La cola y el índice ya se turnan solos (un `Mutex` cada uno), y `stopSelfResult(startId)` para el servicio solo con el último aviso.
+- **Prueba** (`ProcessingServiceTest`): con la preparación parada, el segundo PDF se procesa sin esperarla. Con el código anterior falla siempre.
+**Descartado:** volver a mirar la cola al terminar la preparación: el PDF esperaría a que acabe, y quedaría el mismo hueco, más corto, al final.
+
 ## 2026-12-22 — 0.21.3: borrar un PDF mientras se procesa (D0213-5)
 
 - **D0213-5 · Un documento que se está borrando no se procesa.** Había dos huecos reales en `ProcessingQueue` (issue #163), y los dos dejaban trozos en el índice de búsqueda y temas de un PDF ya borrado:

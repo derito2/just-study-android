@@ -21,9 +21,9 @@ import com.dero.juststudykorean.data.processing.ProcessingQueue
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -38,28 +38,26 @@ class ProcessingService : Service() {
     @Inject lateinit var meaning: MeaningIndex
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var run: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, notification(getString(R.string.processing_starting), 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        if (run?.isActive != true) {
-            run = scope.launch {
-                try {
-                    do {
-                        queue.runAll { _, stage ->
-                            val step = STEPS.indexOf(stage).coerceAtLeast(0)
-                            getSystemService(NotificationManager::class.java)
-                                .notify(NOTIFICATION_ID, notification(getString(STAGE_NAMES.getValue(stage)), (step + 1) * 100 / STEPS.size))
-                        }
-                    } while (queue.hasWork()) // a PDF queued while the last one finished
-                    // D021-17: one more stage, the vectors of the new fragments (nothing without the model)
-                    runCatching { meaning.sync() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-                } finally {
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
-                }
+        // Every start does its own run (D0213-6): a PDF uploaded while an earlier one prepares the search by meaning is
+        // processed now. The queue and the index take one run at a time, and only the last start stops the service.
+        scope.launch {
+            try {
+                do {
+                    queue.runAll { _, stage ->
+                        val step = STEPS.indexOf(stage).coerceAtLeast(0)
+                        getSystemService(NotificationManager::class.java)
+                            .notify(NOTIFICATION_ID, notification(getString(STAGE_NAMES.getValue(stage)), (step + 1) * 100 / STEPS.size))
+                    }
+                } while (queue.hasWork()) // a PDF queued while the last one finished
+                // D021-17: one more stage, the vectors of the new fragments (nothing without the model)
+                runCatching { meaning.sync() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            } finally {
+                if (stopSelfResult(startId)) stopForeground(STOP_FOREGROUND_REMOVE)
             }
         }
         return START_NOT_STICKY // the queue is in Room: the app starts it again when it opens
@@ -67,7 +65,7 @@ class ProcessingService : Service() {
 
     /** Android 15+: the daily dataSync time is used up. Stop now; the queue is in Room and goes on when the app opens. */
     override fun onTimeout(startId: Int, fgsType: Int) {
-        run?.cancel()
+        scope.coroutineContext.cancelChildren()
         stopSelf()
     }
 
