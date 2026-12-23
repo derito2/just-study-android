@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.flashcards
 
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.displayName
 import com.dero.juststudykorean.ui.components.StatStrip
@@ -105,7 +106,9 @@ fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, vm: DecksViewModel 
     val retention by vm.retention.collectAsStateWithLifecycle()
     val layout by vm.layout.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm) {
+    val peeking = LocalPeeking.current
+    LaunchedEffect(vm, peeking) {
+        if (peeking) return@LaunchedEffect // its messages wait until you are here
         vm.events.collect { m ->
             launch {
                 val r = snackbar.showSnackbar(m.text, actionLabel = if (m.undo != null) "Undo" else null, duration = if (m.undo != null) SnackbarDuration.Long else SnackbarDuration.Short) // R1-26

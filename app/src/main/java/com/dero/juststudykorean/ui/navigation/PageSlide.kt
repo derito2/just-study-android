@@ -35,6 +35,7 @@ import kotlin.math.sign
 
 private const val PASS = 0.35f // of the width
 private val PassSpeed = 500.dp // per second
+private const val Stiffness = 1500f // about 0.2 s; the 400 of the design felt slow on the phone
 private val Give = 48.dp // what the first and the last screen give way
 
 /**
@@ -83,11 +84,34 @@ class PageSlide(private val nav: AppNavState, private val order: () -> List<BarD
         }
     }
 
+    /**
+     * The neighbours already composed, waiting out of sight at the sides of [readyFor]: composing one takes several frames,
+     * so doing it under the finger was a jolt at the start of every slide. The current screen's and its two neighbours', no more.
+     */
+    private var ready by mutableStateOf(emptySet<TopLevel>())
+    private var readyFor by mutableStateOf<TopLevel?>(null)
+
+    /** [tab]'s neighbours to compose, with their side: those ready and the one in sight. */
+    internal fun beside(tab: TopLevel): List<Pair<TopLevel, Int>> = if (tab != nav.current) emptyList() else
+        listOf(-1, 1).mapNotNull { side -> neighbour(side)?.target?.takeIf { it == peek?.target || holds(it) }?.let { it to side } }
+
+    /** The current screen has [tab] beside it: no other scene may draw it. */
+    internal fun holds(tab: TopLevel) = readyFor == nav.current && tab in ready || peek?.target == tab
+
+    /** The next neighbour to get ready, or null. */
+    internal fun missing(): TopLevel? = if (nav.fullScreen) null else
+        listOf(1, -1).firstNotNullOfOrNull { side -> neighbour(side)?.target?.takeIf { !holds(it) } }
+
+    internal fun prepare(tab: TopLevel) { ready = (if (readyFor == nav.current) ready else emptySet()) + tab; readyFor = nav.current }
+
+    /** Another scene needs [tab] (Back's preview). */
+    internal fun give(tab: TopLevel) { ready -= tab }
+
     private fun neighbour(side: Int) = at.takeIf { it >= 0 }?.let { five.getOrNull(it + side) }
 
     /** Where [tab]'s screen is, and where its neighbour is. */
     internal fun x(tab: TopLevel) = if (tab == from) offset else 0f
-    internal fun peekX() = if (offset < 0f) offset + width else offset - width
+    internal fun besideX(side: Int) = offset + side * width
 
     /** The bubble's place, in icons, while the slide moves it; null: the bar's own. The ends give way without it. */
     fun bubble(index: Int): Float? = landed?.toFloat() ?: if (peek == null || width == 0) null else index - offset / width
@@ -117,7 +141,7 @@ class PageSlide(private val nav: AppNavState, private val order: () -> List<BarD
         target = if (go) side * width else 0f
         if (reduce || offset == target) return finish()
         settling = scope.launch {
-            AnimationState(offset, speed).animateTo(target, spring(Spring.DampingRatioNoBouncy, 400f, 0.5f)) {
+            AnimationState(offset, speed).animateTo(target, spring(Spring.DampingRatioNoBouncy, Stiffness, 1f)) {
                 // never past its end: no bounce, and never the neighbour of the other side
                 offset = if (side < 0) value.coerceIn(-width.toFloat(), 0f) else value.coerceIn(0f, width.toFloat())
                 if (offset == target) cancelAnimation()
@@ -141,6 +165,8 @@ class PageSlide(private val nav: AppNavState, private val order: () -> List<BarD
                 landed = five.indexOf(to)
                 rest()
                 nav.select(to.target)
+                ready = setOf(leaving) // it stays beside the new one
+                readyFor = to.target
             }
         }
     }

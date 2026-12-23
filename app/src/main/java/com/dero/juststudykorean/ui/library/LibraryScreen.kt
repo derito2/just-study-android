@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.IconAction
 import androidx.activity.compose.BackHandler
@@ -77,8 +78,10 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
     val extracted by vm.extracted.collectAsStateWithLifecycle()
     val duplicates by vm.duplicates.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
-    LaunchedEffect(Unit) {
+    val peeking = LocalPeeking.current
+    LaunchedEffect(peeking) { if (!peeking) vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(peeking) {
+        if (peeking) return@LaunchedEffect // its messages wait until you are here
         vm.addedWords.collect { n ->
             if (snackbar.showSnackbar("Added $n ${if (n == 1) "word" else "words"}.", actionLabel = "Undo") == SnackbarResult.ActionPerformed) vm.undoPairs()
         }
@@ -144,7 +147,7 @@ fun LibraryContent(
     var removing by remember { mutableStateOf(removingAtStart) }
     val hasFiles = state.documents?.isNotEmpty() == true
     LaunchedEffect(hasFiles, state.documents == null) { if (state.documents != null && !hasFiles) removing = false }
-    BackHandler(removing) { removing = false }
+    BackHandler(removing && !LocalPeeking.current) { removing = false }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         JsTopBarScreen("Library", "자료실", onMore = onMore, onBack = null) { top ->
             LazyColumn(

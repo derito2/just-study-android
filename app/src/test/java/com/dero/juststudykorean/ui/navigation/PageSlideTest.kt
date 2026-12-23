@@ -221,7 +221,7 @@ class PageSlideTest {
         compose.waitForIdle()
         assertEquals(0.5f, slide.bubble(0)!!, 0.002f)
         assertEquals(-slide.width / 2f, slide.x(TopLevel.Dashboard), 1f)
-        assertEquals("the neighbour is right beside it", slide.width / 2f, slide.peekX(), 1f)
+        assertEquals("the neighbour is right beside it", slide.width / 2f, slide.besideX(1), 1f)
         assertEquals("no screen is composed again while it moves", before, drawn)
         compose.onNodeWithText("Library 0").assertDoesNotExist() // TalkBack reads only the current one
         assertEquals("nothing has changed yet", TopLevel.Dashboard, nav.current)
@@ -244,7 +244,36 @@ class PageSlideTest {
         assertTrue("nobody resumed: $log", log.none { it.endsWith("resumed") })
         log.clear()
         left()
-        assertEquals("the neighbour is entered once, resumed on landing", listOf("Flashcards in", "Library paused", "Library out", "Flashcards resumed").sorted(), log.sorted())
+        assertEquals("only now one stops and the other starts", listOf("Library paused", "Flashcards resumed"), log.filter { it.endsWith("paused") || it.endsWith("resumed") })
+    }
+
+    /** Composing a screen takes several frames: at rest the two neighbours are ready, so nothing is composed under the finger. */
+    @Test
+    fun theNeighboursWaitReadyAndNoOthers() {
+        start()
+        fun rest() { compose.mainClock.advanceTimeBy(5_000); compose.waitForIdle() }
+        fun alive() = TopLevel.entries.filter { t -> log.count { it == "${t.name} in" } > log.count { it == "${t.name} out" } }
+        rest()
+        assertEquals(listOf(TopLevel.Dashboard, TopLevel.Library), alive())
+        assertEquals("nobody has come to it", listOf("Dashboard resumed"), log.filter { it.endsWith("resumed") })
+        compose.onNodeWithText("Library 0").assertDoesNotExist() // nor does TalkBack read it
+        log.clear()
+        left()
+        assertTrue("$log", log.none { it == "Library in" || it == "Dashboard out" })
+        log += listOf("Dashboard in", "Library in") // still there from before
+        rest()
+        assertEquals(listOf(TopLevel.Dashboard, TopLevel.Library, TopLevel.Flashcards), alive())
+        // A tap to one that waits, and Back, take it from there without composing it twice.
+        compose.onNodeWithContentDescription("Flashcards").performClick()
+        rest()
+        assertEquals(TopLevel.Flashcards, nav.current)
+        compose.onNodeWithText("Flashcards 0").assertExists()
+        right(); rest()
+        compose.runOnIdle { nav.back() }
+        rest()
+        assertEquals(TopLevel.Dashboard, nav.current)
+        compose.onNodeWithText("Dashboard 0").assertExists()
+        assertEquals(listOf(TopLevel.Dashboard, TopLevel.Library), alive())
     }
 
     @Test

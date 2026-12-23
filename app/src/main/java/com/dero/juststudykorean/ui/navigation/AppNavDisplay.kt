@@ -1,5 +1,13 @@
 package com.dero.juststudykorean.ui.navigation
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.delay
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
@@ -37,8 +45,8 @@ import com.dero.juststudykorean.ui.theme.Tokens
 import com.dero.juststudykorean.ui.theme.reduceMotion
 
 /**
- * The app's screens. A destination's root is a [PagesScene]: it draws the current one and, during a slide, its neighbour
- * beside it. NavDisplay knows nothing of the slide: the scene stays equal, so nothing pauses, resumes or is made again.
+ * The app's screens. A destination's root is a [PagesScene]: it draws the current one, with its two neighbours waiting out of
+ * sight at its sides; a slide moves them. NavDisplay knows nothing of the slide: the scene stays equal, so nothing pauses, resumes or is made again.
  */
 @Composable
 fun AppNavDisplay(nav: AppNavState, slide: PageSlide, modifier: Modifier = Modifier, screen: @Composable (Route) -> Unit) {
@@ -75,6 +83,9 @@ fun AppNavDisplay(nav: AppNavState, slide: PageSlide, modifier: Modifier = Modif
     }
 }
 
+private const val REST_MS = 400L // after the bubble's pop
+private const val LOAD_MS = 2_000L
+
 /** Equal by [key] alone: which screen it shows is read from the slide, so landing on the neighbour is no change of scene. */
 private class PagesScene(
     override val key: Any,
@@ -93,29 +104,46 @@ private fun Pages(sceneKey: Any, nav: AppNavState, slide: PageSlide, screens: Ma
     val shown = rememberUpdatedState(tab)
     DisposableEffect(slide) { onDispose { slide.left(shown.value) } }
     val peek = slide.peek
-    if (tab != nav.current && peek?.target == tab) return // left by a tap and still fading: it is the neighbour now
+    val current = tab == nav.current
+    if (!current && slide.holds(tab)) { // it is beside the current one: only one of the two scenes may draw it
+        LaunchedEffect(tab) { slide.give(tab) } // Back's preview: from the next frame, here
+        return
+    }
+    val scene = LocalLifecycleOwner.current.lifecycle
+    val missing = if (current) slide.missing() else null
+    LaunchedEffect(missing, tab) {
+        if (missing == null) return@LaunchedEffect
+        delay(REST_MS)
+        scene.currentStateFlow.first { it == Lifecycle.State.RESUMED } // no fade under way
+        snapshotFlow { slide.moving }.first { !it }
+        slide.prepare(missing)
+    }
     Box(Modifier.fillMaxSize()) {
-        for (page in listOfNotNull(tab, peek?.target?.takeIf { tab == nav.current })) key(page) {
-            val peeking = page != tab
+        for ((page, side) in slide.beside(tab) + (tab to 0)) key(page) {
+            val peeking = side != 0
+            var settled by remember { mutableStateOf(false) }
+            val inSight = peek?.target == page
+            LaunchedEffect(Unit) { delay(LOAD_MS); settled = true }
             val owner = rememberLifecycleOwner(
                 when {
-                    peeking -> Lifecycle.State.STARTED
+                    // Out of sight it first loads what it shows, and then stops listening until the finger brings it.
+                    peeking -> if (inSight || !settled) Lifecycle.State.STARTED else Lifecycle.State.CREATED
                     page == nav.current || page == TopLevel.Dashboard -> Lifecycle.State.RESUMED
                     else -> Lifecycle.State.CREATED // left by a tap: stopped while it fades, as NavDisplay does with its own
                 },
             )
-            CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalPeeking provides peeking) {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalPeeking provides peeking, LocalFrozenMotion provides (peeking || LocalFrozenMotion.current)) {
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
-                        translationX = if (peeking) slide.peekX() else slide.x(page)
+                        translationX = if (peeking) slide.besideX(side) else slide.x(page)
                         // While they move, each screen is drawn once and its picture is moved, not painted again on every frame.
-                        compositingStrategy = if (slide.moving) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+                        compositingStrategy = if (slide.moving && (!peeking || inSight)) CompositingStrategy.Offscreen else CompositingStrategy.Auto
                     }
                         .then(if (peeking) Modifier.clearAndSetSemantics {} else Modifier),
                 ) { screens.getValue(page)() }
             }
         }
         // Games starts when the slide lands: until then, only the night its opening begins with.
-        if (peek == BarDestination.Games && tab == nav.current) Box(Modifier.fillMaxSize().graphicsLayer { translationX = slide.peekX() }.background(Tokens.Night))
+        if (peek == BarDestination.Games && current) Box(Modifier.fillMaxSize().graphicsLayer { translationX = slide.besideX(if (slide.offset < 0f) 1 else -1) }.background(Tokens.Night))
     }
 }

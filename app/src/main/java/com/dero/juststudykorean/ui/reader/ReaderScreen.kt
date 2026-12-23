@@ -29,7 +29,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,13 +83,13 @@ private const val NOT_IN_NOTES = "Not in your notes."
 /** [bar]: opened from its icon; the list has no arrow, a document keeps its own (back to the list), and [reselected] too goes to the list. */
 @Composable
 fun ReaderScreen(documentId: Long?, onBack: () -> Unit, bar: Boolean = false, reselected: Flow<*> = emptyFlow<Unit>(), vm: ReaderViewModel = hiltViewModel()) {
-    val peeking by rememberUpdatedState(LocalPeeking.current)
+    val peeking = LocalPeeking.current
     LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.open(documentId) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val back = { if (!vm.back()) onBack() }
     BackHandler(!peeking, onBack = back)
     LaunchedEffect(reselected) { reselected.collect { vm.back() } }
-    DisposableEffect(Unit) { onDispose { if (!peeking) vm.stop() } } // nothing sounds in another destination
+    DisposableEffect(peeking) { onDispose { if (!peeking) vm.stop() } } // nothing sounds in another destination
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     ReaderContent(

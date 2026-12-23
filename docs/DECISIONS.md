@@ -4,7 +4,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…6)
+## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…9)
 
 Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar el número de versión.
 
@@ -14,12 +14,15 @@ Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar
 - **D0214-4 · Las filas que se mueven de lado** (filtros de Grammar y Music, sugerencias de Teacher) se quedan su gesto con `ownSwipe()`, también en sus extremos.
 - **D0214-5 · También durante el fundido de un toque.** La primera versión ignoraba el dedo los 0,7 s que dura el fundido de tocar un icono; lo encontró el macrobenchmark. Ahora el gesto está alrededor de `NavDisplay` y vale siempre, incluso hacia la pantalla que se está yendo. La velocidad se mide desde que el dedo toca, para no perder un gesto muy breve.
 - **D0214-6 · Mientras se mueven, cada pantalla es una imagen** (`CompositingStrategy.Offscreen`): se pinta una vez y se mueve, en lugar de pintarse en cada fotograma.
-- **Macrobenchmark** (OPPO, modo avión, respaldo de QA):
-  - 20 deslizamientos, P90 de CPU: **7,3 y 7,2 ms** (límite 8,3). Sin D0214-6: 7,9 y 7,6 en las mismas rondas alternas. GPU (`gfxinfo`): P90 5 ms. Fotogramas tarde según `gfxinfo`: 0,5–0,7 %.
-  - Primer deslizamiento tras abrir la app (5 veces): el fotograma que compone la vecina por primera vez tarda 11–13 ms (27 ms en una); 1–3 fotogramas tarde de unos 102.
-  - Contra `main`, 3 rondas de cada una, medias: tocar pestañas P90 5,73 → 5,67 ms; arranque en frío 154,5 → 151,1 ms. Las dos primeras rondas de esta rama son de antes del ajuste del gesto breve y de D0214-6.
-  - ⚠️ Una primera medida dio 5,9 ms con la CPU acelerada (el teléfono aún procesaba el respaldo): no vale.
-- **Ronda en StudyQA:** los cinco, ida y vuelta, despacio y rápido, con dos órdenes de barra; arrepentirse a mitad; bajar con el dedo torcido; media luna abierta; Teacher con y sin teclado; sugerencias; Games desde los dos lados, sin salir deslizando en juego ni en el resumen. Buffer `crash` vacío. ⚠️ El toque muy breve (60–90 ms) simulado por adb se pierde en StudyQA, que es una compilación lenta: adb espera a cada fotograma. En la compilación optimizada pasan 23 de 24.
+- **D0214-7 · Las dos vecinas esperan listas** (tras probarla el dueño: «un poco de lag o corte»). Componer la vecina al mover el dedo costaba un fotograma de 11–41 ms en cada gesto; el P90 lo escondía. Ahora, en reposo, se componen las dos vecinas fuera de la vista. Cambia lo que decía la ficha («solo durante el gesto o justo antes»); las otras siguen sin mantenerse vivas. Mientras esperan no reciben toques, ni Atrás, ni mensajes, ni animaciones sin fin, y dejan de escuchar datos a los 2 s.
+- **D0214-8 · Muelle de rigidez 1500** en lugar de 400: el cambio se sentía lento.
+- **D0214-9 · StudyQA ya no es depurable:** era mucho más lenta que la app y no servía para juzgar la fluidez. A cambio, sus recordatorios usan el margen normal, no el de 1 minuto.
+- **Medidas** (OPPO, modo avión, respaldo de QA), antes → después de D0214-7 y 8:
+  - Peor fotograma de cada gesto, 20 gestos: media 16,1 → 6,6 ms; máximo 41 → 8 ms.
+  - Fotogramas tarde por culpa de la app durante el gesto: 18 → 0. En reposo, al preparar las vecinas, 16.
+  - P90 de CPU: 5,5 → 5,1 ms (límite 8,3). Memoria: 195 → 201 MB.
+  - Contra `main` (2 rondas de cada una): tocar pestañas P90 5,70 → 5,95 ms (+4 %); arranque en frío 156,3 → 155,3 ms.
+- **Ronda en StudyQA:** los cinco, ida y vuelta, despacio y rápido, con dos órdenes de barra; arrepentirse a mitad; bajar con el dedo torcido; media luna abierta; Teacher con y sin teclado; sugerencias; Games desde los dos lados, sin salir deslizando en juego ni en el resumen. Buffer `crash` vacío. Los toques breves (60–120 ms) pasan todos.
 **Descartado:** `HorizontalPager` (mantiene su propia posición y su propia lista de páginas, aparte de las pilas de Navigation 3); meter la vecina en la pila al empezar el gesto (habría que deshacerlo al volver).
 
 ## 2026-12-22 — Entrega 0.21.3

@@ -80,7 +80,8 @@ fun NotesScreen(onWrite: () -> Unit, onEdit: () -> Unit, vm: NotesViewModel = hi
     val snackbar = remember { SnackbarHostState() }
     val peeking = LocalPeeking.current
     LaunchedEffect(peeking) { if (!peeking || vm.state.value.loading) vm.load() } // the notes may have changed while another destination was open
-    LaunchedEffect(vm) {
+    LaunchedEffect(vm, peeking) {
+        if (peeking) return@LaunchedEffect // its messages wait until you are here
         vm.takeSnackbar()?.let { launch { snackbar.showSnackbar(it) } }
         vm.messages.collect { m ->
             launch {
