@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -26,6 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -52,16 +60,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** One place in the bar. [name]: what TalkBack says. */
-private data class BarItem(val label: String, val icon: Lucide, val target: TopLevel, val name: String = label)
-
-private val items = listOf(
-    BarItem("Dash", Lucide.LayoutGrid, TopLevel.Dashboard, "Dashboard"),
-    BarItem("Library", Lucide.BookText, TopLevel.Library),
-    BarItem("Flash", Lucide.Layers, TopLevel.Flashcards, "Flashcards"),
-    BarItem("Quiz", Lucide.Rocket, TopLevel.Quiz),
-    BarItem("Teacher", Lucide.GraduationCap, TopLevel.Teacher),
-)
+private val items = BarDestination.entries.take(BarDestination.InBar)
 
 /** What the bubble rises over the bar's edge: screens with a control fixed at the bottom (Teacher) leave this room. */
 val BarBubbleRise = 20.dp
@@ -73,10 +72,10 @@ private val IconTop = 14.dp // D0212-9: the same air above the icon as under the
 private val Icon = 24.dp // 26 dp in the bubble
 private val LabelGap = 2.dp
 private val BubbleCenterY = Bubble / 2 - BarBubbleRise // below the bar's edge
-private val IconLift = IconTop + Icon / 2 - BubbleCenterY // from its place in the bar to the bubble's centre
+internal val BarIconLift = IconTop + Icon / 2 - BubbleCenterY // from its place in the bar to the bubble's centre
 // Selected, the label sits 2 dp under the notch's edge: 2 dp under the bubble itself would put it inside the notch,
 // white on the screen's background (unreadable in light mode). With these sizes it barely moves (+1 dp).
-private val LabelShift = (BubbleCenterY + Bubble / 2 + Gap + LabelGap) - (IconTop + Icon + LabelGap)
+internal val BarLabelShift = (BubbleCenterY + Bubble / 2 + Gap + LabelGap) - (IconTop + Icon + LabelGap)
 private const val MoveMs = 400
 private const val PopMs = 460
 
@@ -114,10 +113,14 @@ private data class Pop(val n: Int, val waitMs: Long)
  * `nav-active` bubble (icon 26 dp) that rises 20 dp over the bar's edge, inside a notch of the bar's own shape, with its
  * label 2 dp under the bubble; the bubble slides between destinations (400 ms, EaseInOut) and the new icon pops when it
  * arrives. With reduce motion everything jumps to its place. [current] null or not one of the five: a plain bar, without
- * bubble or notch (D022-3); they shrink away and grow back in place.
+ * bubble or notch (D022-3); they shrink away and grow back in place. Pulled up it opens [moon], drawn by [HalfMoon] in
+ * the bar's place.
  */
 @Composable
-fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
+fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null) {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val blocked = { ime.getBottom(density) > 0 }
     val colors = JustStudyTheme.colors
     val pops = remember { mutableStateMapOf<Int, Pop>() }
     val reduce = reduceMotion()
@@ -139,6 +142,11 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
     Box(
         modifier
             .fillMaxWidth()
+            .then(
+                if (moon == null) Modifier
+                else Modifier.onSizeChanged { moon.barHeightPx = it.height }.pointerInput(moon) { pullUp(moon, blocked) }
+                    .drawWithContent { if (!moon.visible) drawContent() },
+            )
             .drawBehind {
                 val g = grown
                 if (g <= 0f) { drawRect(colors.action); return@drawBehind }
@@ -152,9 +160,9 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
         Row(Modifier.fillMaxWidth().selectableGroup()) {
             items.forEachIndexed { i, item ->
                 val selected = item.target == current
-                BarPlace(item, selected, pops[i], reduce, move, Modifier.weight(1f)) {
+                BarPlace(item, selected, pops[i], reduce, move, moon?.let { { if (!blocked()) it.openAll() } }, Modifier.weight(1f)) {
                     if (selected) pops[i] = Pop((pops[i]?.n ?: 0) + 1, 0L)
-                    onSelect(item.target)
+                    onSelect(item.target!!) // the first five all have one
                 }
             }
         }
@@ -163,11 +171,12 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
 
 @Composable
 private fun BarPlace(
-    item: BarItem,
+    item: BarDestination,
     selected: Boolean,
     pop: Pop?,
     reduce: Boolean,
     move: androidx.compose.animation.core.AnimationSpec<Float>,
+    onShowAll: (() -> Unit)?,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -196,8 +205,11 @@ private fun BarPlace(
     Column(
         modifier
             .heightIn(min = Tokens.BottomBarH)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = item.name; this.selected = selected; role = Role.Tab }
+            .selectable(selected, interactionSource = null, indication = null, role = Role.Tab, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = item.spoken; this.selected = selected; role = Role.Tab
+                if (onShowAll != null) customActions = listOf(CustomAccessibilityAction("Show all screens") { onShowAll(); true })
+            }
             .padding(vertical = IconTop),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LabelGap),
@@ -206,7 +218,7 @@ private fun BarPlace(
             LucideIcon(
                 item.icon, contentDescription = null, size = Icon, tint = Color.White, strokeWidth = if (selected) 2.5f else 2f, animateKey = iconKey,
                 modifier = Modifier.graphicsLayer {
-                    translationY = -IconLift.toPx() * lift
+                    translationY = -BarIconLift.toPx() * lift
                     val s = (1f + (26f / 24f - 1f) * lift) * popScale.value // 24 dp in the bar, 26 dp in the bubble
                     scaleX = s
                     scaleY = s
@@ -215,7 +227,7 @@ private fun BarPlace(
             )
         }
         Text(
-            item.label, Modifier.graphicsLayer { translationY = LabelShift.toPx() * lift },
+            item.label, Modifier.graphicsLayer { translationY = BarLabelShift.toPx() * lift },
             style = JustStudyTheme.korean.navLabel, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
     }

@@ -46,6 +46,9 @@ class StartupBenchmark {
 
     @Test fun tabsFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { tabs() }
 
+    /** design/barra-media-luna.md: P90 of the CPU under 8.3 ms (120 Hz). */
+    @Test fun moonFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { moon() }
+
     @Test fun quizFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { quiz() }
 
     @Test fun teacherFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { teacher() }

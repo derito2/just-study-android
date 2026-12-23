@@ -2,6 +2,29 @@
 
 Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y alternativas descartadas. Las de los PoC (fase 1) también van a Engram (`android/*`).
 
+## 2026-12-22 — 0.21.3: nombres cortos bajo los iconos (D0213-4)
+
+- **D0213-4 · Bajo el icono,** en la barra y en la media luna: *MStudy* (Music Study), *LLab* (Listening Lab), *GLab* (Grammar Lab) y *Mistakes* (My Mistakes). El título de cada pantalla y lo que dice TalkBack siguen completos.
+
+## 2026-12-22 — 0.21.3: el cuadro blanco de la barra (D0213-3)
+
+- **D0213-3 · Solo un toque selecciona, y sin cuadro:** los iconos de la barra ya no dibujan la indicación por defecto (`indication = null`), ni al tocar, ni al mantener pulsado, ni al arrastrar. Un dedo que se desliza más del margen de toque del sistema, hacia cualquier lado, deja de ser un toque aunque no salga del icono; antes, un arrastre corto hacia abajo o de lado abría la pantalla. La burbuja, el pop y la animación de los iconos no cambian.
+- **Pruebas** (`HalfMoonTest`): un toque selecciona una vez; deslizar desde cada uno de los cinco no selecciona; y la imagen no cambia ni un píxel con el dedo puesto. Las dos últimas fallaban con el código anterior.
+
+## 2026-12-22 — Barra nueva, PR B: la media luna (D022-11…14)
+
+Ficha: `design/barra-media-luna.md`. **Sustituye** D022-6 (las filas provisionales de More).
+
+- **D022-11 · La media luna:** al deslizar la barra hacia arriba se abre con los 14 iconos en tres capas. Está encima del `Scaffold`, solo existe mientras se ve, y mientras tanto la barra normal no se dibuja (cerrada, las dos coinciden al píxel). La física es la del boceto; todo se lee al dibujar, sin recomponer, y el bucle se para cuando está quieta.
+- **D022-12 · Un catálogo, `BarDestination`:** los 14 con su id estable, título, nombre para TalkBack, icono y destino. Games no tiene destino propio: abre encima del actual, sin barra.
+- **D022-13 · More se queda con Quiz Guide, Dark mode y Settings.** `BetaScreen` se conserva sin entrada.
+- **D022-14 · TalkBack:** los iconos de la barra tienen la acción «Show all screens»; abierta, solo existe la media luna, con «Close» encima de ella y como acción de cada icono. (Debajo de las capas, Android lo daba por tapado y no lo leía.)
+- **Sin sombra** alrededor de la media luna: el boceto la tiene, pero la ficha no la mide y pide no usar desenfoques. ⚠️
+- **Macrobenchmark** (OPPO, modo avión, respaldo de QA): abrir y cerrar 20 veces, CPU P90 6,2 ms (límite 8,3), P99 7,8. Cambiar de pestaña contra la rama de la cabecera, ⚠️ se pasa del +10 %: CPU P90 de 2,4 ms de mediana en la cabecera y 4,1 en la media luna. No es un aumento parejo: cada ronda cae en uno de dos escalones, 2,3–3,1 o 5,6–7,9 ms, y el lento sale en las dos ramas (2 de 9 rondas de la cabecera, 5 de 10 de esta). La mitad de los fotogramas cuesta lo mismo (P50 1,4 ms) y en todas el P90 llega a tiempo (sobran 2,8 ms o más). Sin causa probada: pasa también con la app compilada entera y con el teléfono frío.
+- **Los recorridos** de Games, Reader y Music del macrobenchmark entran ahora por la media luna.
+- **Ronda en StudyQA** (modo avión): se cierra deslizando, tocando fuera (sin tocar la pantalla de debajo), con Atrás y con «Close»; los 14 iconos abren su pantalla y la cierran; deslizar desde la barra no choca con los botones del sistema; buffer `crash` vacío. ✅
+**Descartado:** abrirla dentro del `Scaffold` (movería la pantalla de debajo).
+
 ## 2026-12-22 — La cabecera con el contenido borroso detrás (D022-7…10)
 
 Ficha: `design/cabecera-borrosa.md`.

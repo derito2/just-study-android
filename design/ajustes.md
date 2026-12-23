@@ -11,6 +11,7 @@ Los ID (`AJ-xx`) son los que usan el prompt y los PR.
 ## 1 · Navegación
 
 ### AJ-01 · Barra inferior con 7 destinos y desplazamiento horizontal
+- **Desde D022 manda `design/barra-media-luna.md`:** deslizada hacia arriba, la barra se abre en media luna con 14 iconos. La barra cerrada no cambia.
 - Orden: **Dash** `layout-grid` · **Library** `book-text` · **Flashcards** `layers` · **Quiz** `rocket` · **Teacher** `graduation-cap` · **Games** `gamepad-2` · **Grammar** `languages`.
 - **Dash** es solo la etiqueta visible. Para TalkBack sigue siendo *Dashboard*.
 - **Quiz** cambia de icono: `circle-help` → `rocket`. Se añade `design/icons/rocket.svg`, descargado de Lucide (ISC) y convertido a `ImageVector`, como los demás.
@@ -26,6 +27,8 @@ Los ID (`AJ-xx`) son los que usan el prompt y los PR.
 - **Grammar** pasa a ser un destino de la barra (`TopLevel.Grammar`): sin flecha atrás y con **More** a la derecha de JsTopBar, como Library. El contenido no cambia. Su *Open Library* del estado vacío lleva a Library.
 
 ### AJ-02 · MoreSheet
+**Desde D022-13:** solo Quiz Guide, Dark mode y Settings; lo demás está en la media luna.
+
 Orden nuevo: **Calendar** `calendar-days` 달력 · **Quiz Guide** `book-open-text` 퀴즈 안내 (nuevo, AJ-40) · divisor · **Dark mode** `moon` + ThemeSwitch · **Settings** `settings` 설정.
 Se quitan **Games** y **Grammar**. `book-open-text` entra en `design/icons/` igual que `rocket`.
 

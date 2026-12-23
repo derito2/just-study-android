@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dero.juststudykorean.ui.components.MoreSheetContent
 import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
@@ -21,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** design/beta.md 1: More opens BETA, and each card's Open opens its destination (D022-1). */
+/** design/beta.md 1: BETA (without a way in since the half moon, but kept): each card's Open opens its destination (D022-1). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h905dp-420dpi")
 class BetaTest {
@@ -47,13 +46,5 @@ class BetaTest {
         for (tag in listOf("listening", "grammar", "mistakes", "reader", "music", "notes")) compose.onNodeWithTag("beta-open-$tag").performClick()
         assertEquals(listOf(TopLevel.Listening, TopLevel.GrammarLab, TopLevel.Mistakes, TopLevel.Reader, TopLevel.Music, TopLevel.Notes), opened)
         compose.onNodeWithText("Time here doesn't count toward your streak.").assertExists() // D11-2
-    }
-
-    @Test
-    fun moreHasABetaRowThatOpensBeta() {
-        var beta = 0
-        compose.setContent { JustStudyTheme { MoreSheetContent(darkMode = false, onDarkMode = {}, onOpen = {}, onBeta = { beta++ }) } }
-        compose.onNodeWithText("Beta").performClick()
-        assertEquals(1, beta)
     }
 }

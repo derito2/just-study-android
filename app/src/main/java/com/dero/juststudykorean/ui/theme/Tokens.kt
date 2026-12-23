@@ -34,6 +34,10 @@ object Tokens {
     val ActionPressed = Color(0xFF003D8A)
     val ActionEdge = Color(0xFF002E6B)
     val NavActive = Color(0xFF1E6FD9)
+    // design/barra-media-luna.md 3: the half moon's middle and bottom layers, and its edge as it clicks into place.
+    val MoonMiddle = Color(0xFF0A55B8)
+    val MoonBottom = Color(0xFF003A85)
+    val MoonGlow = Color(0xFF8AB8FF)
     val Go = Color(0xFF58CC02)
     val GoPressed = Color(0xFF4FB802)
     val GoEdge = Color(0xFF58A700)

@@ -106,7 +106,7 @@ class ShellScreenshotTest {
     }
 
     @Test
-    fun moreSheet() = snap("moresheet") { dark -> MoreSheetContent(darkMode = dark, onDarkMode = {}, onOpen = {}) } // D0212-7: with Games and Grammar
+    fun moreSheet() = snap("moresheet") { dark -> MoreSheetContent(darkMode = dark, onDarkMode = {}, onOpen = {}) }
 
     @Test
     fun themeSwitch() = snap("themeswitch") {
