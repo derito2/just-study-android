@@ -49,6 +49,9 @@ class StartupBenchmark {
     /** design/barra-media-luna.md: P90 of the CPU under 8.3 ms (120 Hz). */
     @Test fun moonFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { moon() }
 
+    /** Taking an icon from layer 3 to layer 1: the same limit. */
+    @Test fun swapFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { swapIcons() }
+
     @Test fun quizFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { quiz() }
 
     @Test fun teacherFrames() = frames(CompilationMode.Partial(BaselineProfileMode.Require)) { teacher() }

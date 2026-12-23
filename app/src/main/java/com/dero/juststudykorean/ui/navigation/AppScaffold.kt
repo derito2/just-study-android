@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -48,6 +49,8 @@ fun AppScaffold(
     nav: AppNavState = rememberAppNavState(),
     studyAll: Boolean = false,
     onStudyAllOpened: () -> Unit = {},
+    barOrder: List<String> = emptyList(),
+    onBarOrder: (List<String>) -> Unit = {},
 ) {
     // design/beta.md 8: the Daily Reminder opens All decks' session.
     androidx.compose.runtime.LaunchedEffect(studyAll) {
@@ -131,10 +134,12 @@ fun AppScaffold(
             },
         )
     }
-    val moon = remember { MoonState() } // not saved: a recreated app comes back with the bar closed
+    val saveOrder by rememberUpdatedState(onBarOrder)
+    val openGames = { nav.push(nav.current, Screen.Games) } // as from More before: on top of the current destination
+    val moon = remember { MoonState(BarDestination.order(barOrder)) { saveOrder(it.map(BarDestination::id)) } } // not saved: a recreated app comes back with the bar closed
     Scaffold(
         modifier = Modifier.behind(moon),
-        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.marked, onSelect = nav::select, moon = moon) },
+        bottomBar = { if (!nav.fullScreen) JsBottomBar(current = nav.marked, onSelect = nav::select, moon = moon, onGames = openGames) },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0), // the top bar handles the status bar; the bottom bar, the navigation bar
     ) { padding ->
@@ -146,8 +151,7 @@ fun AppScaffold(
     }
     HalfMoon(
         moon, current = BarDestination.entries.firstOrNull { it.target != null && it.target == nav.marked }, leaving = nav.fullScreen,
-        // Games opens as from More before: on top of the current destination.
-        onOpen = { d -> d.target?.let(nav::select) ?: nav.push(nav.current, Screen.Games) },
+        onOpen = { d -> d.target?.let(nav::select) ?: openGames() },
     )
     if (moreOpen) {
         MoreSheet(

@@ -67,4 +67,12 @@ class UserPrefsTest {
         withPrefs(file) { it.setDecksLayout(DecksLayout.List) }
         assertEquals(DecksLayout.List, withPrefs(file) { it.decksLayout.first() })
     }
+
+    @Test
+    fun theBarsOrderIsSavedAndReadBack() { // D022-15
+        val file = File(tmp.root, "prefs.preferences_pb")
+        assertEquals(emptyList<String>(), withPrefs(file) { it.barOrder.first() })
+        withPrefs(file) { it.setBarOrder(listOf("music", "dash", "notes")) }
+        assertEquals(listOf("music", "dash", "notes"), withPrefs(file) { it.barOrder.first() })
+    }
 }

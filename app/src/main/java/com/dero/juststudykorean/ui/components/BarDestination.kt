@@ -26,5 +26,8 @@ enum class BarDestination(val id: String, val label: String, val icon: Lucide, v
     companion object {
         /** The places of the closed bar. */
         const val InBar = 5
+
+        /** The saved order: unknown and repeated ids go away, and those missing go at the end. */
+        fun order(ids: List<String>): List<BarDestination> = (ids.mapNotNull { id -> entries.firstOrNull { it.id == id } } + entries).distinct()
     }
 }
