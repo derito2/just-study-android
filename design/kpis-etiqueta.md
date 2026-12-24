@@ -61,7 +61,7 @@ La llama es fija. El dueño puede añadir más adelante una animación en ese si
 
 ## 3 · Movimiento
 
-- **Solo la primera vez que el Dashboard enseña sus datos tras abrir la app** (la regla `KpiCountUp` de hoy):
+- **Solo la primera vez que el Dashboard enseña sus datos tras abrir la app** (la regla `KpiCountUp` de hoy), cuando se va la pantalla de inicio:
   - cada cifra rueda de 0 a su valor en 1 s, con 90 ms de retraso entre cifras, curva (0,2, 0,9, 0,2, 1). Sustituye a la cuenta de 400 ms;
   - la etiqueta aparece a los 500 ms: escala de 0 a 1 en 450 ms, curva (0,34, 1,7, 0,6, 1);
   - la flecha de subir o bajar se mueve 3 dp dos veces (700 ms cada una) y se queda quieta.

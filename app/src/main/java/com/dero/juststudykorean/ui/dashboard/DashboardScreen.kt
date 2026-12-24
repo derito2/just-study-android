@@ -4,6 +4,7 @@ import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.rememberKpiClock
 import com.dero.juststudykorean.ui.components.KpiCountUp
 import com.dero.juststudykorean.ui.components.KpiGrid
+import com.dero.juststudykorean.ui.splash.splashCovers
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +67,7 @@ fun DashboardContent(
             val s = ui.summary
             val w = ui.weekly
             LaunchedEffect(s != null) { if (s != null) KpiCountUp.consume() } // M-5: only the first time after the app starts
-            val clock = rememberKpiClock(ready = s != null)
+            val clock = rememberKpiClock(ready = s != null && !splashCovers) // behind the splash nobody would see them come in
             // 26 dp to Today's session: the tags of the second row hang 13 there.
             KpiGrid(Modifier.padding(bottom = 26.dp - Tokens.Space3)) {
                 val streak = s?.streakDays

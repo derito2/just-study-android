@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dero.juststudykorean.ui.splash.SplashOverlay
+import com.dero.juststudykorean.ui.splash.splashCovers
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
@@ -54,6 +56,18 @@ class KpiCountUpTest {
         compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(true) } }
         advance(16)
         assertEquals(KpiEntry.End, clock())
+    }
+
+    /** Seen on the OPPO: the data arrives before the 1.7 s splash goes, and the whole entry ran behind it. */
+    @Test
+    fun itWaitsForTheSplashToGo() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(ready = !splashCovers); SplashOverlay() } }
+        advance(1_500)
+        assertTrue("the splash is there", splashCovers)
+        assertEquals("behind the splash: it waits", 0f, clock())
+        advance(700)
+        assertTrue("gone: ${clock()}", !splashCovers && clock() in 1f..700f)
     }
 
     @Test
