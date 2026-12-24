@@ -8,7 +8,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -16,43 +15,56 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** design/polish.md P-06, M-5: the KPI figures count up from 0 in 400 ms, only the first time after the app starts. */
+/** design/kpis-etiqueta.md 3 (M-5): the KPIs come in once, when the data arrives, only the first time after the app starts. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class KpiCountUpTest {
     @get:Rule(order = 0) val activity = RegisterComponentActivity()
     @get:Rule(order = 1) val compose = createComposeRule()
+    private var clock: () -> Float = { -1f }
+    private var compositions = 0
 
     @Before fun freshLaunch() { KpiCountUp.reset() }
 
+    private fun advance(ms: Long) { compose.mainClock.advanceTimeBy(ms); compose.waitForIdle() }
+
     @Test
-    fun firstTimeItCountsFromZero() {
-        var shown: Long? by mutableStateOf(-1L)
+    fun itWaitsForTheDataAndRunsOnceWithoutRecomposing() {
+        var ready by mutableStateOf(false)
         compose.mainClock.autoAdvance = false
-        compose.setContent { JustStudyTheme(darkTheme = false) { shown = rememberKpiCount(100L) } }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
-        assertEquals("starts at 0", 0L, shown)
-        repeat(8) { compose.mainClock.advanceTimeByFrame(); compose.waitForIdle() }
-        assertTrue("counting: $shown", shown!! in 1..99)
-        compose.mainClock.advanceTimeBy(1000); compose.waitForIdle()
-        assertEquals(100L, shown)
+        compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(ready); compositions++ } }
+        advance(1_000)
+        assertEquals("loading: it waits", 0f, clock())
+        ready = true
+        repeat(5) { advance(16) }
+        val before = compositions
+        advance(600)
+        assertTrue("running: ${clock()}", clock() in 500f..750f)
+        assertEquals("drawing only", before, compositions)
+        advance(3_000)
+        assertEquals(KpiEntry.End, clock())
+        ready = false; advance(100); ready = true; advance(100)
+        assertEquals("the data again: nothing repeats", KpiEntry.End, clock())
     }
 
     @Test
     fun afterTheDashboardHasShownItItIsThereAtOnce() {
         KpiCountUp.consume()
-        var shown: Long? by mutableStateOf(-1L)
         compose.mainClock.autoAdvance = false
-        compose.setContent { JustStudyTheme(darkTheme = false) { shown = rememberKpiCount(100L) } }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
-        assertEquals(100L, shown)
+        compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(true) } }
+        advance(16)
+        assertEquals(KpiEntry.End, clock())
     }
 
     @Test
-    fun whileLoadingThereIsNoNumber() {
-        var shown: Long? by mutableStateOf(-1L)
-        compose.setContent { JustStudyTheme(darkTheme = false) { shown = rememberKpiCount(null) } }
-        compose.waitForIdle()
-        assertNull(shown)
+    fun theTimesOfTheSheet() {
+        assertEquals("second digit, 90 ms later", 0f, KpiEntry.roll(90f, 1))
+        assertEquals(1f, KpiEntry.roll(1_090f, 1))
+        assertEquals("the tag waits 500 ms", 0f, KpiEntry.tag(500f))
+        assertTrue("and goes a little over 1", KpiEntry.tag(750f) > 1f)
+        assertEquals(1f, KpiEntry.tag(950f))
+        assertEquals(listOf(0f, 1f, 0f, 1f, 0f), listOf(1_000f, 1_350f, 1_700f, 2_050f, KpiEntry.End).map { Math.round(KpiEntry.arrow(it) * 1_000) / 1_000f })
+        // At the end every digit of a five-digit figure, the tag and the arrow are in place.
+        assertEquals(listOf(1f, 1f), listOf(KpiEntry.roll(KpiEntry.End, 4), KpiEntry.tag(KpiEntry.End)))
     }
 }

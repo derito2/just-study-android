@@ -20,19 +20,19 @@ Base: `design/shell.md` (tema, JsTopBar, JsBottomBar, StickerButton y estados). 
 
 ## 1 · KPI (StatTile)
 
-Card con borde de 2 dp `line`, radio 16 y relleno 14/12/12 dp, todo centrado. Título `label-caps` en `muted`, valor de 20 sp (800, D0212-2) y, debajo, la comparación (11 sp, 800) con su icono de 16 dp.
+Medidas, colores y movimiento: `design/kpis-etiqueta.md` (D0216). Tarjeta plana `kpi-face`, sin borde, radio 18; las cuatro miden siempre lo mismo (80 dp como mínimo). Título `label-caps`, número de 24 sp (800) con su unidad a 14 sp y, montada en el borde de abajo, una etiqueta redonda.
 
-| KPI | Valor | Comparación |
+| KPI | Valor | Etiqueta |
 |---|---|---|
-| Study streak | `"{n} day"` / `"{n} days"` | Ninguna. Borde y título según la racha: `streak-7` desde 7 días, `streak-15`, `streak-30`, `streak-50` y `streak-70`, cada uno con su `*-title`. A partir de 100 días, 🔥 bajo el número (🔥🔥 a los 150 y 🔥🔥🔥 a los 200), del mismo tamaño que la comparación. Si la racha sube respecto a la última visita, el número da un salto (`bump`: escala 1.15, 280 ms, spring). |
-| Study time | el formato de `studyTime` de la web (`"6 h 40 min"`) | Ninguna. |
-| Words learned/wk (TalkBack: «Words learned this week») | `"{n} word(s)"` | `trending-up` en `correct` / `trending-down` en `wrong` / `minus` en `muted`, más el porcentaje frente a la semana anterior. |
+| Study streak | `"{n} day"` / `"{n} days"` | Una llama, del color del nivel (`streak-7`, `-15`, `-30`, `-50` y `-70`), igual que el título. Desde 100 días, 🔥; 🔥🔥 a los 150 y 🔥🔥🔥 a los 200. Si la racha sube respecto a la última visita, el número da un salto (`bump`: escala 1.15, 280 ms, spring). |
+| Study time | el total, con el formato de `studyTime` de la web (`"6 h 40 min"`) | Lo de los últimos 7 días: `"1 h 45 min this week"` (sesiones y Games). |
+| Words learned/wk (TalkBack: «Words learned this week») | `"{n} word(s)"` | El porcentaje frente a la semana anterior, con su flecha: verde si sube, roja si baja, gris si es igual. *new this week* en verde y *none yet this week* en gris (P-12). |
 | Quiz accuracy/wk (TalkBack: «Quiz accuracy this week») | `"84%"` | Igual que la anterior. |
 
-- **Cargando:** cada valor muestra `—`.
+- **Cargando:** cada valor muestra `—`, sin etiqueta y con el mismo tamaño.
 - **Error:** el recuadro de error de `shell.md` encima de los KPI, con *Try again*.
 
-TalkBack lee *"Up/Down vs last week: +12%"*.
+TalkBack lee *"Up/Down vs last week: +12%"* y, en Study time, *"1 h 45 min this week"*.
 
 ## 2 · Today's session (TodayHero)
 

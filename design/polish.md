@@ -37,7 +37,7 @@ Hoy hay dos (44 + 4 y 36 + 3) usados sin criterio: *Practice this* del hero sale
 
 | Componente único | Sustituye a | Variantes |
 |---|---|---|
-| **StatStrip** | *Done/Correct/Left* del Quiz (`QuestionScreen`), las 4 cifras de PauseSheet y SessionSummary (`GamesScreen`), *New/Due now/Learned/Total* (`DecksScreen`) | `plain` (sin marco: etiqueta `label-caps` `muted` + su coreano `ko-side`, valor 20 sp 800) y `tiled` (cada cifra en su marco de tarjeta, valor 22 sp; es el `StatTile` actual). Columnas de igual ancho; el valor lleva color solo si se pasa (`correct-ink`, `wrong-ink`). |
+| **StatStrip** | *Done/Correct/Left* del Quiz (`QuestionScreen`), las 4 cifras de PauseSheet y SessionSummary (`GamesScreen`), *New/Due now/Learned/Total* (`DecksScreen`) | `plain` (sin marco: etiqueta `label-caps` `muted` + su coreano `ko-side`, valor 20 sp 800) y `tiled` (cada cifra en su tarjeta plana `kpi-face`, sin borde, valor 20 sp; `design/kpis-etiqueta.md` 4). Columnas de igual ancho; el valor lleva color solo si se pasa (`correct-ink`, `wrong-ink`). |
 | **Pill** | `Pill` de `DocumentCard` y `SettingsScreen`, *PRACTICE* de `SpeakingBlock`, la etiqueta de prioridad del hero, *213 cards* de `DeckCard`, la píldora de aviso de `Audio.kt` y de `TeacherScreen` | Tonos: `neutral` (`canvas` + `muted`), `info` (`tint` + `brand-text`), `correct` (`correct-fill` + `correct-ink`), `wrong` (`wrong-fill` + `wrong-ink`), `warn` (`warn-fill` + `fill-warn`). Alto 24 dp, radio completo, relleno 2 × 10 dp, texto `chip` (12 sp, 700), icono opcional de 12 dp. En oscuro, `neutral` lleva borde 1 dp `line`. `AiMark` se queda como está (es un `Pill neutral` con icono). |
 | **ResultBanner** | `AnswerFeedback` (`Feedback.kt`), `FeedbackRibbon` (`GamesScreen.kt`), el recuadro de error de `States.kt` | Tonos `correct`, `wrong`, `neutral`, `warn`. Fondo `*-fill`, **borde 2 dp** (`correct-deco`, `wrong-border`, `tint-border`, `warn`), radio 12 (16 en Games), relleno 16 dp. Icono 20 dp + título 16 sp 700 en `correct-ink` / `wrong-ink`; cuerpo en `fill-ink`, etiquetas en `fill-muted`. Ranura opcional de acción a la derecha (ReplayButton pequeño, *Try again*). |
 | **SearchField** | el buscador de Grammar y el de All vocabulary | Uno solo, **siempre arriba**, pegado bajo la barra superior (ver P-21). |
@@ -77,7 +77,7 @@ Solo las que informan de algo. Todas usan los tiempos de `shell.md` (150 / 240 /
 | M-2 | Cifra *Correct* del Quiz al acertar | escala 1 → 1.18 → 1 | 240 ms `Spring` | sumó |
 | M-3 | Resultados del Quiz: *"{n} / {total}"* | cuenta de 0 a n (un paso por acierto, mínimo 60 ms por paso) | 600 ms máx., ease-out | el resultado se «gana» |
 | M-4 | Tarjeta valorada (Flashcards) | sale: x 0 → ±40 dp (izquierda con *Again*, derecha con el resto) y opacidad → 0; la siguiente entra con `Enter` | 150 ms ease-out + 240 ms | la valoración se envió y a qué lado |
-| M-5 | KPI del Dashboard, **solo la primera vez por arranque** | cuenta de 0 al valor | 400 ms ease-out | los datos acaban de calcularse |
+| M-5 | KPI del Dashboard, **solo la primera vez por arranque** | cada cifra rueda de 0 a su valor, aparece la etiqueta y su flecha salta dos veces | 2,4 s en total (`design/kpis-etiqueta.md` 3) | los datos acaban de calcularse |
 | M-6 | Celda de hoy del calendario al abrir | el anillo `brand` se dibuja (barrido 0 → 360°) | 400 ms ease-in-out, una vez | dónde estás |
 | M-7 | `ResultBanner` al aparecer | y: 8 dp → 0, opacidad 0 → 1 | 240 ms `Spring` | respuesta comprobada |
 | M-8 | Sección plegable (P-30) | alto + giro del chevron 0 → 180° | 240 ms ease-in-out | se abre/cierra |
@@ -118,9 +118,9 @@ Also: -거야, -거예요, (으)ㄹ 만하다             ← 1 línea, elipsis
 
 ### P-12 · Tendencia de los KPI sin dramatismo
 `0 words` con **↘ −100 %** en rojo (`dashboard_arriba_claro`) es correcto y alarmista.
-- Si el valor de esta semana es 0: en vez de la flecha y el porcentaje, **none yet this week** (`trend`, `muted`), sin color.
-- Si la semana pasada fue 0 y esta no: **new this week** (`trend`, `correct-ink`).
-- En el resto de casos, como hoy; el texto usa `correct-ink` / `wrong-ink`.
+- Si el valor de esta semana es 0: en vez de la flecha y el porcentaje, **none yet this week**, en gris.
+- Si la semana pasada fue 0 y esta no: **new this week**, en verde.
+- En el resto de casos, como hoy. Colores e iconos de la etiqueta (D0216): `design/kpis-etiqueta.md` 1.
 
 ### P-13 · Calendario compacto
 - **Hoy:** anillo de 2 dp `brand` **por fuera** de la celda (separado 2 dp) y número en 800. Una celda estudiada de hoy conserva su relleno dentro del anillo. Así «hoy» y «estudiado» no se confunden (`dashboard_medio_claro`: el 15 parece una celda más).

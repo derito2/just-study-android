@@ -1,18 +1,14 @@
 package com.dero.juststudykorean.ui.dashboard
 
 import com.dero.juststudykorean.ui.navigation.LocalPeeking
-import com.dero.juststudykorean.ui.components.rememberKpiCount
+import com.dero.juststudykorean.ui.components.rememberKpiClock
 import com.dero.juststudykorean.ui.components.KpiCountUp
+import com.dero.juststudykorean.ui.components.KpiGrid
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.data.progress.TimelineUnit
@@ -69,28 +66,23 @@ fun DashboardContent(
             val s = ui.summary
             val w = ui.weekly
             LaunchedEffect(s != null) { if (s != null) KpiCountUp.consume() } // M-5: only the first time after the app starts
-            val streakShown = rememberKpiCount(s?.streakDays?.toLong())
-            val timeShown = rememberKpiCount(s?.totalStudySeconds)
-            val wordsShown = rememberKpiCount(w?.wordsThisWeek?.toLong())
-            val accuracyShown = rememberKpiCount(w?.accuracyThisWeek?.let { Math.round(it * 100) })
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+            val clock = rememberKpiClock(ready = s != null)
+            // 26 dp to Today's session: the tags of the second row hang 13 there.
+            KpiGrid(Modifier.padding(bottom = 26.dp - Tokens.Space3)) {
                 val streak = s?.streakDays
                 StatTile(
-                    "Study streak", if (streak == null) "—" else "$streakShown ${if (streak == 1) "day" else "days"}",
-                    Modifier.weight(1f).fillMaxHeight(),
+                    "Study streak", if (streak == null) "—" else "$streak ${if (streak == 1) "day" else "days"}",
                     look = streak?.let { streakLook(it) },
-                    bump = streak != null && ui.previousStreak != null && streak > ui.previousStreak,
+                    bump = streak != null && ui.previousStreak != null && streak > ui.previousStreak, clock = clock,
                 )
-                StatTile("Study time", timeShown?.let { studyTime(it) } ?: "—", Modifier.weight(1f).fillMaxHeight())
-            }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+                StatTile("Study time", s?.let { studyTime(it.totalStudySeconds) } ?: "—", week = w?.let { "${studyTime(it.studySecondsThisWeek)} this week" }, clock = clock)
                 StatTile(
-                    "Words learned/wk", w?.let { "$wordsShown ${if (it.wordsThisWeek == 1) "word" else "words"}" } ?: "—",
-                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { wordsTrend(it.wordsThisWeek, it.wordsLastWeek) }, spoken = "Words learned this week",
+                    "Words learned/wk", w?.let { "${it.wordsThisWeek} ${if (it.wordsThisWeek == 1) "word" else "words"}" } ?: "—",
+                    trend = w?.let { wordsTrend(it.wordsThisWeek, it.wordsLastWeek) }, spoken = "Words learned this week", clock = clock,
                 )
                 StatTile(
-                    "Quiz accuracy/wk", w?.let { if (it.accuracyThisWeek == null) "—" else "$accuracyShown%" } ?: "—",
-                    Modifier.weight(1f).fillMaxHeight(), trend = w?.let { accuracyTrend(it.accuracyThisWeek, it.accuracyLastWeek) }, spoken = "Quiz accuracy this week",
+                    "Quiz accuracy/wk", percent(w?.accuracyThisWeek),
+                    trend = w?.let { accuracyTrend(it.accuracyThisWeek, it.accuracyLastWeek) }, spoken = "Quiz accuracy this week", clock = clock,
                 )
             }
             TodayHero(s?.today, ui.recommended, onPractice, onAsk, photo = photo, notice = ui.notice, hasDocuments = ui.hasDocuments, onGoLibrary = onGoLibrary, onStartQuiz = onStartQuiz)
