@@ -15,6 +15,10 @@ Ficha: `design/kpis-etiqueta.md` (diseño 19, elegido por el dueño). Rama `ui/k
 - **D0216-5 · Entrada (M-5).** Un solo reloj de 2,4 s para los cuatro, leído al dibujar: ruedan las cifras, aparece la etiqueta y salta la flecha, sin recomponer. Solo la primera vez tras abrir la app, y no se repite si los datos cambian. Empieza cuando se va la pantalla de inicio (1,7 s): los datos llegan antes y, detrás de ella, no se veía (visto en el OPPO; a la cuenta de antes le pasaba lo mismo). Con *Quitar animaciones*, directamente el final.
 - **D0216-6 · La flecha salta hacia donde apunta:** la de subir, arriba; la de bajar, abajo. La ficha solo dice «3 dp, dos veces».
 - **D0216-7 · Colores nuevos, a mano** en `design/tokens.json` y en los `.kt`. `tools/design/gen_tokens.py` no se puede ejecutar hoy: `tokens.json` no tiene cambios anteriores de los `.kt` (barra de 68 dp, título de 28 sp, texto de la barra de 11 sp) y los desharía.
+- **Medidas** (OPPO, modo avión, `.benchmark` con el respaldo), `main` → esta rama:
+  - Arranque en frío, medianas de dos rondas alternas: 158 y 152 → 163 y 160 ms (+4 % de media).
+  - Cambiar de pestaña, P90 de CPU en tres rondas: 2,3 / 5,7 / 5,8 → 5,7 / 5,7 / 6,6 ms (mediana, 5,7 en las dos).
+  - Abrir en frío, entrada incluida (`firstSlideFrames`), P90 de CPU: 8,0 → 7,0 ms (límite, 8,3).
 **Descartado:** un componente de texto por cifra (recompone y mide en cada fotograma); cortar un valor largo (se encoge hasta caber).
 
 ## 2026-12-24 — La fogata nueva en Games (D0215-1…5)
