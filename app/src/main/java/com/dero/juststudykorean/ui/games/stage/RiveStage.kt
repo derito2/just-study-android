@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** One write to the Games scene's view model (design/rive/beom/art/scene.rml, docs/poc/10-visual.md §7–9, §12). */
 internal sealed interface RiveInput {
@@ -160,9 +161,17 @@ internal val PaletteColors = listOf(
     "laughK", "cityMid", "towerLit", "towerGlow", "beacon", "windowNight", "cityGlow", "towerShade",
 )
 
+/** The campfire's own colours (`Fogata`, its instances `Oscuro` and `Claro`): the app copies the theme's into `scene/fire`. */
+internal val FireColors = listOf(
+    "fireOutTop", "fireOutBase", "fireMidTop", "fireMidBase", "fireCoreTop", "fireCoreBase", "fireEdge", "sparkHot", "sparkMid", "sparkCold",
+    "haloIn", "haloMid", "haloOut", "ember", "smoke", "logBody", "logShade", "logCut", "stoneFace", "stoneEdge",
+)
+
+private suspend fun ViewModelInstance.colors(names: List<String>) = names.associateWith { getColorFlow(it).first() }
+
 /** The loaded Games scene (the Tall artboard: the whole screen, the game's scene at its bottom); closed by its owner (GamesContent). */
 internal class GamesRive(
-    private val worker: RiveWorker,
+    val worker: RiveWorker,
     val file: RiveFile,
     val artboard: Artboard,
     val stateMachine: StateMachine,
@@ -171,6 +180,8 @@ internal class GamesRive(
     val palette: ViewModelInstance,
     private val night: Map<String, Int>,
     private val dusk: Map<String, Int>,
+    private val fireNight: Map<String, Int>,
+    private val fireDusk: Map<String, Int>,
 ) : AutoCloseable {
     fun write(inputs: List<RiveInput>) = inputs.forEach {
         when (it) {
@@ -180,14 +191,15 @@ internal class GamesRive(
         }
     }
 
-    /** Light ↔ dark without a reload: the global palette's values change in place. */
+    /** Light ↔ dark without a reload: the global palette's and the campfire's values change in place. */
     fun theme(dusk: Boolean) {
         (if (dusk) this.dusk else night).forEach { (name, color) -> palette.setColor(name, color) }
         palette.setNumber("dusk", if (dusk) 1f else 0f)
+        (if (dusk) fireDusk else fireNight).forEach { (name, color) -> vm.setColor("scene/fire/$name", color) }
     }
 
-    /** Motion off: a single fixed frame after each change (the blends are at most 300 ms). */
-    fun settle() { stateMachine.advance(Duration.ZERO); stateMachine.advance(400.milliseconds) }
+    /** Motion off: a single fixed frame after each change. [time]: 2 s, the campfire's longest change (its flare at 16; the big douse's smoke takes 1.1 s). */
+    fun settle(time: Duration = 2.seconds) { stateMachine.advance(Duration.ZERO); stateMachine.advance(time) }
 
     override fun close() {
         vm.close(); palette.close(); stateMachine.close(); artboard.close(); file.close()
@@ -207,10 +219,12 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
         val sm = StateMachine.create(artboard, "Tall").also(opened::add)
         val scene = ViewModelInstance.create(file, ViewModelSource.Named("Tall").defaultInstance()).also(opened::add)
         val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
-        val duskVm = ViewModelInstance.create(file, ViewModelSource.Named("PaletteDusk").defaultInstance())
-        val night = PaletteColors.associateWith { palette.getColorFlow(it).first() }
-        val dusk = duskVm.use { d -> PaletteColors.associateWith { d.getColorFlow(it).first() } }
-        GamesRive(worker, file, artboard, sm, scene, palette, night, dusk)
+        val night = palette.colors(PaletteColors)
+        val dusk = ViewModelInstance.create(file, ViewModelSource.Named("PaletteDusk").defaultInstance()).use { it.colors(PaletteColors) }
+        val (fireNight, fireDusk) = listOf("Oscuro", "Claro").map { name ->
+            ViewModelInstance.create(file, ViewModelSource.Named("Fogata").namedInstance(name)).use { it.colors(FireColors) }
+        }
+        GamesRive(worker, file, artboard, sm, scene, palette, night, dusk, fireNight, fireDusk)
     } catch (e: CancellationException) {
         opened.asReversed().forEach { it.close() }; file?.close(); worker.release("games", "cancelled")
         throw e
@@ -271,7 +285,8 @@ internal fun RiveGameStage(
     // Once the Rive view has bound the view model (its first frame, still invisible), the machine settles in its mode and cast:
     // no blend from the game's layout (two moons) as the opening fades in.
     val now by rememberUpdatedState(riveFull(mode) + cast) // the ending is not repeated: its own effect fired it once
-    LaunchedEffect(sink) { withFrameNanos { }; rive.write(now); rive.settle(); frame++ }
+    // With motion on it skips only that blend, or it would eat the start of the ending.
+    LaunchedEffect(sink) { withFrameNanos { }; rive.write(now); if (still) rive.settle() else rive.settle(400.milliseconds); frame++ }
     val alpha by animateFloatAsState(if (shown) 1f else 0f, if (still) snap() else tween(Motion.Base), label = "scene")
     // GA-33: TalkBack hears the streak from the scene.
     Box(modifier.fillMaxWidth().height(height).clearAndSetSemantics { if (scope.fire >= 2) contentDescription = "Streak ${scope.fire}" }) {

@@ -26,7 +26,7 @@ class RiveStageTest {
 
     @Test
     fun theStreakWritesTheSameNumberToTheWholeCast() {
-        for (n in listOf(2, 3, 15, 16, 17)) {
+        for (n in 1..17) {
             val inputs = riveStreak(n - 1, n, lost = false)
             assertEquals(numbers(n.toFloat()) + Flag("deung/streakFlame", n >= 3), inputs)
         }
@@ -39,6 +39,7 @@ class RiveStageTest {
             listOf(Fire("fire/lostBig"), Fire("deung/lostBig"), Fire("beom/lost")) + numbers(0f) + Flag("deung/streakFlame", false),
             riveStreak(16, 0, lost = true),
         )
+        assertEquals(numbers(3f) + Flag("deung/streakFlame", true), riveStreak(0, 3, lost = false)) // relit after the big douse: no trigger
         assertEquals(numbers(0f) + Flag("deung/streakFlame", false), riveStreak(1, 0, lost = true)) // nothing burning
         assertEquals(numbers(0f) + Flag("deung/streakFlame", false), riveStreak(9, 0, lost = false)) // a new session
     }

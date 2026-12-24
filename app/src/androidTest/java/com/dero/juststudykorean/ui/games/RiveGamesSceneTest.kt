@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,11 +9,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.rive.Fit
+import app.rive.RenderBuffer
 import com.dero.juststudykorean.MainActivity
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.dero.juststudykorean.ui.games.stage.FireColors
 import com.dero.juststudykorean.ui.games.stage.GamesRive
 import com.dero.juststudykorean.ui.games.stage.PaletteColors
 import com.dero.juststudykorean.ui.games.stage.RiveGameStage
@@ -34,12 +38,15 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.nanoseconds
 
 /** Phase 19C (D19-24, 19C-2): the Games .riv loads on the phone, every input the app writes exists, and each state draws (the game, the opening, the end). */
 @RunWith(AndroidJUnit4::class)
@@ -68,6 +75,7 @@ class RiveGamesSceneTest {
         for (p in numbers) withTimeout(3_000) { r.vm.getNumberFlow("scene/$p").first() }
         for (p in flags) withTimeout(3_000) { r.vm.getBooleanFlow("scene/$p").first() }
         for (p in PaletteColors) withTimeout(3_000) { r.palette.getColorFlow(p).first() }
+        for (p in FireColors) withTimeout(3_000) { r.vm.getColorFlow("scene/fire/$p").first() }
         withTimeout(3_000) { r.palette.getNumberFlow("dusk").first() }
         for (p in triggers) { // a trigger exists when firing it reaches a collector
             val got = async { withTimeout(3_000) { r.vm.getTriggerFlow("scene/$p").first() } }
@@ -82,7 +90,7 @@ class RiveGamesSceneTest {
     /**
      * Motion off: each state's fixed frame differs from the one before (fire 2, 15, 16, the big douse, wet, 3, lanterns, dusk, A14;
      * 19C-2: the opening asleep, waking, away and A8; the petals and the sway; the summary's three endings). The opening and the end
-     * write what the app writes with motion on, then the machine settles 400 ms.
+     * write what the app writes with motion on, then the machine settles.
      */
     @Test
     fun eachStateDraws() {
@@ -139,5 +147,63 @@ class RiveGamesSceneTest {
         step("no rounds") { scope.rive!!.write(riveEnding(ending(0, 0), still = false)) }
         assertNotEquals(0, wet)
         assertEquals(true, scope.rive?.still)
+    }
+
+    @Test
+    fun theCampfireFollowsTheStreakAtNight() = campfire(dark = true, flame = listOf(0xFFB457, 0xFFD27A, 0xFFE3A0), stone = 0x31528F)
+
+    @Test
+    fun theCampfireFollowsTheStreakAtDusk() = campfire(dark = false, flame = listOf(0x5EC8FF, 0x8ADAFF, 0xB9EBFF), stone = 0x8F6273)
+
+    /**
+     * The one campfire, with the theme's own colours: 0 to 16 step by step; Beom's whole lap at 16 (360 frames), where its stones never
+     * move and its flame never goes; 16 to 0 to 3; 5 to 0. Drawn off screen at one pixel per unit of the Tall artboard (the scene
+     * starts at y 1418, 2 units per dp: the campfire's base is at 208, 1750), so the numbers do not depend on the phone.
+     */
+    private fun campfire(dark: Boolean, flame: List<Int>, stone: Int) {
+        val r = runBlocking { loadGamesRive(context) }!!; rive = r
+        val scope = StageScope()
+        compose.runOnUiThread { compose.activity.setContent {
+            CompositionLocalProvider(LocalFrozenMotion provides true) {
+                JustStudyTheme(darkTheme = dark) { RiveGameStage(scope, r, height = 905.dp, strip = 216.dp) }
+            }
+        } }
+        compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle() // the view has bound the view model
+        val buffer = RenderBuffer(822, 1810, r.worker)
+        val bitmap = Bitmap.createBitmap(822, 1810, Bitmap.Config.ARGB_8888)
+        fun pixels(x: IntRange, y: IntRange): IntArray {
+            val w = x.last - x.first + 1; val h = y.last - y.first + 1
+            return IntArray(w * h).also { bitmap.getPixels(it, 0, w, x.first, y.first, w, h) }
+        }
+        fun near(a: Int, b: Int, by: Int) = listOf(16, 8, 0).all { abs((a shr it and 255) - (b shr it and 255)) <= by }
+        fun draw(change: () -> Unit) = compose.runOnUiThread { change(); buffer.render(r.artboard, r.stateMachine, Fit.Contain()).copyInto(bitmap) }
+        fun flamePixels() = pixels(176..239, 1618..1747).count { p -> flame.any { near(p, it, 24) } }
+        fun fire() = pixels(170..239, 1690..1775)
+        fun stones() = pixels(120..295, 1750..1775).map { near(it, stone, 4) }
+        var streak = 0
+        fun streakTo(n: Int, lost: Boolean = false) { draw { scope.rive!!.write(riveStreak(streak, n, lost)) }; streak = n }
+        try {
+            streakTo(0)
+            val out = fire()
+            fun burning() = fire().zip(out).count { (now, before) -> !near(now, before, 16) } > 300
+            for (n in 1..16) {
+                streakTo(n)
+                assertEquals("something burns at $n", n >= 2, burning())
+                if (n >= 4) assertTrue("a flame at $n", flamePixels() >= 10)
+            }
+            val base = stones(); val seen = base.count { it }
+            assertTrue("the stones at 16: $seen", seen > 500)
+            for (f in 1..360) {
+                draw { r.stateMachine.advance((1_000_000_000L / 60).nanoseconds) }
+                val now = stones()
+                assertTrue("the stones moved, frame $f", now.indices.count { now[it] && !base[it] } <= 15)
+                assertTrue("the stones are hidden, frame $f", now.count { it } > seen * 0.7)
+                assertTrue("no flame, frame $f", flamePixels() >= 100)
+            }
+            streakTo(0, lost = true); assertFalse("out after 16", burning())
+            streakTo(3); assertTrue("relit at 3", burning())
+            streakTo(5); assertTrue("a flame at 5", burning() && flamePixels() >= 10)
+            streakTo(0, lost = true); assertFalse("out after 5", burning())
+        } finally { compose.runOnUiThread { buffer.close() } }
     }
 }
