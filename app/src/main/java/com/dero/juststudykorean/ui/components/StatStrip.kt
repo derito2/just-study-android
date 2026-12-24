@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -42,7 +41,8 @@ class Stat(val label: String, val value: String, val ko: String? = null, val col
 
 /**
  * design/polish.md P-02: a row of figures of equal width. Plain (no frame): the caps label in `muted` with its Korean beside it,
- * and the value at 20 sp, 800. Tiled: each figure in its own card, the value at 22 sp.
+ * and the value at 20 sp, 800. Tiled: each figure in its own flat card
+ * (design/kpis-etiqueta.md 4), the value at 20 sp.
  */
 @Composable
 fun StatStrip(stats: List<Stat>, modifier: Modifier = Modifier, tiled: Boolean = false) {
@@ -57,8 +57,7 @@ fun StatStrip(stats: List<Stat>, modifier: Modifier = Modifier, tiled: Boolean =
             Column(
                 Modifier.weight(1f).then(
                     if (tiled) Modifier.fillMaxHeight()
-                        .border(Tokens.Border, JustStudyTheme.colors.line, MaterialTheme.shapes.large)
-                        .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
+                        .background(JustStudyTheme.colors.kpiFace, MaterialTheme.shapes.large)
                         .padding(horizontal = 4.dp, vertical = 10.dp)
                     else Modifier,
                 ).clearAndSetSemantics { contentDescription = "${s.label}: ${s.value}" },

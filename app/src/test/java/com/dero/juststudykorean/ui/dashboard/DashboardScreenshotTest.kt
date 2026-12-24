@@ -5,6 +5,10 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -20,7 +24,12 @@ import com.dero.juststudykorean.data.progress.TimelineUnit
 import com.dero.juststudykorean.data.progress.Today
 import com.dero.juststudykorean.data.progress.Weekly
 import com.dero.juststudykorean.ui.components.JsBottomBar
+import com.dero.juststudykorean.ui.components.KpiGrid
+import com.dero.juststudykorean.ui.components.StatTile
+import com.dero.juststudykorean.ui.components.accuracyTrend
 import com.dero.juststudykorean.ui.components.niceMax
+import com.dero.juststudykorean.ui.components.streakLook
+import com.dero.juststudykorean.ui.components.wordsTrend
 import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -73,7 +82,7 @@ class DashboardScreenshotTest {
     private val studied = DashboardUi(
         today = today,
         summary = ProgressSummary(320, 250, 0.78, 40, 24_000, 18, null, Today(today, 15, 12, 0.8, 1_500, 2, 40)),
-        weekly = Weekly(37, 33, 0.84, 0.89, 50, 60),
+        weekly = Weekly(37, 33, 0.84, 0.89, 50, 60, 6_300),
         calendar = month(mapOf(1 to "green", 3 to "yellow", 4 to "green", 5 to "green", 6 to "red", 7 to "green", 8 to "green")),
         recommended = listOf(
             Recommendation(1, "3. -아서/어서", "high", 0.9, 0.4, listOf("mastery 40 % (10 answers)", "not reviewed in 25 days", "3 flashcards due")),
@@ -88,6 +97,13 @@ class DashboardScreenshotTest {
     private val nothing = studied.copy(
         summary = studied.summary!!.copy(today = Today(today, 0, 0, null, 0, 0, 0)),
         recommended = emptyList(),
+    )
+
+    /** The first day: every KPI at zero. */
+    private val firstDay = nothing.copy(
+        summary = ProgressSummary(0, 0, null, 0, 0, 0, null, Today(today, 0, 0, null, 0, 0, 0)),
+        weekly = Weekly(0, null, null, null, 0, 0, 0),
+        previousStreak = 0,
     )
 
     @Test
@@ -123,6 +139,30 @@ class DashboardScreenshotTest {
     @Test
     fun dashboardAt130Percent() = snap("dashboard_130", studied, fontScale = 1.3f)
 
+    @Test
+    fun dashboardAt130PercentDark() = snap("dashboard_130_dark", studied, dark = true, fontScale = 1.3f)
+
+    @Test
+    fun firstDay() = snap("dashboard_first_day", firstDay)
+
+    @Test
+    fun firstDayDark() = snap("dashboard_first_day_dark", firstDay, dark = true)
+
+    /** design/kpis-etiqueta.md 2: every level of the streak. */
+    @Test
+    fun streakLevels() = streaks("dashboard_streaks", dark = false)
+
+    @Test
+    fun streakLevelsDark() = streaks("dashboard_streaks_dark", dark = true)
+
+    private fun streaks(name: String, dark: Boolean) = captureRoboImage("src/test/screenshots/$name.png") {
+        JustStudyTheme(darkTheme = dark) {
+            Box(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp).padding(bottom = 16.dp)) {
+                KpiGrid { listOf(2, 7, 15, 30, 50, 70, 100, 150, 200).forEach { StatTile("Study streak", "$it days", look = streakLook(it)) } }
+            }
+        }
+    }
+
     /** The streak went up since last time (17 → 18): the value at the top of its jump, 140 ms in (scale 1.15). */
     @OptIn(ExperimentalTestApi::class)
     @Test
@@ -142,6 +182,23 @@ class DashboardScreenshotTest {
             setContent { JustStudyTheme { DashboardContent(studied.copy(previousStreak = 17), onMore = {}, onUnit = {}, onPractice = {}, onAsk = {}, onRetry = {}) } }
             mainClock.advanceTimeBy(140)
             onRoot().captureRoboImage("src/test/screenshots/dashboard_streak_bump.png")
+        }
+    }
+
+    /** design/kpis-etiqueta.md 3: 250 ms in the digits roll and there is no tag yet; at 700 ms the tags are popping. */
+    @Test
+    fun kpisComingIn() {
+        for (ms in listOf(250f, 700f)) captureRoboImage("src/test/screenshots/dashboard_kpis_${ms.toInt()}.png") {
+            JustStudyTheme(darkTheme = true) {
+                Box(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp).padding(bottom = 16.dp)) {
+                    KpiGrid {
+                        StatTile("Study streak", "18 days", look = streakLook(18), clock = { ms })
+                        StatTile("Study time", "6 h 40 min", week = "1 h 45 min this week", clock = { ms })
+                        StatTile("Words learned/wk", "37 words", trend = wordsTrend(37, 33), clock = { ms })
+                        StatTile("Quiz accuracy/wk", "84%", trend = accuracyTrend(0.84, 0.89), clock = { ms })
+                    }
+                }
+            }
         }
     }
 

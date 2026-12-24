@@ -4,6 +4,23 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-24 — KPIs con etiqueta (D0216-1…7)
+
+Ficha: `design/kpis-etiqueta.md` (diseño 19, elegido por el dueño). Rama `ui/kpis-etiqueta`, sin cambiar el número de versión.
+
+- **D0216-1 · Tarjetas planas.** Los cuatro KPI del Dashboard y la tira de Flashcards pierden el borde y usan `kpi-face`. Bajo cada KPI, una etiqueta redonda montada en el borde: la llama de la racha, el tiempo de esta semana o la comparación de hoy.
+- **D0216-2 · Las cuatro miden siempre lo mismo.** `KpiGrid` da a todas el alto de la que más necesita (80 dp como mínimo), también cargando y con letra grande. Antes solo se igualaba cada fila.
+- **D0216-3 · Study time de esta semana.** `Weekly.studySecondsThisWeek` suma los mismos segundos que el total (sesiones y Games con alguna ronda) desde hace 7 días exactos, como *Words learned/wk*. El total no cambia. TalkBack añade «1 h 45 min this week».
+- **D0216-4 · Los niveles de la racha** cambian el borde por la etiqueta, y sus títulos tienen un color para claro y otro para oscuro. Desde 100 días, 🔥 en lugar de la llama.
+- **D0216-5 · Entrada (M-5).** Un solo reloj de 2,4 s para los cuatro, leído al dibujar: ruedan las cifras, aparece la etiqueta y salta la flecha, sin recomponer. Solo la primera vez tras abrir la app, y no se repite si los datos cambian. Empieza cuando se va la pantalla de inicio (1,7 s): los datos llegan antes y, detrás de ella, no se veía (visto en el OPPO; a la cuenta de antes le pasaba lo mismo). Con *Quitar animaciones*, directamente el final.
+- **D0216-6 · La flecha salta hacia donde apunta:** la de subir, arriba; la de bajar, abajo. La ficha solo dice «3 dp, dos veces».
+- **D0216-7 · Colores nuevos, a mano** en `design/tokens.json` y en los `.kt`. `tools/design/gen_tokens.py` no se puede ejecutar hoy: `tokens.json` no tiene cambios anteriores de los `.kt` (barra de 68 dp, título de 28 sp, texto de la barra de 11 sp) y los desharía.
+- **Medidas** (OPPO, modo avión, `.benchmark` con el respaldo), `main` → esta rama:
+  - Arranque en frío, medianas de dos rondas alternas: 158 y 152 → 163 y 160 ms (+4 % de media).
+  - Cambiar de pestaña, P90 de CPU en tres rondas: 2,3 / 5,7 / 5,8 → 5,7 / 5,7 / 6,6 ms (mediana, 5,7 en las dos).
+  - Abrir en frío, entrada incluida (`firstSlideFrames`), P90 de CPU: 8,0 → 7,0 ms (límite, 8,3).
+**Descartado:** un componente de texto por cifra (recompone y mide en cada fotograma); cortar un valor largo (se encoge hasta caber).
+
 ## 2026-12-24 — La fogata nueva en Games (D0215-1…5)
 
 Rama `anim/1-fogata`, sin cambiar el número de versión. Diseño aprobado por el dueño: fogata de rachas, de 0 a 16.

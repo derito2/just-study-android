@@ -157,12 +157,17 @@ private const val SceneFadeMs = 120
 
 private fun ramp(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).coerceIn(0f, 1f)
 
+/** Whether the splash is over the app: what the owner should see come in waits for it to go (the Dashboard's KPIs). */
+var splashCovers by mutableStateOf(false)
+    private set
+
 /** One scene at random each time the app opens, over the app for a moment: parallax, title in, fade out. A tap closes it. */
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class) // a short load without a scope of its own; read only once it completed
 @Composable
 fun SplashOverlay() {
     var visible by rememberSaveable { mutableStateOf(true) } // not again after a rotation
     if (!visible) return
+    DisposableEffect(Unit) { splashCovers = true; onDispose { splashCovers = false } }
     val context = LocalContext.current
     var scene by remember { mutableStateOf<SceneData?>(null) }
     var rive by remember { mutableStateOf<RiveScene?>(null) }

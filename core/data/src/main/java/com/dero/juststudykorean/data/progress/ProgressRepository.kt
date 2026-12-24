@@ -47,6 +47,8 @@ data class Weekly(
     val accuracyLastWeek: Double?,
     val answersThisWeek: Int,
     val answersLastWeek: Int,
+    /** Study sessions and Games of these 7 days: the same seconds as [ProgressSummary.totalStudySeconds]. */
+    val studySecondsThisWeek: Long,
 )
 
 data class CalendarDay(
@@ -196,6 +198,7 @@ class ProgressRepository @Inject constructor(private val db: JustStudyDatabase, 
         Weekly(
             words(thisStart, null), if (hadCardsBefore) words(lastStart, thisStart) else null,
             accuracy(correctNow, totalNow), accuracy(correctBefore, totalBefore), totalNow, totalBefore,
+            (db.studySessionsDao().all().map { it.startedAt to it.durationSeconds } + games()).sumOf { (at, seconds) -> if (at >= thisStart) seconds else 0L },
         )
     }
 
