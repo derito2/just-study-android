@@ -4,6 +4,24 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-24 — La fogata nueva en Games (D0215-1…5)
+
+Rama `anim/1-fogata`, sin cambiar el número de versión. Diseño aprobado por el dueño: fogata de rachas, de 0 a 16.
+
+- **D0215-1 · Una sola fogata, siempre a la vista** (regla del dueño). Antes había dos copias, `fire` y `fireFront`, que se turnaban con la opacidad. Ahora la misma fogata cambia de orden (`DrawRules`), delante o detrás de Beom, en las vueltas de la 15 y la 16. Ninguna animación toca su sitio, su tamaño ni su opacidad, y su bucle no se reinicia. Solo se apaga al perder la racha.
+- **D0215-2 · Mismas entradas:** `fire/streak`, `fire/lost` y `fire/lostBig`. Sus 20 colores se copian en la misma instancia al cambiar de tema, desde `Oscuro` y `Claro`.
+- **D0215-3 · «Quitar animaciones» avanza 2 s, no 400 ms.** Con 400 ms, piedras y anillos salían a medias. Con animaciones, al abrir se siguen saltando solo 400 ms.
+- **D0215-4 · Los `.rml` de los personajes nuevos no van al repo** (el dueño, 2026-12-24): pesan demasiado. Al repo van `scene.riv` y `design/rive/beom/armar_escena.py`, que arma la escena en `build/escena` sin tocar `art/`.
+- **D0215-5 · La escena de respaldo en Canvas no cambia.**
+- **Medidas** (OPPO, modo avión, `.benchmark`, noche, rachas 3 / 15 / 16), antes → después:
+  - Memoria: 176 / 186 / 186 → 205 / 203 / 205 MB (límite propuesto, 225). Atardecer: 191 / 197 / 194 MB.
+  - P90: 9 / 9 / 9 → 9 / 6 / 7 ms. P99: 11 / 11 / 11 → 11 / 10 / 11 ms.
+  - Abrir Games: 149 → 149 ms de media. Cálculo de Rive hasta el primer dibujo: 83 → 100 ms (4 y 2 medidas).
+  - `scene.riv`: 2,87 → 3,69 MB.
+  - Perder con 16, en StudyQA y con las dos versiones: P90 de 9 a 10 ms y P99 de 11 a 12 ms, iguales antes y después. Memoria, mediana de cuatro: 218 → 233 MB. StudyQA gasta más que `.benchmark`, y perder no suma: 211 a 221 MB corriendo y 213 a 215 después.
+- **Sin medir:** cuánto tarda Teacher, que carga el mismo archivo.
+**Descartado:** una segunda vista de Rive solo para la fogata (la de la prueba); dos copias que se turnan.
+
 ## 2026-12-23 — Deslizar entre las cinco pantallas de la barra (D0214-1…10)
 
 Ficha: `design/deslizar-pantallas.md`. Rama `ui/deslizar-pantallas`, sin cambiar el número de versión.
