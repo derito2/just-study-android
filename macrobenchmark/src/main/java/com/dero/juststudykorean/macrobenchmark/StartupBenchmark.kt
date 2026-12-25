@@ -86,6 +86,12 @@ class StartupBenchmark {
         Thread.sleep(6_000)
     }
 
+    /** design/racha-deung: the Dashboard entered seven times with a streak of 200 (the most leaves), a scene each; P90 of the CPU under 8.3 ms (120 Hz). */
+    @Test fun streakFrames() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
+        startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.StreakBenchActivity"))
+        Thread.sleep(21_000)
+    }
+
     /** Phase 17: the same in the light theme (the sunset and the blue campfire); same reference. */
     @Test fun campfireFramesLight() = rule.measureRepeated(TARGET, listOf(FrameTimingMetric()), CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD, iterations = 3) {
         startActivityAndWait(android.content.Intent().setClassName(TARGET, "com.dero.juststudykorean.benchmark.CampfireBenchActivity").putExtra("light", true))

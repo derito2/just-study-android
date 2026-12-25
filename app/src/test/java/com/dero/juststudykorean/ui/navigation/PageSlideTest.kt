@@ -53,6 +53,7 @@ import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
+import com.dero.juststudykorean.ui.dashboard.streak.streakLot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -237,9 +238,11 @@ class PageSlideTest {
         compose.onNodeWithContentDescription("Library").performClick()
         compose.waitForIdle()
         log.clear()
+        streakLot.play(scene = false)
         swipe(-0.3f)
         swipe(0.3f)
         assertEquals(TopLevel.Library, nav.current)
+        assertFalse("the Dashboard wasn't entered: its streak keeps the scene", streakLot.entered)
         assertTrue("the current screen didn't notice: $log", log.none { it.startsWith("Library") })
         assertTrue("nobody resumed: $log", log.none { it.endsWith("resumed") })
         log.clear()
