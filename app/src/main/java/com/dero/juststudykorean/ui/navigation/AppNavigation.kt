@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import com.dero.juststudykorean.ui.dashboard.streak.streakLot
 
 /**
  * A screen on a tab's stack: the tab root, a More section opened on top of that tab, or a [Screen] on top
@@ -114,7 +115,12 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
         val stack = stacks.getValue(tab)
         if (replace && stack.last().screen != null) stack.removeAt(stack.lastIndex)
         stack.add(Route(tab, screen = screen))
+        moved()
     }
+
+    /** Going to the Dashboard's root is what plays its streak's scene: a saved state that comes back (a rotation) hasn't gone anywhere. */
+    private fun moved() = streakLot.at(current == TopLevel.Dashboard && stacks.getValue(current).size == 1)
+    init { moved() }
 
     /** Dashboard's stack, plus the current tab's stack on top. */
     val visibleTabs: List<TopLevel> get() = if (current == TopLevel.Dashboard) listOf(current) else listOf(TopLevel.Dashboard, current)
@@ -124,9 +130,10 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
      * drops its More sections (D0202-1), so coming back shows the tab, not Settings.
      */
     fun select(tab: TopLevel) {
-        if (tab == current) { stacks.getValue(tab).let { it.removeRange(1, it.size) }; _reselected.tryEmit(tab); return }
+        if (tab == current) { stacks.getValue(tab).let { it.removeRange(1, it.size) }; _reselected.tryEmit(tab); return moved() }
         stacks.getValue(current).let { s -> s.indexOfFirst { it.section != null }.takeIf { it > 0 }?.let { s.removeRange(it, s.size) } }
         current = tab
+        moved()
     }
 
     /** Opens a More section on top of the current tab (back to it if it is already on the stack). */
@@ -134,11 +141,13 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
         val stack = stacks.getValue(current)
         val at = stack.indexOf(Route(current, section))
         if (at >= 0) stack.removeRange(at + 1, stack.size) else stack.add(Route(current, section))
+        moved()
     }
 
     fun back() {
         val stack = stacks.getValue(current)
         if (stack.size > 1) stack.removeAt(stack.lastIndex) else current = TopLevel.Dashboard
+        moved()
     }
 
     companion object {
@@ -164,4 +173,7 @@ class AppNavState(current: TopLevel, sections: Map<TopLevel, List<Route>>) {
 }
 
 @Composable
-fun rememberAppNavState(): AppNavState = rememberSaveable(saver = AppNavState.saver) { AppNavState(TopLevel.Dashboard, emptyMap()) }
+fun rememberAppNavState(): AppNavState = rememberSaveable(saver = AppNavState.saver) {
+    streakLot.at(home = false) // the app opens: that is an entry, also if the process was still alive
+    AppNavState(TopLevel.Dashboard, emptyMap())
+}
