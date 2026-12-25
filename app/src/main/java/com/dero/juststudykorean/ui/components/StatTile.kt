@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -57,23 +60,6 @@ enum class TrendDirection { Up, Down, Same, None, New }
 
 /** Change against last week: arrow and "+12%" (the web's wordsTrend / accuracyTrend). */
 data class Trend(val direction: TrendDirection, val label: String)
-
-/** Streak look (design/kpis-etiqueta.md 2): the tag's base color, the color of the title and the flame, and 🔥 from 100 days. */
-data class StreakLook(val base: Color, val title: Color, val fires: Int)
-
-@Composable
-fun streakLook(days: Int): StreakLook {
-    val c = JustStudyTheme.colors
-    val (base, title) = when {
-        days >= 70 -> c.streak70 to c.streak70Title
-        days >= 50 -> c.streak50 to c.streak50Title
-        days >= 30 -> c.streak30 to c.streak30Title
-        days >= 15 -> c.streak15 to c.streak15Title
-        days >= 7 -> c.streak7 to c.streak7Title
-        else -> c.kpiGray to c.kpiGrayInk
-    }
-    return StreakLook(base, title, if (days >= 200) 3 else if (days >= 150) 2 else if (days >= 100) 1 else 0)
-}
 
 /** Two columns 12 dp apart and rows 24 dp apart (the tags hang there): every card as tall as the tallest one needs, and at least 80 dp. */
 @Composable
@@ -90,10 +76,8 @@ fun KpiGrid(modifier: Modifier = Modifier, tiles: @Composable () -> Unit) = Layo
 }
 
 /**
- * KPI card (design/kpis-etiqueta.md 1): flat, no border; `label-caps` title, the figure and, over the bottom edge, a tag with
- * the [trend], the flame of the [look] or the time of this [week]. With none of the three (loading) there is no tag and the card
- * measures the same. [spoken] is what TalkBack says for a shortened [label]. [bump] makes the figure jump once (scale 1.15,
- * 280 ms, spring). [clock]: see [rememberKpiClock].
+ * A KPI (design/kpis-etiqueta.md 1): its card with, over the bottom edge, a tag with the [trend] or the time of this [week].
+ * With neither (loading) there is no tag and the card measures the same.
  */
 @Composable
 fun StatTile(
@@ -101,41 +85,20 @@ fun StatTile(
     value: String,
     modifier: Modifier = Modifier,
     trend: Trend? = null,
-    look: StreakLook? = null,
     week: String? = null,
-    bump: Boolean = false,
     spoken: String = label,
     clock: () -> Float = { KpiEntry.End },
 ) {
     val colors = JustStudyTheme.colors
-    val scale = remember { Animatable(1f) }
-    LaunchedEffect(bump) {
-        if (bump) {
-            scale.animateTo(1.15f, tween(140, easing = Motion.Spring))
-            scale.animateTo(1f, tween(140, easing = Motion.Spring))
-        }
-    }
     val trendText = trend?.let {
         when (it.direction) {
             TrendDirection.None, TrendDirection.New -> it.label
             else -> "${if (it.direction == TrendDirection.Up) "Up" else if (it.direction == TrendDirection.Down) "Down" else "Same"} vs last week: ${it.label}"
         }
     }
-    Box(
-        modifier
-            .background(colors.kpiFace, RoundedCornerShape(18.dp))
-            .clearAndSetSemantics { contentDescription = listOfNotNull(spoken, value, trendText, week).joinToString(". ") },
-    ) {
-        // The bottom 18 dp are the tag's: 13 inside the card, 4 of ring and 1 of air.
-        Column(Modifier.fillMaxWidth().padding(start = Tokens.Space3, end = Tokens.Space3, top = Tokens.Space3, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label.uppercase(), style = MaterialTheme.typography.labelMedium.copy(lineHeightStyle = Tight), color = look?.title ?: colors.kpiGrayInk, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(3.dp))
-            KpiFigure(value, clock, Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
-        }
+    KpiCard(label, value, modifier, spoken = listOfNotNull(spoken, value, trendText, week), clock = clock) {
         val tag = Modifier.align(Alignment.BottomCenter).offset(y = 13.dp)
         when {
-            look != null && look.fires > 0 -> KpiTag(null, "🔥".repeat(look.fires), look.base, look.title, clock, tag, textSize = 14.sp)
-            look != null -> KpiTag(Lucide.Flame, "", look.base, look.title, clock, tag)
             week != null -> KpiTag(Lucide.Clock, week, colors.kpiBlue, colors.kpiBlueInk, clock, tag)
             trend != null -> when (trend.direction) {
                 TrendDirection.Up -> KpiTag(Lucide.TrendingUp, trend.label, colors.correctDeco, colors.kpiGreenInk, clock, tag, hop = -3)
@@ -144,6 +107,59 @@ fun StatTile(
                 TrendDirection.Same, TrendDirection.None -> KpiTag(Lucide.Minus, trend.label, colors.kpiGray, colors.kpiGrayInk, clock, tag)
             }
         }
+    }
+}
+
+/**
+ * The card of a KPI: flat, no border; `label-caps` title and the figure, always centered. [spoken] is what TalkBack reads. [bump]
+ * makes the figure jump once (scale 1.15, 280 ms, spring). [clock]: see [rememberKpiClock]. [titleRoom] (a title of one line, that
+ * shrinks to fit) and [figureRoom] are the free space at the sides, and [bottom], under the figure. [behind] goes under the text and [over], on top of it.
+ */
+@Composable
+internal fun KpiCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    spoken: List<String> = listOf(label, value),
+    titleColor: Color = JustStudyTheme.colors.kpiGrayInk,
+    bump: Boolean = false,
+    clock: () -> Float,
+    titleRoom: Dp? = null,
+    figureRoom: Dp = Tokens.Space3,
+    bottom: Dp = 22.dp,
+    behind: @Composable BoxScope.() -> Unit = {},
+    over: @Composable BoxScope.() -> Unit,
+) {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(bump) {
+        if (bump) {
+            scale.animateTo(1.15f, tween(140, easing = Motion.Spring))
+            scale.animateTo(1f, tween(140, easing = Motion.Spring))
+        }
+    }
+    Box(
+        modifier
+            .background(JustStudyTheme.colors.kpiFace, RoundedCornerShape(18.dp))
+            .clearAndSetSemantics { contentDescription = spoken.joinToString(". ") },
+    ) {
+        behind()
+        // The bottom is the tag's: 13 dp inside the card, 4 of ring and some air. The 3 dp between the title and the figure are
+        // already in the title: Poppins is taller than its line.
+        Column(Modifier.fillMaxWidth().padding(top = Tokens.Space3, bottom = bottom), horizontalAlignment = Alignment.CenterHorizontally) {
+            val style = MaterialTheme.typography.labelMedium.copy(lineHeightStyle = Tight, color = titleColor, textAlign = TextAlign.Center)
+            if (titleRoom == null) Text(label.uppercase(), Modifier.padding(horizontal = Tokens.Space3), style = style)
+            else {
+                // As tall as without shrinking, so the card measures the same in every scene.
+                val measurer = rememberTextMeasurer()
+                val tall = with(LocalDensity.current) { remember(measurer, label, style) { measurer.measure(label.uppercase(), style, maxLines = 1).size.height }.toDp() }
+                BasicText(
+                    label.uppercase(), Modifier.padding(horizontal = titleRoom).height(tall).wrapContentHeight(), style = style, maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize),
+                )
+            }
+            KpiFigure(value, clock, Modifier.padding(horizontal = figureRoom).graphicsLayer { scaleX = scale.value; scaleY = scale.value })
+        }
+        over()
     }
 }
 
@@ -200,7 +216,7 @@ private fun kpiText(value: String, numbers: List<MatchResult>, digits: Color?) =
 
 /** The round tag over a KPI's bottom edge: 26 dp tall, with a 4 dp ring of the screen's background. Its text shrinks (to 9 sp) to stay inside the card. */
 @Composable
-internal fun KpiTag(icon: Lucide?, text: String, base: Color, ink: Color, clock: () -> Float, modifier: Modifier = Modifier, textSize: TextUnit = 11.5.sp, hop: Int = 0) {
+internal fun KpiTag(icon: Lucide, text: String, base: Color, ink: Color, clock: () -> Float, modifier: Modifier = Modifier, hop: Int = 0) {
     val background = MaterialTheme.colorScheme.background
     val fill = base.copy(alpha = 0.26f).compositeOver(background)
     Row(
@@ -215,11 +231,11 @@ internal fun KpiTag(icon: Lucide?, text: String, base: Color, ink: Color, clock:
         horizontalArrangement = Arrangement.spacedBy(Tokens.Space1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) LucideIcon(icon, contentDescription = null, Modifier.graphicsLayer { translationY = hop.dp.toPx() * KpiEntry.arrow(clock()) }, size = 15.dp, strokeWidth = 2.4f, tint = ink)
-        if (text.isNotEmpty()) BasicText(
+        LucideIcon(icon, contentDescription = null, Modifier.graphicsLayer { translationY = hop.dp.toPx() * KpiEntry.arrow(clock()) }, size = 15.dp, strokeWidth = 2.4f, tint = ink)
+        BasicText(
             text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = JustStudyTheme.korean.trend.copy(fontSize = textSize, lineHeight = TextUnit.Unspecified, fontWeight = FontWeight.Bold, color = ink),
-            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = textSize),
+            style = JustStudyTheme.korean.trend.copy(fontSize = 11.5.sp, lineHeight = TextUnit.Unspecified, fontWeight = FontWeight.Bold, color = ink),
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 11.5.sp),
         )
     }
 }

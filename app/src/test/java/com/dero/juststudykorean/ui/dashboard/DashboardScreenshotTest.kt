@@ -28,7 +28,10 @@ import com.dero.juststudykorean.ui.components.KpiGrid
 import com.dero.juststudykorean.ui.components.StatTile
 import com.dero.juststudykorean.ui.components.accuracyTrend
 import com.dero.juststudykorean.ui.components.niceMax
-import com.dero.juststudykorean.ui.components.streakLook
+import com.dero.juststudykorean.ui.dashboard.streak.STREAK_END
+import com.dero.juststudykorean.ui.dashboard.streak.StreakScene
+import com.dero.juststudykorean.ui.dashboard.streak.StreakShow
+import com.dero.juststudykorean.ui.dashboard.streak.StreakTile
 import com.dero.juststudykorean.ui.components.wordsTrend
 import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -158,7 +161,7 @@ class DashboardScreenshotTest {
     private fun streaks(name: String, dark: Boolean) = captureRoboImage("src/test/screenshots/$name.png") {
         JustStudyTheme(darkTheme = dark) {
             Box(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp).padding(bottom = 16.dp)) {
-                KpiGrid { listOf(2, 7, 15, 30, 50, 70, 100, 150, 200).forEach { StatTile("Study streak", "$it days", look = streakLook(it)) } }
+                KpiGrid { listOf(2, 7, 15, 30, 50, 70, 100, 150, 200).forEach { StreakTile(it, StreakShow({ StreakScene.Pendulum }, { STREAK_END })) } }
             }
         }
     }
@@ -179,7 +182,7 @@ class DashboardScreenshotTest {
         com.dero.juststudykorean.ui.components.KpiCountUp.consume()
         runComposeUiTest {
             mainClock.autoAdvance = false
-            setContent { JustStudyTheme { DashboardContent(studied.copy(previousStreak = 17), onMore = {}, onUnit = {}, onPractice = {}, onAsk = {}, onRetry = {}) } }
+            setContent { CompositionLocalProvider(LocalFrozenMotion provides true) { JustStudyTheme { DashboardContent(studied.copy(previousStreak = 17), onMore = {}, onUnit = {}, onPractice = {}, onAsk = {}, onRetry = {}) } } }
             mainClock.advanceTimeBy(140)
             onRoot().captureRoboImage("src/test/screenshots/dashboard_streak_bump.png")
         }
@@ -192,7 +195,7 @@ class DashboardScreenshotTest {
             JustStudyTheme(darkTheme = true) {
                 Box(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp).padding(bottom = 16.dp)) {
                     KpiGrid {
-                        StatTile("Study streak", "18 days", look = streakLook(18), clock = { ms })
+                        StreakTile(18, StreakShow({ StreakScene.Pendulum }, { ms / 1000 }), clock = { ms })
                         StatTile("Study time", "6 h 40 min", week = "1 h 45 min this week", clock = { ms })
                         StatTile("Words learned/wk", "37 words", trend = wordsTrend(37, 33), clock = { ms })
                         StatTile("Quiz accuracy/wk", "84%", trend = accuracyTrend(0.84, 0.89), clock = { ms })

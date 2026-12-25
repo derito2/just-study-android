@@ -5,8 +5,6 @@ import com.dero.juststudykorean.ui.components.rememberKpiClock
 import com.dero.juststudykorean.ui.components.KpiCountUp
 import com.dero.juststudykorean.ui.components.KpiGrid
 import com.dero.juststudykorean.ui.splash.splashCovers
-import com.dero.juststudykorean.ui.theme.JustStudyTheme
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +28,9 @@ import com.dero.juststudykorean.ui.components.StatTile
 import com.dero.juststudykorean.ui.components.TodayHero
 import com.dero.juststudykorean.ui.components.accuracyTrend
 import com.dero.juststudykorean.ui.components.percent
-import com.dero.juststudykorean.ui.components.streakLook
+import com.dero.juststudykorean.ui.dashboard.streak.StreakTile
+import com.dero.juststudykorean.ui.dashboard.streak.rememberStreakShow
+import com.dero.juststudykorean.ui.dashboard.streak.streakLevel
 import com.dero.juststudykorean.ui.components.studyTime
 import com.dero.juststudykorean.ui.components.wordsTrend
 import com.dero.juststudykorean.ui.theme.Tokens
@@ -68,14 +67,11 @@ fun DashboardContent(
             val w = ui.weekly
             LaunchedEffect(s != null) { if (s != null) KpiCountUp.consume() } // M-5: only the first time after the app starts
             val clock = rememberKpiClock(ready = s != null && !splashCovers) // behind the splash nobody would see them come in
+            val show = rememberStreakShow(ready = s != null && !splashCovers, scenes = s != null && streakLevel(s.streakDays) > 0)
             // 26 dp to Today's session: the tags of the second row hang 13 there.
             KpiGrid(Modifier.padding(bottom = 26.dp - Tokens.Space3)) {
                 val streak = s?.streakDays
-                StatTile(
-                    "Study streak", if (streak == null) "—" else "$streak ${if (streak == 1) "day" else "days"}",
-                    look = streak?.let { streakLook(it) },
-                    bump = streak != null && ui.previousStreak != null && streak > ui.previousStreak, clock = clock,
-                )
+                StreakTile(streak, show, bump = streak != null && ui.previousStreak != null && streak > ui.previousStreak, clock = clock)
                 StatTile("Study time", s?.let { studyTime(it.totalStudySeconds) } ?: "—", week = w?.let { "${studyTime(it.studySecondsThisWeek)} this week" }, clock = clock)
                 StatTile(
                     "Words learned/wk", w?.let { "${it.wordsThisWeek} ${if (it.wordsThisWeek == 1) "word" else "words"}" } ?: "—",

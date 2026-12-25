@@ -20,11 +20,11 @@ Base: `design/shell.md` (tema, JsTopBar, JsBottomBar, StickerButton y estados). 
 
 ## 1 · KPI (StatTile)
 
-Medidas, colores y movimiento: `design/kpis-etiqueta.md` (D0216). Tarjeta plana `kpi-face`, sin borde, radio 18; las cuatro miden siempre lo mismo (80 dp como mínimo). Título `label-caps`, número de 24 sp (800) con su unidad a 14 sp y, montada en el borde de abajo, una etiqueta redonda.
+Medidas, colores y movimiento: `design/kpis-etiqueta.md` (D0216). Tarjeta plana `kpi-face`, sin borde, radio 18; las cuatro miden siempre lo mismo (80 dp como mínimo). Título `label-caps`, número de 24 sp (800) con su unidad a 14 sp y, montada en el borde de abajo, una etiqueta redonda (en la racha, Deung).
 
 | KPI | Valor | Etiqueta |
 |---|---|---|
-| Study streak | `"{n} day"` / `"{n} days"` | Una llama, del color del nivel (`streak-7`, `-15`, `-30`, `-50` y `-70`), igual que el título. Desde 100 días, 🔥; 🔥🔥 a los 150 y 🔥🔥🔥 a los 200. Si la racha sube respecto a la última visita, el número da un salto (`bump`: escala 1.15, 280 ms, spring). |
+| Study streak | `"{n} day"` / `"{n} days"` | Ninguna: Deung, con su borde y su laurel del color del nivel, igual que el título (`design/racha-deung/RACHA_DEUNG.md`, D0217). Cada vez que entras al Dashboard hace una de sus siete escenas (2,5 s) y se queda quieto; con menos de 7 días, duerme. Si la racha sube respecto a la última visita, el número da un salto (`bump`: escala 1.15, 280 ms, spring). |
 | Study time | el total, con el formato de `studyTime` de la web (`"6 h 40 min"`) | Lo de los últimos 7 días: `"1 h 45 min this week"` (sesiones y Games). |
 | Words learned/wk (TalkBack: «Words learned this week») | `"{n} word(s)"` | El porcentaje frente a la semana anterior, con su flecha: verde si sube, roja si baja, gris si es igual. *new this week* en verde y *none yet this week* en gris (P-12). |
 | Quiz accuracy/wk (TalkBack: «Quiz accuracy this week») | `"84%"` | Igual que la anterior. |

@@ -25,7 +25,7 @@ Elegido por el dueño el 2026-12-24. Los prototipos no se suben al repo: `dashbo
 
 | KPI | Icono | Texto | Color |
 |---|---|---|---|
-| Study streak | `flame` | ninguno | el de su nivel (sección 2) |
+| Study streak | sin esta etiqueta: Deung (sección 2) | | |
 | Study time | `clock` | `{studyTime} this week` | azul |
 | Words learned/wk | `trending-up`, `trending-down`, `minus` o `sparkles` | el de hoy (`wordsTrend`) | verde si sube o es nuevo, rojo si baja, gris si es igual o no hay |
 | Quiz accuracy/wk | igual | el de hoy (`accuracyTrend`) | igual |
@@ -43,21 +43,21 @@ Elegido por el dueño el 2026-12-24. Los prototipos no se suben al repo: `dashbo
 
 **Cargando:** el valor es `—` y no hay etiqueta, pero la tarjeta ya mide lo mismo.
 
-## 2 · Study streak: los niveles
+## 2 · Study streak: Deung
 
-Son los de hoy (7, 15, 30, 50 y 70 días). Como ya no hay borde, el color va en el título y en la etiqueta.
+Manda `design/racha-deung/RACHA_DEUNG.md` (D0217): el borde, el laurel, Deung y su fuego, con siete escenas y nueve niveles. El 🔥 de 100, 150 y 200 días ya no está. De esta ficha siguen valiendo la tarjeta, el texto, los tamaños y el salto del número. El título lleva el color de su nivel:
 
-| Racha | Base | Título e icono, claro | Título e icono, oscuro | Etiqueta |
-|---|---|---|---|---|
-| Menos de 7 | gris | `#5B6373` | `#A3B1C6` | llama |
-| 7 | `streak-7` `#F2DC7A` | `#7A5C00` | `#F2DC7A` | llama |
-| 15 | `streak-15` `#EDC215` | `#7A5C00` | `#F5CF3A` | llama |
-| 30 | `streak-30` `#F5A35C` | `#964600` | `#FFBE85` | llama |
-| 50 | `streak-50` `#EA7A1A` | `#9A4300` | `#FF9A4A` | llama |
-| 70 | `streak-70` `#CD2E3A` | `#AD1E2A` | `#FF9095` | llama |
-| 100, 150 y 200 | la de 70 | la de 70 | la de 70 | 🔥, 🔥🔥 y 🔥🔥🔥 (14 sp) en lugar de la llama, como hoy |
-
-La llama es fija. El dueño puede añadir más adelante una animación en ese sitio; no va en este PR.
+| Racha | Base | Título, claro | Título, oscuro |
+|---|---|---|---|
+| Menos de 7 | gris | `#5B6373` | `#A3B1C6` |
+| 7 | `streak-7` `#F2DC7A` | `#7A5C00` | `#F2DC7A` |
+| 15 | `streak-15` `#EDC215` | `#7A5C00` | `#F5CF3A` |
+| 30 | `streak-30` `#F5A35C` | `#964600` | `#FFBE85` |
+| 50 | `streak-50` `#EA7A1A` | `#9A4300` | `#FF9A4A` |
+| 70 | `streak-70` `#CD2E3A`, oscuro `#E0404C` | `#AD1E2A` | `#FF9095` |
+| 100 | `streak-100` `#A64BE8`, oscuro `#B064F0` | `#7A22B8` | `#DCB0FF` |
+| 150 | `streak-150` `#12B5D6`, oscuro `#1CC3E4` | `#00687F` | `#7BE7FA` |
+| 200 | `streak-200` `#FF5A4E`, oscuro `#FF6A5E`, y los cuatro colores | `#A01F5C` | `#FFD27A` |
 
 ## 3 · Movimiento
 

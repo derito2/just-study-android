@@ -4,6 +4,22 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-24 — Study streak con Deung (D0217-1…9)
+
+Ficha: `design/racha-deung/RACHA_DEUNG.md`. Rama `ui/racha-deung`, sin cambiar el número de versión. Solo cambia el dibujo: la racha se calcula como antes.
+
+- **D0217-1 · `racha.mjs` traducido a Compose,** función por función y con sus mismos números (`ui/dashboard/streak/StreakArt.kt` y `Deung.kt`). Sin Rive, imágenes ni dependencias. Comparado con 294 fotogramas de la referencia (siete escenas en diez momentos, nueve niveles, claro y oscuro): solo cambia el suavizado de los bordes. Este Deung no es el de Games.
+- **D0217-2 · Entrar se decide en la navegación** (`AppNavState` → `StreakLot`), no al componer la pantalla: así no cuentan la vecina que espera al deslizar, la vista previa de Atrás, girar, cambiar de tema, abrir *More* ni volver de otra app. Volver de Settings, abierto sobre el Dashboard, sí es entrar.
+- **D0217-3 · El sorteo vive en memoria,** lo que dure el proceso. La escena se gasta cuando empieza a moverse, no antes: un deslizamiento arrepentido no gasta ninguna.
+- **D0217-4 · Espera a que se vea:** a los datos, a que el gesto llegue y a que se vaya la pantalla de inicio (`splashCovers`, como en D0216-5).
+- **D0217-5 · Menos de 7 días:** Deung duerme en el centro y no hay sorteo. `racha.mjs` también lo dibuja dormido a la derecha en dos escenas; manda la ficha.
+- **D0217-6 · Un solo reloj de 0 a 2,5 s, leído al dibujar.** Cada capa (detrás y delante del texto) tiene su propia lista de dibujo: el texto no se repinta. Al acabar no se piden más fotogramas.
+- **D0217-7 · El número sube 3 dp en los cuatro KPI,** a la altura de la lámina (línea base a 53 dp). Con el sitio de antes, el fuego de 100 días o más pisaba las cifras. Las tarjetas siguen midiendo 80 dp. Con letra grande, la racha pide 3 dp más por lo mismo.
+- **D0217-8 · Con Deung a la derecha,** el título y el número se encogen si no caben en el centro. Nunca se desplazan.
+- **D0217-9 · Colores nuevos, a mano** en `design/tokens.json` y en los `.kt` (ver D0216-7). `streak-70` pasa a tener uno para claro y otro para oscuro. Los que son iguales en los dos temas no están en `JustStudyColors`: esa clase no admite más de 127 colores (límite de la JVM).
+- **Sin medir todavía en el teléfono:** `streakFrames` (racha 200, las siete escenas; P90 de CPU por debajo de 8,3 ms), arranque y deslizar.
+**Descartado:** un temporizador por escena o por pieza; guardar el orden del sorteo en disco.
+
 ## 2026-12-24 — KPIs con etiqueta (D0216-1…7)
 
 Ficha: `design/kpis-etiqueta.md` (diseño 19, elegido por el dueño). Rama `ui/kpis-etiqueta`, sin cambiar el número de versión.
