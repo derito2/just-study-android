@@ -4,6 +4,19 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-25 — Deung nuevo en Games, con su agua (D0218-1…6)
+
+Rama `anim/2-deung`, sin cambiar el número de versión. Diseño y videos aprobados por el dueño. Beom sigue siendo el de hoy.
+
+- **D0218-1 · Deung y su agua son dos artboards con la misma instancia.** El agua va en el espacio de la escena: no gira con él ni se corta. Cambia de orden con la fogata en las vueltas de la 15 y la 16 (`armar_escena.py`, `deung()`). El `.rml` del personaje no se sube.
+- **D0218-2 · Sus colores son suyos:** 19, copiados de `Noche` y `Atardecer` al cambiar de tema, como los de la fogata.
+- **D0218-3 · Deung aguanta la risa al ganar la ronda,** ya no en cada pieza. Entradas nuevas: `deung/lost` (grita al perder de 3 a 15) y `deung/mirada` (sigue el dedo).
+- **D0218-4 · Al perder con 16, Beom se entera 300 ms después** (elegido por el dueño): es lo que tarda Deung en llegar sobre él. `beom/lost` va antes que `beom/fire`; al revés, se empapa de golpe. Con *Quitar animaciones*, todo a la vez.
+- **D0218-5 · Los ojos de Beom al perder.** Desde la fase 20C, la mirada de reojo a Dal le sacaba los ojos de la cara (cuatro números de `GlanceDal` con el sitio antiguo). Corregido.
+- **D0218-6 · Empapado no mira de reojo:** le tapaba la cara mojada. Sigue haciéndolo al perder de 2 a 15.
+- **Queda para el Beom nuevo:** sin ojos en las rachas 12 a 15 después de perder con 16, un pie suelto bajo la colina y verse de canto si se pierde al dar la vuelta.
+**Descartado:** quitar los brillos del agua (solo 39 KB menos).
+
 ## 2026-12-24 — KPIs con etiqueta (D0216-1…7)
 
 Ficha: `design/kpis-etiqueta.md` (diseño 19, elegido por el dueño). Rama `ui/kpis-etiqueta`, sin cambiar el número de versión.

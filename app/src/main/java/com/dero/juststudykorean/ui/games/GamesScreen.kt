@@ -24,7 +24,6 @@ import com.dero.juststudykorean.ui.games.stage.GamesRive
 import com.dero.juststudykorean.ui.games.stage.RiveGameStage
 import com.dero.juststudykorean.ui.games.stage.loadGamesRive
 import com.dero.juststudykorean.ui.games.stage.riveLook
-import com.dero.juststudykorean.ui.games.stage.riveStreak
 import com.dero.juststudykorean.ui.games.stage.riveCast
 import com.dero.juststudykorean.ui.games.stage.Opening
 import com.dero.juststudykorean.ui.games.stage.OPENING_WAIT_MS
@@ -143,6 +142,7 @@ import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.Poppins
 import com.dero.juststudykorean.ui.theme.Tokens
 import com.dero.juststudykorean.ui.theme.reduceMotion
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -279,8 +279,9 @@ fun GamesContent(
         val n = counts.streak
         stage.streak = n
         stage.fire = n
-        stage.rive?.write(riveStreak(prevStreak, n, lost = counts.lostInARow > 0))
-        streakEvents(prevStreak, n, lost = counts.lostInARow > 0).forEach(stage::send)
+        val prev = prevStreak; val lost = counts.lostInARow > 0
+        launch(start = CoroutineStart.UNDISPATCHED) { stage.rive?.streak(prev, n, lost) } // before the events; only Beom's part of the big douse waits
+        streakEvents(prev, n, lost).forEach(stage::send)
         prevStreak = n
     }
     // A8: Beom is not on the scene during the opening and runs in when it ends.
@@ -349,7 +350,7 @@ fun GamesContent(
                                     PointerEventType.Press -> stage.send(StageEvent.Touch(p.position.x / size.width))
                                     PointerEventType.Move -> {
                                         stage.director.lookX = (p.position.x / size.width - 0.5f) * 4f
-                                        if (!still) stage.rive?.write(listOf(riveLook(p.position.x / size.width)))
+                                        if (!still) stage.rive?.write(riveLook(p.position.x / size.width))
                                     }
                                     PointerEventType.Release -> stage.send(StageEvent.Release)
                                 }

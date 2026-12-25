@@ -46,6 +46,7 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
@@ -66,15 +67,15 @@ internal sealed interface RiveInput {
  * A new event cuts the tails (D19-9) inside the .riv; `dal/settle` cuts the laugh's tail.
  */
 internal fun riveInputs(e: StageEvent, still: Boolean): List<RiveInput> = when (e) {
-    StageEvent.PieceCorrect -> if (still) emptyList() else listOf(RiveInput.Fire("deung/correct"), RiveInput.Fire("dal/settle"))
+    StageEvent.PieceCorrect -> if (still) emptyList() else listOf(RiveInput.Fire("dal/settle")) // Deung only holds his laugh when the round is won (D0218-3)
     StageEvent.RoundWon -> if (still) emptyList() else listOf(RiveInput.Fire("beom/correct"), RiveInput.Fire("deung/correct"), RiveInput.Fire("dal/settle"))
     StageEvent.RoundLost -> if (still) emptyList() else listOf(RiveInput.Fire("beom/wrong"), RiveInput.Fire("deung/wrong"))
     StageEvent.NextRound -> if (still) listOf(RiveInput.Fire("dal/settle")) else listOf(RiveInput.Fire("beom/next"))
-    is StageEvent.Touch -> if (still) emptyList() else listOf(RiveInput.Flag("beom/attention", true), RiveInput.Flag("deung/attention", true), riveLook(e.xFrac))
+    is StageEvent.Touch -> if (still) emptyList() else listOf(RiveInput.Flag("beom/attention", true), RiveInput.Flag("deung/attention", true)) + riveLook(e.xFrac)
     StageEvent.Release -> if (still) emptyList() else listOf(RiveInput.Flag("beom/attention", false), RiveInput.Flag("deung/attention", false))
     is StageEvent.Streak -> if (still || e.n < 5) emptyList() else listOf(RiveInput.Fire("beom/streak"), RiveInput.Fire("dal/settle"))
     StageEvent.DalLaughs -> if (still) listOf(RiveInput.Fire("dal/laugh"))
-        else listOf(RiveInput.Fire("dal/laugh"), RiveInput.Fire("beom/glance"), RiveInput.Fire("deung/defend"))
+        else listOf(RiveInput.Fire("dal/laugh"), RiveInput.Fire("deung/defend")) // Beom's glance comes with the streak (RiveSink.streak)
     StageEvent.Paused -> listOf(RiveInput.Num("dal/mood", 2f))
     StageEvent.Resumed -> listOf(RiveInput.Num("dal/mood", 0f))
     else -> emptyList() // the 16 and the wet embers come with the streak (riveStreak); the opening's cast (riveCast) and the end (riveFull) are state
@@ -128,17 +129,17 @@ internal fun riveFull(mode: Int, ending: Int = 0, still: Boolean = false): List<
     if (mode != 2) { add(RiveInput.Num("beom/ending", 0f)); add(RiveInput.Num("deung/ending", 0f)); add(RiveInput.Num("dal/mood", 0f)) }
 }
 
-/** A1: the eyes follow the finger, ±2 dp as on Canvas ([StageDirector.lookX]), in the artboard's units (×4). */
-internal fun riveLook(xFrac: Float) = RiveInput.Num("beom/look", (xFrac - 0.5f) * 16f)
+/** A1: the eyes follow the finger: Beom's ±2 dp as on Canvas ([StageDirector.lookX]), in the artboard's units (×4); Deung's, −1 to 1. */
+internal fun riveLook(xFrac: Float) = listOf(RiveInput.Num("beom/look", (xFrac - 0.5f) * 16f), RiveInput.Num("deung/mirada", (xFrac - 0.5f) * 2f))
 
 /**
  * The streak went from [prev] to [n]. The douse first, then the numbers (the machine cannot guess the old streak): `fire/lost`
- * below 16, and at 16 or more `fire/lostBig` + `deung/lostBig` + `beom/lost`. The .riv keeps the embers wet and Beom sooty until
+ * below 16 (Deung shouts from 3: `deung/lost`), and at 16 or more `fire/lostBig` + `deung/lostBig` + `beom/lost`. The .riv keeps the embers wet and Beom sooty until
  * the streak is 3 ([StageDirector.wet]).
  */
 internal fun riveStreak(prev: Int, n: Int, lost: Boolean): List<RiveInput> = buildList {
     if (n == 0 && lost && prev >= 16) { add(RiveInput.Fire("fire/lostBig")); add(RiveInput.Fire("deung/lostBig")); add(RiveInput.Fire("beom/lost")) }
-    else if (n == 0 && lost && prev >= 2) add(RiveInput.Fire("fire/lost"))
+    else if (n == 0 && lost && prev >= 2) { add(RiveInput.Fire("fire/lost")); if (prev >= 3) add(RiveInput.Fire("deung/lost")) }
     for (p in listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak")) add(RiveInput.Num(p, n.toFloat()))
     add(RiveInput.Flag("deung/streakFlame", n >= 3))
 }
@@ -167,6 +168,12 @@ internal val FireColors = listOf(
     "haloIn", "haloMid", "haloOut", "ember", "smoke", "logBody", "logShade", "logCut", "stoneFace", "stoneEdge",
 )
 
+/** Deung's and his water's own colours (`Deung`, its instances `Noche` and `Atardecer`): the app copies the theme's into `scene/deung`. */
+internal val DeungColors = listOf(
+    "cord", "tassel", "fireOutTop", "fireOutBase", "fireMidTop", "fireMidBase", "fireCoreTop", "fireCoreBase", "fireEdge",
+    "sparkMid", "sparkCold", "haloIn", "haloOut", "waterDark", "waterMid", "waterLight", "waterShine", "smoke", "smokeEdge",
+)
+
 private suspend fun ViewModelInstance.colors(names: List<String>) = names.associateWith { getColorFlow(it).first() }
 
 /** The loaded Games scene (the Tall artboard: the whole screen, the game's scene at its bottom); closed by its owner (GamesContent). */
@@ -180,8 +187,9 @@ internal class GamesRive(
     val palette: ViewModelInstance,
     private val night: Map<String, Int>,
     private val dusk: Map<String, Int>,
-    private val fireNight: Map<String, Int>,
-    private val fireDusk: Map<String, Int>,
+    /** The campfire's and Deung's colours, by their path under `scene/`. */
+    private val castNight: Map<String, Int>,
+    private val castDusk: Map<String, Int>,
 ) : AutoCloseable {
     fun write(inputs: List<RiveInput>) = inputs.forEach {
         when (it) {
@@ -191,11 +199,11 @@ internal class GamesRive(
         }
     }
 
-    /** Light ↔ dark without a reload: the global palette's and the campfire's values change in place. */
+    /** Light ↔ dark without a reload: the global palette's, the campfire's and Deung's values change in place. */
     fun theme(dusk: Boolean) {
         (if (dusk) this.dusk else night).forEach { (name, color) -> palette.setColor(name, color) }
         palette.setNumber("dusk", if (dusk) 1f else 0f)
-        (if (dusk) fireDusk else fireNight).forEach { (name, color) -> vm.setColor("scene/fire/$name", color) }
+        (if (dusk) castDusk else castNight).forEach { (path, color) -> vm.setColor("scene/$path", color) }
     }
 
     /** Motion off: a single fixed frame after each change. [time]: 2 s, the campfire's longest change (its flare at 16; the big douse's smoke takes 1.1 s). */
@@ -221,10 +229,11 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
         val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
         val night = palette.colors(PaletteColors)
         val dusk = ViewModelInstance.create(file, ViewModelSource.Named("PaletteDusk").defaultInstance()).use { it.colors(PaletteColors) }
-        val (fireNight, fireDusk) = listOf("Oscuro", "Claro").map { name ->
-            ViewModelInstance.create(file, ViewModelSource.Named("Fogata").namedInstance(name)).use { it.colors(FireColors) }
-        }
-        GamesRive(worker, file, artboard, sm, scene, palette, night, dusk, fireNight, fireDusk)
+        suspend fun own(model: String, instance: String, path: String, names: List<String>) =
+            ViewModelInstance.create(file, ViewModelSource.Named(model).namedInstance(instance)).use { it.colors(names) }.mapKeys { "$path/${it.key}" }
+        val castNight = own("Fogata", "Oscuro", "fire", FireColors) + own("Deung", "Noche", "deung", DeungColors)
+        val castDusk = own("Fogata", "Claro", "fire", FireColors) + own("Deung", "Atardecer", "deung", DeungColors)
+        GamesRive(worker, file, artboard, sm, scene, palette, night, dusk, castNight, castDusk)
     } catch (e: CancellationException) {
         opened.asReversed().forEach { it.close() }; file?.close(); worker.release("games", "cancelled")
         throw e
@@ -315,7 +324,23 @@ internal fun RiveGameStage(
 /** The game's scene in the Tall artboard: (1810 − 1418) / 822 of its width tall. */
 private const val SCENE_IN_TALL = 392f / 822f
 
+/** What Deung takes to fly over Beom before the water (`ESPERA` in his rig). */
+internal const val DOUSE_MS = 300L
+
 /** Where [StageScope] sends the Rive inputs while the Rive scene is on screen. */
 internal class RiveSink(val still: Boolean, val write: (List<RiveInput>) -> Unit) {
     fun event(e: StageEvent) = riveInputs(e, still).takeIf { it.isNotEmpty() }?.let(write)
+
+    /**
+     * [riveStreak]; in the big douse Beom hears it [DOUSE_MS] later: he runs until the water falls, and gets wet under it (D0218-4).
+     * In the others (from 2, as Dal laughs) he glances at Dal; soaked, the glance would hide his wet face.
+     */
+    suspend fun streak(prev: Int, n: Int, lost: Boolean) {
+        val inputs = riveStreak(prev, n, lost)
+        val big = !still && RiveInput.Fire("beom/lost") in inputs
+        val (beom, rest) = inputs.partition { big && it.path.startsWith("beom/") } // `lost` before `fire`, or the .riv soaks him at once
+        write(rest)
+        if (!still && n == 0 && lost && prev in 2..15) write(listOf(RiveInput.Fire("beom/glance")))
+        if (big) { delay(DOUSE_MS); write(beom) }
+    }
 }

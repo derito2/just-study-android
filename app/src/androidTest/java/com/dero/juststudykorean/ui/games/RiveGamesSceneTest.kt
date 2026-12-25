@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.dero.juststudykorean.ui.games.stage.DeungColors
 import com.dero.juststudykorean.ui.games.stage.FireColors
 import com.dero.juststudykorean.ui.games.stage.GamesRive
 import com.dero.juststudykorean.ui.games.stage.PaletteColors
@@ -58,13 +59,13 @@ class RiveGamesSceneTest {
     @After
     fun close() { rive?.let { r -> compose.runOnUiThread { r.close() } } }
 
-    private val numbers = listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak", "beom/look", "dal/mood", "lanterns", "full", "beom/ending", "deung/ending")
+    private val numbers = listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak", "beom/look", "deung/mirada", "dal/mood", "lanterns", "full", "beom/ending", "deung/ending")
     private val flags = listOf("beom/attention", "deung/attention", "deung/streakFlame", "deung/nervous", "beom/present", "deung/present",
         "beom/awake", "deung/awake", "dal/awake") +
         (1..5).flatMap { listOf("l$it/lit", "l$it/last") }
     private val triggers = listOf(
         "beom/correct", "beom/wrong", "beom/next", "beom/streak", "beom/glance", "beom/lost", "deung/correct", "deung/wrong",
-        "deung/defend", "deung/lostBig", "dal/laugh", "dal/settle", "fire/lost", "fire/lostBig",
+        "deung/defend", "deung/lost", "deung/lostBig", "dal/laugh", "dal/settle", "fire/lost", "fire/lostBig",
         "beom/sessionEnd", "deung/sessionEnd", "dal/bye", "petals", "backdrop/sway",
     )
 
@@ -76,6 +77,7 @@ class RiveGamesSceneTest {
         for (p in flags) withTimeout(3_000) { r.vm.getBooleanFlow("scene/$p").first() }
         for (p in PaletteColors) withTimeout(3_000) { r.palette.getColorFlow(p).first() }
         for (p in FireColors) withTimeout(3_000) { r.vm.getColorFlow("scene/fire/$p").first() }
+        for (p in DeungColors) withTimeout(3_000) { r.vm.getColorFlow("scene/deung/$p").first() }
         withTimeout(3_000) { r.palette.getNumberFlow("dusk").first() }
         for (p in triggers) { // a trigger exists when firing it reaches a collector
             val got = async { withTimeout(3_000) { r.vm.getTriggerFlow("scene/$p").first() } }
