@@ -15,6 +15,10 @@ Rama `anim/2-deung`, sin cambiar el número de versión. Diseño y videos aproba
 - **D0218-5 · Los ojos de Beom al perder.** Desde la fase 20C, la mirada de reojo a Dal le sacaba los ojos de la cara (cuatro números de `GlanceDal` con el sitio antiguo). Corregido.
 - **D0218-6 · Empapado no mira de reojo:** le tapaba la cara mojada. Sigue haciéndolo al perder de 2 a 15.
 - **Queda para el Beom nuevo:** sin ojos en las rachas 12 a 15 después de perder con 16, un pie suelto bajo la colina y verse de canto si se pierde al dar la vuelta.
+- **Medido en el OPPO** (modo avión; antes → ahora):
+  - `.benchmark`, de noche, rachas 10 / 15 / 16: memoria 198 / 191 / 192 → 215 / 204 / 208 MB (límite 225). P90 7 / 7 / 7 → 6 / 6 / 6 ms; P99 11 / 11 / 11 → 10 / 8 / 10 ms.
+  - StudyQA, que gasta más: corriendo con 16, 229 → 245 MB; justo después de perder, 223 → 239 MB, igual de noche y al atardecer. P90 5 → 6 a 7 ms; P99 10 → 11 ms.
+  - El Deung nuevo suma unos 16 MB. Con el Beom nuevo quedará justo: hay que volver a medir.
 **Descartado:** quitar los brillos del agua (solo 39 KB menos).
 
 ## 2026-12-24 — KPIs con etiqueta (D0216-1…7)
