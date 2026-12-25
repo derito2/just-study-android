@@ -121,7 +121,11 @@ internal class StreakArt(val w: Float, val h: Float, private val level: Int, pri
     private val deung = Deung()
     private val scratch = Path()
     private val segment = Path()
-    private val leaf = Path().apply { quadraticTo(4.5f, -3.6f, 9.5f, 0f); quadraticTo(4.5f, 3.6f, 0f, 0f); close() }
+    private fun leaf(from: Float, to: Float, wide: Float) = Path().apply { moveTo(from, 0f); quadraticTo(4.5f, -wide, to, 0f); quadraticTo(4.5f, wide, from, 0f); close() }
+    private val leaf = leaf(0f, 9.5f, 3.6f)
+    // The leaf with its .8 dp edge, and what the edge leaves inside: two fills cost the phone far less than a stroke for each leaf and frame (D0217-10).
+    private val leafOut = leaf(-.64f, 10.18f, 4.4f)
+    private val leafIn = leaf(.64f, 8.82f, 2.8f)
     private val stem = Stroke(2f, cap = StrokeCap.Round)
     private val thick = Stroke(2.5f, cap = StrokeCap.Round)
     private val leafEdge = Stroke(.8f)
@@ -294,8 +298,7 @@ internal class StreakArt(val w: Float, val h: Float, private val level: Int, pri
             val k = max(.01f, bk(e / .35f, 2f))
             val tremble = if (e < .9f) sin(e * 14) * 7 * exp(-e * 4) * calm else 0f
             for (z in 1 downTo -1 step 2) withTransform({ translate(q.x, q.y); rotate(a + z * (38 + tremble), Offset.Zero); scale(k, k, Offset.Zero) }) {
-                if (level > 0) drawPath(leaf, leafColor(j))
-                drawPath(leaf, c.ink, style = leafEdge)
+                if (level > 0) { drawPath(leafOut, c.ink); drawPath(leafIn, leafColor(j)) } else drawPath(leaf, c.ink, style = leafEdge)
             }
         }
     }

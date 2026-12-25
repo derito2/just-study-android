@@ -4,7 +4,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2026-12-24 — Study streak con Deung (D0217-1…9)
+## 2026-12-24 — Study streak con Deung (D0217-1…10)
 
 Ficha: `design/racha-deung/RACHA_DEUNG.md`. Rama `ui/racha-deung`, sin cambiar el número de versión. Solo cambia el dibujo: la racha se calcula como antes.
 
@@ -17,8 +17,12 @@ Ficha: `design/racha-deung/RACHA_DEUNG.md`. Rama `ui/racha-deung`, sin cambiar e
 - **D0217-7 · El número sube 3 dp en los cuatro KPI,** a la altura de la lámina (línea base a 53 dp). Con el sitio de antes, el fuego de 100 días o más pisaba las cifras. Las tarjetas siguen midiendo 80 dp. Con letra grande, la racha pide 3 dp más por lo mismo.
 - **D0217-8 · Con Deung a la derecha,** el título y el número se encogen si no caben en el centro. Nunca se desplazan.
 - **D0217-9 · Colores nuevos, a mano** en `design/tokens.json` y en los `.kt` (ver D0216-7). `streak-70` pasa a tener uno para claro y otro para oscuro. Los que son iguales en los dos temas no están en `JustStudyColors`: esa clase no admite más de 127 colores (límite de la JVM).
-- **Sin medir todavía en el teléfono:** `streakFrames` (racha 200, las siete escenas; P90 de CPU por debajo de 8,3 ms), arranque y deslizar.
-**Descartado:** un temporizador por escena o por pieza; guardar el orden del sorteo en disco.
+- **D0217-10 · El borde de cada hoja son dos rellenos,** una hoja oscura y otra de color dentro, no un trazo. Con 200 días hay 80 hojas y un trazo en cada una llevaba el P90 a 10,0 ms. Se ve igual: solo cambia el suavizado.
+- **Medido en el OPPO** (modo avión, `.benchmark`; antes → ahora, dos rondas de cada una):
+  - Las siete escenas con 200 días, CPU: P90 10,0 → **8,8 ms** (límite 8,3), P99 16,2. ⚠️ Se pasa, pero no por la racha: con todo su dibujo apagado, otra medida da 8,7. Sin un dedo en la pantalla el teléfono baja el procesador a 1 GHz, y repintar el Dashboard entero ya cuesta eso. La cabecera desenfoca su franja en cada fotograma, también en reposo: es lo primero que mirar si se quiere bajar.
+  - Al acabar la escena: 0 fotogramas en 30 s.
+  - Deslizar, P90: 6,7 / 6,7 → 7,1 / 6,9 ms. Primer deslizamiento: 8,8 / 7,5 → 8,4 / 9,1 ms. Arranque: 178 / 176 → 178 / 187 ms.
+**Descartado:** un temporizador por escena o por pieza; guardar el orden del sorteo en disco; juntar las hojas quietas en un solo trazo (9,3 ms); mandar todas las hojas en una orden (8,5 ms, dentro del margen, a cambio de 60 líneas).
 
 ## 2026-12-24 — KPIs con etiqueta (D0216-1…7)
 
