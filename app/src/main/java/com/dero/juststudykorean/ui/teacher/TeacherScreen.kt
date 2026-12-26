@@ -3,6 +3,19 @@ package com.dero.juststudykorean.ui.teacher
 import com.dero.juststudykorean.ui.navigation.ownSwipe
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancelChildren
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
@@ -72,7 +85,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextRange
@@ -97,6 +110,9 @@ import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
+/** Under this height the list has no room for your question, Beom and some of the answer. */
+private const val LOW_LIST_DP = 240
+
 /** The three templates: label, Korean, and the text they put in the field with "___" selected (design/teacher.md, 4). */
 internal val TEMPLATES = listOf(
     Triple("How do I say…?", "…을 어떻게 말해요?", "How do I say ___ in Korean?"),
@@ -115,13 +131,13 @@ fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, 
     LaunchedEffect(coachAsks) { if (coachAsks > 0) { vm.send("What should I study?", TeacherMode.Coach); onCoachAsked() } }
     val ui by vm.state.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf(TextFieldValue()) }
-    val rive = rememberBeomRive()
+    val beom = rememberTeacherRive()
     TeacherContent(
         ui, input, onInput = { input = it.copy(text = cut(it.text)) }, onSend = { vm.send(input.text); input = TextFieldValue() },
         onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
         onStartQuiz = { id, p -> vm.startQuiz(id, p, onOpenQuiz) }, onCreateDeck = vm::createDeck, onOpenFlashcards = onOpenFlashcards,
         keyboard = WindowInsets.isImeVisible,
-        beom = rive?.let { r -> { mood, m -> TeacherBeom(r, mood, m) } },
+        beom = if (beom.failed) null else { e, mood, m -> TeacherBeom(beom.rive, e.face, mood, m) },
     )
 }
 
@@ -140,20 +156,22 @@ fun TeacherContent(
     onOpenFlashcards: () -> Unit,
     openAll: Boolean = false, // screenshot tests: sources and "How I decided" already open
     keyboard: Boolean = false, // design/teacher.md 6: with the keyboard open, room for the conversation
-    beom: (@Composable (BeomMood, Modifier) -> Unit)? = null, // phase 19D (D19-11): Beom on the last answer; null (Rive did not start): as before
+    beom: (@Composable (Exchange, BeomMood, Modifier) -> Unit)? = null, // D0220: Beom behind the last question's bubble; null (Rive did not start): the bubble alone, without a tail
 ) {
     val colors = JustStudyTheme.colors
-    val lastId = ui.exchanges.lastOrNull()?.id
-    val lastPending = ui.exchanges.lastOrNull()?.pending == true
-    var justAnswered by remember { mutableStateOf(false) }
-    var wasPending by remember { mutableStateOf(lastPending) }
-    LaunchedEffect(lastId, lastPending) {
-        if (wasPending && !lastPending) { justAnswered = true; kotlinx.coroutines.delay(BEOM_ANSWER_MS); justAnswered = false }
-        wasPending = lastPending
-    }
-    val mood = beomMood(lastPending, input.text.isNotBlank(), justAnswered)
+    val last = ui.exchanges.lastOrNull()
+    val telling = rememberTelling(last, still = LocalFrozenMotion.current || reduceMotion())
     val list = rememberLazyListState()
-    LaunchedEffect(ui.exchanges.size, ui.exchanges.lastOrNull()?.pending, keyboard) { if (ui.exchanges.isNotEmpty()) list.animateScrollToItem(ui.exchanges.size) }
+    // Where the last answer stops going up: the start of your question, or its bubble when there is no room for both (the phone turned).
+    var toBubble by remember { mutableIntStateOf(0) }
+    val low = with(LocalDensity.current) { LOW_LIST_DP.dp.roundToPx() }
+    fun isLow() = list.layoutInfo.run { viewportEndOffset - afterContentPadding } < low
+    fun stop() = if (isLow()) toBubble else 0
+    LaunchedEffect(ui.exchanges.size, last?.id, keyboard) {
+        if (ui.exchanges.isEmpty()) return@LaunchedEffect
+        do { val at = stop(); list.animateScrollToItem(ui.exchanges.size, at) } while (at != stop()) // the question is measured once it is in sight
+    }
+    FollowAnswer(list, telling, ::isLow)
     JsTopBarScreen("Teacher", "선생님", onMore = onMore, onBack = null, forceFolded = keyboard, modifier = Modifier.imePadding()) { top ->
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().testTag("conversation"),
@@ -170,25 +188,28 @@ fun TeacherContent(
                 }
             }
             items(ui.exchanges, key = { it.id }) { e ->
-                val slot = beom?.takeIf { e.id == lastId }
-                Column(verticalArrangement = Arrangement.spacedBy(Tokens.Space4)) {
-                    if (slot == null || e.pending) Mine(e.question) else Box {
-                        Mine(e.question)
-                        // Beom sits on the answer's top-left corner, in the free space left of your question (it is at most 80 % wide):
-                        // it takes no room, so nothing moves, and it never covers text.
-                        Box(Modifier.matchParentSize()) {
-                            slot(mood, Modifier.align(Alignment.BottomStart).wrapContentHeight(Alignment.Bottom, unbounded = true).offset(y = Tokens.Space4 + BEOM_FEET_DP.dp).testTag("beom"))
-                        }
-                    }
+                val isLast = e.id == last?.id
+                val slot = beom?.takeIf { isLast }
+                val rowPx = with(LocalDensity.current) { (if (slot != null) BEOM_ROW.dp else Tokens.Space4).roundToPx() }
+                val gap by animateDpAsState(if (slot != null) BEOM_ROW.dp else Tokens.Space4, spring(stiffness = Spring.StiffnessMediumLow), label = "row")
+                Column {
+                    Box(if (isLast) Modifier.onSizeChanged { toBubble = it.height + rowPx } else Modifier) { Mine(e.question) }
                     Rising(e.id) {
-                        val thinking = "Thinking… ${ui.thinkingSeconds} s"
-                        when {
-                            e.failed -> ErrorState("Teacher couldn't answer that.", onRetry = { onRetry(e.id) })
-                            // Beom thinking takes the place of the line; TalkBack still hears it.
-                            e.pending && slot != null -> Box(Modifier.clearAndSetSemantics { contentDescription = thinking }) { slot(mood, Modifier.testTag("beom")) }
-                            e.pending -> Text(thinking, style = MaterialTheme.typography.bodySmall, color = colors.muted)
-                            e.notes != null -> AnswerCard(e.question, e.notes, openAll)
-                            e.coach != null -> CoachCard(e, e.coach, onStartQuiz, onCreateDeck, onOpenFlashcards, openAll)
+                        Box(Modifier.padding(top = gap)) {
+                            val thinking = if (isLast) telling.stage == Stage.Thinking else e.pending
+                            if (e.failed && !thinking) ErrorState("Teacher couldn't answer that.", onRetry = { onRetry(e.id) })
+                            else Bubble(
+                                thinking, tail = slot != null, label = "Thinking… ${ui.thinkingSeconds} s",
+                                onTap = telling::finish.takeIf { isLast && telling.stage == Stage.Writing },
+                            ) {
+                                val written = telling.takeIf { isLast }
+                                if (e.notes != null) AnswerBody(e.question, e.notes, openAll, written)
+                                if (e.coach != null) CoachBody(e, e.coach, onStartQuiz, onCreateDeck, onOpenFlashcards, openAll, written)
+                            }
+                            // Over the bubble: his hands rest on its edge. He takes no room, so nothing moves when he loads.
+                            if (slot != null) Box(Modifier.matchParentSize().wrapContentSize(Alignment.TopStart, unbounded = true)) {
+                                slot(e, beomMood(telling.stage), Modifier.offset(x = -BEOM_X.dp, y = -BEOM_EDGE.dp).testTag("beom"))
+                            }
                         }
                     }
                 }
@@ -222,33 +243,36 @@ private fun Mine(text: String) = Row(Modifier.fillMaxWidth(), horizontalArrangem
     )
 }
 
+/** While the last answer comes and is written, the list goes down with it: up to the start of your question, or to the end when it is [low]. A drag stops it. */
 @Composable
-private fun Card(content: @Composable () -> Unit) {
-    val colors = JustStudyTheme.colors
-    Column(
-        Modifier.fillMaxWidth(0.9f).background(colors.surface, MaterialTheme.shapes.large).border(Tokens.Border, colors.line, MaterialTheme.shapes.large).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(Tokens.Space2),
-    ) { content() }
+private fun FollowAnswer(list: LazyListState, telling: Telling, low: () -> Boolean) = LaunchedEffect(telling) {
+    if (!telling.fresh) return@LaunchedEffect
+    val follow = launch {
+        snapshotFlow {
+            val info = list.layoutInfo
+            val item = info.visibleItemsInfo.lastOrNull()?.takeIf { it.key == telling.id && !list.isScrollInProgress }
+            if (item == null) 0 else minOf(item.offset + item.size - (info.viewportEndOffset - info.afterContentPadding), if (low()) Int.MAX_VALUE else item.offset)
+        }.collect { if (it > 0) list.scrollBy(it.toFloat()) }
+    }
+    launch { list.interactionSource.interactions.first { it is DragInteraction.Start }; follow.cancel() }
+    snapshotFlow { telling.stage }.first { it == Stage.Done }
+    delay(1_000) // the sources and the buttons that come out at the end
+    coroutineContext.cancelChildren()
 }
 
+/** [telling]: the last answer, which may still be being written; null, all of it. */
 @Composable
-internal fun AnswerCard(question: String, answer: TeacherAnswer, openAll: Boolean = false) = Card {
+private fun AnswerBody(question: String, answer: TeacherAnswer, openAll: Boolean, telling: Telling?) {
     val colors = JustStudyTheme.colors
     if (answer.model == AI_MODEL) AiMark(fromNotes = answer.sources.isNotEmpty()) // use 4; R1-11: with sources it cites your notes
     if (answer.model == DICTIONARY_MODEL) AiMark(dictionary = true) // D021-16
     Text(question, style = JustStudyTheme.korean.bodyBold, color = colors.muted)
-    when (answer.status) {
-        "not_found" -> Refusal("Your notes don't cover this", "Your teacher read the closest passages and the answer isn't there. Add it to your notes.")
-        "no_context" -> Refusal("Nothing close enough in your notes", "Nothing in your documents is close enough. Try other words, or go write better notes.")
-        else -> Text(answer.answer, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-    }
-    if (answer.sources.isNotEmpty()) SourceList(answer.sources, openAll)
-}
-
-@Composable
-private fun Refusal(title: String, line: String) {
-    Text(title, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface)
-    Text(line, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.muted)
+    val refusal = refusal(answer)
+    if (refusal != null) {
+        Written(refusal.first, JustStudyTheme.korean.bodyBold, MaterialTheme.colorScheme.onSurface, telling)
+        Written(refusal.second, MaterialTheme.typography.bodyMedium, colors.muted, telling, from = refusal.first.length)
+    } else Written(answer.answer, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurface, telling)
+    if (answer.sources.isNotEmpty() && telling?.stage != Stage.Writing) SourceList(answer.sources, openAll)
 }
 
 /** Sources from your notes: one line per source, its whole passage on demand; the ones read but not used, folded. */
@@ -290,14 +314,15 @@ private fun SourceRow(source: Source, openAll: Boolean) {
 }
 
 @Composable
-internal fun CoachCard(
+private fun CoachBody(
     e: Exchange,
     answer: CoachAnswer,
     onStartQuiz: (Long, QuizProposal) -> Unit,
     onCreateDeck: (Long) -> Unit,
     onOpenFlashcards: () -> Unit,
-    openAll: Boolean = false,
-) = Card {
+    openAll: Boolean,
+    telling: Telling?,
+) {
     val colors = JustStudyTheme.colors
     Pill("COACH", PillTone.Warn)
     Text(e.question, style = JustStudyTheme.korean.bodyBold, color = colors.muted)
@@ -318,8 +343,8 @@ internal fun CoachCard(
     }
     // P-37: the data first (what to fix, what is due, the quiz), then the model's sentence: the generic text no longer pushes them off screen.
     if (answer.ai) AiMark(fromNotes = true) // use 5: the model wrote the text from the rules' facts (R1-11)
-    Text(answer.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-    if (answer.steps.isNotEmpty()) HowIDecided(answer.steps, openAll)
+    Written(answer.text, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurface, telling)
+    if (answer.steps.isNotEmpty() && telling?.stage != Stage.Writing) HowIDecided(answer.steps, openAll)
 }
 
 @Composable

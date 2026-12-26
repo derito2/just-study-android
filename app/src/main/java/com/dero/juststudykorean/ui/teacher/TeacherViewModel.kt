@@ -55,6 +55,7 @@ data class Exchange(
     val failed: Boolean = false,
     val deck: DeckState = DeckState.Idle,
     val quizError: String? = null,
+    val face: Int = 1, // D0220-3: which of Beom's seven faces thinks this one
 ) {
     val pending get() = notes == null && coach == null && !failed
 }
@@ -71,6 +72,9 @@ fun canSend(text: String) = text.trim().length >= QUESTION_MIN
 
 /** The field keeps at most the web's 500 characters. */
 fun cut(text: String) = text.take(QUESTION_MAX)
+
+/** One of Beom's seven thinking faces, at random and never the one before. */
+internal fun nextFace(before: Int): Int = ((1..7) - before).random()
 
 /** Where a question goes (design/teacher.md, 2): a clear one to its place; one that is not clear, or looks like both, to your notes (D0202-6). */
 fun route(question: String): TeacherMode {
@@ -97,6 +101,7 @@ class TeacherViewModel @Inject constructor(
     val state = _state.asStateFlow()
     private var nextId = 0L
     private var ticker: Job? = null
+    private var face = 0
 
     init { viewModelScope.launch { runCatchingCancellable { teacher.warmUp() } } } // point 6: the first question is not cold
 
@@ -111,8 +116,9 @@ class TeacherViewModel @Inject constructor(
         if (!canSend(question) || _state.value.busy) return
         val id = nextId++
         val mode = to ?: route(question)
+        face = nextFace(face)
         val history = _state.value.exchanges.map { it.question }
-        _state.update { it.copy(exchanges = it.exchanges + Exchange(id, question), thinkingSeconds = 0) }
+        _state.update { it.copy(exchanges = it.exchanges + Exchange(id, question, face = face), thinkingSeconds = 0) }
         ticker?.cancel()
         ticker = viewModelScope.launch { while (true) { delay(1000); _state.update { it.copy(thinkingSeconds = it.thinkingSeconds + 1) } } }
         viewModelScope.launch {
