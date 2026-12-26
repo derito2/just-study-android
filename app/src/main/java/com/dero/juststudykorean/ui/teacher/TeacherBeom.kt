@@ -27,6 +27,8 @@ import app.rive.StateMachine
 import app.rive.ViewModelInstance
 import app.rive.ViewModelSource
 import app.rive.core.RiveWorker
+import com.dero.juststudykorean.ui.games.stage.GamesRive
+import com.dero.juststudykorean.ui.games.stage.LocalGamesRive
 import com.dero.juststudykorean.ui.splash.startRive
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
@@ -65,6 +67,8 @@ internal class BeomRive(
     val stateMachine: StateMachine,
     val vm: ViewModelInstance,
     val palette: ViewModelInstance,
+    /** False when the file is the Games scene's: its owner closes it. */
+    private val ownFile: Boolean,
 ) : AutoCloseable {
     fun mood(m: BeomMood) = vm.setNumber("teacher", m.ordinal.toFloat())
 
@@ -72,39 +76,51 @@ internal class BeomRive(
     fun settle() { stateMachine.advance(Duration.ZERO); stateMachine.advance(400.milliseconds) }
 
     override fun close() {
-        vm.close(); palette.close(); stateMachine.close(); artboard.close(); file.close()
+        vm.close(); palette.close(); stateMachine.close(); artboard.close(); if (ownFile) file.close()
         worker.release(tag, "gone")
     }
 }
 
-/** Null when Rive cannot start or the file is broken: Teacher looks as it did before (no Beom). [name]: the artboard, its machine and view model. */
-internal suspend fun loadBeomRive(context: Context, asset: String = "games/scene.riv", name: String = "Beom", tag: String = "teacher"): BeomRive? {
-    val worker = startRive(context) ?: return null
-    var file: RiveFile? = null
+/**
+ * Null when Rive cannot start or the file is broken: Teacher looks as it did before (no Beom). [name]: the artboard, its machine and view
+ * model. [games]: the Games scene, already loaded: its file and its worker are used, not another copy (D0219-6).
+ */
+internal suspend fun loadBeomRive(context: Context, asset: String = "games/scene.riv", name: String = "Beom", tag: String = "teacher", games: GamesRive? = null): BeomRive? {
+    val worker = games?.worker?.also { it.acquire(tag) } ?: startRive(context) ?: return null
+    var own: RiveFile? = null
     val opened = mutableListOf<AutoCloseable>()
     return try {
-        val bytes = withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }
-        file = RiveFile.load(RiveFileSource.Bytes(bytes), worker)
+        val file = games?.file ?: RiveFile.load(RiveFileSource.Bytes(withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }), worker).also { own = it }
         val artboard = Artboard.create(file, name).also(opened::add)
         val sm = StateMachine.create(artboard, name).also(opened::add)
         val vm = ViewModelInstance.create(file, ViewModelSource.Named(name).defaultInstance()).also(opened::add)
         val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
-        BeomRive(worker, tag, file, artboard, sm, vm, palette)
+        BeomRive(worker, tag, file, artboard, sm, vm, palette, ownFile = games == null)
     } catch (e: CancellationException) {
-        opened.asReversed().forEach { it.close() }; file?.close(); worker.release(tag, "cancelled")
+        opened.asReversed().forEach { it.close() }; own?.close(); worker.release(tag, "cancelled")
         throw e
     } catch (e: Throwable) {
         Log.w("JustStudy", "$tag: Rive did not load (${e.javaClass.simpleName}), no $name")
-        opened.asReversed().forEach { runCatching { it.close() } }; runCatching { file?.close() }; worker.release(tag, "failed")
+        opened.asReversed().forEach { runCatching { it.close() } }; runCatching { own?.close() }; worker.release(tag, "failed")
         null
     }
 }
 
 /** Loads Beom for the screen's life; null until it loads, and if it cannot. */
 @Composable
-internal fun rememberBeomRive(name: String = "Beom", tag: String = "teacher"): BeomRive? {
+internal fun rememberBeomRive(): BeomRive? = rememberBeomRive(Unit) { loadBeomRive(it) }
+
+/** Beom or Deung ([name]) for a round, from the Games scene on screen; null while there is none. */
+@Composable
+internal fun rememberCastRive(name: String): BeomRive? {
+    val games = LocalGamesRive.current
+    return rememberBeomRive(games) { context -> games?.let { loadBeomRive(context, name = name, tag = "memory", games = it) } }
+}
+
+@Composable
+private fun rememberBeomRive(key: Any?, load: suspend (Context) -> BeomRive?): BeomRive? {
     val context = LocalContext.current
-    val beom by produceState<BeomRive?>(null) { value = loadBeomRive(context, name = name, tag = tag) }
+    val beom by produceState<BeomRive?>(null, key) { value = load(context) }
     val loaded = beom // this effect closes its own value, not the one that replaces it
     DisposableEffect(loaded) { onDispose { loaded?.close() } }
     return loaded

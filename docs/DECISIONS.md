@@ -4,6 +4,24 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-25 — Beom nuevo en Games, con Deung (D0219-1…6)
+
+Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: lleva también lo de D0218 y reemplaza su PR. Diseño, videos y altura aprobados por el dueño.
+
+- **D0219-1 · Beom es otro dibujo, el mismo en todas partes:** Games, Teacher y la pregunta de Memory Flip. Rachas 14, 15 y 16 nuevas: se le prende la cola, voltea a ver el fuego y sale corriendo con Deung detrás. Su `.rml` no se sube; van el `scene.riv` y el script que lo arma (`armar_escena.py`, `beom()`).
+- **D0219-2 · Pisa 36 unidades más abajo** (`BAJA`), dentro de la franja oscura del suelo y a la altura de las piedras. Siempre va delante de la fogata: ya no hay cambio de orden en las vueltas.
+- **D0219-3 · Beom le avisa a Deung dentro del `.riv`.** Cinco números suyos (`quema`, `chispa14`, `sale16`, `vuelta16`, `agua`) pasan a Deung por nodos de la escena; la app no los escribe. Al perder con 16, Deung espera a que Beom frene en su sitio antes de echarle el agua. Se conservan los 300 ms de D0218-4.
+- **D0219-4 · Entrada nueva, `beom/lastLife`:** se preocupa una vez cuando queda un solo farol. No con *Quitar animaciones*.
+- **D0219-5 · Deung se aparta en las rachas 11, 12 y 13** para no rozarle la oreja a Beom. En 5, 6, 8 y 10 todavía se la tapa un poco, como antes.
+- **D0219-6 · La tarjeta de Memory Flip usa la escena ya cargada** (`LocalGamesRive`), en vez de abrir el archivo otras dos veces: con la escena nueva subía a unos 360 MB. Deung va en 48 × 80 dp porque su artboard es más alto; se ve del mismo tamaño.
+- **Medido en el OPPO** (modo avión, de noche; escena de D0218 → esta):
+  - Games, `.benchmark`: 200 a 206 → 205 a 219 MB (límite 225; una lectura de 231 justo después de instalar, que no se repitió). P90 6 a 8 → 5 a 7 ms; P99 9 a 10 → 7 a 11 ms.
+  - Memory Flip, `.benchmark`: 315 a 325 → 244 a 250 MB. P99 10 a 12 → 8 a 9 ms.
+  - Teacher, StudyQA: 189 a 199 → 203 a 214 MB; Beom tarda en cargar 218 a 263 → 288 a 347 ms. Fluidez igual (P90 10 a 11 ms).
+  - Perder con 16, StudyQA: 224 a 235 → 243 a 248 MB. P90 8 a 9 → 5 a 6 ms.
+- **Lo que quedaba para el Beom nuevo (D0218):** ya se sienta delante de la fogata y no da la vuelta por la colina, así que el pie suelto y el verse de canto no pueden darse. Al volver a subir tras perder con 16 conserva los ojos (visto en 12 a 15).
+- `RiveGamesSceneTest` ya no pide que las piedras se vean siempre: Beom pasa delante. Pide que no se muevan, que se vean enteras cuando él no está y que la llama nunca falte.
+
 ## 2026-12-25 — Deung nuevo en Games, con su agua (D0218-1…6)
 
 Rama `anim/2-deung`, sin cambiar el número de versión. Diseño y videos aprobados por el dueño. Beom sigue siendo el de hoy.

@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -144,14 +145,15 @@ internal fun riveStreak(prev: Int, n: Int, lost: Boolean): List<RiveInput> = bui
     add(RiveInput.Flag("deung/streakFlame", n >= 3))
 }
 
-/** Hangman and Word Recall: 3 to 5 lanterns on the rope, the first [lit] lit; the last one lit trembles and Deung is nervous. */
-internal fun riveLanterns(lanterns: Pair<Int, Int>?): List<RiveInput> {
+/** Hangman and Word Recall: 3 to 5 lanterns on the rope, the first [lit] lit; the last one lit trembles, Deung is nervous and Beom worries once (not if [still]). */
+internal fun riveLanterns(lanterns: Pair<Int, Int>?, still: Boolean): List<RiveInput> {
     val (total, lit) = lanterns ?: (0 to 0)
     val last = total > 1 && lit == 1
     return buildList {
         add(RiveInput.Num("lanterns", if (total <= 0) 0f else total.coerceIn(3, 5).toFloat()))
         for (i in 0 until 5) { add(RiveInput.Flag("l${i + 1}/lit", i < lit)); add(RiveInput.Flag("l${i + 1}/last", last && i == 0)) }
         add(RiveInput.Flag("deung/nervous", last))
+        if (last && !still) add(RiveInput.Fire("beom/lastLife"))
     }
 }
 
@@ -214,6 +216,9 @@ internal class GamesRive(
         worker.release("games", "gone")
     }
 }
+
+/** The scene on screen, for the games that show its cast in a card (Memory Flip); null until it loads, or on Canvas. */
+internal val LocalGamesRive = compositionLocalOf<GamesRive?> { null }
 
 /** Loads assets/games/scene.riv; null when Rive cannot start or the file is broken (the Canvas scene stays). */
 internal suspend fun loadGamesRive(context: Context, asset: String = "games/scene.riv"): GamesRive? {
@@ -285,7 +290,7 @@ internal fun RiveGameStage(
     LaunchedEffect(sink, burst) { if (!still && burst > 0) sink.write(listOf(RiveInput.Fire("petals"))) }
     LaunchedEffect(sink, game) { if (!still && game != null) sink.write(listOf(RiveInput.Fire("backdrop/sway"))) }
     LaunchedEffect(rive, dusk) { rive.theme(dusk); if (still) { rive.settle(); frame++ } }
-    LaunchedEffect(sink) { snapshotFlow { scope.lanterns }.collect { sink.write(riveLanterns(it)) } }
+    LaunchedEffect(sink) { snapshotFlow { scope.lanterns }.collect { sink.write(riveLanterns(it, still)) } }
     val summary by rememberUpdatedState(mode == 2)
     LaunchedEffect(sink) { // Dal is nervous in the last quarter of the clock (not in the summary: Dal is proud there)
         snapshotFlow { scope.timer?.invoke()?.let { it in 0.0001f..0.25f } == true }
@@ -324,7 +329,7 @@ internal fun RiveGameStage(
 /** The game's scene in the Tall artboard: (1810 − 1418) / 822 of its width tall. */
 private const val SCENE_IN_TALL = 392f / 822f
 
-/** What Deung takes to fly over Beom before the water (`ESPERA` in his rig). */
+/** Beom reacts this much after Deung flies off to douse him; the water itself waits for Beom to be back in his place (the .riv does it: D0219-3). */
 internal const val DOUSE_MS = 300L
 
 /** Where [StageScope] sends the Rive inputs while the Rive scene is on screen. */
@@ -332,7 +337,7 @@ internal class RiveSink(val still: Boolean, val write: (List<RiveInput>) -> Unit
     fun event(e: StageEvent) = riveInputs(e, still).takeIf { it.isNotEmpty() }?.let(write)
 
     /**
-     * [riveStreak]; in the big douse Beom hears it [DOUSE_MS] later: he runs until the water falls, and gets wet under it (D0218-4).
+     * [riveStreak]; in the big douse Beom hears it [DOUSE_MS] later (D0218-4): he runs back to his place, brakes and gets wet there.
      * In the others (from 2, as Dal laughs) he glances at Dal; soaked, the glance would hide his wet face.
      */
     suspend fun streak(prev: Int, n: Int, lost: Boolean) {

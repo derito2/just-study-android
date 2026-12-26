@@ -97,8 +97,8 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     // The same questions after a recreation: seeded by the round's text (its hash is stable across processes, unlike the spec's).
     val questions = remember(spec, quizCount) { if (quizCount == 0) emptyList() else beomQuestions(spec, quizCount, kotlin.random.Random(spec.toString().hashCode())) }
     // Loaded with the round, so the card's cast is ready when it opens.
-    val beom = com.dero.juststudykorean.ui.teacher.rememberBeomRive("Beom", "memory")
-    val deung = com.dero.juststudykorean.ui.teacher.rememberBeomRive("Deung", "memory")
+    val beom = com.dero.juststudykorean.ui.teacher.rememberCastRive("Beom")
+    val deung = com.dero.juststudykorean.ui.teacher.rememberCastRive("Deung")
     val big = LocalDensity.current.fontScale >= 1.3f
     val columns = if (big) 3 else spec.columns
 

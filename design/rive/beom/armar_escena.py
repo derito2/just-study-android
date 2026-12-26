@@ -32,7 +32,7 @@ def fogata(s):
 def deung(s):
     """Deung y su agua: dos artboards con la misma instancia. El agua no gira con él y va justo delante; en la vuelta de la 15 baja detrás de
     Beom mientras él pasa por delante de la fogata. En la 16, la fogata de delante también los tapa a los dos."""
-    (D/'art/deung.rml').write_text(personaje(CC/'deung-rive-v2/rig/art/deung.rml', 41, 'y="3000"'))
+    (D/'art/deung.rml').write_text(personaje(CC/'deung-rive-v3/rig/art/deung.rml', 41, 'y="3000"'))
     s = cambia(s, 'viewModelReferenceId="2:200"', 'viewModelReferenceId="41:100"'); s = cambia(s, 'propertyValue="2:201"', 'propertyValue="41:98"')
     s = cambia(s, 'artboardId="2:1"', 'artboardId="41:1"'); s, n = re.subn(r'animationId="2:\d+"', 'animationId="41:2"', s); assert n == 1 and not re.search(r'["-]2:\d', s)
     agua = ('<NestedArtboard artboardId="41:50" dataBindPathIds="5:200-5:211" x="0" y="0" name="deungAgua" id="5:910"><NestedStateMachine animationId="41:52" name="aguaSM" id="5:911"/>'
@@ -49,10 +49,25 @@ def deung(s):
         s = s[:i]+(t if a == '5:41' else t.replace('"5:901"', '"5:903"'))+f'<KeyedObject objectId="5:912"><KeyedProperty propertyKey="121">{claves}</KeyedProperty></KeyedObject>'+s[j:]
     return s
 
+BAJA = 36       # Beom pisa dentro de la franja oscura del suelo, a la altura de las piedras de la fogata (elegido por el dueño)
+
+def beom(s):
+    """Beom con las rachas 14, 15 y 16 nuevas. Va siempre delante de la fogata, y cinco números suyos le dicen a Deung cuándo le toca."""
+    for f in (CC/'beom-escena-v2/rig/art').glob('*.rml'):
+        if f.name != 'palette.rml': shutil.copy(f, D/'art')
+    s = cambia(s, 'x="400" y="194" name="beom"', f'x="400" y="{194+BAJA}" name="beom"')
+    i = s.index('id="5:110">')+len('id="5:110">'); s = s[:i]+s[s.index('</AnimationState>', i):]      # la capa de profundidad se queda en su primer estado
+    suyos, de_deung = ((D/'art'/f).read_text() for f in ('beom.rml', 'deung.rml'))
+    def ident(t, n): return next(re.search(r' id="([\d:]+)"', e)[1] for e in re.findall(r'<ViewModelPropertyNumber [^>]*>', t) if f'name="{n}"' in e)
+    puente = ''.join(f'<Node name="p_{n}" y="-900" id="5:{930+k}"><DataBindContext sourcePathIds="5:200-5:210-{ident(suyos, n)}" propertyKey="13"/>'
+                     f'<DataBindContext sourcePathIds="5:200-5:211-{ident(de_deung, n)}" propertyKey="13" direction="true"/></Node>'
+                     for k, n in enumerate(('quema', 'chispa14', 'sale16', 'vuelta16', 'agua')))
+    k = s.index('<StateMachine name="Scene"'); return s[:k]+puente+s[k:]
+
 shutil.rmtree(D, ignore_errors=True); shutil.copytree(A, D, ignore=shutil.ignore_patterns('build', 'review', '*.svg', '*.py', '.DS_Store'))
 for f in (D/'art').glob('*.rml'):                      # las texturas del Beom de hoy, dos carpetas más arriba
     t = f.read_text(); f.write_text(t.replace('"../characters/', '"../../../characters/')) if '"../characters/' in t else None
-e = D/'art/scene.rml'; e.write_text(deung(fogata(e.read_text())))
+e = D/'art/scene.rml'; e.write_text(beom(deung(fogata(e.read_text()))))
 x = subprocess.run(['rive', str(D), '--publish'], capture_output=True, text=True); riv = D/'build/beom.riv'
 print('\n'.join(l[-220:] for l in (x.stdout+x.stderr).splitlines() if 'published' in l or ' error ' in l or 'draw-target' in l)); print(riv.stat().st_size, 'bytes') if riv.exists() else None
 if x.returncode: sys.exit(x.stdout[-3000:]+x.stderr[-3000:])
