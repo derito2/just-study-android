@@ -11,7 +11,7 @@ Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: 
 - **D0219-1 · Beom es otro dibujo, el mismo en todas partes:** Games, Teacher y la pregunta de Memory Flip. Rachas 14, 15 y 16 nuevas: se le prende la cola, voltea a ver el fuego y sale corriendo con Deung detrás. Su `.rml` no se sube; van el `scene.riv` y el script que lo arma (`armar_escena.py`, `beom()`).
 - **D0219-2 · Pisa 36 unidades más abajo** (`BAJA`), dentro de la franja oscura del suelo y a la altura de las piedras. Siempre va delante de la fogata: ya no hay cambio de orden en las vueltas.
 - **D0219-3 · Beom le avisa a Deung dentro del `.riv`.** Cinco números suyos (`quema`, `chispa14`, `sale16`, `vuelta16`, `agua`) pasan a Deung por nodos de la escena; la app no los escribe. Al perder con 16, Deung espera a que Beom frene en su sitio antes de echarle el agua. Se conservan los 300 ms de D0218-4.
-- **D0219-4 · Entrada nueva, `beom/lastLife`:** se preocupa una vez cuando queda un solo farol. No con *Quitar animaciones*.
+- **D0219-4 · Entrada nueva, `beom/lastLife`:** se preocupa una vez cuando los faroles se apagan hasta quedar uno. No cuando se enciende el primero (en Word Recall se encienden al acertar) ni con *Quitar animaciones*.
 - **D0219-5 · Deung se aparta en las rachas 11, 12 y 13** para no rozarle la oreja a Beom. En 5, 6, 8 y 10 todavía se la tapa un poco, como antes.
 - **D0219-6 · La tarjeta de Memory Flip usa la escena ya cargada** (`LocalGamesRive`), en vez de abrir el archivo otras dos veces: con la escena nueva subía a unos 360 MB. Deung va en 48 × 80 dp porque su artboard es más alto; se ve del mismo tamaño.
 - **Medido en el OPPO** (modo avión, de noche; escena de D0218 → esta):

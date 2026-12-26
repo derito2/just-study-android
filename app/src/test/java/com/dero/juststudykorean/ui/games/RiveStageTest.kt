@@ -118,16 +118,17 @@ class RiveStageTest {
 
     @Test
     fun lanternsShowThreeToFiveAndTheLastOneTrembles() {
-        val hangman = riveLanterns(3 to 1, still = false)
+        val hangman = riveLanterns(3 to 1, before = 0, still = false)
         assertTrue(Num("lanterns", 3f) in hangman)
         assertTrue(Flag("l1/lit", true) in hangman && Flag("l2/lit", false) in hangman)
         assertTrue(Flag("l1/last", true) in hangman && Flag("deung/nervous", true) in hangman)
-        val recall = riveLanterns(5 to 5, still = false)
+        val recall = riveLanterns(5 to 5, before = 0, still = false)
         assertTrue(Num("lanterns", 5f) in recall && Flag("l5/lit", true) in recall && Flag("l1/last", false) in recall)
-        assertTrue(Num("lanterns", 0f) in riveLanterns(null, still = false))
-        // D0219-4: Beom worries when the last one is left; never before, nor with motion off.
-        assertEquals(listOf(3 to 1), listOf(null, 1 to 1, 3 to 3, 3 to 2, 3 to 1, 3 to 0).filter { Fire("beom/lastLife") in riveLanterns(it, still = false) })
-        assertFalse(Fire("beom/lastLife") in riveLanterns(3 to 1, still = true))
+        assertTrue(Num("lanterns", 0f) in riveLanterns(null, before = 0, still = false))
+        // D0219-4: Beom worries when they go out down to one; not when the first one lights up (Word Recall), nor with motion off.
+        fun worries(before: Int, now: Int, still: Boolean = false) = Fire("beom/lastLife") in riveLanterns(3 to now, before, still)
+        assertTrue(worries(2, 1))
+        assertFalse(worries(0, 1)); assertFalse(worries(3, 2)); assertFalse(worries(1, 0)); assertFalse(worries(2, 1, still = true))
     }
 
     /** D19-20: ready within ~300 ms → A8; later (or not yet at 300 ms) → asleep, then awake. Never both. */

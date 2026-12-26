@@ -145,15 +145,16 @@ internal fun riveStreak(prev: Int, n: Int, lost: Boolean): List<RiveInput> = bui
     add(RiveInput.Flag("deung/streakFlame", n >= 3))
 }
 
-/** Hangman and Word Recall: 3 to 5 lanterns on the rope, the first [lit] lit; the last one lit trembles, Deung is nervous and Beom worries once (not if [still]). */
-internal fun riveLanterns(lanterns: Pair<Int, Int>?, still: Boolean): List<RiveInput> {
+/** Hangman and Word Recall: 3 to 5 lanterns on the rope, the first [lit] lit; the last one lit trembles, Deung is nervous. Beom worries once when they go
+ * out down to it ([before]: how many were lit), not when it is the first to light up (Word Recall), nor if [still]. */
+internal fun riveLanterns(lanterns: Pair<Int, Int>?, before: Int, still: Boolean): List<RiveInput> {
     val (total, lit) = lanterns ?: (0 to 0)
     val last = total > 1 && lit == 1
     return buildList {
         add(RiveInput.Num("lanterns", if (total <= 0) 0f else total.coerceIn(3, 5).toFloat()))
         for (i in 0 until 5) { add(RiveInput.Flag("l${i + 1}/lit", i < lit)); add(RiveInput.Flag("l${i + 1}/last", last && i == 0)) }
         add(RiveInput.Flag("deung/nervous", last))
-        if (last && !still) add(RiveInput.Fire("beom/lastLife"))
+        if (last && before > 1 && !still) add(RiveInput.Fire("beom/lastLife"))
     }
 }
 
@@ -290,7 +291,7 @@ internal fun RiveGameStage(
     LaunchedEffect(sink, burst) { if (!still && burst > 0) sink.write(listOf(RiveInput.Fire("petals"))) }
     LaunchedEffect(sink, game) { if (!still && game != null) sink.write(listOf(RiveInput.Fire("backdrop/sway"))) }
     LaunchedEffect(rive, dusk) { rive.theme(dusk); if (still) { rive.settle(); frame++ } }
-    LaunchedEffect(sink) { snapshotFlow { scope.lanterns }.collect { sink.write(riveLanterns(it, still)) } }
+    LaunchedEffect(sink) { var before = 0; snapshotFlow { scope.lanterns }.collect { sink.write(riveLanterns(it, before, still)); before = it?.second ?: 0 } }
     val summary by rememberUpdatedState(mode == 2)
     LaunchedEffect(sink) { // Dal is nervous in the last quarter of the clock (not in the summary: Dal is proud there)
         snapshotFlow { scope.timer?.invoke()?.let { it in 0.0001f..0.25f } == true }
