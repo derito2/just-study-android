@@ -4,7 +4,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2026-12-25 — Beom nuevo en Games, con Deung (D0219-1…6)
+## 2026-12-25 — Beom nuevo en Games, con Deung (D0219-1…7)
 
 Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: lleva también lo de D0218 y reemplaza su PR. Diseño, videos y altura aprobados por el dueño.
 
@@ -14,6 +14,7 @@ Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: 
 - **D0219-4 · Entrada nueva, `beom/lastLife`:** se preocupa una vez cuando los faroles se apagan hasta quedar uno. No cuando se enciende el primero (en Word Recall se encienden al acertar) ni con *Quitar animaciones*.
 - **D0219-5 · Deung se aparta en las rachas 11, 12 y 13** para no rozarle la oreja a Beom. En 5, 6, 8 y 10 todavía se la tapa un poco, como antes.
 - **D0219-6 · La tarjeta de Memory Flip usa la escena ya cargada** (`LocalGamesRive`), en vez de abrir el archivo otras dos veces: con la escena nueva subía a unos 360 MB. Deung va en 48 × 80 dp porque su artboard es más alto; se ve del mismo tamaño.
+- **D0219-7 · Al fallar la primera de dos preguntas, la tarjeta se queda en ella.** Venía de D0201-11: con racha de 10 o más pasaba a la segunda, ya contestada, y Beom podía celebrar. La ronda ya contaba como perdida.
 - **Medido en el OPPO** (modo avión, de noche; escena de D0218 → esta):
   - Games, `.benchmark`: 200 a 206 → 205 a 219 MB (límite 225; una lectura de 231 justo después de instalar, que no se repitió). P90 6 a 8 → 5 a 7 ms; P99 9 a 10 → 7 a 11 ms.
   - Memory Flip, `.benchmark`: 315 a 325 → 244 a 250 MB. P99 10 a 12 → 8 a 9 ms.

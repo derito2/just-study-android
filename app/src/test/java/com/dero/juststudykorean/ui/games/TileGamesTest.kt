@@ -98,6 +98,28 @@ class TileGamesTest {
         assertEquals(items[qs[1].item].key, r.failedKeys.first())
     }
 
+    /** D0219-7: failing the first of two questions ends the round there: its card stays, the second one is never shown. */
+    @Test
+    fun memoryFlipStaysOnTheFirstQuestionWhenItIsFailed() {
+        val items = WORDS.take(6)
+        val cards = items.indices.flatMap { listOf(it to false, it to true) }
+        val spec = RoundSpec.MemoryFlip(1, items, cards, 3, 1000)
+        show { CompositionLocalProvider(LocalStreak provides 10) { MemoryFlipGame(spec, false, it, StageScope()) } }
+        for (i in cards.indices step 2) {
+            compose.onNodeWithContentDescription("Card ${i + 1}, face down").performClick()
+            compose.onNodeWithContentDescription("Card ${i + 2}, face down").performClick()
+            compose.mainClock.advanceTimeBy(100)
+        }
+        val (first, second) = com.dero.juststudykorean.korean.games.beomQuestions(spec, 2, kotlin.random.Random(spec.toString().hashCode()))
+        answerBeom(items, first, first.options.first { it != first.item })
+        val r = finished()
+        assertEquals(Outcome.LOST, r.outcome)
+        assertEquals(listOf(items[first.item].key), r.asked)
+        fun shown(q: com.dero.juststudykorean.korean.games.BeomQuestion) = q.options.all { o -> compose.onAllNodesWithText(if (q.koreanAsks) items[o].meaning else items[o].korean).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("the failed question stays", shown(first))
+        assertTrue("the second one is not shown", !shown(second))
+    }
+
     @Test
     fun wordScramblePlacedInOrderWins() {
         val word = GameFixtures.library // 도 서 관

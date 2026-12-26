@@ -135,13 +135,13 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
         val p = chosen ?: return@LaunchedEffect
         val q = questions.getOrNull(picks.size) ?: return@LaunchedEffect
         delay(600)
-        picks += p
-        if (p != q.item || picks.size >= questions.size) onResult(beomResult(spec, attempts, failed(), questions, picks.toList()))
-        else chosen = null
+        // The last pick is not kept in [picks]: its question stays on screen, with its colours, until the round moves on (D0219-7).
+        if (p != q.item || picks.size + 1 == questions.size) onResult(beomResult(spec, attempts, failed(), questions, picks + p))
+        else { picks += p; chosen = null }
     }
 
     val (w, h) = if (columns == 3) 118.dp to 96.dp else 88.dp to 88.dp
-    val quiz = questions.getOrNull(picks.size.coerceAtMost(questions.size - 1))
+    val quiz = questions.getOrNull(picks.size)
     Box(Modifier.fillMaxWidth().heightIn(min = com.dero.juststudykorean.ui.games.LocalGameArea.current), contentAlignment = Alignment.Center) {
     Column(Modifier.fillMaxWidth().then(if (quiz != null) Modifier.clearAndSetSemantics { } else Modifier), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         spec.cards.indices.chunked(columns).forEach { row ->
@@ -160,7 +160,7 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     if (quiz != null) {
         // The board dimmed under the card; a tap on it does nothing.
         Box(Modifier.matchParentSize().background(JustStudyTheme.colors.scrim).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { })
-        BeomQuestionCard(spec.items, quiz, picks.size.coerceAtMost(questions.size - 1), chosen, beom, deung, ::pick, Modifier.padding(horizontal = 8.dp))
+        BeomQuestionCard(spec.items, quiz, picks.size, chosen, beom, deung, ::pick, Modifier.padding(horizontal = 8.dp))
     }
     }
 }
