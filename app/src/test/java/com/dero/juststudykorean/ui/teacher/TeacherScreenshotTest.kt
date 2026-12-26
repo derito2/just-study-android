@@ -4,12 +4,15 @@ import com.dero.juststudykorean.ui.testing.captureScrolled
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.Chunk
 import com.dero.juststudykorean.korean.coach.CoachAnswer
@@ -116,6 +119,19 @@ class TeacherScreenshotTest {
     }
 
     @Test fun teacherAt130Percent() = snap("teacher_130", one(Exchange(0, "What does 근처 mean?", notes = entry)), fontScale = 1.3f)
+
+    /** D0220: the thinking bubble and the answer, with Beom's room above (Robolectric has no Rive). */
+    @Test fun beomBubble() = listOf(false, true).forEach { dark ->
+        for ((name, e) in listOf("thinking" to Exchange(0, "What does 근처 mean?"), "ready" to Exchange(0, "What does 근처 mean?", notes = entry))) {
+            captureRoboImage("src/test/screenshots/teacher_bubble_$name${if (dark) "_dark" else ""}.png") {
+                CompositionLocalProvider(LocalFrozenMotion provides true) {
+                    JustStudyTheme(darkTheme = dark) {
+                        TeacherContent(one(e), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, beom = { _, _, m -> Box(m.requiredSize(BEOM_W.dp, BEOM_H.dp)) })
+                    }
+                }
+            }
+        }
+    }
 
     @Test fun scrolled() = captureScrolled("teacher", up = -200) {
         Content(TeacherUi(listOf(Exchange(0, "Quiz on my mistakes", coach = coach), Exchange(1, "What does 근처 mean?", notes = entry))), "", false)

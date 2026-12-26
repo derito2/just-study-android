@@ -4,6 +4,23 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-25 — Beom contesta en Teacher (D0220-1…7)
+
+Rama `ui/teacher-beom`, sin cambiar el número de versión. Diseño, tamaño (85 dp), gestos y las siete caras aprobados por el dueño. Medidas y tiempos en `design/teacher.md`.
+
+- **D0220-1 · La respuesta se escribe poco a poco**, 22 letras por segundo, entre 1,2 y 9 s. Solo cambia cómo se enseña: llega entera, como antes. El avance vive en la pantalla (`Telling.kt`), no en el ViewModel; por eso al volver o girar sale completa. El texto se acomoda entero desde el principio y se descubre: ninguna palabra salta de renglón y TalkBack lo tiene todo.
+- **D0220-2 · Pensar dura al menos 1,2 s.** Con una respuesta casi inmediata, Beom contestaría antes de acabar de asomarse. Con *Quitar animaciones* no hay espera.
+- **D0220-3 · La cara va con la pregunta** (`Exchange.face`), del 1 al 7 y nunca la anterior.
+- **D0220-4 · Teacher tiene su propio archivo**, `assets/teacher/teacher.riv` (1,7 MB). Ya no abre la escena de Games. Cada pregunta abre su propia instancia, porque la cara y el asomarse se leen una sola vez, al empezar la máquina. Su `.rml` no se sube; va el script que lo arma (`design/rive/teacher/`).
+- **D0220-5 · La burbuja se dibuja con un rectángulo redondo y la colita encima**, no con un solo contorno. Se ve igual, pero con un `Path` que cambia de tamaño la GPU guardaba una máscara por cada tamaño: 742 texturas y 452 MB mientras se escribía. Ahora, 153 MB.
+- **D0220-6 · La lista baja con la respuesta** hasta el principio de tu pregunta; si arrastras, se queda donde la dejaste. Con el teléfono en horizontal no caben Beom, tu pregunta y el texto, así que sigue hasta el final.
+- **D0220-7 · Beom solo está en la última respuesta.** Al mandar otra pregunta, el de antes desaparece de golpe: no hay una salida diseñada.
+- **Medido en el OPPO** (StudyQA, modo avión, respuestas inventadas; antes → ahora):
+  - Memoria: 203 a 214 → 150 MB como máximo, y no crece con diez respuestas seguidas (límite 225).
+  - Beom tarda en cargar 288 a 347 → 117 a 138 ms.
+  - P90: pensando, 10 a 11 → 10 ms; escribiendo, 12 a 13 ms.
+- **Sin probar en el teléfono:** *Quitar animaciones* y TalkBack con los ajustes del sistema (solo con pruebas y con la pantalla quieta de StudyQA), y Teacher con notas reales.
+
 ## 2026-12-25 — Beom nuevo en Games, con Deung (D0219-1…7)
 
 Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: lleva también lo de D0218 y reemplaza su PR. Diseño, videos y altura aprobados por el dueño.

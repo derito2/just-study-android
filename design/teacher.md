@@ -83,3 +83,17 @@ Sin captura propia. La referencia visual es el componente **TeacherChat** del De
 
 - **Búsqueda por significado en tus notas:** Teacher busca por texto y por vector (fusión RRF). Un pasaje entra por significado solo si su similitud es **≥ 0,64**; por debajo, Teacher sigue como antes (texto → diccionario → GNano). Las fuentes se ven igual que las de texto; sin marca nueva.
 - Sin el modelo, o si el proceso `:nlp` no responde, Teacher contesta como hoy; nunca espera al modelo: la primera pregunta lo carga y responde solo con texto.
+
+## Beom contesta (D0220)
+
+Reemplaza la Card de la respuesta y *Escribiendo* de arriba.
+
+- **Tu pregunta** sale una vez en su burbuja azul. Debajo, un renglón de 82 dp para **Beom, de 85 dp**, y la **burbuja** de la respuesta: un solo contorno con colita, borde de 2 dp `line`, relleno `surface`, radio 16, relleno interior de 16 dp. Beom se asoma por detrás y apoya las manos en la orilla; no tapa texto.
+- **Pensando:** la burbuja mide 152 × 46 dp, con tres puntos que brincan (1,05 s). Beom pone una de sus siete caras, al azar y nunca la anterior. TalkBack oye *Thinking… N s*. Dura al menos 1,2 s, para que Beom alcance a asomarse.
+- **Contestando:** la burbuja crece al 90 % del ancho (resorte de 2,5 Hz, amortiguación 0,8) y el texto se escribe a 22 letras por segundo, entre 1,2 y 9 s. El ancho no cambia mientras escribe. Tu pregunta y la marca (IA o diccionario) salen desde el principio; en el Coach, también el quiz y el mazo. Tocar la burbuja, o mandar otra pregunta, la termina.
+- **Al terminar:** salen las fuentes o *How I decided*, y Beom se queda mirándote.
+- La lista baja sola con la respuesta, sin pasar del principio de tu pregunta (en horizontal, hasta el final); si arrastras, se queda donde la dejaste.
+- Se escribe una sola vez: al volver a la pantalla o girar el teléfono sale completa. TalkBack tiene el texto completo desde el principio.
+- **Error:** el recuadro de siempre en lugar de la burbuja, con Beom mirándote.
+- **Quitar animaciones:** el texto sale completo y Beom queda quieto en el primer cuadro.
+- Beom solo está en la última respuesta; las anteriores quedan sin colita ni renglón. Sin Rive, igual.

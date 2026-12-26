@@ -3,21 +3,22 @@ package com.dero.juststudykorean.ui.teacher
 import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import app.rive.Artboard
-import app.rive.ExperimentalRiveGlobalViewModels
 import app.rive.Fit
 import app.rive.Rive
 import app.rive.RiveFile
@@ -38,27 +39,27 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Beom's `teacher` number in the Games .riv (the Mode layer): rest, listen, think, answer (19A-3, D19-11). */
+/** Beom's `teacher` number in the Games .riv (the Mode layer): rest, listen, think, answer (19A-3, D19-11). Teacher's own Beom: think, answer and rest. */
 enum class BeomMood { Rest, Listen, Think, Answer }
 
-/** What Beom does in Teacher: thinking while an answer is on its way, listening while you type, answering for a moment after one lands. */
-internal fun beomMood(pending: Boolean, typing: Boolean, justAnswered: Boolean): BeomMood = when {
-    pending -> BeomMood.Think
-    typing -> BeomMood.Listen
-    justAnswered -> BeomMood.Answer
-    else -> BeomMood.Rest
+/** What Beom does in Teacher: he thinks while an answer is on its way, talks while it is written, and then stays looking at you (D0220). */
+internal fun beomMood(stage: Stage): BeomMood = when (stage) {
+    Stage.Thinking -> BeomMood.Think
+    Stage.Writing -> BeomMood.Answer
+    Stage.Done -> BeomMood.Rest
 }
 
-/** How long Beom keeps answering after the answer lands. */
-internal const val BEOM_ANSWER_MS = 3_000L
+/** Teacher's Beom, 85 dp tall (1 unit of the drawing = 0.2738 dp): his canvas, and where the bubble's top left corner is in it. */
+private const val UNIT = 0.273798f
+internal const val BEOM_W = 380 * UNIT
+internal const val BEOM_H = 356 * UNIT
+internal const val BEOM_X = 245 * UNIT - 49.07f
+internal const val BEOM_EDGE = 322 * UNIT
 
-/** Beom's box in Teacher (the figure is ~57 dp of it, as in the 19A-3 preview); the Beom artboard is 400 × 520, so it is [BEOM_DP] × 400/520 wide. */
-internal const val BEOM_DP = 84
+/** From your question to the bubble's edge: Beom's own row. */
+internal const val BEOM_ROW = 82
 
-/** The artboard's empty margin under Beom's feet: it overlaps the answer's top edge by this much, so the feet stand on it (its padding: no text). */
-internal const val BEOM_FEET_DP = 9
-
-/** Beom alone (the Beom artboard of assets/games/scene.riv), or another cast artboard of it (Deung, D0201-11); closed by its owner. */
+/** Beom or Deung alone, a cast artboard of the Games scene (D0201-11); closed by its owner. The file is the scene's: it closes it. */
 internal class BeomRive(
     private val worker: RiveWorker,
     private val tag: String,
@@ -67,8 +68,6 @@ internal class BeomRive(
     val stateMachine: StateMachine,
     val vm: ViewModelInstance,
     val palette: ViewModelInstance,
-    /** False when the file is the Games scene's: its owner closes it. */
-    private val ownFile: Boolean,
 ) : AutoCloseable {
     fun mood(m: BeomMood) = vm.setNumber("teacher", m.ordinal.toFloat())
 
@@ -76,69 +75,122 @@ internal class BeomRive(
     fun settle() { stateMachine.advance(Duration.ZERO); stateMachine.advance(400.milliseconds) }
 
     override fun close() {
-        vm.close(); palette.close(); stateMachine.close(); artboard.close(); if (ownFile) file.close()
+        vm.close(); palette.close(); stateMachine.close(); artboard.close()
         worker.release(tag, "gone")
     }
 }
 
-/**
- * Null when Rive cannot start or the file is broken: Teacher looks as it did before (no Beom). [name]: the artboard, its machine and view
- * model. [games]: the Games scene, already loaded: its file and its worker are used, not another copy (D0219-6).
- */
-internal suspend fun loadBeomRive(context: Context, asset: String = "games/scene.riv", name: String = "Beom", tag: String = "teacher", games: GamesRive? = null): BeomRive? {
-    val worker = games?.worker?.also { it.acquire(tag) } ?: startRive(context) ?: return null
-    var own: RiveFile? = null
+/** Null when it cannot load. [name]: the artboard, its machine and view model, of the Games scene already loaded: not another copy (D0219-6). */
+internal suspend fun loadBeomRive(name: String, tag: String, games: GamesRive): BeomRive? {
+    games.worker.acquire(tag)
     val opened = mutableListOf<AutoCloseable>()
     return try {
-        val file = games?.file ?: RiveFile.load(RiveFileSource.Bytes(withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }), worker).also { own = it }
-        val artboard = Artboard.create(file, name).also(opened::add)
+        val artboard = Artboard.create(games.file, name).also(opened::add)
         val sm = StateMachine.create(artboard, name).also(opened::add)
-        val vm = ViewModelInstance.create(file, ViewModelSource.Named(name).defaultInstance()).also(opened::add)
-        val palette = ViewModelInstance.create(file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
-        BeomRive(worker, tag, file, artboard, sm, vm, palette, ownFile = games == null)
+        val vm = ViewModelInstance.create(games.file, ViewModelSource.Named(name).defaultInstance()).also(opened::add)
+        val palette = ViewModelInstance.create(games.file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
+        BeomRive(games.worker, tag, games.file, artboard, sm, vm, palette)
     } catch (e: CancellationException) {
-        opened.asReversed().forEach { it.close() }; own?.close(); worker.release(tag, "cancelled")
+        opened.asReversed().forEach { it.close() }; games.worker.release(tag, "cancelled")
         throw e
     } catch (e: Throwable) {
         Log.w("JustStudy", "$tag: Rive did not load (${e.javaClass.simpleName}), no $name")
-        opened.asReversed().forEach { runCatching { it.close() } }; runCatching { own?.close() }; worker.release(tag, "failed")
+        opened.asReversed().forEach { runCatching { it.close() } }; games.worker.release(tag, "failed")
         null
     }
 }
-
-/** Loads Beom for the screen's life; null until it loads, and if it cannot. */
-@Composable
-internal fun rememberBeomRive(): BeomRive? = rememberBeomRive(Unit) { loadBeomRive(it) }
 
 /** Beom or Deung ([name]) for a round, from the Games scene on screen; null while there is none. */
 @Composable
 internal fun rememberCastRive(name: String): BeomRive? {
     val games = LocalGamesRive.current
-    return rememberBeomRive(games) { context -> games?.let { loadBeomRive(context, name = name, tag = "memory", games = it) } }
+    return rememberClosing(games) { games?.let { loadBeomRive(name, "memory", it) } }
 }
 
+/** What [load] gives, closed when it is replaced or the screen goes; null until then. */
 @Composable
-private fun rememberBeomRive(key: Any?, load: suspend (Context) -> BeomRive?): BeomRive? {
-    val context = LocalContext.current
-    val beom by produceState<BeomRive?>(null, key) { value = load(context) }
-    val loaded = beom // this effect closes its own value, not the one that replaces it
+private fun <T : AutoCloseable> rememberClosing(vararg keys: Any?, load: suspend () -> T?): T? {
+    val value by produceState<T?>(null, *keys) { value = load() }
+    val loaded = value // this effect closes its own value, not the one that replaces it
     DisposableEffect(loaded) { onDispose { loaded?.close() } }
     return loaded
 }
 
-/** Beom in Teacher, [BEOM_DP] tall. Decoration: TalkBack does not hear it. */
-@OptIn(ExperimentalRiveGlobalViewModels::class)
+/** assets/teacher/teacher.riv (D0220): one file for the screen's life; each question opens its own [TeacherActor] of it. */
+internal class TeacherRive(val worker: RiveWorker, val file: RiveFile) : AutoCloseable {
+    override fun close() { file.close(); worker.release("teacher", "gone") }
+}
+
+/** Null when Rive cannot start or the file is broken: Teacher without Beom, and its bubble without a tail. */
+internal suspend fun loadTeacherRive(context: Context): TeacherRive? {
+    val worker = startRive(context) ?: return null
+    return try {
+        TeacherRive(worker, RiveFile.load(RiveFileSource.Bytes(withContext(Dispatchers.IO) { context.assets.open("teacher/teacher.riv").use { it.readBytes() } }), worker))
+    } catch (e: CancellationException) {
+        worker.release("teacher", "cancelled")
+        throw e
+    } catch (e: Throwable) {
+        Log.w("JustStudy", "teacher: Rive did not load (${e.javaClass.simpleName}), no Beom")
+        worker.release("teacher", "failed")
+        null
+    }
+}
+
+/** Beom for one question, already with its face. */
+internal class TeacherActor(val artboard: Artboard, val stateMachine: StateMachine, val vm: ViewModelInstance) : AutoCloseable {
+    /** Thinking is how he starts; talking and staying ("listo", which wins) come after. */
+    fun mood(m: BeomMood) { vm.setBoolean("habla", m == BeomMood.Answer); vm.setBoolean("listo", m == BeomMood.Rest) }
+
+    override fun close() { vm.close(); stateMachine.close(); artboard.close() }
+}
+
+/** [face] (1 to 7) and what he does first are read once, when the machine starts: they are written before it moves. [peek]: he comes up from behind the bubble. */
+internal suspend fun openTeacherActor(rive: TeacherRive, face: Int, mood: BeomMood, peek: Boolean): TeacherActor? {
+    val opened = mutableListOf<AutoCloseable>()
+    return try {
+        val artboard = Artboard.create(rive.file, "Beom").also(opened::add)
+        val sm = StateMachine.create(artboard, "Beom").also(opened::add)
+        val vm = ViewModelInstance.create(rive.file, ViewModelSource.Named("Beom").defaultInstance()).also(opened::add)
+        vm.setNumber("cara", face.toFloat())
+        vm.setBoolean("piensa", peek)
+        TeacherActor(artboard, sm, vm).apply { mood(mood) }
+    } catch (e: CancellationException) {
+        opened.asReversed().forEach { it.close() }
+        throw e
+    } catch (e: Throwable) {
+        Log.w("JustStudy", "teacher: Beom did not open (${e.javaClass.simpleName})")
+        opened.asReversed().forEach { runCatching { it.close() } }
+        null
+    }
+}
+
+/** Teacher's Beom file for the screen's life. [failed]: there will be no Beom, so no room is kept for him. */
+internal class TeacherBeomState(val rive: TeacherRive?, val failed: Boolean)
+
 @Composable
-internal fun TeacherBeom(rive: BeomRive, mood: BeomMood, modifier: Modifier = Modifier) {
+internal fun rememberTeacherRive(): TeacherBeomState {
+    val context = LocalContext.current
+    var failed by remember { mutableStateOf(false) }
+    val rive = rememberClosing { loadTeacherRive(context).also { failed = it == null } }
+    return TeacherBeomState(rive, failed)
+}
+
+/** Beom behind his bubble, with the [face] of this question. Decoration: TalkBack does not hear it. Motion off: the first frame of what he does. */
+@Composable
+internal fun TeacherBeom(rive: TeacherRive?, face: Int, mood: BeomMood, modifier: Modifier = Modifier) {
     val still = LocalFrozenMotion.current || reduceMotion()
-    var frame by remember { mutableIntStateOf(0) }
-    LaunchedEffect(rive, mood) { rive.mood(mood); if (still) { rive.settle(); frame++ } }
-    Box(modifier.size((BEOM_DP * 400 / 520).dp, BEOM_DP.dp).clearAndSetSemantics { }) {
+    Box(modifier.requiredSize(BEOM_W.dp, BEOM_H.dp).clearAndSetSemantics { }) {
+        // Motion off opens another one for each thing he does: a machine that starts there draws its first frame, not the way to it.
+        val actor = rememberClosing(rive, still, mood.takeIf { still }) { rive?.let { openTeacherActor(it, face, mood, peek = mood == BeomMood.Think && !still) } }
+        if (rive == null || actor == null) return@Box
+        var frame by remember { mutableIntStateOf(0) }
         Rive(
-            file = rive.file, modifier = Modifier.size((BEOM_DP * 400 / 520).dp, BEOM_DP.dp),
-            playing = !still, artboard = rive.artboard, stateMachine = rive.stateMachine, viewModelInstance = rive.vm,
+            file = rive.file, modifier = Modifier.requiredSize(BEOM_W.dp, BEOM_H.dp),
+            playing = !still, artboard = actor.artboard, stateMachine = actor.stateMachine, viewModelInstance = actor.vm,
             fit = Fit.Contain(), backgroundColor = frame % 2, // both transparent: a new value redraws the fixed frame with motion off
-            pointerInputMode = RivePointerInputMode.PassThrough, globalViewModelInstances = mapOf("Palette" to rive.palette),
+            pointerInputMode = RivePointerInputMode.PassThrough,
         )
+        LaunchedEffect(actor, mood) { actor.mood(mood) }
+        if (still) LaunchedEffect(actor) { repeat(2) { withFrameNanos { }; actor.stateMachine.advance(Duration.ZERO); frame++ } }
     }
 }
