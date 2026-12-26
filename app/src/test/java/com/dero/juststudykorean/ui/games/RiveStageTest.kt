@@ -1,9 +1,11 @@
 package com.dero.juststudykorean.ui.games
 
 import com.dero.juststudykorean.ui.games.stage.BeomPose
+import com.dero.juststudykorean.ui.games.stage.RiveInput
 import com.dero.juststudykorean.ui.games.stage.RiveInput.Fire
 import com.dero.juststudykorean.ui.games.stage.RiveInput.Flag
 import com.dero.juststudykorean.ui.games.stage.RiveInput.Num
+import com.dero.juststudykorean.ui.games.stage.RiveSink
 import com.dero.juststudykorean.ui.games.stage.StageDirector
 import com.dero.juststudykorean.ui.games.stage.StageEvent
 import com.dero.juststudykorean.ui.games.stage.riveInputs
@@ -15,6 +17,9 @@ import com.dero.juststudykorean.ui.games.stage.opening
 import com.dero.juststudykorean.ui.games.stage.riveCast
 import com.dero.juststudykorean.ui.games.stage.riveFull
 import com.dero.juststudykorean.ui.games.stage.streakEvents
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,7 +39,9 @@ class RiveStageTest {
 
     @Test
     fun losingDousesFirstThenTheStreakIsZero() {
-        assertEquals(listOf(Fire("fire/lost")) + numbers(0f) + Flag("deung/streakFlame", false), riveStreak(5, 0, lost = true))
+        val out = numbers(0f) + Flag("deung/streakFlame", false)
+        assertEquals(listOf(Fire("fire/lost")) + out, riveStreak(2, 0, lost = true))
+        for (n in listOf(3, 5, 15)) assertEquals(listOf(Fire("fire/lost"), Fire("deung/lost")) + out, riveStreak(n, 0, lost = true)) // he shouts
         assertEquals(
             listOf(Fire("fire/lostBig"), Fire("deung/lostBig"), Fire("beom/lost")) + numbers(0f) + Flag("deung/streakFlame", false),
             riveStreak(16, 0, lost = true),
@@ -42,6 +49,36 @@ class RiveStageTest {
         assertEquals(numbers(3f) + Flag("deung/streakFlame", true), riveStreak(0, 3, lost = false)) // relit after the big douse: no trigger
         assertEquals(numbers(0f) + Flag("deung/streakFlame", false), riveStreak(1, 0, lost = true)) // nothing burning
         assertEquals(numbers(0f) + Flag("deung/streakFlame", false), riveStreak(9, 0, lost = false)) // a new session
+    }
+
+    /** D0218-4: in the big douse Beom hears it 300 ms later, `lost` first (or the .riv soaks him at once); otherwise, and with motion off, all at once. */
+    @OptIn(ExperimentalCoroutinesApi::class) // currentTime
+    @Test
+    fun beomGetsWetWhenTheWaterFalls() = runTest {
+        val got = mutableListOf<Pair<Long, List<RiveInput>>>()
+        fun sink(still: Boolean) = RiveSink(still) { got += currentTime to it }
+        sink(still = false).streak(16, 0, lost = true)
+        assertEquals(listOf(0L, 300L), got.map { it.first })
+        assertEquals(listOf(Fire("beom/lost"), Num("beom/fire", 0f)), got[1].second)
+        assertEquals(riveStreak(16, 0, lost = true).toSet(), (got[0].second + got[1].second).toSet())
+        got.clear(); sink(still = true).streak(16, 0, lost = true); sink(still = true).streak(9, 0, lost = true); sink(still = false).streak(16, 17, lost = false)
+        assertEquals(listOf(riveStreak(16, 0, lost = true), riveStreak(9, 0, lost = true), riveStreak(16, 17, lost = false)), got.map { it.second })
+    }
+
+    /** He glances at Dal's laugh, but not soaked (the glance hides his wet face), nor at a new session. */
+    @Test
+    fun beomGlancesAtDalUnlessHeIsSoaked() = runTest {
+        suspend fun glances(prev: Int, lost: Boolean): Int {
+            val got = mutableListOf<RiveInput>(); RiveSink(still = false) { got += it }.streak(prev, 0, lost); return got.count { it == Fire("beom/glance") }
+        }
+        assertEquals(listOf(0, 1, 1, 0, 0), listOf(glances(1, true), glances(2, true), glances(15, true), glances(16, true), glances(9, false)))
+    }
+
+    /** D0218-3: four right pieces in a row are one round: Deung only holds his laugh when it is won. */
+    @Test
+    fun deungLaughsWhenTheRoundIsWon() {
+        assertEquals(listOf(Fire("dal/settle")), riveInputs(StageEvent.PieceCorrect, still = false))
+        assertTrue(Fire("deung/correct") in riveInputs(StageEvent.RoundWon, still = false))
     }
 
     @Test
@@ -63,7 +100,7 @@ class RiveStageTest {
     @Test
     fun dalLaughsWithBeomAndDeungAndMotionOffKeepsTheStillLaugh() {
         assertTrue(StageEvent.DalLaughs in streakEvents(5, 0, lost = true))
-        assertEquals(listOf(Fire("dal/laugh"), Fire("beom/glance"), Fire("deung/defend")), riveInputs(StageEvent.DalLaughs, still = false))
+        assertEquals(listOf(Fire("dal/laugh"), Fire("deung/defend")), riveInputs(StageEvent.DalLaughs, still = false))
         assertEquals(listOf(Fire("dal/laugh")), riveInputs(StageEvent.DalLaughs, still = true))
         assertEquals(listOf(Fire("dal/settle")), riveInputs(StageEvent.NextRound, still = true)) // LaughStill goes with the card
         assertEquals(listOf(Fire("beom/next")), riveInputs(StageEvent.NextRound, still = false)) // the tail goes on (dal-risa.md)
@@ -71,7 +108,7 @@ class RiveStageTest {
 
     @Test
     fun aFingerLooksAndMotionOffHasNoGestures() {
-        assertEquals(listOf(Flag("beom/attention", true), Flag("deung/attention", true), Num("beom/look", 8f)), riveInputs(StageEvent.Touch(1f), still = false))
+        assertEquals(listOf(Flag("beom/attention", true), Flag("deung/attention", true), Num("beom/look", 8f), Num("deung/mirada", 1f)), riveInputs(StageEvent.Touch(1f), still = false))
         for (e in listOf(StageEvent.Touch(0f), StageEvent.RoundWon, StageEvent.RoundLost, StageEvent.PieceCorrect, StageEvent.Streak(5))) {
             assertTrue(e.toString(), riveInputs(e, still = true).isEmpty())
         }
@@ -81,13 +118,17 @@ class RiveStageTest {
 
     @Test
     fun lanternsShowThreeToFiveAndTheLastOneTrembles() {
-        val hangman = riveLanterns(3 to 1)
+        val hangman = riveLanterns(3 to 1, before = 0, still = false)
         assertTrue(Num("lanterns", 3f) in hangman)
         assertTrue(Flag("l1/lit", true) in hangman && Flag("l2/lit", false) in hangman)
         assertTrue(Flag("l1/last", true) in hangman && Flag("deung/nervous", true) in hangman)
-        val recall = riveLanterns(5 to 5)
+        val recall = riveLanterns(5 to 5, before = 0, still = false)
         assertTrue(Num("lanterns", 5f) in recall && Flag("l5/lit", true) in recall && Flag("l1/last", false) in recall)
-        assertTrue(Num("lanterns", 0f) in riveLanterns(null))
+        assertTrue(Num("lanterns", 0f) in riveLanterns(null, before = 0, still = false))
+        // D0219-4: Beom worries when they go out down to one; not when the first one lights up (Word Recall), nor with motion off.
+        fun worries(before: Int, now: Int, still: Boolean = false) = Fire("beom/lastLife") in riveLanterns(3 to now, before, still)
+        assertTrue(worries(2, 1))
+        assertFalse(worries(0, 1)); assertFalse(worries(3, 2)); assertFalse(worries(1, 0)); assertFalse(worries(2, 1, still = true))
     }
 
     /** D19-20: ready within ~300 ms → A8; later (or not yet at 300 ms) → asleep, then awake. Never both. */

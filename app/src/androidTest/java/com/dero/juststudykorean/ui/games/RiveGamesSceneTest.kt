@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.dero.juststudykorean.ui.games.stage.DeungColors
 import com.dero.juststudykorean.ui.games.stage.FireColors
 import com.dero.juststudykorean.ui.games.stage.GamesRive
 import com.dero.juststudykorean.ui.games.stage.PaletteColors
@@ -58,13 +59,13 @@ class RiveGamesSceneTest {
     @After
     fun close() { rive?.let { r -> compose.runOnUiThread { r.close() } } }
 
-    private val numbers = listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak", "beom/look", "dal/mood", "lanterns", "full", "beom/ending", "deung/ending")
+    private val numbers = listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak", "beom/look", "deung/mirada", "dal/mood", "lanterns", "full", "beom/ending", "deung/ending")
     private val flags = listOf("beom/attention", "deung/attention", "deung/streakFlame", "deung/nervous", "beom/present", "deung/present",
         "beom/awake", "deung/awake", "dal/awake") +
         (1..5).flatMap { listOf("l$it/lit", "l$it/last") }
     private val triggers = listOf(
-        "beom/correct", "beom/wrong", "beom/next", "beom/streak", "beom/glance", "beom/lost", "deung/correct", "deung/wrong",
-        "deung/defend", "deung/lostBig", "dal/laugh", "dal/settle", "fire/lost", "fire/lostBig",
+        "beom/correct", "beom/wrong", "beom/next", "beom/streak", "beom/glance", "beom/lost", "beom/lastLife", "deung/correct", "deung/wrong",
+        "deung/defend", "deung/lost", "deung/lostBig", "dal/laugh", "dal/settle", "fire/lost", "fire/lostBig",
         "beom/sessionEnd", "deung/sessionEnd", "dal/bye", "petals", "backdrop/sway",
     )
 
@@ -76,6 +77,7 @@ class RiveGamesSceneTest {
         for (p in flags) withTimeout(3_000) { r.vm.getBooleanFlow("scene/$p").first() }
         for (p in PaletteColors) withTimeout(3_000) { r.palette.getColorFlow(p).first() }
         for (p in FireColors) withTimeout(3_000) { r.vm.getColorFlow("scene/fire/$p").first() }
+        for (p in DeungColors) withTimeout(3_000) { r.vm.getColorFlow("scene/deung/$p").first() }
         withTimeout(3_000) { r.palette.getNumberFlow("dusk").first() }
         for (p in triggers) { // a trigger exists when firing it reaches a collector
             val got = async { withTimeout(3_000) { r.vm.getTriggerFlow("scene/$p").first() } }
@@ -156,7 +158,7 @@ class RiveGamesSceneTest {
     fun theCampfireFollowsTheStreakAtDusk() = campfire(dark = false, flame = listOf(0x5EC8FF, 0x8ADAFF, 0xB9EBFF), stone = 0x8F6273)
 
     /**
-     * The one campfire, with the theme's own colours: 0 to 16 step by step; Beom's whole lap at 16 (360 frames), where its stones never
+     * The one campfire, with the theme's own colours: 0 to 16 step by step; Beom's departure and first lap at 16 (360 frames), where its stones never
      * move and its flame never goes; 16 to 0 to 3; 5 to 0. Drawn off screen at one pixel per unit of the Tall artboard (the scene
      * starts at y 1418, 2 units per dp: the campfire's base is at 208, 1750), so the numbers do not depend on the phone.
      */
@@ -191,15 +193,16 @@ class RiveGamesSceneTest {
                 assertEquals("something burns at $n", n >= 2, burning())
                 if (n >= 4) assertTrue("a flame at $n", flamePixels() >= 10)
             }
-            val base = stones(); val seen = base.count { it }
+            // Beom sits in front of a stone and then runs past them all: the frame with him away has the most stone.
+            val lap = List(360) { draw { r.stateMachine.advance((1_000_000_000L / 60).nanoseconds) }; stones() to flamePixels() }
+            val base = lap.maxBy { (now, _) -> now.count { it } }.first; val seen = base.count { it }
             assertTrue("the stones at 16: $seen", seen > 500)
-            for (f in 1..360) {
-                draw { r.stateMachine.advance((1_000_000_000L / 60).nanoseconds) }
-                val now = stones()
+            lap.forEachIndexed { f, (now, flames) ->
                 assertTrue("the stones moved, frame $f", now.indices.count { now[it] && !base[it] } <= 15)
-                assertTrue("the stones are hidden, frame $f", now.count { it } > seen * 0.7)
-                assertTrue("no flame, frame $f", flamePixels() >= 100)
+                assertTrue("no flame, frame $f", flames >= 100)
             }
+            val whole = lap.count { (now, _) -> now.count { it } > seen * 0.95 } // Beom covers them only while he is there
+            assertTrue("the stones are whole in $whole frames of 360", whole >= 100)
             streakTo(0, lost = true); assertFalse("out after 16", burning())
             streakTo(3); assertTrue("relit at 3", burning())
             streakTo(5); assertTrue("a flame at 5", burning() && flamePixels() >= 10)

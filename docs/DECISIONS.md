@@ -4,6 +4,42 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-25 — Beom nuevo en Games, con Deung (D0219-1…7)
+
+Rama `anim/3-beom`, sin cambiar el número de versión. Sale de `anim/2-deung`: lleva también lo de D0218 y reemplaza su PR. Diseño, videos y altura aprobados por el dueño.
+
+- **D0219-1 · Beom es otro dibujo, el mismo en todas partes:** Games, Teacher y la pregunta de Memory Flip. Rachas 14, 15 y 16 nuevas: se le prende la cola, voltea a ver el fuego y sale corriendo con Deung detrás. Su `.rml` no se sube; van el `scene.riv` y el script que lo arma (`armar_escena.py`, `beom()`).
+- **D0219-2 · Pisa 36 unidades más abajo** (`BAJA`), dentro de la franja oscura del suelo y a la altura de las piedras. Siempre va delante de la fogata: ya no hay cambio de orden en las vueltas.
+- **D0219-3 · Beom le avisa a Deung dentro del `.riv`.** Cinco números suyos (`quema`, `chispa14`, `sale16`, `vuelta16`, `agua`) pasan a Deung por nodos de la escena; la app no los escribe. Al perder con 16, Deung espera a que Beom frene en su sitio antes de echarle el agua. Se conservan los 300 ms de D0218-4.
+- **D0219-4 · Entrada nueva, `beom/lastLife`:** se preocupa una vez cuando los faroles se apagan hasta quedar uno. No cuando se enciende el primero (en Word Recall se encienden al acertar) ni con *Quitar animaciones*.
+- **D0219-5 · Deung se aparta en las rachas 11, 12 y 13** para no rozarle la oreja a Beom. En 5, 6, 8 y 10 todavía se la tapa un poco, como antes.
+- **D0219-6 · La tarjeta de Memory Flip usa la escena ya cargada** (`LocalGamesRive`), en vez de abrir el archivo otras dos veces: con la escena nueva subía a unos 360 MB. Deung va en 48 × 80 dp porque su artboard es más alto; se ve del mismo tamaño.
+- **D0219-7 · Al fallar la primera de dos preguntas, la tarjeta se queda en ella.** Venía de D0201-11: con racha de 10 o más pasaba a la segunda, ya contestada, y Beom podía celebrar. La ronda ya contaba como perdida.
+- **Medido en el OPPO** (modo avión, de noche; escena de D0218 → esta):
+  - Games, `.benchmark`: 200 a 206 → 205 a 219 MB (límite 225; una lectura de 231 justo después de instalar, que no se repitió). P90 6 a 8 → 5 a 7 ms; P99 9 a 10 → 7 a 11 ms.
+  - Memory Flip, `.benchmark`: 315 a 325 → 244 a 250 MB. P99 10 a 12 → 8 a 9 ms.
+  - Teacher, StudyQA: 189 a 199 → 203 a 214 MB; Beom tarda en cargar 218 a 263 → 288 a 347 ms. Fluidez igual (P90 10 a 11 ms).
+  - Perder con 16, StudyQA: 224 a 235 → 243 a 248 MB. P90 8 a 9 → 5 a 6 ms.
+- **Lo que quedaba para el Beom nuevo (D0218):** ya se sienta delante de la fogata y no da la vuelta por la colina, así que el pie suelto y el verse de canto no pueden darse. Al volver a subir tras perder con 16 conserva los ojos (visto en 12 a 15).
+- `RiveGamesSceneTest` ya no pide que las piedras se vean siempre: Beom pasa delante. Pide que no se muevan, que se vean enteras cuando él no está y que la llama nunca falte.
+
+## 2026-12-25 — Deung nuevo en Games, con su agua (D0218-1…6)
+
+Rama `anim/2-deung`, sin cambiar el número de versión. Diseño y videos aprobados por el dueño. Beom sigue siendo el de hoy.
+
+- **D0218-1 · Deung y su agua son dos artboards con la misma instancia.** El agua va en el espacio de la escena: no gira con él ni se corta. Cambia de orden con la fogata en las vueltas de la 15 y la 16 (`armar_escena.py`, `deung()`). El `.rml` del personaje no se sube.
+- **D0218-2 · Sus colores son suyos:** 19, copiados de `Noche` y `Atardecer` al cambiar de tema, como los de la fogata.
+- **D0218-3 · Deung aguanta la risa al ganar la ronda,** ya no en cada pieza. Entradas nuevas: `deung/lost` (grita al perder de 3 a 15) y `deung/mirada` (sigue el dedo).
+- **D0218-4 · Al perder con 16, Beom se entera 300 ms después** (elegido por el dueño): es lo que tarda Deung en llegar sobre él. `beom/lost` va antes que `beom/fire`; al revés, se empapa de golpe. Con *Quitar animaciones*, todo a la vez.
+- **D0218-5 · Los ojos de Beom al perder.** Desde la fase 20C, la mirada de reojo a Dal le sacaba los ojos de la cara (cuatro números de `GlanceDal` con el sitio antiguo). Corregido.
+- **D0218-6 · Empapado no mira de reojo:** le tapaba la cara mojada. Sigue haciéndolo al perder de 2 a 15.
+- **Queda para el Beom nuevo:** sin ojos en las rachas 12 a 15 después de perder con 16, un pie suelto bajo la colina y verse de canto si se pierde al dar la vuelta.
+- **Medido en el OPPO** (modo avión; antes → ahora):
+  - `.benchmark`, de noche, rachas 10 / 15 / 16: memoria 198 / 191 / 192 → 215 / 204 / 208 MB (límite 225). P90 7 / 7 / 7 → 6 / 6 / 6 ms; P99 11 / 11 / 11 → 10 / 8 / 10 ms.
+  - StudyQA, que gasta más: corriendo con 16, 229 → 245 MB; justo después de perder, 223 → 239 MB, igual de noche y al atardecer. P90 5 → 6 a 7 ms; P99 10 → 11 ms.
+  - El Deung nuevo suma unos 16 MB. Con el Beom nuevo quedará justo: hay que volver a medir.
+**Descartado:** quitar los brillos del agua (solo 39 KB menos).
+
 ## 2026-12-24 — Study streak con Deung (D0217-1…10)
 
 Ficha: `design/racha-deung/RACHA_DEUNG.md`. Rama `ui/racha-deung`, sin cambiar el número de versión. Solo cambia el dibujo: la racha se calcula como antes.

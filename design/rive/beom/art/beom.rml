@@ -8657,12 +8657,12 @@
             <KeyedObject objectId="0:477"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:36">
                 <KeyedProperty property="x">
-                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="1.6" frame="8"/>
+                    <KeyFrameDouble value="-32.929" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-31.329" frame="8"/>
                 </KeyedProperty>
                 <KeyedProperty property="y">
-                    <KeyFrameDouble value="-18" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="-19" frame="8"/>
+                    <KeyFrameDouble value="-48.673" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-49.673" frame="8"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:18">

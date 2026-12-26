@@ -77,7 +77,7 @@ internal fun BeomQuestionCard(
     ) {
         if (beom != null || deung != null) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (beom != null) CastRive(beom, cue, index, beomSide = true, still = still, w = 72, h = 94)
-            if (deung != null) CastRive(deung, cue, index, beomSide = false, still = still, w = 48, h = 64)
+            if (deung != null) CastRive(deung, cue, index, beomSide = false, still = still, w = 48, h = 80)
         }
         Spacer(Modifier.height(8.dp))
         Text("Let's see if you learned", Modifier.semantics { heading() }, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
