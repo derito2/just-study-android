@@ -10,6 +10,7 @@ import com.dero.juststudykorean.korean.music.splitLine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.abs
@@ -68,9 +69,17 @@ class MusicEditViewModel @Inject constructor(private val repo: SongRepository, p
         if (at == null) ui else ui.copy(lines = splitLine(ui.lines, i, at))
     }
 
-    fun save() = viewModelScope.launch {
+    /** Once: a second tap while it saves, or before the reader opens, would make the song again (A14). */
+    fun save() {
+        if (saving?.isActive == true || _state.value.savedId != null) return
+        saving = viewModelScope.launch { write() }
+    }
+
+    private var saving: Job? = null
+
+    private suspend fun write() {
         val ui = _state.value
-        if (!ui.canSave) return@launch
+        if (!ui.canSave) return
         var lines = ui.lines
         while (true) lines = deleteLine(lines, lines.indexOfFirst { it.text.isBlank() }.takeIf { it >= 0 } ?: break)
         val artist = ui.artist.trim().ifEmpty { null }

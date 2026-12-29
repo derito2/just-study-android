@@ -41,6 +41,8 @@ data class NoteItem(
     val key: Int = 0,
     /** False when the rules didn't decide the kind: Nano chooses (D14-2), and you can still change it. */
     val kindByRules: Boolean = true,
+    /** The text of Write a Note it comes from (empty for a note of My Notes). */
+    val piece: String = "",
     /** Nano's proposals you haven't kept, edited or cleared yet (D14-3: Add waits for them). */
     val ai: Set<AiField> = emptySet(),
     val thinking: Boolean = false,
@@ -98,4 +100,12 @@ class NotesDraft @Inject constructor() {
     /** The note being edited; null for new notes. */
     var editing: EditedNote? = null
     var snackbar: String? = null
+    /** What Write a Note opens with, once: the notes you came back with, or the ones that couldn't be saved. */
+    var text: String = ""
+
+    /** [items] go back to Write a Note: their text, and what you had filled in for the next Check. */
+    fun keep(items: List<NoteItem>) {
+        this.items = items
+        text = items.map { it.piece }.filter { it.isNotEmpty() }.joinToString("\n\n")
+    }
 }

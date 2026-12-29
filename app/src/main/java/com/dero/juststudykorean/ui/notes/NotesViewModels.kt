@@ -80,8 +80,12 @@ data class WriteUi(val text: String = "", val busy: Boolean = false, val checked
 /** design/notes.md 3: Write a Note. Check splits, sorts by rules and looks for what you already have. */
 @HiltViewModel
 class NoteWriteViewModel @Inject constructor(private val book: NotesBook, private val reader: ReaderRepository, private val draft: NotesDraft) : ViewModel() {
-    private val _state = MutableStateFlow(WriteUi())
+    /** Back from Where It Goes (D3): the notes as you left them there. */
+    private val before = if (draft.text.isEmpty()) emptyList() else draft.items
+    private val _state = MutableStateFlow(WriteUi(draft.text))
     val state = _state.asStateFlow()
+
+    init { draft.text = "" }
 
     fun setText(t: String) = _state.update { it.copy(text = t.take(MAX_CHARS)) }
     fun consumed() = _state.update { it.copy(checked = false) }
@@ -90,8 +94,9 @@ class NoteWriteViewModel @Inject constructor(private val book: NotesBook, privat
         if (!_state.value.canCheck) return@launch
         _state.update { it.copy(busy = true) }
         draft.items = splitNotes(_state.value.text).mapIndexed { i, piece ->
+            before.firstOrNull { it.piece == piece }?.let { return@mapIndexed it.copy(key = i, thinking = false, aiOff = false) }
             val d = draftOf(piece)
-            itemFor(d.kind ?: NoteKind.Word, d.korean, d.meaning).copy(key = i, kindByRules = d.kind != null)
+            itemFor(d.kind ?: NoteKind.Word, d.korean, d.meaning).copy(key = i, kindByRules = d.kind != null, piece = piece)
         }
         draft.editing = null
         _state.update { it.copy(busy = false, checked = true) }
@@ -105,7 +110,10 @@ class NoteWriteViewModel @Inject constructor(private val book: NotesBook, privat
     companion object { const val MAX_CHARS = 1500 }
 }
 
-data class SuggestUi(val items: List<NoteItem> = emptyList(), val editing: Boolean = false, val dirty: Boolean = false, val done: Boolean = false)
+data class SuggestUi(val items: List<NoteItem> = emptyList(), val editing: Boolean = false, val dirty: Boolean = false, val done: Boolean = false, val saving: Boolean = false, val error: String? = null) {
+    /** Discard asks first: there are notes you wrote, or changes to the one you are editing (D3). */
+    val asks get() = if (editing) dirty else items.any { it.korean.isNotBlank() }
+}
 
 /**
  * design/notes.md 4: Where It Goes. The rules first; then Nano (FASE_14_PLAN PR 4), one card at a time, in order,
@@ -171,31 +179,50 @@ class NoteSuggestViewModel @Inject constructor(private val book: NotesBook, priv
         byKey(key) { if (it.kind == kind) it.copy(existing = existing) else it }
     }
 
-    fun remove(i: Int) = _state.update { s -> s.copy(items = s.items.filterIndexed { j, _ -> j != i }, dirty = true, done = s.items.size == 1) }
-
-    /** Add: only the Ready ones (one write, D14-9); the rest stay here. Edit: Save replaces the note. */
-    fun add() {
-        val s = _state.value
-        val edited = draft.editing
-        if (edited != null) {
-            val entry = s.items.single().entry()
-            book.background { replace(edited.index, edited.shown, entry) }
-            draft.snackbar = "Note saved."
-            _state.update { it.copy(done = true) }
-            return
-        }
-        val ready = s.items.filter { it.status == ItemStatus.Ready }
-        if (ready.isEmpty()) return
-        val entries = ready.map { it.entry() }
-        book.background { add(entries) }
-        draft.snackbar = if (ready.size == 1) "Added to Notes. It shows up in Flashcards, Games and Grammar in a moment."
-        else "Added ${ready.size} notes. They show up in Flashcards, Games and Grammar in a moment."
-        val rest = s.items - ready.toSet()
-        _state.update { it.copy(items = rest, done = rest.isEmpty()) }
+    fun remove(i: Int) {
+        if (_state.value.saving) return // the ones being saved go by their place
+        _state.update { s -> s.copy(items = s.items.filterIndexed { j, _ -> j != i }, dirty = true, done = s.items.size == 1) }
+        if (_state.value.done) draft.keep(emptyList())
     }
 
+    /**
+     * Add: only the Ready ones (one write, D14-9); the rest stay here. Edit: Save replaces the note. They stay on screen until they
+     * are saved (A10); if you leave meanwhile and it fails, Write a Note opens with them.
+     */
+    fun add() {
+        val s = _state.value
+        if (s.saving) return
+        val edited = draft.editing
+        val places = s.items.indices.filter { edited != null || s.items[it].status == ItemStatus.Ready }.toSet()
+        if (places.isEmpty()) return
+        val entries = places.map { s.items[it].entry() }
+        _state.update { it.copy(saving = true, error = null) }
+        viewModelScope.launch {
+            val error = book.saved {
+                if (edited != null) return@saved replace(edited.index, edited.shown, entries.single())
+                try {
+                    add(entries)
+                } catch (e: Exception) {
+                    draft.keep(s.items)
+                    throw e
+                }
+                draft.keep(s.items.filterIndexed { i, _ -> i !in places })
+            }
+            if (error != null) return@launch _state.update { it.copy(saving = false, error = error) }
+            draft.snackbar = when {
+                edited != null -> "Note saved."
+                entries.size == 1 -> "Added to Notes. It shows up in Flashcards, Games and Grammar in a moment."
+                else -> "Added ${entries.size} notes. They show up in Flashcards, Games and Grammar in a moment."
+            }
+            _state.update { now -> now.items.filterIndexed { i, _ -> i !in places }.let { now.copy(items = it, saving = false, done = it.isEmpty()) } }
+        }
+    }
+
+    /** Back (D3): to Write a Note, with the text. */
+    fun toWrite() = draft.keep(_state.value.items)
+
     fun discard() {
-        draft.items = emptyList()
+        draft.keep(emptyList())
         _state.update { it.copy(done = true) }
     }
 }

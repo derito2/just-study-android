@@ -4,6 +4,20 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — Avisos y guardados (D0226-1…9)
+
+Rama `fix/avisos-y-guardados`, sin cambiar el número de versión. Sale de `fix/datos-y-tarjetas` (D0222). Son los arreglos A8, A9, A10 y A13 a A17 de la auditoría del 28 de diciembre y el cambio D3, aprobados por el dueño.
+
+- **D0226-1 · Reprocesar un PDF y que falle no borra lo que tenía** (A8). Si ya se había leído bien y el fallo es inesperado (sin espacio, un error de lectura), sigue *Ready* con tus palabras añadidas y sale el aviso en su tarjeta. Un PDF rechazado (dañado, escaneado) se limpia como antes.
+- **D0226-2 · Borrar un PDF rehace Grammar de una sola vez** (A9). Si la app se cierra a la mitad, no cambia nada en los demás.
+- **D0226-3 · Las notas siguen en Where It Goes hasta que se guardan** (A10). Si falla, el error sale ahí. Si sales mientras guarda y falla, Write a Note se abre con el texto.
+- **D0226-4 · Shadowing guarda todas las frases** (A13), no solo la primera.
+- **D0226-5 · Guardar una canción dos veces seguidas crea una** (A14).
+- **D0226-6 · Games recupera el marcador y las palabras por repasar** si Android cierra la app a mitad de la sesión (A15).
+- **D0226-7 · *Try again* no hace nada mientras Teacher contesta otra pregunta** (A16); antes la pregunta desaparecía.
+- **D0226-8 · Atrás y Discard en Where It Goes** (D3). Atrás vuelve a Write a Note con el texto, y lo que habías rellenado vuelve al pulsar *Check*. *Discard* pregunta si hay notas escritas. Lo ya añadido no vuelve con el texto.
+- **D0226-9 · `NotesFlowTest` cierra sus pantallas antes que la base** (A17): dejaba trabajo a medias que hacía fallar la prueba siguiente.
+
 ## 2026-12-29 — Datos que se perdían y tarjetas atascadas (D0222-1…7)
 
 Rama `fix/datos-y-tarjetas`, sin cambiar el número de versión. Salen de la auditoría del 28 de diciembre; el dueño aprobó los arreglos. Cada uno tiene una prueba que fallaba antes.

@@ -100,11 +100,13 @@ class ListeningViewModel @Inject constructor(
     private var sound: Job? = null
     private var loop: Job? = null
     private var load: Job? = null
+    /** Shadowing: the attempts at this sentence already saved. */
+    private var seen = 0
     private val seed = System.currentTimeMillis()
 
     init {
         // Shadowing: each comparison saves only whether it matched (never what was heard).
-        machine?.let { m -> viewModelScope.launch { var seen = 0; m.state.collect { s -> if (s.phase == SpeakPhase.Compared && s.attempts > seen) { seen = s.attempts; save(s.comparison?.matches == true) } } } }
+        machine?.let { m -> viewModelScope.launch { m.state.collect { s -> if (s.phase == SpeakPhase.Compared && s.attempts > seen) { seen = s.attempts; save(s.comparison?.matches == true) } } } }
     }
 
     /** Only for My Mistakes: a dictation of the sentences with these words. */
@@ -158,7 +160,7 @@ class ListeningViewModel @Inject constructor(
         val item = _state.value.current ?: return
         when (_state.value.mode) {
             ListenMode.Dictation -> say(item.korean, _state.value.rate)
-            ListenMode.Shadowing -> { machine?.start(item.korean, sentence = true, availability, micDenied); say(item.korean, 1f) }
+            ListenMode.Shadowing -> { machine?.start(item.korean, sentence = true, availability, micDenied); seen = 0; say(item.korean, 1f) }
             ListenMode.HandsFree -> Unit
         }
     }

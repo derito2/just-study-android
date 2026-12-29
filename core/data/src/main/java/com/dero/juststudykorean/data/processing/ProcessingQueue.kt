@@ -193,9 +193,22 @@ class ProcessingQueue @Inject constructor(
             withContext(NonCancellable) { finish(id, if (e is PdfError.NoDigitalText) "unsupported_scanned" else "failed", e.message, discard = true) }
             Log.w("JustStudy", "document_failed id=$id error=${e.javaClass.simpleName}")
         } catch (e: Exception) {
-            withContext(NonCancellable) { finish(id, "failed", "Unexpected error while processing the PDF.", discard = true) }
+            // A8: read well before, and nothing says the PDF is bad (no space, a read error): what it had stays, with the pairs you added.
+            val had = doc.processedAt != null && files.extracted(id).isFile
+            withContext(NonCancellable) {
+                if (had) keep(doc, "Unexpected error while processing the PDF. Nothing changed.")
+                else finish(id, "failed", "Unexpected error while processing the PDF.", discard = true)
+            }
             Log.e("JustStudy", "document_failed id=$id error=${e.javaClass.simpleName}")
         }
+    }
+
+    /** [before]: the document as it was when it was queued again. */
+    private suspend fun keep(before: DocumentsEntity, message: String) = db.withWriteTransaction {
+        db.documentsDao().all().firstOrNull { it.id == before.id }?.let {
+            db.documentsDao().update(it.copy(status = "ready", errorMessage = message, warnings = before.warnings))
+        }
+        db.processingJobsDao().delete(before.id)
     }
 
     /** A rejected PDF leaves no chunks, grammar or topics the app could still show (nothing half done in the database). */
