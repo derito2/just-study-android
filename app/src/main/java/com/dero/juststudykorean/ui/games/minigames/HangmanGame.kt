@@ -60,7 +60,7 @@ private val JAMO_ROWS: List<List<Char?>> = run {
 }
 
 /**
- * Hangul Hangman (games-minigames.md 1): find the word before the three lanterns go out. Level 1: syllable keys;
+ * Hangul Hangman (games-minigames.md 1): find the word before the three buildings go dark. Level 1: syllable keys;
  * 2: jamo (a key reveals every place with that exact jamo, initial or final); 3: jamo with a short phrase.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -83,11 +83,11 @@ fun HangmanGame(spec: RoundSpec.Hangman, paused: Boolean, onResult: (RoundResult
         if (paused || outcome != null) return
         val at = Evaluators.hangmanReveals(spec, key)
         if (at.isEmpty()) {
-            // Only the first press of a wrong key puts a lantern out: after it you knew it was not there.
+            // Only the first press of a wrong key puts a building out: after it you knew it was not there.
             if (key !in used) {
                 used += key
                 misses++
-                said = "$key: no. ${com.dero.juststudykorean.ui.components.plural(LIVES - misses, "lantern")} left"
+                said = "$key: no. ${com.dero.juststudykorean.ui.components.plural(LIVES - misses, "building")} left"
                 if (misses >= LIVES) outcome = Outcome.LOST
             } else said = "$key: no"
             shakes[key] = (shakes[key] ?: 0) + 1

@@ -70,12 +70,12 @@ fun boardTop(top: Dp): Dp = maxOf(top + BOARD_TOP_DP.dp, 172.dp)
 /** Tests only: the scene's clock fixed at this many seconds (motion drawn at one instant); null in the app. */
 internal val LocalStageTime = androidx.compose.runtime.staticCompositionLocalOf<Float?> { null }
 
-/** What a minigame draws on the scene (games.md 4.1, 4.2): the moon's clock and the lanterns. */
+/** What a minigame draws on the scene (games.md 4.1, 4.2): the moon's clock and the chances. */
 @Stable
 class StageScope {
     /** The clock: the fraction of time left (1 → 0), read in the draw phase; null without a clock. */
     var timer: (() -> Float)? by mutableStateOf(null)
-    /** The lanterns: [total] hang from the pagoda's eaves, the first [lit] are lit; null without lanterns. */
+    /** The chances (total to left): three buildings, the first ones lit (D0221); null in a game without them. */
     var lanterns: Pair<Int, Int>? by mutableStateOf(null)
 
     /** The result of the round, for the fixed poses (F2 animates the way there). */
@@ -238,10 +238,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                 drawMist(u, ::y, 116f, 140f, pal.mist, 10f * sin(2 * PI * t / 14f).toFloat())
                 // 7 middle mountains
                 drawPath(ridge(listOf(0f to 136f, 110f to 118f, 240f to 130f, 411f to 112f), STAGE_DP, -12f * u * shift), midFill)
-                translate(left = -20f * u * shift) {
-                    drawPagoda(u, ::y, pal) // 8
-                    scope.lanterns?.let { (total, lit) -> drawLanterns(u, ::y, total, lit) } // 10: between the middle and near mountains
-                }
+                translate(left = -20f * u * shift) { drawPagoda(u, ::y, pal) } // 8
                 // 9 second mist
                 drawMist(u, ::y, 140f, 158f, pal.mist2, 10f * sin(2 * PI * t / 19f).toFloat())
                 // 11 near ridge with a moonlit edge, 12 grass
@@ -258,6 +255,7 @@ fun GameStage(scope: StageScope, parallaxKey: Any?, burst: Int, modifier: Modifi
                     val lean = 6f * sin(2 * PI * (t / 3.2f + ph)).toFloat()
                     rotate(lean, Offset(gx * u, y(166f))) { drawLine(pal.grass, Offset(gx * u, y(166f)), Offset(gx * u, y(166f - gh)), 1.5f * u, StrokeCap.Round) }
                 }
+                scope.lanterns?.let { (_, lit) -> drawBuildings(u, ::y, lit) } // behind the campfire, Beom and Deung
                 // 12b GA-34: the campfire, behind Beom
                 val nowMs = t * 1000f
                 val level = fireLevel(scope.fire)
@@ -375,22 +373,28 @@ private fun DrawScope.drawPagoda(u: Float, y: (Float) -> Float, pal: ScenePalett
     for (wx in listOf(0.34f, 0.58f)) drawRect(pal.window.copy(alpha = 0.8f), Offset(x + w * wx, base - h * 0.3f), Size(3f * u, 4f * u))
 }
 
-/** 4.2: a string of lanterns from the pagoda's eave, spread between x = 110 and x = 250; lit ones glow, the rest are dark. */
-private fun DrawScope.drawLanterns(u: Float, y: (Float) -> Float, total: Int, lit: Int) {
-    val rope = Path().apply { moveTo(96f * u, y(90f)); quadraticTo(180f * u, y(102f), 264f * u, y(88f)) }
-    drawPath(rope, Tokens.SkyMid.copy(alpha = 0.6f), style = Stroke(1f * u))
-    for (i in 0 until total) {
-        val x = if (total == 1) 180f else 110f + 140f * i / (total - 1)
-        val t = (x - 96f) / 168f
-        val ropeY = (1 - t) * (1 - t) * 90f + 2 * (1 - t) * t * 102f + t * t * 88f // the quadratic's y at that x (close enough)
-        val cx = x * u
-        val top = y(ropeY)
-        val on = i < lit
-        drawLine(Tokens.SkyMid.copy(alpha = 0.6f), Offset(cx, top), Offset(cx, top + 4f * u), 1f * u)
-        if (on) drawCircle(Tokens.Lantern.copy(alpha = 0.3f), 14f * u, Offset(cx, top + 12f * u))
-        drawRoundRect(if (on) Tokens.LanternRed else Tokens.SkyMid.copy(alpha = 0.45f), Offset(cx - 6f * u, top + 4f * u), Size(12f * u, 16f * u), CornerRadius(4f * u))
-        if (on) drawRoundRect(Tokens.Lantern, Offset(cx - 3f * u, top + 7f * u), Size(6f * u, 10f * u), CornerRadius(2f * u))
-    }
+/** The three chances without Rive (D0221): the neon tower, the palace and Namsan's tower as plain silhouettes, the first [lit] with their lights on. */
+private fun DrawScope.drawBuildings(u: Float, y: (Float) -> Float, lit: Int) {
+    fun box(color: Color, x: Float, top: Float, w: Float, h: Float) = drawRect(color, Offset(x * u, y(top)), Size(w * u, h * u))
+    fun shape(color: Color, vararg points: Pair<Float, Float>) =
+        drawPath(Path().apply { points.forEachIndexed { i, (px, py) -> if (i == 0) moveTo(px * u, y(py)) else lineTo(px * u, y(py)) }; close() }, color)
+    fun wall(i: Int) = if (i < lit) Tokens.SkyLight else Tokens.NightShade
+    fun light(i: Int) = if (i < lit) Tokens.Lantern else Tokens.NightDeep
+    // The neon tower: its sign and two columns of windows.
+    box(if (0 < lit) Tokens.HeroViolet else Tokens.NightShade, 226f, 80f, 27f, 87f)
+    box(if (0 < lit) Tokens.Petal else Tokens.NightDeep, 234f, 86f, 11f, 66f)
+    for (row in 0 until 7) for (x in listOf(228f, 248f)) box(light(0), x, 87f + 9f * row, 3f, 5f)
+    // The palace: two roofs, two floors and the steps.
+    box(wall(1), 267f, 158f, 77f, 9f)
+    box(light(1), 279f, 141f, 53f, 17f)
+    shape(wall(1), 269f to 141f, 283f to 128f, 328f to 128f, 342f to 141f)
+    box(light(1), 288f, 120f, 35f, 8f)
+    shape(wall(1), 280f to 120f, 291f to 106f, 320f to 106f, 331f to 120f)
+    // Namsan's tower: the mast, the head and the shaft.
+    box(if (2 < lit) Tokens.LanternRed else Tokens.NightShade, 375.5f, 58f, 3f, 34f)
+    shape(wall(2), 366f to 92f, 388f to 92f, 393f to 102f, 385f to 113f, 369f to 113f, 361f to 102f)
+    box(light(2), 363f, 100f, 28f, 3f)
+    shape(wall(2), 373.5f to 113f, 380.5f to 113f, 382f to 165f, 372f to 165f)
 }
 
 /** 7.3: 12 petals from the top right corner down to the left, a sine of ±14 dp, fading in their last 30 %. */

@@ -64,7 +64,7 @@ internal sealed interface RiveInput {
 
 /**
  * Phase 19C (D19-24): what an event writes to the Rive scene. [StageDirector] decides what happens; this only translates.
- * [still]: motion is off: no gestures, only what changes the fixed frame (the campfire, A14's still laugh, the lanterns).
+ * [still]: motion is off: no gestures, only what changes the fixed frame (the campfire, A14's still laugh, the buildings).
  * A new event cuts the tails (D19-9) inside the .riv; `dal/settle` cuts the laugh's tail.
  */
 internal fun riveInputs(e: StageEvent, still: Boolean): List<RiveInput> = when (e) {
@@ -145,14 +145,15 @@ internal fun riveStreak(prev: Int, n: Int, lost: Boolean): List<RiveInput> = bui
     add(RiveInput.Flag("deung/streakFlame", n >= 3))
 }
 
-/** Hangman and Word Recall: 3 to 5 lanterns on the rope, the first [lit] lit; the last one lit trembles, Deung is nervous. Beom worries once when they go
- * out down to it ([before]: how many were lit), not when it is the first to light up (Word Recall), nor if [still]. */
+/** The three chances are three buildings, the first [lit] lit (D0221). With one left Deung is nervous, and Beom worries once when they go out down to it
+ * ([before]: how many were lit), unless [still]. [still]: they go straight to their last frame. Without chances they leave as they are, lit or dark. */
 internal fun riveLanterns(lanterns: Pair<Int, Int>?, before: Int, still: Boolean): List<RiveInput> {
     val (total, lit) = lanterns ?: (0 to 0)
     val last = total > 1 && lit == 1
     return buildList {
-        add(RiveInput.Num("lanterns", if (total <= 0) 0f else total.coerceIn(3, 5).toFloat()))
-        for (i in 0 until 5) { add(RiveInput.Flag("l${i + 1}/lit", i < lit)); add(RiveInput.Flag("l${i + 1}/last", last && i == 0)) }
+        for (i in 1..3) add(RiveInput.Flag("l$i/still", still)) // before `lit`: it decides how they change
+        add(RiveInput.Num("lanterns", total.toFloat()))
+        if (total > 0) for (i in 1..3) add(RiveInput.Flag("l$i/lit", i <= lit))
         add(RiveInput.Flag("deung/nervous", last))
         if (last && before > 1 && !still) add(RiveInput.Fire("beom/lastLife"))
     }
