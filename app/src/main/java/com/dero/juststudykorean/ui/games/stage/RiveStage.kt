@@ -229,7 +229,8 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
     val opened = mutableListOf<AutoCloseable>()
     return try {
         val bytes = withContext(Dispatchers.IO) { context.assets.open(asset).use { it.readBytes() } }
-        file = RiveFile.load(RiveFileSource.Bytes(bytes), worker)
+        // Each animation is read when it first plays, not all of them here: about 30 MB less with Games just opened (D0223). Compare the drawing again when Rive is updated.
+        file = RiveFile.load(RiveFileSource.Bytes(bytes), worker, deferDecoding = true)
         val artboard = Artboard.create(file, "Tall").also(opened::add)
         val sm = StateMachine.create(artboard, "Tall").also(opened::add)
         val scene = ViewModelInstance.create(file, ViewModelSource.Named("Tall").defaultInstance()).also(opened::add)

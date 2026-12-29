@@ -4,6 +4,18 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
+
+Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
+
+- **D0223-1 · `deferDecoding = true` al abrir `scene.riv`:** antes se leían todas las animaciones al abrir Games, también las que no salían. Solo la escena de Games: Teacher y la portada no se han medido.
+- **D0223-2 · Límite de memoria del dueño:** 225 MB recién abierto; 280 en una sesión larga, sin seguir subiendo en la tercera vuelta.
+- **Medido en el OPPO** (`.benchmark`, modo avión, de noche, Hangman; dos pasadas; antes → ahora):
+  - Recién abierto: 211 a 213 → 182 a 185 MB. Racha 16: 222 a 245 → 195 a 196.
+  - P90 6 a 7 → 6 a 8 ms; P99 7 a 12 → 7 a 11 ms.
+  - Sesión larga, con los tres edificios de D0221 (prototipo de la auditoría, una pasada): 260 MB al acabar la primera vuelta, 267 la segunda y 268 la tercera; máximo 275. Lo que ya se usó no se suelta.
+- **Se dibuja igual:** 4980 cuadros comparados, 0 distintos (28 dic, rive-android 11.17.2). **Repetirlo al actualizar Rive.**
+
 ## 2026-12-26 — Las oportunidades son tres edificios (D0221-1…7)
 
 Rama `ui/vidas-edificios`, sin cambiar el número de versión. Dibujo y animaciones aprobados por el dueño.
@@ -19,7 +31,7 @@ Rama `ui/vidas-edificios`, sin cambiar el número de versión. Dibujo y animacio
   - Memoria: racha 3, 230 a 234 → 244 a 248 MB; 10, 232 a 233 → 244 a 250; 15, 233 a 237 → 247 a 252; 16, 240 a 243 → 253 a 257. Pesa el dibujo de los edificios; quitarles las animaciones o los recortes no baja nada. En un juego sin edificios quedan unos 5 MB.
   - Al cambiar de juego sube a unos 270 MB en el tercero y ahí se queda.
   - Fluidez: P90 5 a 9 ms; P99 6 a 12 ms.
-  - `.benchmark`, donde se fijó el límite de 225: racha 3, 211 a 213 → 226 a 227 MB; 10, 213 a 214 → 228 a 229; 15, 214 a 216 → 230; 16, 220 → 235 a 238. **Pasa del límite entre 1 y 13 MB.** P90 6 a 7 → 6 a 8 ms; P99 7 a 10 → 9 a 11 ms.
+  - `.benchmark`, donde se fijó el límite de 225: racha 3, 211 a 213 → 226 a 227 MB; 10, 213 a 214 → 228 a 229; 15, 214 a 216 → 230; 16, 220 → 235 a 238. **Pasaba del límite entre 1 y 13 MB; con D0223 ya cabe** (29 dic, `.benchmark`: racha 3, 193 a 194 MB; 10, 195 a 204; 15, 200; 16, 208. P90 6 a 10 ms y P99 8 a 13; las rachas 15 y 16, una sola pasada). P90 6 a 7 → 6 a 8 ms; P99 7 a 10 → 9 a 11 ms.
 - **Sin probar en el teléfono:** *Quitar animaciones* y TalkBack con los ajustes del sistema, y entrar desde el menú de Games (sí con la misma pantalla y su portada).
 
 ## 2026-12-25 — Beom contesta en Teacher (D0220-1…7)
