@@ -4,6 +4,13 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — La escena de Games, del tamaño de su franja (D0225-1…2)
+
+Rama `perf/escena-de-su-franja`, sin cambiar el número de versión.
+
+- **D0225-1 · Dos superficies en vez de una:** jugando, la escena usa una del tamaño de su franja; en la portada y el resumen, la de pantalla entera. Siempre con relevo: la nueva se prepara 4 cuadros antes de quitar la vieja, porque sin eso se ve un cuadro roto. Solo una de las dos mueve la escena. Si el cambio se arrepiente a la mitad, la que estaba no llega a parar (`rememberSurfaces`).
+- **D0225-2 · No cambia** el dibujo, los tiempos ni la curva.
+
 ## 2026-12-25 — Beom contesta en Teacher (D0220-1…7)
 
 Rama `ui/teacher-beom`, sin cambiar el número de versión. Diseño, tamaño (85 dp), gestos y las siete caras aprobados por el dueño. Medidas y tiempos en `design/teacher.md`.
