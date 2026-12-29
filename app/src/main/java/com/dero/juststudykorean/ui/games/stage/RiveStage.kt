@@ -312,25 +312,30 @@ internal fun RiveGameStage(
         Box(Modifier.fillMaxWidth().height(strip).graphicsLayer { this.alpha = 1f - full() }.background(pal.near))
         val surfaces = rememberSurfaces(full) { if (still) frame++ } // motion off: the new surface draws the fixed frame too
         @Composable
-        fun surface(on: Boolean, modifier: Modifier) = Rive(
-            file = rive.file, modifier = modifier,
-            playing = !still && on, artboard = rive.artboard, stateMachine = rive.stateMachine, // one of the two at most moves the machine
-            viewModelInstance = rive.vm, fit = Fit.FitWidth(Alignment.BottomCenter),
-            backgroundColor = frame % 2, // both fully transparent: a new value redraws the fixed frame when motion is off
-            pointerInputMode = RivePointerInputMode.PassThrough, // the board's touches are the game's
-            globalViewModelInstances = mapOf("Palette" to rive.palette),
-        )
+        fun surface(on: Boolean, modifier: Modifier) {
+            val drawn = remember { intArrayOf(frame) }
+            if (!(surfaces.strip && surfaces.whole && on)) drawn[0] = frame // the one that leaves is not drawn again: it keeps its last picture
+            Rive(
+                file = rive.file, modifier = modifier,
+                playing = !still && on, artboard = rive.artboard, stateMachine = rive.stateMachine, // one of the two at most moves the machine
+                viewModelInstance = rive.vm, fit = Fit.FitWidth(Alignment.BottomCenter),
+                backgroundColor = drawn[0] % 2, // both fully transparent: a new value redraws the fixed frame when motion is off
+                pointerInputMode = RivePointerInputMode.PassThrough, // the board's touches are the game's
+                globalViewModelInstances = mapOf("Palette" to rive.palette),
+            )
+        }
         // The scene's top (Tall y 1418 of 1810, FitWidth at the bottom) is at the screen's top in the game: both draw it in the same place.
+        // Motion off: neither moves, the new one is drawn over the old one.
         if (surfaces.strip) key("strip") {
             surface(surfaces.stripPlays, Modifier.fillMaxWidth().aspectRatio(1f / SCENE_IN_TALL).graphicsLayer {
                 this.alpha = alpha
-                translationY = full() * (height.toPx() - size.height)
+                if (!still) translationY = full() * (height.toPx() - size.height)
             })
         }
         if (surfaces.whole) key("whole") {
             surface(!surfaces.stripPlays, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = alpha
-                translationY = -(1f - full()) * (size.height - size.width * SCENE_IN_TALL)
+                if (!still) translationY = -(1f - full()) * (size.height - size.width * SCENE_IN_TALL)
             })
         }
         Canvas(Modifier.fillMaxWidth().height(STAGE_DP.dp).graphicsLayer { this.alpha = 1f - full() }) {
