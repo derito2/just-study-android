@@ -137,6 +137,22 @@ class GamesBehaviourTest {
         assertEquals(1, vm.counts.value.rounds)
     }
 
+    /** The pause reads the saved figures; a round that ended meanwhile is not in them yet, and must not be taken off the score (D0226-10). */
+    @Test
+    fun aPauseThatReadsOldFiguresKeepsTheRound() {
+        show()
+        val first = playing()
+        win(first)
+        compose.onNodeWithContentDescription("Next").performClick()
+        until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
+        val dao = app.db.gameSessionsDao()
+        runBlocking { dao.update(dao.get(1)!!.copy(rounds = 0, won = 0, bestStreak = 0, durationSeconds = 0)) } // as it was before the round was saved
+        vm.pause()
+        repeat(20) { Thread.sleep(10); compose.waitForIdle() }
+        assertEquals(1, vm.counts.value.won)
+        assertEquals(1, vm.counts.value.rounds)
+    }
+
     @Test
     fun endSessionSavesAndShowsTheSummary() {
         show()

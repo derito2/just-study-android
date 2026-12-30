@@ -18,7 +18,7 @@ Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-ed
   - Grabado y revisado cuadro a cuadro: 142 cuadros, ninguno roto.
 - **Sin probar en el teléfono:** el salto cortado por otro gesto (en la CLI de Rive, 126 órdenes sin error) y de día. Con *Quitar animaciones* no hay salto, como antes.
 
-## 2026-12-29 — Avisos y guardados (D0226-1…9)
+## 2026-12-29 — Avisos y guardados (D0226-1…10)
 
 Rama `fix/avisos-y-guardados`, sin cambiar el número de versión. Sale de `fix/datos-y-tarjetas` (D0222). Son los arreglos A8, A9, A10 y A13 a A17 de la auditoría del 28 de diciembre y el cambio D3, aprobados por el dueño.
 
@@ -31,6 +31,7 @@ Rama `fix/avisos-y-guardados`, sin cambiar el número de versión. Sale de `fix/
 - **D0226-7 · *Try again* no hace nada mientras Teacher contesta otra pregunta** (A16); antes la pregunta desaparecía.
 - **D0226-8 · Atrás y Discard en Where It Goes** (D3). Atrás vuelve a Write a Note con el texto, y lo que habías rellenado vuelve al pulsar *Check*. *Discard* pregunta si hay notas escritas. Lo ya añadido no vuelve con el texto.
 - **D0226-9 · `NotesFlowTest` cierra sus pantallas antes que la base** (A17): dejaba trabajo a medias que hacía fallar la prueba siguiente.
+- **D0226-10 · Pausar justo cuando acaba una ronda ya no la quita del marcador.** La pausa leía las cifras guardadas antes de que entrara esa ronda y las ponía encima. Lo encontró el CI: `aRoundThatEndsUnderThePauseShowsItsResultOnResume` fallaba a veces.
 
 ## 2026-12-29 — La escena de Games, del tamaño de su franja (D0225-1…3)
 
