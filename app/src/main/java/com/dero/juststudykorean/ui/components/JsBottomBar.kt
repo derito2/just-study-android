@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -121,6 +122,7 @@ private data class Pop(val n: Int, val waitMs: Long)
 fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, moon: MoonState? = null, onGames: () -> Unit = {}, slide: PageSlide? = null) {
     val items = (moon?.slots ?: BarDestination.entries).take(BarDestination.InBar)
     val ime = WindowInsets.ime
+    val nav = WindowInsets.navigationBars
     val density = LocalDensity.current
     val blocked = { ime.getBottom(density) > 0 || slide?.moving == true }
     val colors = JustStudyTheme.colors
@@ -157,7 +159,9 @@ fun JsBottomBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modi
             .drawBehind {
                 val g = grown
                 if (g <= 0f) { drawRect(colors.action); return@drawBehind }
-                val cx = bubbleCenterX(slide?.bubble(index) ?: position.value, size.width, items.size)
+                // Turned on its side, the system's buttons take one end of the bar: the five share what is left.
+                val left = nav.getLeft(this, layoutDirection).toFloat()
+                val cx = left + bubbleCenterX(slide?.bubble(index) ?: position.value, size.width - left - nav.getRight(this, layoutDirection), items.size)
                 val cy = BubbleCenterY.toPx() * g
                 drawPath(notchedBar(size.width, size.height, cx, cy, (Bubble / 2 + Gap).toPx() * g, Fillet.toPx() * g), colors.action)
                 drawCircle(colors.navActive, (Bubble / 2).toPx() * g, Offset(cx, cy))

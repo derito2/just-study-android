@@ -1,5 +1,12 @@
 package com.dero.juststudykorean.ui.flashcards
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import org.robolectric.annotation.GraphicsMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -78,5 +85,21 @@ class CardLanguageTest {
             shown = label
             compose.onAllNodesWithText(seen, useUnmergedTree = true).assertCountEquals(1)
         }
+    }
+
+    // D0233-2: with the text twice as big a rating gets smaller instead of breaking in two ("AGAI/N").
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths
+    fun aRatingStaysWholeWithLargeText() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                JustStudyTheme { RatingButtons(Rating.entries.associateWith { "15 min" }, {}, korean = false) }
+            }
+        }
+        val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes().map { n ->
+            mutableListOf<TextLayoutResult>().also { n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+        }
+        assertEquals(listOf("AGAIN", "15min", "HARD", "15min", "GOOD", "15min", "EASY", "15min"), texts.map { it.layoutInput.text.text })
+        texts.forEach { assertTrue("${it.layoutInput.text.text}: one line, whole", it.lineCount == 1 && !it.hasVisualOverflow) }
     }
 }

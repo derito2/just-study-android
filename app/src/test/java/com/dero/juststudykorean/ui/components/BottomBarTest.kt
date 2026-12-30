@@ -3,6 +3,20 @@ package com.dero.juststudykorean.ui.components
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.view.View
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.robolectric.annotation.GraphicsMode
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +94,32 @@ class BottomBarTest {
         assertEquals(500f, bubbleCenterX(2f, width, 5)) // Flashcards, the middle
         assertEquals(900f, bubbleCenterX(4f, width, 5)) // Teacher
         assertEquals(400f, bubbleCenterX(1.5f, width, 5)) // half way while it slides from Library to Flashcards
+    }
+
+    // D0233-1: with the phone on its side the system's buttons take the right end; the bubble must stay on its icon.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theBubbleStaysOnItsIconWithButtonsOnTheSide() {
+        lateinit var view: View
+        var active = Color.Unspecified
+        compose.setContent {
+            view = LocalView.current
+            JustStudyTheme(darkTheme = false) {
+                active = JustStudyTheme.colors.navActive
+                Box(Modifier.padding(top = 40.dp)) { JsBottomBar(current = TopLevel.Quiz, onSelect = {}) }
+            }
+        }
+        val side = 126
+        compose.runOnIdle {
+            ViewCompat.dispatchApplyWindowInsets(view, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, side, 0)).build())
+        }
+        compose.waitForIdle()
+        val quiz = compose.onNodeWithContentDescription("Quiz").fetchSemanticsNode().boundsInRoot
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        assertTrue("the five leave the buttons their place", compose.onNodeWithContentDescription("Teacher").fetchSemanticsNode().boundsInRoot.right <= pixels.width - side + 1f)
+        val y = quiz.top.toInt() - 30 // inside the bubble, over the bar's edge and the icon
+        val lit = (0 until pixels.width).filter { pixels[it, y] == active }
+        assertEquals(quiz.center.x, (lit.first() + lit.last()) / 2f, 2f)
     }
 
     @Test
