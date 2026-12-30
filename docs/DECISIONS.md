@@ -45,6 +45,13 @@ Rama `ui/disenos-1-gris`, sin cambiar el número de versión. Diseños aprobados
 - **D0229-4 · El enlace a Notes template** usa `brandText` en oscuro. En claro no cambia.
 - **D0229-5 · 노트 쓰기 en Teacher** cuando tus notas no lo tienen (`not_found` y `no_context`), al acabar de escribirse. Abre Write a Note.
 
+## 2026-12-29 — La cabecera del Dashboard ya no desenfoca el vacío (D0228-1…2)
+
+- **D0228-1 · Solo se desenfoca lo que asoma:** con el Dashboard arriba del todo no pasa nada por detrás de la cabecera, salvo la corona de la racha, que sube 8 dp. Entonces se desenfocan 16 dp en vez de la franja entera, con el mismo radio a cada altura. Al deslizar, todo sigue como antes. Quitar el desenfoque del todo cambiaba la corona.
+- **D0228-2 · Solo en el Dashboard** (`bare` en `JsTopBarScreen`). Teacher y las demás pantallas quedan igual.
+- **Medido en el OPPO** (modo avión, datos inventados, racha de 200, las siete escenas; 3 rondas de hoy y 3 de la nueva, alternas): P90 por fotograma de 13,5 a **11,0 ms**, igual que sin ningún desenfoque.
+- **El mismo dibujo:** 106 comparaciones píxel a píxel en su pantalla, quieta y deslizada, en claro y oscuro: ningún canal cambia más de 1 de 255.
+
 ## 2026-12-29 — El salto nuevo de Beom al acertar (D0227-1…3)
 
 Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-edificios` (D0221). Dibujos, movimiento y duración elegidos por el dueño.

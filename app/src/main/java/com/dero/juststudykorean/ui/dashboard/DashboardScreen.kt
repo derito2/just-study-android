@@ -57,9 +57,10 @@ fun DashboardContent(
     onGoLibrary: () -> Unit = {},
     onStartQuiz: () -> Unit = {},
 ) {
-    JsTopBarScreen("Dashboard", "대시보드", onMore = onMore, onBack = null) { top ->
+    val scroll = rememberScrollState()
+    JsTopBarScreen("Dashboard", "대시보드", onMore = onMore, onBack = null, bare = { scroll.value == 0 }) { top ->
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(top).padding(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
         ) {
             if (ui.error) ErrorState("Couldn't load your progress.", onRetry)
