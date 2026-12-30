@@ -4,6 +4,15 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Diseños finales, 4 de 4: Teacher y Games (D0232-1…4)
+
+Rama `ui/disenos-4-teacher-games`, sobre `ui/disenos-3-quiz`, sin cambiar el número de versión.
+
+- **D0232-1 · Teacher sin conversación**: una tarjeta con «What should I study?» (el coach, como el botón del Dashboard) y «Quiz on my mistakes» (`fixWeaknesses()`), que solo sale si hay algo que arreglar. Beom con hanbok va pintado sobre su orilla; con menos sitio es más chico y por debajo de 48 dp no sale. Con el teclado abierto no hay nada de esto. En las respuestas sigue el Beom animado de siempre.
+- **D0232-2 · Las tres preguntas sugeridas** son texto solo, en tres columnas fijas, de 48 dp de alto o más. Con letra grande bajan de renglón.
+- **D0232-3 · «Let's see if you learned» trae un solo personaje**, fijo: Beom o Deung, mitad y mitad, y luego una cara al azar que no salió en la pregunta anterior. Se guarda con la pregunta: es el mismo al girar el teléfono y al contestar. Si no cabe, sale otro que vaya en el otro sitio (arriba o adentro). El cuadro mide 395 dp y sus letras son las de la imagen aprobada. En el OPPO quedan unos 125 dp sobre el cuadro, así que ahí Beom mide eso y no 155.
+- **D0232-4 · Fuera los dos personajes en Rive de ese cuadro**: `rememberCastRive`, `loadBeomRive`, `BeomRive` y `LocalGamesRive`, que solo se usaban ahí. Lo demás de `TeacherBeom.kt` no cambia.
+
 ## 2026-12-30 — Diseños finales, 3 de 4: Quiz (D0231-1…3)
 
 Rama `ui/disenos-3-quiz`, sobre `ui/disenos-2-flashcards`, sin cambiar el número de versión.

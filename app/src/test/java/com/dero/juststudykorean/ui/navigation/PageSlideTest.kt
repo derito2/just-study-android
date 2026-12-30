@@ -23,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -42,8 +41,6 @@ import com.dero.juststudykorean.ui.music.MusicContent
 import com.dero.juststudykorean.ui.music.MusicUi
 import com.dero.juststudykorean.ui.reader.ReaderScreen
 import com.dero.juststudykorean.ui.reader.ReaderViewModel
-import com.dero.juststudykorean.ui.teacher.TeacherContent
-import com.dero.juststudykorean.ui.teacher.TeacherUi
 import com.dero.juststudykorean.ui.testing.FakeKoreanVoices
 import com.dero.juststudykorean.ui.testing.GoldenApp
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
@@ -437,16 +434,15 @@ class PageSlideTest {
 
     @Test
     fun rowsThatMoveSidewaysKeepTheirGesture() {
-        start(listOf(BarDestination.Grammar, BarDestination.Music, BarDestination.Teacher, BarDestination.Dashboard, BarDestination.Library)) { tab ->
+        start(listOf(BarDestination.Grammar, BarDestination.Music, BarDestination.Dashboard, BarDestination.Quiz, BarDestination.Library)) { tab ->
             when (tab) {
                 TopLevel.Grammar -> GrammarContent(GrammarUi(), {}, {}, {}, {}, {}, {})
                 TopLevel.Music -> MusicContent(MusicUi(loading = false, total = 3), MusicActions())
-                TopLevel.Teacher -> TeacherContent(TeacherUi(), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {})
                 else -> return@start false
             }
             true
         }
-        for (tab in listOf(TopLevel.Grammar, TopLevel.Music, TopLevel.Teacher)) {
+        for (tab in listOf(TopLevel.Grammar, TopLevel.Music)) { // Teacher's suggestions stay still now (D0232-2)
             compose.runOnIdle { nav.select(tab) }
             compose.waitForIdle()
             val row = compose.onNode(hasScrollAction() and androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange))

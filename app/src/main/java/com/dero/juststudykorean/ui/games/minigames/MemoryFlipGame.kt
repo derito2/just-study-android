@@ -60,6 +60,8 @@ import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.delay
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -96,9 +98,6 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     var chosen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
     // The same questions after a recreation: seeded by the round's text (its hash is stable across processes, unlike the spec's).
     val questions = remember(spec, quizCount) { if (quizCount == 0) emptyList() else beomQuestions(spec, quizCount, kotlin.random.Random(spec.toString().hashCode())) }
-    // Loaded with the round, so the card's cast is ready when it opens.
-    val beom = com.dero.juststudykorean.ui.teacher.rememberCastRive("Beom")
-    val deung = com.dero.juststudykorean.ui.teacher.rememberCastRive("Deung")
     val big = LocalDensity.current.fontScale >= 1.3f
     val columns = if (big) 3 else spec.columns
 
@@ -159,10 +158,17 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
     }
     if (quiz != null) {
         // The board dimmed under the card; a tap on it does nothing.
-        Box(Modifier.matchParentSize().background(JustStudyTheme.colors.scrim).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { })
-        BeomQuestionCard(spec.items, quiz, picks.size, chosen, beom, deung, ::pick, Modifier.padding(horizontal = 8.dp))
+        Box(Modifier.matchParentSize().wider(14.dp).background(JustStudyTheme.colors.scrim).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { })
+        BeomQuestionCard(spec.items, quiz, picks.size, chosen, ::pick, Modifier.wider(8.dp))
     }
     }
+}
+
+/** D0232-3: [each] side more than its place: the board has 16 dp of margin and a 2 dp line. */
+private fun Modifier.wider(each: Dp) = layout { m, c ->
+    val more = each.roundToPx()
+    val p = m.measure(c.copy(minWidth = c.maxWidth + 2 * more, maxWidth = c.maxWidth + 2 * more))
+    layout(c.maxWidth, p.height) { p.place(-more, 0) }
 }
 
 /**
