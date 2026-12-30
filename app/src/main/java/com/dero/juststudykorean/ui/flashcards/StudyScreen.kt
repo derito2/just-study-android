@@ -162,7 +162,7 @@ fun StudyContent(
             IconButton(onClick = onBack) { LucideIcon(Lucide.ChevronLeft, contentDescription = "Back to decks", tint = ink) }
             FileName(deckName, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1)
             if (!ui.done) {
-                if (!ui.loading) Text("${ui.queue.size} left", style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                if (!ui.loading) Text("${ui.queue.size} left", Modifier.padding(start = Tokens.Space2), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                 Spacer(Modifier.width(Tokens.Space2))
                 if (pinned) IconButton(onClick = { onPinned(false) }) { LucideIcon(Lucide.Lock, contentDescription = "Hide the options", tint = colors.brandText) }
                 else IconButton(onClick = { optionsOpen = true }) { LucideIcon(Lucide.SlidersHorizontal, contentDescription = "Study options", tint = colors.control) }

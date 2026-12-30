@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.components
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -106,14 +109,16 @@ internal fun StickerButton(
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (icon != null) LucideIcon(icon, contentDescription = text, size = 20.dp, tint = ink)
+                else if (koreanOnly && ko != null && detail != null) OneLine(ko, ink, label, Modifier.clearAndSetSemantics { contentDescription = text })
                 else if (koreanOnly && ko != null) Text(ko, Modifier.clearAndSetSemantics { contentDescription = text }, color = ink, style = label, textAlign = TextAlign.Center)
+                else if (detail != null) OneLine(if (caps) text.uppercase() else text, ink, label)
                 else Text((if (caps) text.uppercase() else text) + beside?.let { " · $it" }.orEmpty(), color = ink, style = label, textAlign = TextAlign.Center)
                 if (ko != null && !koreanOnly && icon == null) {
                     Spacer(Modifier.height(1.dp))
                     Text(ko, color = ink, style = JustStudyTheme.korean.koBelow, modifier = Modifier.alpha(0.85f).clearAndSetSemantics {}, textAlign = TextAlign.Center)
                 }
                 if (detail != null) { // a third line: the rating's next interval ("10 min"), 12 sp, no caps
-                    Text(detail, color = ink, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    OneLine(detail, ink, MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -133,3 +138,8 @@ fun IconAction(icon: Lucide, label: String, onClick: () -> Unit, modifier: Modif
         LucideIcon(icon, contentDescription = label, size = size, tint = if (enabled) buttonPaint(color).ink else JustStudyTheme.colors.faint, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
     }
 }
+
+/** The four ratings share the width: with large text a word gets smaller before it breaks ("AGAI/N", D0233-2). */
+@Composable
+private fun OneLine(text: String, color: Color, style: TextStyle, modifier: Modifier = Modifier) =
+    BasicText(text, modifier, style = style.copy(color = color, textAlign = TextAlign.Center), maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize))

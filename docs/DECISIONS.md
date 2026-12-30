@@ -4,6 +4,26 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Entrega 0.21.4
+
+- **Versión** 0.21.4 (`versionCode` 25), rama `release/0.21.4` desde `main` con #185 a #203 (la #189 entró dentro de la #190), más la #199 y D0233.
+- **APK release compilado en el Mac con el modelo en `models/`:** `embeddinggemma-2-text-270m.litertlm` (sha256 igual que `tools/models/models.sha256`); los 37 archivos de `assets/`, idénticos a su origen. Misma firma que la app instalada.
+- **Manifiesto unido (release):** los mismos permisos que 0.21.3, sin `INTERNET`, solo `MainActivity` exportada. Skills de permisos e Intents: sin hallazgos. Ninguna dependencia nueva.
+- **Pruebas:** 1445 sin fallos (2 saltadas), capturas y lint.
+- **Macrobenchmark contra 0.21.3** (OPPO, modo avión, respaldo de QA; 6 rondas buenas de cada una en orden alterno, medias de 6; la ronda 4 se descartó entera porque en la 0.21.3 no apareció la pestaña Flashcards):
+  - Arranque en frío (mediana por ronda) 169,0 → 168,3 ms (−0,4 %).
+  - Cambiar de pestaña, CPU por fotograma: P50 1,65 → 1,92 ms (+16 %); **P90 2,92 → 3,22 ms (+10,3 %), ⚠️ justo por encima del +10 %**; P99 7,85 → 9,12 ms (+16 %). El límite por fotograma es 8,3 ms.
+  - En una grabación de cada una, el aumento (0,73 → 0,94 ms de media en el hilo principal) está repartido por casi todos los segundos, no en un tirón, y los fotogramas tarde por culpa de la app son 2 → 4 de unos 1880. Lo más probable es que venga de las dos vecinas listas (D0214-7); no se aisló.
+- **Ronda en StudyQA** (OPPO, modo avión, respaldo de QA), girada, con letra al 130 % y 200 % y en modo claro: Flashcards, Session done, Teacher vacío, resultados y práctica de un Quiz, Games, Dashboard, My Mistakes, Grammar y Listening Lab. Lo encontrado, en D0233. Sin cierres nuevos en el buffer `crash`.
+
+## 2026-12-30 — Girar el teléfono y letra grande (D0233-1…3)
+
+Salió al probar en el OPPO lo que faltaba de los diseños finales, antes de la 0.21.4.
+
+- **D0233-1 · El círculo de la barra, sobre su icono al girar.** De lado, los botones del sistema ocupan un extremo de la barra; los cinco iconos se repartían lo que quedaba y el círculo, el ancho entero. Ahora los dos usan la misma medida.
+- **D0233-2 · Las cuatro calificaciones no se parten** con letra grande («AGAI/N» desde 130 %): se encogen hasta caber en un renglón. Con letra normal, igual que antes. El «246 left» ya no se pega al nombre del deck.
+- **D0233-3 · Se quedan como están, por ahora:** girada, la media luna saca por arriba a Flash, Grammar y Mistakes (siguen en la barra); con la letra al doble se cortan palabras en el Dashboard, los decks y el encabezado del Quiz. Todo eso ya estaba en la 0.21.3 y pide diseño.
+
 ## 2026-12-30 — Diseños finales, 4 de 4: Teacher y Games (D0232-1…4)
 
 Rama `ui/disenos-4-teacher-games`, sobre `ui/disenos-3-quiz`, sin cambiar el número de versión.
