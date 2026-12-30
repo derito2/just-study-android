@@ -105,6 +105,7 @@ fun NotesContent(ui: NotesUi, busy: Boolean, a: NotesActions, zone: ZoneId = Zon
     val pad = Modifier.padding(horizontal = Tokens.Space4)
     var menu by remember { mutableStateOf<Int?>(null) }
     var deleting by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(ui.entries) { menu = null; deleting = null } // they go by place, and the places have just changed (A3)
     JsTopBarScreen(
         "Notes", "노트", onMore = null, onBack = null, modifier = Modifier.navigationBarsPadding(),
         fixed = {

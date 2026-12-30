@@ -59,7 +59,7 @@ fun WordScrambleGame(spec: RoundSpec.WordScramble, paused: Boolean, onResult: (R
     var shake by remember { mutableIntStateOf(0) }
     var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
     var last by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<String>()) } // the last try, as placed
-    // D0201-6: the tries are the scene's lanterns (no dots).
+    // D0201-6: the tries are the scene's buildings (no dots).
     LaunchedEffect(wrongTries) { stage.lanterns = TRIES to (TRIES - wrongTries) }
 
     fun check() {

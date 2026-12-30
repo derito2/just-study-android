@@ -15,6 +15,7 @@ import java.io.File
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.time.Instant
@@ -75,16 +76,19 @@ class BackupExporter @Inject constructor(
                     }
                   }
                 }
-                // extracted/ and pdfs/ from the last import, byte for byte, with their sha256 from that manifest.
+                // extracted/ and pdfs/, byte for byte. The sha256 is of what goes into the zip, not the one in files.json: a PDF or Notes
+                // being processed can rewrite a file after files.json was read, and that backup could not be imported (A1).
                 val dir = File(context.filesDir, BackupFormat.FILES_DIR)
                 val index = File(dir, BackupFormat.FILES_INDEX).takeIf { it.isFile }?.let { JSONObject(it.readText()) }
                 val extracted = index?.optJSONObject("extracted") ?: JSONObject()
                 val pdfs = index?.optJSONObject("pdfs") ?: JSONObject()
                 for ((map, entry) in listOf(extracted to BackupFormat::extractedEntry, pdfs to BackupFormat::pdfEntry)) {
                     for (key in map.keys().asSequence().sorted()) {
+                        val digest = MessageDigest.getInstance("SHA-256")
                         zos.putNextEntry(ZipEntry(entry(key)))
-                        File(dir, entry(key)).inputStream().use { it.copyTo(zos) }
+                        DigestInputStream(File(dir, entry(key)).inputStream(), digest).use { it.copyTo(zos) }
                         zos.closeEntry()
+                        map.put(key, BackupFormat.sha256Hex(digest))
                     }
                 }
                 val manifest = JSONObject()

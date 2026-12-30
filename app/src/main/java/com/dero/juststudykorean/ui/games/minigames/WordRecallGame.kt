@@ -46,12 +46,14 @@ import com.dero.juststudykorean.ui.games.talkBackOn
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import kotlinx.coroutines.delay
 
+private const val TRIES = 3
+
 private enum class Phase { Show, Memorize, Rebuild, Over }
 
 /**
  * Word Recall (games-minigames.md 10): show the words one by one (n × 700 ms), memorize them with the moon as clock
- * (n × 900 ms; with TalkBack, no limit and a Ready button), then tap them in order. Won with one mistake at most; the
- * second loses. A lantern per word on the scene. A pause while showing or memorizing replays the round's start (9).
+ * (n × 900 ms; with TalkBack, no limit and a Ready button), then tap them in order. Three
+ * chances, the scene's buildings: the third mistake loses (D0221-6). A pause while showing or memorizing replays the round's start (9).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,11 +72,12 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
     val errors = com.dero.juststudykorean.ui.games.rememberSavedList<Pair<String, String>>() // GA-03: each wrong tap, (tapped, expected)
     val left = remember { Animatable(1f) } // the moon's clock while memorizing
 
+    LaunchedEffect(mistakes) { stage.lanterns = TRIES to (TRIES - mistakes) }
     LaunchedEffect(paused) { if (paused && (phase == Phase.Show || phase == Phase.Memorize)) { phase = Phase.Show; shown = 0; start++ } }
     LaunchedEffect(start, paused) {
         if (paused || phase != Phase.Show) return@LaunchedEffect
         stage.timer = null
-        for (i in 1..n) { stage.lanterns = n to (i - 1); shown = i; stage.lanterns = n to i; delay(700) }
+        for (i in 1..n) { shown = i; delay(700) }
         phase = Phase.Memorize
         if (talkBack) return@LaunchedEffect
         left.snapTo(1f)
@@ -82,13 +85,12 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         left.animateTo(0f, tween(n * 900, easing = LinearEasing))
         stage.timer = null
         phase = Phase.Rebuild
-        stage.lanterns = n to 0
     }
     LaunchedEffect(wrongTile) { if (wrongTile != null) { delay(500); wrongTile = null } }
     LaunchedEffect(phase) {
         if (phase != Phase.Over) return@LaunchedEffect
         delay(600)
-        val won = mistakes <= 1
+        val won = mistakes < TRIES
         onResult(RoundResult(if (won) Outcome.WON else Outcome.LOST, mistakes, 0, spec.targets, failed.distinct(), errors = if (won) emptyList() else errors.toList()))
     }
 
@@ -97,14 +99,13 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         val item = spec.tiles[tile]
         if (Evaluators.recall(spec, next, item)) {
             next++
-            stage.lanterns = n to next
             if (next == n) phase = Phase.Over
         } else {
             mistakes++
             failed += spec.sequence[next].key
             errors += item.korean to spec.sequence[next].korean
             wrongTile = tile
-            if (mistakes >= 2) phase = Phase.Over
+            if (mistakes >= TRIES) phase = Phase.Over
         }
     }
 
@@ -119,7 +120,7 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.sequence.forEachIndexed { i, item ->
                 val faceUp = when (phase) { Phase.Show -> i < shown; Phase.Memorize -> true; Phase.Rebuild -> i < next; Phase.Over -> true }
-                val lost = phase == Phase.Over && mistakes >= 2 && i >= next
+                val lost = phase == Phase.Over && mistakes >= TRIES && i >= next
                 Box(
                     Modifier.weight(1f).height(if (n == 5) 80.dp else 96.dp)
                         .background(if (faceUp) c.canvas else if (phase == Phase.Show) Color.Transparent else c.action, RoundedCornerShape(12.dp))
@@ -132,7 +133,7 @@ fun WordRecallGame(spec: RoundSpec.WordRecall, paused: Boolean, onResult: (Round
                 }
             }
         }
-        if (phase == Phase.Memorize && talkBack) StickerButton("Ready", { phase = Phase.Rebuild; stage.lanterns = n to 0 }, color = StickerColor.Action, look = ButtonLook.Soft)
+        if (phase == Phase.Memorize && talkBack) StickerButton("Ready", { phase = Phase.Rebuild }, color = StickerColor.Action, look = ButtonLook.Soft)
         if (phase == Phase.Rebuild || phase == Phase.Over) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 spec.tiles.forEachIndexed { t, item ->

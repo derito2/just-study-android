@@ -62,7 +62,7 @@ class RiveGamesSceneTest {
     private val numbers = listOf("beom/fire", "deung/fire", "dal/fire", "fire/streak", "beom/look", "deung/mirada", "dal/mood", "lanterns", "full", "beom/ending", "deung/ending")
     private val flags = listOf("beom/attention", "deung/attention", "deung/streakFlame", "deung/nervous", "beom/present", "deung/present",
         "beom/awake", "deung/awake", "dal/awake") +
-        (1..5).flatMap { listOf("l$it/lit", "l$it/last") }
+        (1..3).flatMap { listOf("l$it/lit", "l$it/still") }
     private val triggers = listOf(
         "beom/correct", "beom/wrong", "beom/next", "beom/streak", "beom/glance", "beom/lost", "beom/lastLife", "deung/correct", "deung/wrong",
         "deung/defend", "deung/lost", "deung/lostBig", "dal/laugh", "dal/settle", "fire/lost", "fire/lostBig",
@@ -90,7 +90,7 @@ class RiveGamesSceneTest {
     }
 
     /**
-     * Motion off: each state's fixed frame differs from the one before (fire 2, 15, 16, the big douse, wet, 3, lanterns, dusk, A14;
+     * Motion off: each state's fixed frame differs from the one before (fire 2, 15, 16, the big douse, wet, 3, the buildings, dusk, A14;
      * 19C-2: the opening asleep, waking, away and A8; the petals and the sway; the summary's three endings). The opening and the end
      * write what the app writes with motion on, then the machine settles.
      */
@@ -127,8 +127,12 @@ class RiveGamesSceneTest {
         val wet = prev
         step("wet at 2") { streakTo(2) }
         step("relit at 3") { streakTo(3) }
-        step("lanterns") { scope.lanterns = 3 to 2 }
-        step("five lanterns") { scope.lanterns = 5 to 5 }
+        step("three buildings") { scope.lanterns = 3 to 3 }
+        step("the tower goes dark") { scope.lanterns = 3 to 2 }
+        step("the palace goes dark") { scope.lanterns = 3 to 1 }
+        step("the neon goes dark") { scope.lanterns = 3 to 0 }
+        step("a new round lights them") { scope.lanterns = 3 to 3 }
+        step("no chances") { scope.lanterns = null }
         step("dusk") { dark = false }
         step("night") { dark = true }
         step("A14 still") { scope.send(StageEvent.DalLaughs) }

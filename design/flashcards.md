@@ -94,7 +94,7 @@ Base: `design/shell.md`. Valores en `design/tokens.json`. Pantalla de 411 × 905
     - falta: subrayado discontinuo de 2 dp `wrong`, color `muted`.
   - Debajo, un resumen en 12 sp `muted`: *"1 wrong letter: 간 → 관"*.
 - **Giro de la tarjeta:** 400 ms ease-out, en Y, con la cámara a 1000 px. Con *reducir movimiento*, cambio de cara sin girar.
-- **Al valorar:** la siguiente tarjeta entra subiendo 8 dp (240 ms).
+- **Al valorar:** la siguiente tarjeta entra subiendo 8 dp (240 ms). Si no se pudo guardar, la tarjeta se queda y sale un Pill *Couldn't save the review.* (D0222-5).
 - **Sin tarjetas pendientes:** EmptyState *No cards due in this deck. Don't get comfortable.* y **Back to decks** · 덱으로 돌아가기.
 - **Back del sistema:** vuelve a los mazos sin perder lo valorado (cada valoración se guarda al instante).
 

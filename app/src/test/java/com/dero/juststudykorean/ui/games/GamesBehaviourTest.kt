@@ -123,6 +123,21 @@ class GamesBehaviourTest {
     }
 
     @Test
+    fun aRoundThatEndsUnderThePauseShowsItsResultOnResume() {
+        show()
+        val first = playing()
+        vm.pause()
+        vm.submit(RoundResult(Outcome.WON, 0, 2000, first.round.targets)) // the game's wait before its result went on under the sheet (A12)
+        until { vm.counts.value.won == 1 && runBlocking { repository.session(1)!!.won } == 1L }
+        assertTrue(vm.state.value is SessionState.Paused)
+        compose.onNodeWithContentDescription("Resume", ignoreCase = true).performScrollTo().performClick()
+        until { vm.state.value is SessionState.Feedback }
+        compose.onNodeWithContentDescription("Next").performClick()
+        until { (vm.state.value as? SessionState.Playing)?.ref?.roundIndex == first.ref.roundIndex + 1 }
+        assertEquals(1, vm.counts.value.rounds)
+    }
+
+    @Test
     fun endSessionSavesAndShowsTheSummary() {
         show()
         win(playing())
