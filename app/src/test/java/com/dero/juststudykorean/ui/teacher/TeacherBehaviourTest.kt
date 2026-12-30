@@ -225,4 +225,70 @@ class TeacherBehaviourTest {
         compose.onNodeWithText("Ask something worth asking", substring = true, useUnmergedTree = true).assertDoesNotExist()
         compose.onNode(hasSetTextAction()).assert(androidx.compose.ui.test.hasContentDescription("Ask a question"))
     }
+
+    /** D0232-1: with no conversation, two ways to start; the second only with something to fix. */
+    @Test
+    fun emptyTeacherOffersTheCoachAndTheMistakes() {
+        var ui by mutableStateOf(TeacherUi())
+        var mistakes by mutableStateOf(true)
+        var keyboard by mutableStateOf(false)
+        val tapped = mutableListOf<String>()
+        compose.setContent {
+            JustStudyTheme(darkTheme = false) {
+                TeacherContent(
+                    ui, TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, keyboard = keyboard, mistakes = mistakes,
+                    onCoach = { tapped += "coach" }, onMistakes = { tapped += "mistakes" },
+                )
+            }
+        }
+        compose.onNodeWithText("What should I study?").performClick()
+        compose.onNodeWithText("Quiz on my mistakes").performClick()
+        assertEquals(listOf("coach", "mistakes"), tapped)
+        mistakes = false
+        compose.onNodeWithText("Quiz on my mistakes").assertDoesNotExist()
+        keyboard = true
+        compose.onNodeWithText("What should I study?").assertDoesNotExist()
+        keyboard = false
+        ui = TeacherUi(listOf(Exchange(1, "What does 근처 mean?", failed = true)))
+        compose.onNodeWithText("What should I study?").assertDoesNotExist()
+        ui = TeacherUi() // the broom
+        compose.onNodeWithText("What should I study?").assertExists()
+    }
+
+    @Test
+    fun quizOnMyMistakesIsFixTheseWeaknesses() {
+        val wrong = runBlocking { app.quiz.mistakesNow(10) }.map { it.question.id }
+        assertTrue("the golden base has mistakes", wrong.isNotEmpty())
+        var opened: Long? = null
+        vm.quizOnMistakes { opened = it }
+        idleUntil { opened != null }
+        assertEquals(wrong, runBlocking { app.quiz.run(opened!!) }!!.questions.map { it.id })
+    }
+
+    /** D0232-2: the three questions, whole at any text size, each 48 dp high or more. */
+    @Test
+    @Config(qualifiers = "w411dp-h905dp-420dpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE) // real letters
+    fun templatesAreWholeWithLargeText() {
+        var scale by androidx.compose.runtime.mutableFloatStateOf(1f)
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale)) {
+                JustStudyTheme(darkTheme = false) { TeacherContent(TeacherUi(), TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}) }
+            }
+        }
+        for (s in listOf(1f, 1.3f, 1.5f, 2f)) {
+            scale = s
+            TEMPLATES.forEach { (label, _, _) ->
+                val node = compose.onNodeWithText(label).fetchSemanticsNode()
+                assertTrue("$label at $s", node.size.height >= 48 * node.layoutInfo.density.density - 1)
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(layouts)
+                val t = layouts.single()
+                val words = (0 until t.lineCount).map { label.substring(t.getLineStart(it), t.getLineEnd(it)) }
+                assertTrue("$label at $s: $words", t.lineCount <= 2 && words.dropLast(1).all { it.endsWith(" ") }) // no word split
+                assertTrue("$label at $s", (0 until t.lineCount).all { t.getLineRight(it) <= node.size.width + 1 } && !t.didOverflowHeight)
+            }
+        }
+    }
 }

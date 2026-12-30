@@ -30,7 +30,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -104,6 +109,14 @@ class TeacherViewModel @Inject constructor(
     private var face = 0
 
     init { viewModelScope.launch { runCatchingCancellable { teacher.warmUp() } } } // point 6: the first question is not cold
+
+    /** D0232-1: there is something to fix, so Quiz on my mistakes can be made; null until it is known. */
+    val mistakes: StateFlow<Boolean?> = quiz.mistakes(1).map<_, Boolean?> { it.isNotEmpty() }.catch { emit(false) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Quiz on my mistakes: the same quiz as Fix these weaknesses. */
+    fun quizOnMistakes(onOpen: (Long) -> Unit) = viewModelScope.launch {
+        runCatchingCancellable { quiz.fixWeaknesses() }.getOrNull()?.let { onOpen(it.id) }
+    }
 
     fun clear() = _state.update { it.copy(exchanges = emptyList()) }
 

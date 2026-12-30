@@ -69,11 +69,16 @@ class TeacherScreenshotTest {
 
     @Composable
     private fun Content(ui: TeacherUi, input: String, openAll: Boolean) =
-        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll)
+        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll, mistakes = true)
 
     private fun one(e: Exchange) = TeacherUi(listOf(e))
 
     @Test fun teacherEmpty() = snap("teacher_empty", TeacherUi())
+
+    /** D0232-1 and 2: large text; the phone on its side, where Beom has less room or none. */
+    @Test fun teacherEmpty130() = snap("teacher_empty_130", TeacherUi(), fontScale = 1.3f)
+
+    @Test @Config(qualifiers = "w905dp-h411dp-420dpi") fun teacherEmptyLand() = snap("teacher_empty_land", TeacherUi())
 
     @Test fun answerFromNotes() = snap("teacher_answer", one(Exchange(0, "What does 근처 mean?", notes = entry)))
 

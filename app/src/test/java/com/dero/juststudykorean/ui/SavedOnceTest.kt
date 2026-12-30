@@ -95,7 +95,7 @@ class SavedOnceTest {
         assertTrue(vm.state.value.busy)
         vm.retry(first) // the button of a failed one shows also now
         assertEquals("the question went away and was not sent", 2, vm.state.value.exchanges.size)
-        vm.finish()
+        idleUntil { !vm.state.value.busy } // not finish(): Teacher keeps watching for mistakes (D0232-1)
     }
 
     @Test

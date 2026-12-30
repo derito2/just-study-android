@@ -28,8 +28,6 @@ import app.rive.StateMachine
 import app.rive.ViewModelInstance
 import app.rive.ViewModelSource
 import app.rive.core.RiveWorker
-import com.dero.juststudykorean.ui.games.stage.GamesRive
-import com.dero.juststudykorean.ui.games.stage.LocalGamesRive
 import com.dero.juststudykorean.ui.splash.startRive
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dero.juststudykorean.ui.theme.reduceMotion
@@ -37,9 +35,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
-/** Beom's `teacher` number in the Games .riv (the Mode layer): rest, listen, think, answer (19A-3, D19-11). Teacher's own Beom: think, answer and rest. */
+/** What Teacher's Beom can be doing (see [beomMood]). */
 enum class BeomMood { Rest, Listen, Think, Answer }
 
 /** What Beom does in Teacher: he thinks while an answer is on its way, talks while it is written, and then stays looking at you (D0220). */
@@ -58,54 +55,6 @@ internal const val BEOM_EDGE = 322 * UNIT
 
 /** From your question to the bubble's edge: Beom's own row. */
 internal const val BEOM_ROW = 82
-
-/** Beom or Deung alone, a cast artboard of the Games scene (D0201-11); closed by its owner. The file is the scene's: it closes it. */
-internal class BeomRive(
-    private val worker: RiveWorker,
-    private val tag: String,
-    val file: RiveFile,
-    val artboard: Artboard,
-    val stateMachine: StateMachine,
-    val vm: ViewModelInstance,
-    val palette: ViewModelInstance,
-) : AutoCloseable {
-    fun mood(m: BeomMood) = vm.setNumber("teacher", m.ordinal.toFloat())
-
-    /** Motion off: a single fixed frame after each change. */
-    fun settle() { stateMachine.advance(Duration.ZERO); stateMachine.advance(400.milliseconds) }
-
-    override fun close() {
-        vm.close(); palette.close(); stateMachine.close(); artboard.close()
-        worker.release(tag, "gone")
-    }
-}
-
-/** Null when it cannot load. [name]: the artboard, its machine and view model, of the Games scene already loaded: not another copy (D0219-6). */
-internal suspend fun loadBeomRive(name: String, tag: String, games: GamesRive): BeomRive? {
-    games.worker.acquire(tag)
-    val opened = mutableListOf<AutoCloseable>()
-    return try {
-        val artboard = Artboard.create(games.file, name).also(opened::add)
-        val sm = StateMachine.create(artboard, name).also(opened::add)
-        val vm = ViewModelInstance.create(games.file, ViewModelSource.Named(name).defaultInstance()).also(opened::add)
-        val palette = ViewModelInstance.create(games.file, ViewModelSource.Named("Palette").defaultInstance()).also(opened::add)
-        BeomRive(games.worker, tag, games.file, artboard, sm, vm, palette)
-    } catch (e: CancellationException) {
-        opened.asReversed().forEach { it.close() }; games.worker.release(tag, "cancelled")
-        throw e
-    } catch (e: Throwable) {
-        Log.w("JustStudy", "$tag: Rive did not load (${e.javaClass.simpleName}), no $name")
-        opened.asReversed().forEach { runCatching { it.close() } }; games.worker.release(tag, "failed")
-        null
-    }
-}
-
-/** Beom or Deung ([name]) for a round, from the Games scene on screen; null while there is none. */
-@Composable
-internal fun rememberCastRive(name: String): BeomRive? {
-    val games = LocalGamesRive.current
-    return rememberClosing(games) { games?.let { loadBeomRive(name, "memory", it) } }
-}
 
 /** What [load] gives, closed when it is replaced or the screen goes; null until then. */
 @Composable
