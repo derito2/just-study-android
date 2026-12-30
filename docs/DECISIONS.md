@@ -4,6 +4,16 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — Importar un respaldo sin quedarse a medias, y números de documento (D0224-1…4)
+
+Rama `fix/respaldo-y-numeros`, sin cambiar el número de versión. Son A5, A6 y A7 de la auditoría.
+
+- **D0224-1 · Los PDFs y la base cambian juntos.** Antes, si el import fallaba al final o ColorOS cerraba la app, la base ya era la del respaldo y los PDFs podían faltar, aunque la app decía «Nothing was changed». Ahora la carpeta de antes se aparta con otro nombre (`backup-files.old-N`) y se borra solo cuando el import N está en la base. La base guarda ese número en su cabecera (`application_id`), dentro de la misma transacción: no cambia el esquema. Al abrir la base se termina o se deshace lo que quedó a medias (`FilesSwap`).
+- **D0224-2 · El import para la cola de PDFs** y espera a que suelte el que está leyendo. Antes su texto podía acabar dentro de un documento importado. Si el import falla, la cola sigue donde estaba.
+- **D0224-3 · Un número de documento no se repite en este teléfono:** el siguiente es mayor que el último dado (`last_document` en `files.json`), que todos los documentos y que los que recuerdan tarjetas, preguntas y decks. Antes, al borrar el PDF más nuevo y guardar sus tarjetas, el siguiente PDF se quedaba con ellas. El último número no va en el respaldo; tras importar mandan los otros tres.
+- **D0224-4 · Las tarjetas ya mezcladas no se mueven ni se borran** (decisión del dueño).
+- **Descartado:** una tabla nueva para marcar el import (cambia el esquema y pide migración).
+
 ## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
 
 Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
