@@ -80,7 +80,7 @@ fun QuizHomeScreen(onMore: () -> Unit, onGenerate: () -> Unit, onOpenRun: (Long)
     }
     QuizHomeContent(
         form ?: return, documents, mistakes, history, snackbar, onMore = onMore, onForm = { vm.setForm(it) }, onGenerate = onGenerate,
-        onPracticeSaved = { vm.practiceSaved() }, onFix = { vm.fixWeaknesses() }, onDetails = onDetails, ai = ai, speech = speech,
+        onPracticeSaved = { vm.practiceSaved() }, onFix = { vm.fixWeaknesses() }, onDetails = onDetails, onContinue = onOpenRun, ai = ai, speech = speech,
     )
 }
 
@@ -99,6 +99,7 @@ fun QuizHomeContent(
     onPracticeSaved: () -> Unit,
     onFix: () -> Unit,
     onDetails: (String) -> Unit,
+    onContinue: (Long) -> Unit = {},
     photo: Boolean = true,
     ai: Boolean = false, // Gemini Nano Available (design/quiz.md A.2)
     speech: Boolean = true, // phase 9: Korean on-device speech is there (design/quiz-speaking.md A)
@@ -150,7 +151,7 @@ fun QuizHomeContent(
                     }
                 }
                 WeaknessPanel(mistakes, onFix, photo = photo)
-                QuizHistoryCard(history, onDetails)
+                QuizHistoryCard(history, onDetails, onContinue)
             }
         }
         JsSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

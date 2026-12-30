@@ -4,7 +4,12 @@ import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.unit.dp
+import com.dero.juststudykorean.ui.components.QuizHistoryCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -123,16 +128,49 @@ class QuizScreenshotTest {
         QuestionContent(QuestionUi(loading = false, run = run, index = 2, answers = answered(1L to "near, nearby", 2L to "도서관"), documents = docs), {}, {}, {}, {}, leaveAtStart = true)
     }
 
+    private val answersGiven = listOf(
+        ResultRow(questions[0], "near, nearby", true), ResultRow(questions[1], "도서관", true),
+        ResultRow(q(6, "fill_blank", "-아서/어서: 바쁘___ 못 가요", "바빠서"), "바쁘고", false),
+        ResultRow(questions[3], "도서간", false), ResultRow(questions[4], "학교", true),
+    )
+
     @Test
-    fun results() = snap("quiz_results", bar = false) {
-        ResultsContent(
-            listOf(
-                ResultRow(questions[0], "near, nearby", true), ResultRow(questions[1], "도서관", true),
-                ResultRow(q(6, "fill_blank", "-아서/어서: 바쁘___ 못 가요", "바빠서"), "바쁘고", false),
-                ResultRow(questions[3], "도서간", false), ResultRow(questions[4], "학교", true),
-            ),
-            {}, {},
-        )
+    fun results() = snap("quiz_results", bar = false) { ResultsContent(answersGiven, {}, {}) }
+
+    @Test
+    fun resultsDark() = snap("quiz_results_dark", bar = false, dark = true) { ResultsContent(answersGiven, {}, {}) }
+
+    @Test
+    fun resultsAt130Percent() = snap("quiz_results_130", fontScale = 1.3f, bar = false) { ResultsContent(answersGiven, {}, {}) }
+
+    /** D0231-1: the two you missed, again; the second time only one was right. */
+    @Composable
+    private fun Practice(allRight: Boolean = true) = ResultsContent(
+        answersGiven, {}, {}, practiced = listOf(answersGiven[2].copy(given = "바빠서", correct = true), answersGiven[3].let { if (allRight) it.copy(given = "도서관", correct = true) else it }),
+        mark = 3 to 5, stillMissed = setOf(6, 4),
+    )
+
+    @Test
+    fun practice() = snap("quiz_practice", bar = false) { Practice() }
+
+    @Test
+    fun practiceDark() = snap("quiz_practice_dark", bar = false, dark = true) { Practice() }
+
+    @Test
+    fun practiceAt130Percent() = snap("quiz_practice_130", fontScale = 1.3f, bar = false) { Practice(allRight = false) }
+
+    /** D0231-2: a narrow phone with the largest text: the title gets to Beom, so he isn't there. */
+    @Test
+    @Config(qualifiers = "w340dp-h905dp-420dpi")
+    fun practiceAt200Percent() = snap("quiz_practice_200", fontScale = 2f, bar = false) { Practice() }
+
+    /** D0231-3: a quiz left half way, with CONTINUE. */
+    @Test
+    fun historyWithOneHalfWay() {
+        val lines = listOf(HistoryLine("run-3", 2, 5, "Unit 3 · At school", "Today, 8:10 PM", leftEarly = true, left = 3)) + history.drop(1)
+        for (dark in listOf(false, true)) snap("quiz_history_left${if (dark) "_dark" else ""}", bar = false, dark = dark) {
+            Box(Modifier.background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp, vertical = 34.dp)) { QuizHistoryCard(lines, {}, {}) }
+        }
     }
 
     /** design/quiz.md A.2 with Gemini Nano Available: Short answer and Difficulty can be used. */

@@ -59,8 +59,11 @@ data class Mistake(val question: QuestionsEntity, val lastAt: Long, val times: I
 
 data class HistoryItem(val questionId: Long, val prompt: String, val result: String)
 
-/** A quiz of the last 15 days (or, before quizzes were saved, a quiz session); [startedAt] in epoch millis. */
-data class HistoryCard(val key: String, val title: String, val startedAt: Long, val items: List<HistoryItem>) {
+/**
+ * A quiz of the last 15 days (or, before quizzes were saved, a quiz session); [startedAt] in epoch millis.
+ * [aiLeft]: the model's questions of that quiz still in memory and without an answer (they are in no table).
+ */
+data class HistoryCard(val key: String, val title: String, val startedAt: Long, val items: List<HistoryItem>, val aiLeft: Int = 0) {
     /** R1-08: you left it with questions unanswered (design/quiz.md A.4: *Left early*). */
     val leftEarly: Boolean get() = items.any { it.result == "unanswered" }
 }
@@ -140,7 +143,7 @@ class QuizRepository @Inject constructor(
             .sortedWith(compareByDescending<QuizRunsEntity> { it.startedAt }.thenByDescending { it.id }).take(limit)) {
             val last = attempts.filter { it.quizRunId == run.id }.sortedBy { it.id }.associate { it.questionId to it.isCorrect }
             val qs = ids(run.questionIds).mapNotNull { questions[it] } // deleted ones (document deleted) are left out
-            cards += HistoryCard("run-${run.id}", title(qs), run.startedAt, qs.map { q -> HistoryItem(q.id, q.prompt, last[q.id]?.let { if (it) "correct" else "wrong" } ?: "unanswered") })
+            cards += HistoryCard("run-${run.id}", title(qs), run.startedAt, qs.map { q -> HistoryItem(q.id, q.prompt, last[q.id]?.let { if (it) "correct" else "wrong" } ?: "unanswered") }, aiRuns[run.id].orEmpty().count { !aiAnswers.containsKey(it.id) })
         }
         val legacy = attempts.filter { it.quizRunId == null && it.sessionId != null }.groupBy { it.sessionId!! }
         for (session in db.studySessionsDao().all().filter { it.mode == "quiz" && it.id in legacy && it.startedAt >= cutoff }
