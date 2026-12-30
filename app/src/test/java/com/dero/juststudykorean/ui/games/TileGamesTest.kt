@@ -198,9 +198,32 @@ class TileGamesTest {
         compose.onAllNodesWithText(GameFixtures.friend.korean).onLast().performClick()
         compose.mainClock.advanceTimeBy(600)
         compose.onAllNodesWithText(GameFixtures.water.korean).onLast().performClick()
+        compose.mainClock.advanceTimeBy(600)
+        compose.onAllNodesWithText(GameFixtures.friend.korean).onLast().performClick()
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
-        assertEquals(listOf(GameFixtures.friend.korean to GameFixtures.school.korean, GameFixtures.water.korean to GameFixtures.school.korean), r.errors)
+        assertEquals(listOf(GameFixtures.friend, GameFixtures.water, GameFixtures.friend).map { it.korean to GameFixtures.school.korean }, r.errors)
+    }
+
+    /** D0221-6: three chances, lit from the start; two mistakes still win, and the word missed is kept for review. */
+    @Test
+    fun wordRecallTwoMistakesStillWin() {
+        val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
+        val stage = StageScope()
+        show { WordRecallGame(RoundSpec.WordRecall(1, sequence, sequence.reversed()), false, it, stage) }
+        compose.mainClock.advanceTimeBy(700)
+        assertEquals(3 to 3, stage.lanterns)
+        compose.mainClock.advanceTimeBy(2 * 700L + 3 * 900L + 500)
+        repeat(2) {
+            compose.onAllNodesWithText(GameFixtures.friend.korean).onLast().performClick()
+            compose.mainClock.advanceTimeBy(600)
+        }
+        assertEquals(3 to 1, stage.lanterns)
+        for (w in sequence) compose.onAllNodesWithText(w.korean).onLast().performClick()
+        val r = finished()
+        assertEquals(Outcome.WON, r.outcome)
+        assertEquals(3 to 1, stage.lanterns) // a right tap lights nothing
+        assertEquals(listOf(GameFixtures.school.key), r.failedKeys)
     }
     /** GA-08: the blocks dragged onto the slots; one dragged between slots swaps them. */
     @Test
@@ -241,7 +264,7 @@ class TileGamesTest {
         assertEquals(en.center.x, ko.center.x, 1f)
     }
 
-    /** GA-35: a word that did not come is a mistake (shake, wrong for 500 ms, then normal); the second mistake loses. */
+    /** GA-35: a word that did not come is a mistake (shake, wrong for 500 ms, then normal); the third mistake loses. */
     @Test
     fun wordRecallAnExtraWordIsAMistake() {
         val sequence = listOf(GameFixtures.school, GameFixtures.water, GameFixtures.friend)
@@ -256,10 +279,12 @@ class TileGamesTest {
         compose.mainClock.advanceTimeBy(600)
         compose.onNodeWithContentDescription(extra[0].korean).assertExists() // normal again
         compose.onAllNodesWithText(extra[1].korean).onLast().performClick() // the second mistake
+        compose.mainClock.advanceTimeBy(700)
+        compose.onAllNodesWithText(extra[0].korean).onLast().performClick() // the third
         compose.mainClock.autoAdvance = true
         val r = finished()
         assertEquals(Outcome.LOST, r.outcome)
-        assertEquals(listOf(extra[0].korean to sequence[0].korean, extra[1].korean to sequence[0].korean), r.errors)
+        assertEquals(listOf(extra[0], extra[1], extra[0]).map { it.korean to sequence[0].korean }, r.errors)
     }
 
     private fun dragTo(text: String, to: androidx.compose.ui.geometry.Offset) {

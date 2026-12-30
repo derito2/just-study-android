@@ -307,7 +307,7 @@ fun GamesContent(
             if ((System.nanoTime() - lastTouch) / 1_000_000 >= 8000) { stage.send(StageEvent.Thinking); lastTouch = System.nanoTime() }
         }
     }
-    // A13 (Hangman, Word Recall): a lantern goes out, a sibling falls asleep; Beom only startles.
+    // A13: a chance is lost, a building goes dark; Beom only startles.
     LaunchedEffect(stage) {
         var last: Int? = null
         snapshotFlow { stage.lanterns?.second }.collect { now -> val before = last; if (before != null && now != null && now < before) stage.send(StageEvent.LifeLost); last = now }

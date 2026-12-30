@@ -77,7 +77,7 @@ object Tracks {
         Key(1250, BeomPose(eyes = BeomEyes.Open, lookY = 2f, armR = 120f, mouth = BeomMouth.Flat, earL = -10f, earR = -10f), Motion.EaseInOut),
     ), hold = true)
 
-    /** A13 (Hangman: a lantern goes out): only A4's first 90 ms, and back. 330 ms. */
+    /** A13 (a building goes dark): only A4's first 90 ms, and back. 330 ms. */
     val A13 = Track("A13", listOf(
         Key(90, BeomPose(y = 6f, sx = 0.90f, sy = 1.14f, eyes = BeomEyes.Wide, earL = 25f, earR = 25f, mouth = BeomMouth.O), Motion.EaseOut),
         Key(330, rest, Motion.EaseInOut),
