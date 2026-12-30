@@ -57,6 +57,8 @@ data class SessionCounts(
 
 private const val ROUND_CAP_MS = 120_000L // as the repository: a round untouched for 2 min counts 2 min
 private const val SESSION_KEY = "games_session"
+private const val COUNTS_KEY = "games_counts"
+private const val FAILED_KEY = "games_failed"
 private const val VOICE_CHECK_MS = 4_000L // the TTS engine binds in well under a second; past this the listening games stay off
 
 /**
@@ -105,14 +107,31 @@ class GamesViewModel @Inject constructor(
         viewModelScope.launch {
             val ref = saved.get<String>(SESSION_KEY)?.split(":")?.let { (id, seed, n) -> SessionRef(id.toLong(), seed.toLong(), n.toInt()) }
             withTimeoutOrNull(VOICE_CHECK_MS) { voice.state.first { it != VoiceState.Checking } } // the listening games need to know
+            if (ref != null) restore() // before the round shows: the figures never go through zero
             runCatchingCancellable { engine.start(ref) }
+            val goesOn = state.value.let { it is SessionState.Ended || (it as? SessionState.Playing)?.ref?.sessionId == ref?.sessionId }
+            if (ref != null && !goesOn) _counts.value = SessionCounts()
             runCatchingCancellable { content.bank() }.onSuccess { _bank.value = it } // cached by the provider
             remember()
         }
         songs?.let { s -> viewModelScope.launch { runCatchingCancellable { s.songs().flatMap { s.lines(it.id) }.map { it.text } }.onSuccess { _songLines.value = it } } }
     }
 
+    /** A15: the figures and the words to review of the session that goes on after Android closed the app. */
+    private suspend fun restore() {
+        val n = saved.get<LongArray>(COUNTS_KEY) ?: return
+        val bank = runCatchingCancellable { source.bank() }.getOrNull()
+        _counts.value = SessionCounts(
+            rounds = n[0].toInt(), won = n[1].toInt(), streak = n[2].toInt(), bestStreak = n[3].toInt(), seconds = n[4], lostInARow = n[5].toInt(),
+            failed = saved.get<Array<String>>(FAILED_KEY).orEmpty().mapNotNull { bank?.byKey?.get(it) },
+        )
+    }
+
     private fun remember() {
+        counts.value.let { c ->
+            saved[COUNTS_KEY] = longArrayOf(c.rounds.toLong(), c.won.toLong(), c.streak.toLong(), c.bestStreak.toLong(), c.seconds, c.lostInARow.toLong())
+            saved[FAILED_KEY] = c.failed.map { it.key }.toTypedArray()
+        }
         (state.value as? SessionState.Playing)?.ref?.let { saved[SESSION_KEY] = "${it.sessionId}:${it.seed}:${it.roundIndex}" }
     }
 
@@ -131,6 +150,7 @@ class GamesViewModel @Inject constructor(
                 failed = (c.failed + failed).distinctBy { it.key },
             )
         }
+        remember()
         engine.submit(result)
     }
 
@@ -143,7 +163,8 @@ class GamesViewModel @Inject constructor(
         // The pause's figures are the saved session's (task 10): what the summary will say.
         viewModelScope.launch {
             runCatchingCancellable { repository.session(paused.ref.sessionId) }.getOrNull()?.let { row ->
-                _counts.update { it.copy(rounds = row.rounds.toInt(), won = row.won.toInt(), bestStreak = row.bestStreak.toInt(), seconds = row.durationSeconds) }
+                // a round that ended meanwhile is not in the row yet: it must not come off the score (D0226-10)
+                _counts.update { if (row.rounds < it.rounds) it else it.copy(rounds = row.rounds.toInt(), won = row.won.toInt(), bestStreak = row.bestStreak.toInt(), seconds = row.durationSeconds) }
             }
         }
     }

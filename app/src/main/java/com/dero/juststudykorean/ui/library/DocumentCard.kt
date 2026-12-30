@@ -128,9 +128,11 @@ internal fun DocumentCard(
                 // design/library.md E: the messy notes wait for the app.
                 if (messy?.waiting == true) Text("Waiting for you to open the app to read messy notes.", style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = c.muted)
             }
-            DocState.Failed, DocState.NotSupported -> doc.errorMessage?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = c.wrongInk)
-            }
+            DocState.Failed, DocState.NotSupported -> Unit
+        }
+        // Ready too: reprocessing it failed and it stays as it was.
+        if (state != DocState.Processing && state != DocState.Queued) doc.errorMessage?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = c.wrongInk)
         }
         if (item.warnings.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Tokens.Space2), verticalArrangement = Arrangement.spacedBy(Tokens.Space2)) {

@@ -19,9 +19,11 @@ import com.dero.juststudykorean.korean.notes.NoteEntry
 import com.dero.juststudykorean.korean.notes.NoteKind
 import com.dero.juststudykorean.korean.notes.NoteTemplate
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -76,15 +78,27 @@ class NotesBook @Inject constructor(
 
     /** Runs [block] beyond the screen that asked; a failure (never the notes' text) goes to [messages]. */
     fun background(block: suspend NotesBook.() -> Unit) {
-        scope.launch {
-            try {
-                block()
-            } catch (e: NotesException) {
-                _messages.emit(e.message ?: "Couldn't save your notes.")
-            } catch (e: Exception) {
-                _messages.emit("Couldn't save your notes.")
-            }
+        scope.launch { failure(block)?.let { _messages.emit(it) } }
+    }
+
+    /** Like [background], for a screen that waits for the end: what went wrong, or null. If it leaves before, that goes to [messages]. */
+    suspend fun saved(block: suspend NotesBook.() -> Unit): String? {
+        val saving = scope.async { failure(block) }
+        return try {
+            saving.await()
+        } catch (e: CancellationException) {
+            scope.launch { saving.await()?.let { _messages.emit(it) } }
+            throw e
         }
+    }
+
+    private suspend fun failure(block: suspend NotesBook.() -> Unit): String? = try {
+        block()
+        null
+    } catch (e: NotesException) {
+        e.message ?: "Couldn't save your notes."
+    } catch (e: Exception) {
+        "Couldn't save your notes."
     }
 
     /** By its id and its name (a PDF uploaded after deleting Notes can get its id, A2); after a backup import (new ids), by its name. */

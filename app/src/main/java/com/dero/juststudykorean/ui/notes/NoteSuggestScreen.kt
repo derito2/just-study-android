@@ -58,11 +58,16 @@ import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.StickerSize
 import com.dero.juststudykorean.ui.components.displayName
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
 data class SuggestActions(
     val onBack: () -> Unit = {},
+    /** Back to Write a Note, with the text. */
+    val onWrite: () -> Unit = {},
     val onKind: (Int, NoteKind) -> Unit = { _, _ -> },
     val onChange: (Int, (NoteItem) -> NoteItem) -> Unit = { _, _ -> },
     val onRemove: (Int) -> Unit = {},
@@ -74,10 +79,10 @@ data class SuggestActions(
 )
 
 @Composable
-fun NoteSuggestScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, vm: NoteSuggestViewModel = hiltViewModel()) {
+fun NoteSuggestScreen(onBack: () -> Unit, onWrite: () -> Unit, onOpen: (Long) -> Unit, vm: NoteSuggestViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(ui.done) { if (ui.done) onBack() }
-    NoteSuggestContent(ui, SuggestActions(onBack, { i, k -> vm.setKind(i, k) }, vm::update, vm::remove, vm::decide, onOpen, vm::add, vm::discard))
+    NoteSuggestContent(ui, SuggestActions(onBack, { vm.toWrite(); onWrite() }, { i, k -> vm.setKind(i, k) }, vm::update, vm::remove, vm::decide, onOpen, vm::add, vm::discard))
 }
 
 /** design/notes.md 4.1: where each kind shows up. */
@@ -93,11 +98,12 @@ private fun destinations(kind: NoteKind) = when (kind) {
 fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
     var discarding by remember { mutableStateOf(false) }
     var template by remember { mutableStateOf<NoteItem?>(null) }
-    val leave = { if (ui.dirty) discarding = true else a.onDiscard() }
-    BackHandler(onBack = leave)
+    val discard = { if (ui.asks) discarding = true else a.onDiscard() }
+    val back = when { ui.saving -> a.onBack; ui.editing -> discard; else -> a.onWrite }
+    BackHandler(onBack = back)
     val ready = ui.items.count { it.status == ItemStatus.Ready }
     val several = ui.items.size > 1
-    JsTopBarScreen("Where It Goes", "어디에 넣을까요", onMore = null, onBack = leave, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
+    JsTopBarScreen("Where It Goes", "어디에 넣을까요", onMore = null, onBack = back, modifier = Modifier.navigationBarsPadding().imePadding()) { top ->
         LazyColumn(
             Modifier.weight(1f), contentPadding = top + PaddingValues(start = Tokens.Space4, end = Tokens.Space4, bottom = Tokens.Space4),
             verticalArrangement = Arrangement.spacedBy(Tokens.Space3),
@@ -114,8 +120,10 @@ fun NoteSuggestContent(ui: SuggestUi, a: SuggestActions) {
                 anyway -> "Add Anyway"
                 else -> "Add"
             }
-            StickerButton(label, a.onAdd, Modifier.fillMaxWidth().testTag("note-add"), color = StickerColor.Go, size = StickerSize.Large, enabled = ready > 0, ko = when { ui.editing -> "저장"; several -> "추가 $ready/${ui.items.size}"; anyway -> "그래도 추가"; else -> "추가" }, koreanOnly = true, look = ButtonLook.JellyRound)
-            StickerButton("Discard", leave, Modifier.fillMaxWidth(), color = StickerColor.Gray, look = ButtonLook.Soft)
+            if (ui.saving) LoadingState("Updating your notes…")
+            ui.error?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = JustStudyTheme.colors.wrong) }
+            StickerButton(label, a.onAdd, Modifier.fillMaxWidth().testTag("note-add"), color = StickerColor.Go, size = StickerSize.Large, enabled = ready > 0 && !ui.saving, ko = when { ui.editing -> "저장"; several -> "추가 $ready/${ui.items.size}"; anyway -> "그래도 추가"; else -> "추가" }, koreanOnly = true, look = ButtonLook.JellyRound)
+            StickerButton("Discard", discard, Modifier.fillMaxWidth(), enabled = !ui.saving, color = StickerColor.Gray, look = ButtonLook.Soft)
         }
     }
     if (discarding) {

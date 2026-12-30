@@ -181,7 +181,7 @@ class DocumentRepository @Inject constructor(
         } finally {
             tmp.delete()
         }
-        db.withWriteTransaction { db.documentsDao().update(document(documentId).copy(sha256 = sha)) }
+        db.withWriteTransaction { db.documentsDao().update(document(documentId).copy(sha256 = sha, processedAt = null)) } // another PDF: never read yet
         reprocess(documentId)
     }
 
