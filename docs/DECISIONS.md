@@ -4,6 +4,18 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
+
+Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
+
+- **D0223-1 · `deferDecoding = true` al abrir `scene.riv`:** antes se leían todas las animaciones al abrir Games, también las que no salían. Solo la escena de Games: Teacher y la portada no se han medido.
+- **D0223-2 · Límite de memoria del dueño:** 225 MB recién abierto; 280 en una sesión larga, sin seguir subiendo en la tercera vuelta.
+- **Medido en el OPPO** (`.benchmark`, modo avión, de noche, Hangman; dos pasadas; antes → ahora):
+  - Recién abierto: 211 a 213 → 182 a 185 MB. Racha 16: 222 a 245 → 195 a 196.
+  - P90 6 a 7 → 6 a 8 ms; P99 7 a 12 → 7 a 11 ms.
+  - Sesión larga, con los tres edificios de D0221 (prototipo de la auditoría, una pasada): 260 MB al acabar la primera vuelta, 267 la segunda y 268 la tercera; máximo 275. Lo que ya se usó no se suelta.
+- **Se dibuja igual:** 4980 cuadros comparados, 0 distintos (28 dic, rive-android 11.17.2). **Repetirlo al actualizar Rive.**
+
 ## 2026-12-29 — Datos que se perdían y tarjetas atascadas (D0222-1…7)
 
 Rama `fix/datos-y-tarjetas`, sin cambiar el número de versión. Salen de la auditoría del 28 de diciembre; el dueño aprobó los arreglos. Cada uno tiene una prueba que fallaba antes.
