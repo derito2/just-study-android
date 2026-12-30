@@ -141,6 +141,27 @@ class GameSessionEngineTest {
     }
 
     @Test
+    fun aRoundThatEndsWhilePausedIsSavedAndShownOnResume() = runBlocking {
+        val database = db()
+        val e = engine(database)
+        e.start()
+        val round = e.playing().round
+        e.pause()
+        val result = RoundResult(Outcome.WON, 0, 2000, round.targets)
+        e.submit(result) // the game's own wait before its result ended under the pause sheet
+        e.submit(result) // and only counts once
+        assertTrue(e.state.value is SessionState.Paused)
+        assertEquals(1L, GameRepository(database, clock).session(1)!!.rounds)
+        e.resume()
+        assertEquals(result, (e.state.value as SessionState.Feedback).result)
+        e.feedbackDone()
+        assertEquals(1, e.playing().ref.roundIndex)
+        e.pause()
+        e.resume()
+        assertEquals(1, e.playing().ref.roundIndex) // the next pause shows nothing old
+    }
+
+    @Test
     fun aKilledSessionRegeneratesTheSameRound() = runBlocking {
         val database = db()
         val first = engine(database)

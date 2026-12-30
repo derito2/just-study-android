@@ -4,6 +4,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.FileName
@@ -102,7 +103,7 @@ private val directions = listOf(CardDirection.KoToEn to "Korean → English", Ca
 /** Review session (design/flashcards.md C): small top bar, options, the card, and Show answer or the ratings. */
 @Composable
 fun StudyContent(
-    ui: StudyUi,
+    latest: StudyUi,
     deckName: String,
     direction: CardDirection,
     typeAnswer: Boolean,
@@ -129,13 +130,19 @@ fun StudyContent(
     var exitSide by remember { mutableFloatStateOf(1f) }
     val scope = rememberCoroutineScope()
     val reduceMotion = reduceMotion()
-    LaunchedEffect(ui.card?.card?.id) { exit.snapTo(0f) }
+    var leaving by remember { mutableStateOf<StudyUi?>(null) } // the rated card while it goes: it is saved at once, even if you leave (C7)
+    val ui = leaving ?: latest
+    LaunchedEffect(ui.card?.card?.id, ui.ratings) { exit.snapTo(0f) } // ratings: the same card can come back (A11, S4)
     val rate: (Rating) -> Unit = { rating ->
         exitSide = if (rating == Rating.Again) -1f else 1f
-        scope.launch {
-            if (!reduceMotion) exit.animateTo(1f, tween(150, easing = Motion.EaseOut))
-            onRate(rating)
+        if (!reduceMotion) {
+            leaving = latest
+            scope.launch {
+                exit.animateTo(1f, tween(150, easing = Motion.EaseOut))
+                leaving = null
+            }
         }
+        onRate(rating)
     }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = Tokens.Space1, end = Tokens.Space4), verticalAlignment = Alignment.CenterVertically) {
@@ -172,6 +179,7 @@ fun StudyContent(
             ModeSwitch("Listen Only", "듣기", listen, enabled = voiceReady || listen, onListen, Modifier.weight(1f))
         }
         if (voiceMissing) Text("Needs the phone's Korean voice.", Modifier.padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+        if (ui.error != null && card != null) Pill(ui.error, PillTone.Warn, Modifier.padding(start = Tokens.Space3, bottom = Tokens.Space2))
         if (ui.volumeHint) Pill("Turn the volume up to hear it.", PillTone.Warn, Modifier.padding(start = Tokens.Space3, bottom = Tokens.Space2))
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Tokens.Space3)) {
             when {
@@ -193,11 +201,11 @@ fun StudyContent(
                     val meaning = if (typing && mode == CardMode.Classic && !enToKo) card.card.front to card.card.back else null // what the meaning judge may check
                     val word = card.card.koreanWord
                     val speakWord: (() -> Unit)? = if (voiceReady) ({ onSpeak(word) }) else null
-                    LaunchedEffect(card.card.id, listening) { if (listening && !ui.flipped) onSpeak(word) } // 2.3: Listen sounds by itself, once
+                    LaunchedEffect(card.card.id, ui.reviewed, listening) { if (listening && !ui.flipped) onSpeak(word) } // 2.3: Listen sounds by itself, once
                     // The next card comes up 8 dp (240 ms).
-                    val rise = remember(card.card.id) { Animatable(if (ui.reviewed > 0) 1f else 0f) }
+                    val rise = remember(card.card.id, ui.reviewed) { Animatable(if (ui.reviewed > 0) 1f else 0f) }
                     val reduce = reduceMotion()
-                    LaunchedEffect(card.card.id) { if (reduce) rise.snapTo(0f) else rise.animateTo(0f, tween(Motion.Base, easing = Motion.EaseOut)) }
+                    LaunchedEffect(card.card.id, ui.reviewed) { if (reduce) rise.snapTo(0f) else rise.animateTo(0f, tween(Motion.Base, easing = Motion.EaseOut)) }
                     val density = LocalDensity.current.density
                     val source = ui.sources[card.card.id]?.let { "Source: ${it.filename}, page ${it.page}" }
                     Column(
