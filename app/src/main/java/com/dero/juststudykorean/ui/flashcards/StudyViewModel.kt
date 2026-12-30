@@ -23,6 +23,7 @@ import com.dero.juststudykorean.korean.flashcards.clozeFor
 import com.dero.juststudykorean.korean.flashcards.modeFor
 import com.dero.juststudykorean.korean.norm
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import com.dero.juststudykorean.korean.Rating
 import com.dero.juststudykorean.data.flashcards.fsrsConfig
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 
@@ -49,6 +51,8 @@ data class StudyUi(
     val details: Map<Long, CardDetails> = emptyMap(),
     val sources: Map<Long, CardSource> = emptyMap(),
     val reviewed: Int = 0,
+    /** Ratings finished, saved or not: the card on screen comes back into place after each one. */
+    val ratings: Int = 0,
     val error: String? = null,
     /** The card whose typed meaning the model accepted (use 3), shown with AiMark; nothing is saved. */
     val aiAccepted: Long? = null,
@@ -122,13 +126,14 @@ class StudyViewModel @Inject constructor(
         viewModelScope.launch { load() }
     }
 
-    private suspend fun load() {
+    private suspend fun load(rated: Int = 0) {
         try {
             val cards = repo.queue(deckId, prefs.cardDirection.first(), limit = 2000)
             val entities = cards.map { it.card }
             _state.value = _state.value.copy(
                 loading = false, queue = cards, flipped = false, typed = "", error = null, aiAccepted = null,
                 details = repo.details(entities), sources = repo.sources(entities),
+                reviewed = _state.value.reviewed + rated, ratings = _state.value.ratings + rated, // with the queue, so the rated card never shows again
             )
             shownAt = System.nanoTime()
             flippedAt = null
@@ -136,7 +141,7 @@ class StudyViewModel @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _state.value = _state.value.copy(loading = false, error = "Couldn't load the cards.")
+            _state.value = _state.value.copy(loading = false, queue = emptyList(), error = "Couldn't load the cards.", reviewed = _state.value.reviewed + rated, ratings = _state.value.ratings + rated)
         }
     }
 
@@ -201,20 +206,19 @@ class StudyViewModel @Inject constructor(
             try {
                 val now = System.nanoTime()
                 val active = activeCardMs(shownAt / 1_000_000, flippedAt?.let { it / 1_000_000 }, now / 1_000_000)
-                repo.review(card.card.id, value, (now - shownAt) / 1_000_000, retention.value, activeMs = active)
+                withContext(NonCancellable) { repo.review(card.card.id, value, (now - shownAt) / 1_000_000, retention.value, activeMs = active) } // leaving now must not lose it (C7)
                 val rest = s.queue.drop(1)
                 if (rest.isNotEmpty()) {
-                    _state.value = _state.value.copy(queue = rest, flipped = false, typed = "", reviewed = s.reviewed + 1, aiAccepted = null, volumeHint = false)
+                    _state.value = _state.value.copy(queue = rest, flipped = false, typed = "", reviewed = s.reviewed + 1, ratings = s.ratings + 1, error = null, aiAccepted = null, volumeHint = false)
                     shownAt = System.nanoTime()
                     flippedAt = null
                 } else {
-                    _state.value = _state.value.copy(reviewed = s.reviewed + 1)
-                    load()
+                    load(rated = 1)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Couldn't save the review.")
+                _state.value = _state.value.copy(error = "Couldn't save the review.", ratings = _state.value.ratings + 1)
             } finally {
                 rating = false
             }
