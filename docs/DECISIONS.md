@@ -18,6 +18,38 @@ Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-ed
   - Grabado y revisado cuadro a cuadro: 142 cuadros, ninguno roto.
 - **Sin probar en el teléfono:** el salto cortado por otro gesto (en la CLI de Rive, 126 órdenes sin error) y de día. Con *Quitar animaciones* no hay salto, como antes.
 
+## 2026-12-29 — Avisos y guardados (D0226-1…9)
+
+Rama `fix/avisos-y-guardados`, sin cambiar el número de versión. Sale de `fix/datos-y-tarjetas` (D0222). Son los arreglos A8, A9, A10 y A13 a A17 de la auditoría del 28 de diciembre y el cambio D3, aprobados por el dueño.
+
+- **D0226-1 · Reprocesar un PDF y que falle no borra lo que tenía** (A8). Si ya se había leído bien y el fallo es inesperado (sin espacio, un error de lectura), sigue *Ready* con tus palabras añadidas y sale el aviso en su tarjeta. Un PDF rechazado (dañado, escaneado) se limpia como antes.
+- **D0226-2 · Borrar un PDF rehace Grammar de una sola vez** (A9). Si la app se cierra a la mitad, no cambia nada en los demás.
+- **D0226-3 · Las notas siguen en Where It Goes hasta que se guardan** (A10). Si falla, el error sale ahí. Si sales mientras guarda y falla, Write a Note se abre con el texto.
+- **D0226-4 · Shadowing guarda todas las frases** (A13), no solo la primera.
+- **D0226-5 · Guardar una canción dos veces seguidas crea una** (A14).
+- **D0226-6 · Games recupera el marcador y las palabras por repasar** si Android cierra la app a mitad de la sesión (A15).
+- **D0226-7 · *Try again* no hace nada mientras Teacher contesta otra pregunta** (A16); antes la pregunta desaparecía.
+- **D0226-8 · Atrás y Discard en Where It Goes** (D3). Atrás vuelve a Write a Note con el texto, y lo que habías rellenado vuelve al pulsar *Check*. *Discard* pregunta si hay notas escritas. Lo ya añadido no vuelve con el texto.
+- **D0226-9 · `NotesFlowTest` cierra sus pantallas antes que la base** (A17): dejaba trabajo a medias que hacía fallar la prueba siguiente.
+
+## 2026-12-29 — La escena de Games, del tamaño de su franja (D0225-1…3)
+
+Rama `perf/escena-de-su-franja`, sin cambiar el número de versión.
+
+- **D0225-1 · Dos superficies en vez de una:** jugando, la escena usa una del tamaño de su franja; en la portada y el resumen, la de pantalla entera. Siempre con relevo: la nueva se prepara 4 cuadros antes de quitar la vieja, porque sin eso se ve un cuadro roto. Solo una de las dos mueve la escena. Si el cambio se arrepiente a la mitad, la que estaba no llega a parar (`rememberSurfaces`).
+- **D0225-2 · Con «Quitar animaciones»** ninguna de las dos se desplaza: la nueva se dibuja sobre la vieja, que se queda en su sitio. Antes se veía un cuadro con la escena cortada abajo.
+- **D0225-3 · No cambia** el dibujo, los tiempos ni la curva.
+
+## 2026-12-29 — Importar un respaldo sin quedarse a medias, y números de documento (D0224-1…4)
+
+Rama `fix/respaldo-y-numeros`, sin cambiar el número de versión. Son A5, A6 y A7 de la auditoría.
+
+- **D0224-1 · Los PDFs y la base cambian juntos.** Antes, si el import fallaba al final o ColorOS cerraba la app, la base ya era la del respaldo y los PDFs podían faltar, aunque la app decía «Nothing was changed». Ahora la carpeta de antes se aparta con otro nombre (`backup-files.old-N`) y se borra solo cuando el import N está en la base. La base guarda ese número en su cabecera (`application_id`), dentro de la misma transacción: no cambia el esquema. Al abrir la base se termina o se deshace lo que quedó a medias (`FilesSwap`).
+- **D0224-2 · El import para la cola de PDFs** y espera a que suelte el que está leyendo. Antes su texto podía acabar dentro de un documento importado. Si el import falla, la cola sigue donde estaba.
+- **D0224-3 · Un número de documento no se repite en este teléfono:** el siguiente es mayor que el último dado (`last_document` en `files.json`), que todos los documentos y que los que recuerdan tarjetas, preguntas y decks. Antes, al borrar el PDF más nuevo y guardar sus tarjetas, el siguiente PDF se quedaba con ellas. El último número no va en el respaldo; tras importar mandan los otros tres.
+- **D0224-4 · Las tarjetas ya mezcladas no se mueven ni se borran** (decisión del dueño).
+- **Descartado:** una tabla nueva para marcar el import (cambia el esquema y pide migración).
+
 ## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
 
 Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
@@ -29,6 +61,18 @@ Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
   - P90 6 a 7 → 6 a 8 ms; P99 7 a 12 → 7 a 11 ms.
   - Sesión larga, con los tres edificios de D0221 (prototipo de la auditoría, una pasada): 260 MB al acabar la primera vuelta, 267 la segunda y 268 la tercera; máximo 275. Lo que ya se usó no se suelta.
 - **Se dibuja igual:** 4980 cuadros comparados, 0 distintos (28 dic, rive-android 11.17.2). **Repetirlo al actualizar Rive.**
+
+## 2026-12-29 — Datos que se perdían y tarjetas atascadas (D0222-1…7)
+
+Rama `fix/datos-y-tarjetas`, sin cambiar el número de versión. Salen de la auditoría del 28 de diciembre; el dueño aprobó los arreglos. Cada uno tiene una prueba que fallaba antes.
+
+- **D0222-1 · El respaldo suma lo que copia** (A1). La suma de control de cada PDF y de cada texto sale de los bytes que entran en el ZIP, no de `files.json`: si algo se procesaba a la vez, el respaldo salía «bien» y luego no se podía importar.
+- **D0222-2 · Notes se reconoce por su número y por su nombre** (A2). Al borrarlo, otro PDF puede recibir su número; ya no se toma por Notes ni se sobrescribe.
+- **D0222-3 · Editar y borrar van a la nota que tocaste** (A3). My Notes manda la nota, no solo su lugar; si ya no está, no se cambia nada. La lista sigue sin bloquearse mientras dice «Updating your notes…» (`design/notes.md` 2); si cambia con el menú o la pregunta abiertos, se cierran.
+- **D0222-4 · La tarjeta se borra después de la nota** (A4). Si la nota no se pudo borrar, su tarjeta y su historial siguen.
+- **D0222-5 · La valoración se guarda al tocar** (A11, C7, S4), no 150 ms después; salir enseguida ya no la pierde. La tarjeta vuelve a su sitio después de cada valoración: también si vuelve la misma, y si no se pudo guardar, que ahora lo dice («Couldn't save the review.»). En Listen Only, la tarjeta que vuelve suena otra vez.
+- **D0222-6 · Una ronda que acaba durante la pausa se guarda** (A12) y su resultado sale al seguir. Antes el juego se quedaba atascado.
+- **D0222-7 · Sin probar en el teléfono.** Las pruebas de Notes usan un PDF de mentira, porque el Mac no puede crear uno.
 
 ## 2026-12-26 — Las oportunidades son tres edificios (D0221-1…7)
 

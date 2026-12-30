@@ -196,9 +196,9 @@ class DocumentIndexer @Inject constructor(
         files.deleteExtracted(documentId)
     }
 
-    /** After deleting a document: grammar it hid in later documents comes back (rebuild_all), orphan topics go. */
-    suspend fun cleanupAfterDelete() {
-        db.withWriteTransaction { db.grammarPointsDao().all().forEach { db.grammarPointsDao().delete(it) } }
+    /** After deleting a document: grammar it hid in later documents comes back (rebuild_all), orphan topics go. All or nothing (A9). */
+    suspend fun cleanupAfterDelete() = db.withWriteTransaction {
+        db.grammarPointsDao().all().forEach { db.grammarPointsDao().delete(it) }
         for (doc in db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }) storeGrammar(doc.id)
         db.notesFtsDao().deleteOrphanTopics()
     }

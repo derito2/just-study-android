@@ -74,6 +74,7 @@ class GameSessionEngine(
     private var current: RoundPlan? = null
     private var ifWon: Deferred<RoundPlan?>? = null
     private var ifLost: Deferred<RoundPlan?>? = null
+    private var underPause: SessionState.Feedback? = null // A12: the round ended while paused; it shows on resume
 
     /** A new session, or [resume] the one of the SavedStateHandle (regenerating the same round). */
     suspend fun start(resume: SessionRef? = null) = lock.withLock {
@@ -112,6 +113,7 @@ class GameSessionEngine(
         if (plan == null) { _state.value = SessionState.Empty; return }
         ref = at
         current = plan
+        underPause = null
         _state.value = SessionState.Playing(at, plan.spec)
         val base = inputs!!
         val next = at.roundIndex + 1
@@ -119,13 +121,14 @@ class GameSessionEngine(
         ifLost = scope.async(work) { planRound(base.after(plan.game, RoundResult(Outcome.LOST, 0, 0, plan.spec.targets, plan.spec.targets)), next) }
     }
 
-    /** The round's result: saved (unless skipped), shown as Feedback. */
+    /** The round's result: saved (unless skipped), shown as Feedback (after the pause, if it came during one). */
     suspend fun submit(result: RoundResult) = lock.withLock {
         val plan = current ?: return@withLock
         val at = ref ?: return@withLock
-        if (_state.value !is SessionState.Playing) return@withLock
+        if (underPause != null || _state.value.let { it !is SessionState.Playing && it !is SessionState.Paused }) return@withLock
         repository.saveRound(at.sessionId, at.roundIndex, plan.game, plan.level, result)
-        _state.value = SessionState.Feedback(at, plan.spec, result)
+        val shown = SessionState.Feedback(at, plan.spec, result)
+        if (_state.value is SessionState.Paused) underPause = shown else _state.value = shown
     }
 
     /** After the feedback: the next round (one of the two prepared, or planned now from the same state). */
@@ -154,7 +157,8 @@ class GameSessionEngine(
 
     fun resume() {
         val paused = _state.value as? SessionState.Paused ?: return
-        _state.value = SessionState.Playing(paused.ref, paused.round)
+        _state.value = underPause ?: SessionState.Playing(paused.ref, paused.round)
+        underPause = null
     }
 
     /** Leaving Games: everything pending is cancelled, the voice stops, the session is closed and saved. */

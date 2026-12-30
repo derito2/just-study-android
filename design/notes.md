@@ -73,7 +73,9 @@
 ### 4.3 · Pie y estados
 - **Add** · 추가 (`Go`, Large) y **Discard** (`Gray`). Con varias notas, el botón es **Add 3 of 4** y guarda solo las *Ready*; las demás se quedan en pantalla para seguir.
   - Al añadir, se vuelve a My Notes (si no queda ninguna en pantalla) con una Snackbar: *Added to Notes. It shows up in Flashcards, Games and Grammar in a moment.* Con varias: *Added 3 notes…*
-  - Al descartar con cambios, sale el diálogo *Discard this note?* con **Keep Editing** / **Discard**.
+  - Mientras se guardan, las notas siguen en pantalla, con *Updating your notes…* y los dos botones deshabilitados. Si falla, el error sale en `wrong` encima de **Add** y no se pierde nada.
+  - **Atrás** vuelve a Write a Note con el texto; lo que hayas rellenado aquí vuelve al pulsar **Check**. Al editar una nota guardada, vuelve a My Notes (con cambios, pregunta).
+  - **Discard** pregunta si hay notas escritas (al editar, si hay cambios): *Discard this note?* con **Keep Editing** / **Discard**.
 - **Nano pensando:** `LoadingState` *Thinking…* solo en los campos de Nano. El resto se puede editar ya.
 - **Nano no disponible** (`NanoGate` no listo, BUSY o validador falla): una línea `muted`, *AI help isn't available right now. Fill in the meaning yourself.* Los campos quedan vacíos y editables. El tipo y los duplicados siguen saliendo de las reglas.
 

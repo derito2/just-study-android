@@ -131,8 +131,9 @@ class TeacherViewModel @Inject constructor(
         }
     }
 
-    /** Try again after an error: the same question, as a new one. */
+    /** Try again after an error: the same question, as a new one. Not while another is being answered: it would go and not be sent (A16). */
     fun retry(id: Long) {
+        if (_state.value.busy) return
         val e = _state.value.exchanges.firstOrNull { it.id == id } ?: return
         _state.update { s -> s.copy(exchanges = s.exchanges.filter { it.id != id }) }
         send(e.question)

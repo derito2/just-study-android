@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -21,8 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -255,7 +259,7 @@ internal suspend fun loadGamesRive(context: Context, asset: String = "games/scen
 /**
  * Phase 19C (D19-24, D19-15, D19-16): the Games scene drawn by Rive on the whole screen ([height]): the Tall artboard, FitWidth at the
  * bottom. In the game ([full] 0) it is lifted so its scene (196 dp of the design) sits at the top, under the status bar; in the opening
- * and the summary ([full] 1) it fills the screen, the same surface all the way (no jump). It only draws: [StageScope.send], the
+ * and the summary ([full] 1) it fills the screen; a surface of each size, one after the other ([rememberSurfaces]). It only draws: [StageScope.send], the
  * streak and [cast] bring the inputs. [mode]: `scene/full`. [shown]: the opening has decided how the cast comes on (it fades in).
  * [strip]: the near ground behind the board's corners. [burst]: the petals (7.3); [game]: a new one sways the hills. The moon's clock
  * (4.1) is drawn on top, as on Canvas.
@@ -308,25 +312,67 @@ internal fun RiveGameStage(
     // GA-33: TalkBack hears the streak from the scene.
     Box(modifier.fillMaxWidth().height(height).clearAndSetSemantics { if (scope.fire >= 2) contentDescription = "Streak ${scope.fire}" }) {
         Box(Modifier.fillMaxWidth().height(strip).graphicsLayer { this.alpha = 1f - full() }.background(pal.near))
-        Rive(
-            file = rive.file,
-            modifier = Modifier.fillMaxSize().graphicsLayer {
+        val surfaces = rememberSurfaces(full) { if (still) frame++ } // motion off: the new surface draws the fixed frame too
+        @Composable
+        fun surface(on: Boolean, modifier: Modifier) {
+            val drawn = remember { intArrayOf(frame) }
+            if (!(surfaces.strip && surfaces.whole && on)) drawn[0] = frame // the one that leaves is not drawn again: it keeps its last picture
+            Rive(
+                file = rive.file, modifier = modifier,
+                playing = !still && on, artboard = rive.artboard, stateMachine = rive.stateMachine, // one of the two at most moves the machine
+                viewModelInstance = rive.vm, fit = Fit.FitWidth(Alignment.BottomCenter),
+                backgroundColor = drawn[0] % 2, // both fully transparent: a new value redraws the fixed frame when motion is off
+                pointerInputMode = RivePointerInputMode.PassThrough, // the board's touches are the game's
+                globalViewModelInstances = mapOf("Palette" to rive.palette),
+            )
+        }
+        // The scene's top (Tall y 1418 of 1810, FitWidth at the bottom) is at the screen's top in the game: both draw it in the same place.
+        // Motion off: neither moves, the new one is drawn over the old one.
+        if (surfaces.strip) key("strip") {
+            surface(surfaces.stripPlays, Modifier.fillMaxWidth().aspectRatio(1f / SCENE_IN_TALL).graphicsLayer {
                 this.alpha = alpha
-                // the scene's top (Tall y 1418 of 1810, FitWidth at the bottom) to the screen's top in the game
-                translationY = -(1f - full()) * (size.height - size.width * SCENE_IN_TALL)
-            },
-            playing = !still, artboard = rive.artboard, stateMachine = rive.stateMachine,
-            viewModelInstance = rive.vm, fit = Fit.FitWidth(Alignment.BottomCenter),
-            backgroundColor = frame % 2, // both fully transparent: a new value redraws the fixed frame when motion is off
-            pointerInputMode = RivePointerInputMode.PassThrough, // the board's touches are the game's
-            globalViewModelInstances = mapOf("Palette" to rive.palette),
-        )
+                if (!still) translationY = full() * (height.toPx() - size.height)
+            })
+        }
+        if (surfaces.whole) key("whole") {
+            surface(!surfaces.stripPlays, Modifier.fillMaxSize().graphicsLayer {
+                this.alpha = alpha
+                if (!still) translationY = -(1f - full()) * (size.height - size.width * SCENE_IN_TALL)
+            })
+        }
         Canvas(Modifier.fillMaxWidth().height(STAGE_DP.dp).graphicsLayer { this.alpha = 1f - full() }) {
             val left = scope.timer?.invoke() ?: return@Canvas
             val u = size.width / W
             drawMoonClock(u, Offset(262f * u, 74f * u), left)
         }
     }
+}
+
+/** Which of the scene's two surfaces are on screen, and which one plays. */
+internal data class Surfaces(val strip: Boolean, val whole: Boolean, val stripPlays: Boolean)
+
+/** Frames the new surface has to draw its first one before the old one goes (D0225-1): without them a torn frame is seen. */
+private const val HANDOVER_FRAMES = 4
+
+/**
+ * D0225-1: in the game ([full] 0) the scene has a surface of its strip's size, half the memory of the whole screen's. The other one
+ * takes over as [full] leaves or reaches 0, [HANDOVER_FRAMES] later; if it turns back before, the first one never stopped.
+ * [onReady]: the new one is on screen, still under or over the old one.
+ */
+@Composable
+internal fun rememberSurfaces(full: () -> Float, onReady: () -> Unit): Surfaces {
+    val now by rememberUpdatedState(full)
+    val small by remember { derivedStateOf { now() == 0f } }
+    var stripPlays by remember { mutableStateOf(small) }
+    val ready by rememberUpdatedState(onReady)
+    LaunchedEffect(small) {
+        if (small == stripPlays) return@LaunchedEffect
+        withFrameNanos { }
+        ready()
+        repeat(HANDOVER_FRAMES - 1) { withFrameNanos { } }
+        stripPlays = small
+    }
+    return Surfaces(strip = small || stripPlays, whole = !small || !stripPlays, stripPlays)
 }
 
 /** The game's scene in the Tall artboard: (1810 − 1418) / 822 of its width tall. */

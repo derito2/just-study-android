@@ -19,9 +19,11 @@ import com.dero.juststudykorean.korean.notes.NoteEntry
 import com.dero.juststudykorean.korean.notes.NoteKind
 import com.dero.juststudykorean.korean.notes.NoteTemplate
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -76,22 +78,34 @@ class NotesBook @Inject constructor(
 
     /** Runs [block] beyond the screen that asked; a failure (never the notes' text) goes to [messages]. */
     fun background(block: suspend NotesBook.() -> Unit) {
-        scope.launch {
-            try {
-                block()
-            } catch (e: NotesException) {
-                _messages.emit(e.message ?: "Couldn't save your notes.")
-            } catch (e: Exception) {
-                _messages.emit("Couldn't save your notes.")
-            }
+        scope.launch { failure(block)?.let { _messages.emit(it) } }
+    }
+
+    /** Like [background], for a screen that waits for the end: what went wrong, or null. If it leaves before, that goes to [messages]. */
+    suspend fun saved(block: suspend NotesBook.() -> Unit): String? {
+        val saving = scope.async { failure(block) }
+        return try {
+            saving.await()
+        } catch (e: CancellationException) {
+            scope.launch { saving.await()?.let { _messages.emit(it) } }
+            throw e
         }
     }
 
-    /** By its id; after a backup import (new ids), by its name. */
+    private suspend fun failure(block: suspend NotesBook.() -> Unit): String? = try {
+        block()
+        null
+    } catch (e: NotesException) {
+        e.message ?: "Couldn't save your notes."
+    } catch (e: Exception) {
+        "Couldn't save your notes."
+    }
+
+    /** By its id and its name (a PDF uploaded after deleting Notes can get its id, A2); after a backup import (new ids), by its name. */
     suspend fun document(): DocumentsEntity? {
-        val all = db.documentsDao().all()
+        val named = db.documentsDao().all().filter { it.originalName == NOTES_PDF }
         val id = prefs.notesDocumentId.first()
-        return all.firstOrNull { it.id == id } ?: all.filter { it.originalName == NOTES_PDF }.minByOrNull { it.id }?.also { prefs.setNotesDocumentId(it.id) }
+        return named.firstOrNull { it.id == id } ?: named.minByOrNull { it.id }?.also { prefs.setNotesDocumentId(it.id) }
     }
 
     /** Your notes in page order (the newest last). */
@@ -113,25 +127,34 @@ class NotesBook @Inject constructor(
         cards.createCards(listOf(id))
     }
 
-    suspend fun replace(index: Int, entry: NoteEntry) {
-        write { list -> list.toMutableList().apply { this[index] = NoteTemplate.normalize(entry).copy(created = this[index].created) } }
+    /** Where the note you touched is now: a save still going when you touched it may have moved it (A3). Never another note. */
+    private fun List<NoteEntry>.placeOf(index: Int, shown: NoteEntry): Int {
+        fun same(e: NoteEntry?) = e?.copy(created = 0) == shown.copy(created = 0)
+        return if (same(getOrNull(index))) index else indexOfFirst(::same).takeIf { it >= 0 } ?: throw NotesException("That note isn't in Notes anymore. Nothing changed.")
     }
 
-    /** [withCard]: also that note's cards in the Notes deck (only those, with their reviews). */
-    suspend fun delete(index: Int, withCard: Boolean): DeletedNote {
-        var deleted: DeletedNote? = null
+    /** [index] and [shown]: the note as My Notes showed it. */
+    suspend fun replace(index: Int, shown: NoteEntry, entry: NoteEntry) {
+        write { list -> list.toMutableList().apply { val at = placeOf(index, shown); this[at] = NoteTemplate.normalize(entry).copy(created = this[at].created) } }
+    }
+
+    /** [withCard]: also that note's cards in the Notes deck (only those, with their reviews), once the note is really gone (A4). */
+    suspend fun delete(index: Int, shown: NoteEntry, withCard: Boolean): DeletedNote {
+        lateinit var deleted: DeletedNote
         write { list ->
-            val key = norm(list[index].korean)
+            val at = list.placeOf(index, shown)
+            val key = norm(list[at].korean)
             // A card is one per word in the deck: if another note has the same Korean, it keeps the card (QA round, PR 5).
-            val shared = list.filterIndexed { i, _ -> i != index }.any { norm(it.korean) == key }
-            val removed = if (!withCard || shared) emptyList() else {
+            val shared = list.filterIndexed { i, _ -> i != at }.any { norm(it.korean) == key }
+            val doomed = if (!withCard || shared) emptyList() else {
                 val id = document()?.id
-                db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }.mapNotNull { cards.removeCard(it.id) }
+                db.flashcardsDao().all().filter { deckOf(it) == id && norm(it.koreanWord) == key }
             }
-            deleted = DeletedNote(index, list[index], removed)
-            list.filterIndexed { i, _ -> i != index }
+            deleted = DeletedNote(at, list[at], doomed.map { it to emptyList() })
+            list.filterIndexed { i, _ -> i != at }
         }
-        return deleted!!
+        // null: processing Notes again already took the card (refreshCards) and left its reviews; Undo puts the card back over them.
+        return deleted.copy(cards = deleted.cards.map { cards.removeCard(it.first.id) ?: it })
     }
 
     /** Undo: the note back in its place and its cards with their history. */
