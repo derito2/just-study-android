@@ -4,6 +4,18 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Diseños finales, 2 de 4: Flashcards (D0230-1…6)
+
+Rama `ui/disenos-2-flashcards`, sobre `ui/disenos-1-gris`, sin cambiar el número de versión.
+
+- **D0230-1 · STUDY ALL · n due** entre los números y Create flashcards; con 0 no existe. Trae solo las pendientes, tantas como dice (`dueCards(withNew = false)`). El recordatorio y cada deck siguen trayendo también las nuevas.
+- **D0230-2 · «Decks Created (4)»**: el número va junto al título, no a la derecha.
+- **D0230-3 · Línea de avance**, de 5 dp de grueso, bajo la barra: hechas ÷ (hechas + las que quedan). Se queda en su máximo cuando una «다시» vuelve a la cola: nunca retrocede.
+- **D0230-4 · Opciones guardadas.** Se abren en una hoja; su candado las deja fijas sobre la tarjeta y el de arriba las vuelve a guardar. Se recuerda en `UserPrefs` (`study_options_pinned`, no va en el respaldo). La primera vez, guardadas.
+- **D0230-5 · Session done**, con la cola vacía y al menos una calificación guardada. Cada tarjeta cuenta una vez, con su primera calificación. Beom asoma 120 dp; con menos sitio es más chico, y por debajo de 48 dp no sale.
+  - «2 cards come back in 10 min.» cuenta las de esa sesión que vuelven antes de medianoche a la hora más próxima. Con las reglas de hoy casi nunca saldrá: las «다시» y «어려움» regresan dentro de la misma sesión, y las demás tardan un día o más.
+- **D0230-6 · No cards due** solo si entraste y no había nada: una de las 8 caras de Deung, sin repetir la última (en memoria: al cerrar la app se olvida). El texto queda en el mismo sitio con todas.
+
 ## 2026-12-30 — Diseños finales, 1 de 4: el cuadro gris y arreglos chicos (D0229-1…5)
 
 Rama `ui/disenos-1-gris`, sin cambiar el número de versión. Diseños aprobados por el dueño el 29 de diciembre (`estaticos-v1`, fuera de git).

@@ -5,7 +5,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import com.dero.juststudykorean.ui.components.StickerColor
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.FileName
 import androidx.activity.compose.BackHandler
@@ -17,6 +16,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,16 +64,17 @@ import com.dero.juststudykorean.ui.components.PillTone
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.dero.juststudykorean.ui.components.CardBack
 import com.dero.juststudykorean.ui.components.CardFront
-import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.ErrorState
 import com.dero.juststudykorean.ui.components.FilterPill
 import com.dero.juststudykorean.ui.components.FlipCard
 import com.dero.juststudykorean.ui.components.FromYourNotes
 import com.dero.juststudykorean.ui.components.JsTextField
+import com.dero.juststudykorean.ui.components.JsSheet
 import com.dero.juststudykorean.ui.components.KoSide
 import com.dero.juststudykorean.ui.components.LoadingState
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.LucideIcon
+import com.dero.juststudykorean.ui.components.ProgressBar
 import com.dero.juststudykorean.ui.components.RatingButtons
 import com.dero.juststudykorean.ui.components.StickerButton
 import com.dero.juststudykorean.ui.components.StickerSize
@@ -79,8 +86,8 @@ import com.dero.juststudykorean.ui.theme.Tokens
 import com.dero.juststudykorean.ui.theme.reduceMotion
 
 @Composable
-fun StudyScreen(deckId: Long?, deckName: String, onBack: () -> Unit, vm: StudyViewModel = hiltViewModel()) {
-    LaunchedEffect(deckId) { vm.open(deckId) }
+fun StudyScreen(deckId: Long?, deckName: String, onBack: () -> Unit, onlyDue: Boolean = false, vm: StudyViewModel = hiltViewModel()) {
+    LaunchedEffect(deckId) { vm.open(deckId, onlyDue) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val direction by vm.direction.collectAsStateWithLifecycle()
     val typeAnswer by vm.typeAnswer.collectAsStateWithLifecycle()
@@ -89,12 +96,14 @@ fun StudyScreen(deckId: Long?, deckName: String, onBack: () -> Unit, vm: StudyVi
     val listen by vm.listenCards.collectAsStateWithLifecycle()
     val voiceReady by vm.voiceReady.collectAsStateWithLifecycle()
     val voiceMissing by vm.voiceMissing.collectAsStateWithLifecycle()
+    val pinned by vm.optionsPinned.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack) // every rating is already saved
     StudyContent(
         ui, deckName, direction, typeAnswer, retention, onBack = onBack, onDirection = { vm.setDirection(it) },
         onTypeAnswer = { vm.setTypeAnswer(it) }, onType = vm::type, onFlip = vm::flip, onRate = vm::rate,
         gap = gap, listen = listen, voiceReady = voiceReady, voiceMissing = voiceMissing,
         onGap = { vm.setGapCards(it) }, onListen = { vm.setListenCards(it) }, onSpeak = vm::speak,
+        pinned = pinned, onPinned = { vm.setOptionsPinned(it) },
     )
 }
 
@@ -122,7 +131,11 @@ fun StudyContent(
     onGap: (Boolean) -> Unit = {},
     onListen: (Boolean) -> Unit = {},
     onSpeak: (String) -> Unit = {},
+    // D0230-4: the options stay over the card (closed lock) or wait in their sheet.
+    pinned: Boolean = false,
+    onPinned: (Boolean) -> Unit = {},
 ) {
+    var optionsOpen by rememberSaveable { mutableStateOf(false) }
     val colors = JustStudyTheme.colors
     val ink = MaterialTheme.colorScheme.onSurface
     // M-4: a rated card leaves 40 dp to the side (left with Again, right otherwise) and fades (150 ms) before the next one comes up.
@@ -145,50 +158,37 @@ fun StudyContent(
         onRate(rating)
     }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = Tokens.Space1, end = Tokens.Space4), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = Tokens.Space1, top = 3.dp, end = Tokens.Space2).heightIn(min = 50.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { LucideIcon(Lucide.ChevronLeft, contentDescription = "Back to decks", tint = ink) }
             FileName(deckName, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1)
-            if (!ui.loading) Text("${ui.queue.size} left", style = MaterialTheme.typography.bodySmall, color = colors.muted)
-        }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            directions.forEach { (d, label) -> FilterPill(label, d == direction, { onDirection(d) }, look = ButtonLook.JellyRound) }
-        }
-        // P-27: typing only works on word cards. With none in the deck the switch is locked (unless it is already on, so it can be
-        // turned off), and the reason goes under its label, not inside the card.
-        val canType = ui.queue.any { typingFor(true, it, ui.details) }
-        val switchOn = !ui.loading && ui.queue.isNotEmpty()
-        val locked = switchOn && !canType && !typeAnswer
-        Row(
-            Modifier.fillMaxWidth().height(48.dp).alpha(if (locked) 0.5f else 1f)
-                .toggleable(typeAnswer, enabled = !locked, role = Role.Switch, onValueChange = onTypeAnswer).padding(horizontal = Tokens.Space3),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                Text("Type the answer", Modifier.alignByBaseline(), style = JustStudyTheme.korean.bodyBold, color = ink)
-                KoSide("답 입력하기", 14.sp, Modifier.alignByBaseline(), color = colors.muted)
+            if (!ui.done) {
+                if (!ui.loading) Text("${ui.queue.size} left", style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                Spacer(Modifier.width(Tokens.Space2))
+                if (pinned) IconButton(onClick = { onPinned(false) }) { LucideIcon(Lucide.Lock, contentDescription = "Hide the options", tint = colors.brandText) }
+                else IconButton(onClick = { optionsOpen = true }) { LucideIcon(Lucide.SlidersHorizontal, contentDescription = "Study options", tint = colors.control) }
             }
-            ThemeSwitch(checked = typeAnswer, onCheckedChange = null)
+        }
+        // D0230-3: 5 dp thick, under the bar. The bar and the line take the same room in every state, so nothing below moves.
+        Box(Modifier.fillMaxWidth().padding(start = Tokens.Space4, end = Tokens.Space4, bottom = if (pinned) 0.dp else 7.dp).height(5.dp)) {
+            if (ui.card != null || ui.done) ProgressBar(ui.progress, Modifier.fillMaxSize(), track = colors.tint)
+        }
+        val options: @Composable () -> Unit = {
+            StudyOptions(ui, direction, typeAnswer, gap, listen, voiceReady, voiceMissing, onDirection, onTypeAnswer, onGap, onListen)
+        }
+        if (pinned && !ui.done) options()
+        if (optionsOpen) JsSheet({ optionsOpen = false }) {
+            StudyOptionsTitle { optionsOpen = false; onPinned(true) }
+            options()
         }
         val card = ui.card
-        if (switchOn && (!canType || (typeAnswer && card != null && !typingFor(true, card, ui.details)))) {
-            Text("Typing works on word cards.", Modifier.padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space2), fontSize = 12.sp, color = colors.muted)
-        }
-        // 2.1: one 48 dp row in two halves; Listen Only needs the voice (it can still be turned off without it).
-        Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Tokens.Space3), horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
-            ModeSwitch("Fill the Gap", "빈칸", gap, enabled = true, onGap, Modifier.weight(1f))
-            ModeSwitch("Listen Only", "듣기", listen, enabled = voiceReady || listen, onListen, Modifier.weight(1f))
-        }
-        if (voiceMissing) Text("Needs the phone's Korean voice.", Modifier.padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = colors.muted)
         if (ui.error != null && card != null) Pill(ui.error, PillTone.Warn, Modifier.padding(start = Tokens.Space3, bottom = Tokens.Space2))
         if (ui.volumeHint) Pill("Turn the volume up to hear it.", PillTone.Warn, Modifier.padding(start = Tokens.Space3, bottom = Tokens.Space2))
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Tokens.Space3)) {
             when {
                 ui.loading -> LoadingState("Loading cards…")
                 ui.error != null && card == null -> ErrorState(ui.error, onBack)
-                card == null -> EmptyState(
-                    Lucide.Layers, "No cards due in this deck. Don't get comfortable.", null, null,
-                    action = { StickerButton("Back to decks", onBack, color = StickerColor.Go, ko = "덱으로 돌아가기", koreanOnly = true, look = ButtonLook.JellyRound) },
-                )
+                ui.done -> SessionDone(ui.firstRatings.values, ui.back, onBack)
+                card == null -> NoCardsDue(onBack)
                 else -> {
                     val mode = cardMode(card, ui, gap, listen, voiceReady)
                     val cloze = ui.clozes?.get(card.card.id)?.takeIf { mode == CardMode.Cloze }
@@ -279,5 +279,62 @@ private fun ModeSwitch(name: String, ko: String, on: Boolean, enabled: Boolean, 
             KoSide(ko, 14.sp, Modifier.alignByBaseline(), color = JustStudyTheme.colors.muted)
         }
         ThemeSwitch(checked = on, onCheckedChange = null)
+    }
+}
+
+/** The options of a session: over the card, or in their sheet. Each notice goes under its option. */
+@Composable
+internal fun StudyOptions(
+    ui: StudyUi, direction: CardDirection, typeAnswer: Boolean, gap: Boolean, listen: Boolean, voiceReady: Boolean, voiceMissing: Boolean,
+    onDirection: (CardDirection) -> Unit, onTypeAnswer: (Boolean) -> Unit, onGap: (Boolean) -> Unit, onListen: (Boolean) -> Unit,
+) = Column {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space3).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
+        directions.forEach { (d, label) -> FilterPill(label, d == direction, { onDirection(d) }, look = ButtonLook.JellyRound) }
+    }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val muted = JustStudyTheme.colors.muted
+    val card = ui.card
+    // P-27: typing only works on word cards. With none in the deck the switch is locked (unless it is already on, so it can be
+    // turned off), and the reason goes under its label, not inside the card.
+    val canType = ui.queue.any { typingFor(true, it, ui.details) }
+    val switchOn = !ui.loading && ui.queue.isNotEmpty()
+    val locked = switchOn && !canType && !typeAnswer
+    Row(
+        Modifier.fillMaxWidth().height(48.dp).alpha(if (locked) 0.5f else 1f)
+            .toggleable(typeAnswer, enabled = !locked, role = Role.Switch, onValueChange = onTypeAnswer).padding(horizontal = Tokens.Space3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+            Text("Type the answer", Modifier.alignByBaseline(), style = JustStudyTheme.korean.bodyBold, color = ink)
+            KoSide("답 입력하기", 14.sp, Modifier.alignByBaseline(), color = muted)
+        }
+        ThemeSwitch(checked = typeAnswer, onCheckedChange = null)
+    }
+    if (switchOn && (!canType || (typeAnswer && card != null && !typingFor(true, card, ui.details)))) {
+        Text("Typing works on word cards.", Modifier.padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space2), fontSize = 12.sp, color = muted)
+    }
+    // 2.1: one 48 dp row in two halves; Listen Only needs the voice (it can still be turned off without it).
+    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Tokens.Space3), horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
+        ModeSwitch("Fill the Gap", "빈칸", gap, enabled = true, onGap, Modifier.weight(1f))
+        ModeSwitch("Listen Only", "듣기", listen, enabled = voiceReady || listen, onListen, Modifier.weight(1f))
+    }
+    if (voiceMissing) Text("Needs the phone's Korean voice.", Modifier.padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space2), style = MaterialTheme.typography.bodySmall, color = muted)
+}
+
+/** The top of the options' sheet: tapping the open lock leaves them over the card. */
+@Composable
+internal fun StudyOptionsTitle(onKeep: () -> Unit) {
+    val colors = JustStudyTheme.colors
+    Row(Modifier.fillMaxWidth().padding(start = Tokens.Space3, end = Tokens.Space3, bottom = Tokens.Space6), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(Modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
+                Text("Study options", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium.copy(fontSize = 21.sp), color = MaterialTheme.colorScheme.onSurface)
+                KoSide("학습 옵션", 21.sp, Modifier.alignByBaseline(), color = colors.muted)
+            }
+            Text("Tap the lock to keep them on the card.", Modifier.padding(top = Tokens.Space1), style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = colors.muted)
+        }
+        Box(Modifier.size(48.dp).clip(CircleShape).background(colors.tint).clickable(role = Role.Button, onClick = onKeep), contentAlignment = Alignment.Center) {
+            LucideIcon(Lucide.LockOpen, contentDescription = "Keep the options on the card", tint = colors.brandText)
+        }
     }
 }

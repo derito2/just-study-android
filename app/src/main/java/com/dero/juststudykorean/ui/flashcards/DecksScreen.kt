@@ -101,7 +101,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
-fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, vm: DecksViewModel = hiltViewModel()) {
+fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, onStudyAll: () -> Unit, vm: DecksViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     val retention by vm.retention.collectAsStateWithLifecycle()
     val layout by vm.layout.collectAsStateWithLifecycle()
@@ -120,6 +120,7 @@ fun DecksScreen(onMore: () -> Unit, onStudy: (Deck) -> Unit, vm: DecksViewModel 
         ui, retention, snackbar, onMore = onMore, onStudy = onStudy, onRetry = vm::retry, onDelete = { vm.delete(it) },
         onRename = { d, n -> vm.rename(d, n) }, onReorder = { vm.reorder(it) }, onMerge = vm::merge, onCreate = { vm.createCards(it) },
         onRetention = { vm.setRetention(it) }, layout = layout, onLayout = { vm.setLayout(it) },
+        onStudyAll = onStudyAll,
     )
 }
 
@@ -153,6 +154,7 @@ fun DecksContent(
     layout: DecksLayout = DecksLayout.Grid,
     onLayout: (DecksLayout) -> Unit = {},
     createOpenAtStart: Boolean = false,
+    onStudyAll: () -> Unit = {},
 ) {
     val colors = JustStudyTheme.colors
     var editing by rememberSaveable { mutableStateOf(editingAtStart) }
@@ -244,6 +246,10 @@ fun DecksContent(
                     else -> {
                         // D021-11: the KPIs and Create flashcards stay put in the grid, the list and while editing.
                         ui.stats?.let { s -> full("stats") { StatsRow(listOf("New" to s.new, "Due now" to s.dueNow, "Learned" to s.learned, "Total" to s.total)) } }
+                        // D0230-1: every card that is due, of all the decks, without the new ones; nothing due: no button.
+                        ui.stats?.dueNow?.takeIf { it > 0 }?.let { due ->
+                            full("studyAll") { StickerButton("Study all", onStudyAll, Modifier.fillMaxWidth(), color = StickerColor.Go, beside = "$due due", look = ButtonLook.JellyRound) }
+                        }
                         // D0202-2: with decks, Create flashcards folds and sits above "Decks Created".
                         full("create") {
                             CreateCard(
@@ -253,16 +259,15 @@ fun DecksContent(
                         }
                         full("header") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                // D021-11: the number of decks on the right, brandText 800; TalkBack "Decks Created, 3 decks".
+                                // D0230-2: the number of decks in brackets after the title, brandText 800; TalkBack "Decks Created, 3 decks".
                                 val count = decks.size
                                 Row(
                                     Modifier.weight(1f).semantics(mergeDescendants = true) { heading(); contentDescription = "Decks Created, $count ${if (count == 1) "deck" else "decks"}" },
                                     verticalAlignment = Alignment.Bottom,
                                 ) {
                                     Text("Decks Created", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                                    Text(" ($count)", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = colors.brandText)
                                     KoSide("만든 덱", MaterialTheme.typography.titleMedium.fontSize, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onBackground)
-                                    Spacer(Modifier.weight(1f))
-                                    Text("$count", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = colors.brandText)
                                 }
                                 // AJ-25: layout switch, then the pen (blue while editing; tap it again to leave). No Done.
                                 val grid = layout == DecksLayout.Grid

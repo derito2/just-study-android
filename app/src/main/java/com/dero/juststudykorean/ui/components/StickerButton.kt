@@ -44,7 +44,8 @@ enum class StickerSize { Default, Small, Large }
 
 /**
  * A button (design/botones.md): [look] says which of the three. It shows [text], [ko] alone ([koreanOnly]) or both; the
- * table of the design decides, and TalkBack always says [text]. With an [icon] only the icon is seen.
+ * table of the design decides, and TalkBack always says [text]. With an [icon] only the icon is seen. [beside] follows
+ * [text] on its line, without capitals ("STUDY ALL · 12 due").
  */
 @Composable
 fun StickerButton(
@@ -58,8 +59,9 @@ fun StickerButton(
     detail: String? = null,
     icon: Lucide? = null,
     koreanOnly: Boolean = false,
+    beside: String? = null,
     look: ButtonLook,
-) = StickerButton(text, onClick, modifier, ko, color, size, enabled, forcePressed = false, detail = detail, icon = icon, koreanOnly = koreanOnly, look = look)
+) = StickerButton(text, onClick, modifier, ko, color, size, enabled, forcePressed = false, detail = detail, icon = icon, koreanOnly = koreanOnly, beside = beside, look = look)
 
 /** [forcePressed] only for screenshot tests of the pressed state. */
 @Composable
@@ -75,6 +77,7 @@ internal fun StickerButton(
     detail: String? = null,
     icon: Lucide? = null,
     koreanOnly: Boolean = false,
+    beside: String? = null,
     look: ButtonLook,
 ) {
     val paint = buttonPaint(color)
@@ -102,7 +105,7 @@ internal fun StickerButton(
             ) {
                 if (icon != null) LucideIcon(icon, contentDescription = text, size = 20.dp, tint = ink)
                 else if (koreanOnly && ko != null) Text(ko, Modifier.clearAndSetSemantics { contentDescription = text }, color = ink, style = label, textAlign = TextAlign.Center)
-                else Text(text.uppercase(), color = ink, style = label, textAlign = TextAlign.Center)
+                else Text(text.uppercase() + beside?.let { " · $it" }.orEmpty(), color = ink, style = label, textAlign = TextAlign.Center)
                 if (ko != null && !koreanOnly && icon == null) {
                     Spacer(Modifier.height(1.dp))
                     Text(ko, color = ink, style = JustStudyTheme.korean.koBelow, modifier = Modifier.alpha(0.85f).clearAndSetSemantics {}, textAlign = TextAlign.Center)

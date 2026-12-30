@@ -93,6 +93,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     val listenCards: Flow<Boolean> = store.data.map { it[LISTEN_CARDS] ?: false }
     suspend fun setGapCards(on: Boolean) { store.edit { it[GAP_CARDS] = on } }
     suspend fun setListenCards(on: Boolean) { store.edit { it[LISTEN_CARDS] = on } }
+    /** D0230-4: the study options stay over the card (closed lock); put away until you lock them. */
+    val studyOptionsPinned: Flow<Boolean> = store.data.map { it[STUDY_OPTIONS_PINNED] ?: false }
+    suspend fun setStudyOptionsPinned(on: Boolean) { store.edit { it[STUDY_OPTIONS_PINNED] = on } }
     /** Grammar Lab (design/beta.md 3): the system keyboard instead of HangulKeys. */
     val labSystemKeyboard: Flow<Boolean> = store.data.map { it[LAB_SYSTEM_KEYBOARD] ?: false }
     suspend fun setLabSystemKeyboard(on: Boolean) { store.edit { it[LAB_SYSTEM_KEYBOARD] = on } }
@@ -150,6 +153,7 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val CARD_DIRECTION = stringPreferencesKey("card_direction")
         val TYPE_ANSWER = booleanPreferencesKey("type_answer")
         val GAP_CARDS = booleanPreferencesKey("gap_cards")
+        val STUDY_OPTIONS_PINNED = booleanPreferencesKey("study_options_pinned")
         val LISTEN_CARDS = booleanPreferencesKey("listen_cards")
         val LAB_SYSTEM_KEYBOARD = booleanPreferencesKey("lab_system_keyboard")
         val LISTENING_MODE = stringPreferencesKey("listening_mode")

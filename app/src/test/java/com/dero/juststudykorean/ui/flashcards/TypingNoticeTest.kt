@@ -37,7 +37,7 @@ class TypingNoticeTest {
     private fun show(queue: List<StudyCard>, typeAnswer: Boolean) = compose.setContent {
         CompositionLocalProvider(LocalFrozenMotion provides true) {
             JustStudyTheme {
-                StudyContent(StudyUi(loading = false, queue = queue, details = details), "Deck", CardDirection.KoToEn, typeAnswer, 90, {}, {}, {}, {}, {}, {})
+                StudyContent(StudyUi(loading = false, queue = queue, details = details), "Deck", CardDirection.KoToEn, typeAnswer, 90, {}, {}, {}, {}, {}, {}, pinned = true)
             }
         }
     }

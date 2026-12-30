@@ -14,7 +14,8 @@ import androidx.compose.ui.semantics.semantics
 import com.dero.juststudykorean.korean.Rating
 import com.dero.juststudykorean.ui.theme.Tokens
 
-private val looks = listOf(
+/** Each rating with its Korean and its colour. */
+internal val ratingLooks = listOf(
     Triple(Rating.Again, "다시", StickerColor.Danger), Triple(Rating.Hard, "어려움", StickerColor.Gray),
     Triple(Rating.Good, "알맞음", StickerColor.Fix), Triple(Rating.Easy, "쉬움", StickerColor.Go),
 )
@@ -23,7 +24,7 @@ private val looks = listOf(
 @Composable
 fun RatingButtons(next: Map<Rating, String>, onRate: (Rating) -> Unit, korean: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-        looks.forEach { (rating, ko, color) ->
+        ratingLooks.forEach { (rating, ko, color) ->
             val interval = next[rating].orEmpty()
             val said = "${rating.name}, next review in $interval"
             StickerButton(
