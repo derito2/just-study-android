@@ -28,6 +28,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 import kotlin.math.roundToInt
@@ -71,10 +74,24 @@ private val HEADER_STOPS = listOf(
     HeaderStop(0.72f, 3.dp, 0.44f), HeaderStop(0.86f, 1.dp, 0.22f), HeaderStop(1f, 0.dp, 0f),
 )
 
+/** How far over its top the content of a [JsTopBarScreen] may draw: the laurel of the streak goes up 8 dp. */
+private val STICKS_OUT = Tokens.Space4
+
+/** The blur of the header's [zone] in a strip [height] tall that starts [skipped] below its top: place in the strip (0 to 1) and radius. */
+internal fun headerBlur(zone: Dp, skipped: Dp, height: Dp): List<Pair<Float, Dp>> {
+    val stops = HEADER_STOPS.map { zone * it.at - skipped to it.blur }
+    val next = stops.indexOfFirst { it.first > 0.dp }.takeIf { it > 0 } ?: return listOf(0f to 0.dp)
+    val (above, below) = stops[next - 1] to stops[next]
+    val first = lerp(above.second, below.second, -above.first / (below.first - above.first))
+    return listOf(0f to first) + stops.drop(next).map { (at, blur) -> (at / height).coerceAtMost(1f) to blur }
+}
+
 /**
  * A screen with [JsTopBar] (design/cabecera-borrosa.md): the content takes the whole height and passes behind the title
  * and whatever is [fixed] under it, more blurred and fainter the higher it is. The content scrolls with [content]'s
  * padding on top, so at rest it starts right below the header. Android 12 has no progressive blur: only the veil shows.
+ * [bare]: true while the content stays below the header, bar what sticks out up to [STICKS_OUT] over its top. Then only that much
+ * is blurred: the rest of the header has nothing behind (D0228).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +104,7 @@ fun JsTopBarScreen(
     forceFolded: Boolean = false,
     subtitle: String? = null,
     subtitleKo: String? = null,
+    bare: () -> Boolean = { false },
     fixed: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.(top: PaddingValues) -> Unit,
 ) {
@@ -111,10 +129,15 @@ fun JsTopBarScreen(
         val zone by remember(top, scroll.state, density) {
             derivedStateOf { top.calculateTopPadding() + with(density) { (-scroll.state.contentOffset).toDp() }.coerceIn(0.dp, Tokens.Space4) }
         }
+        val isBare by rememberUpdatedState(bare)
+        val skipped by remember(top, density) { // px
+            derivedStateOf { if (isBare()) with(density) { (top.calculateTopPadding() - STICKS_OUT).roundToPx() }.coerceAtLeast(0) else 0 }
+        }
         val blur = remember(top, scroll.state, density) {
             val block: BlurScope.() -> Unit = {
-                val end = if (size.height > 0.dp) zone / size.height else 0f
-                if (end > 0f) blurRadiusSpec = BlurRadiusSpec.verticalGradient(HEADER_STOPS.map { BlurStop((it.at * end).coerceAtMost(1f), it.blur) })
+                if (size.height > 0.dp && zone > 0.dp) {
+                    blurRadiusSpec = BlurRadiusSpec.verticalGradient(headerBlur(zone, with(density) { skipped.toDp() }, size.height).map { (at, blur) -> BlurStop(at, blur) })
+                }
             }
             block
         }
@@ -143,8 +166,13 @@ fun JsTopBarScreen(
                             if (height > 0f) drawRect(veil, size = Size(size.width, height))
                         }
                     }
+                    .layout { measurable, constraints ->
+                        val height = (constraints.maxHeight - skipped).coerceAtLeast(0)
+                        val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                        layout(placeable.width, constraints.maxHeight) { placeable.place(0, skipped) }
+                    }
                     .blur(blur)
-                    .drawBehind { drawLayer(drawn) },
+                    .drawBehind { translate(top = -skipped.toFloat()) { drawLayer(drawn) } },
             )
         }
     }

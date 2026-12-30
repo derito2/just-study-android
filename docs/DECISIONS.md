@@ -4,6 +4,13 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — La cabecera del Dashboard ya no desenfoca el vacío (D0228-1…2)
+
+- **D0228-1 · Solo se desenfoca lo que asoma:** con el Dashboard arriba del todo no pasa nada por detrás de la cabecera, salvo la corona de la racha, que sube 8 dp. Entonces se desenfocan 16 dp en vez de la franja entera, con el mismo radio a cada altura. Al deslizar, todo sigue como antes. Quitar el desenfoque del todo cambiaba la corona.
+- **D0228-2 · Solo en el Dashboard** (`bare` en `JsTopBarScreen`). Teacher y las demás pantallas quedan igual.
+- **Medido en el OPPO** (modo avión, datos inventados, racha de 200, las siete escenas; 3 rondas de hoy y 3 de la nueva, alternas): P90 por fotograma de 13,5 a **11,0 ms**, igual que sin ningún desenfoque.
+- **El mismo dibujo:** 106 comparaciones píxel a píxel en su pantalla, quieta y deslizada, en claro y oscuro: ningún canal cambia más de 1 de 255.
+
 ## 2026-12-29 — El salto nuevo de Beom al acertar (D0227-1…3)
 
 Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-edificios` (D0221). Dibujos, movimiento y duración elegidos por el dueño.
