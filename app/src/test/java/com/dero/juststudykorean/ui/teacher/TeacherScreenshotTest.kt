@@ -97,6 +97,10 @@ class TeacherScreenshotTest {
 
     @Test fun notCovered() = snap("teacher_not_covered", one(Exchange(0, "How do I say spaceship?", notes = notCovered)))
 
+    @Test fun notCoveredDark() = snap("teacher_not_covered_dark", one(Exchange(0, "How do I say spaceship?", notes = notCovered)), dark = true)
+
+    @Test fun notCovered130() = snap("teacher_not_covered_130", one(Exchange(0, "How do I say spaceship?", notes = notCovered)), fontScale = 1.3f)
+
     @Test fun coachWithQuizAndDeck() = snap("teacher_coach", one(Exchange(0, "Quiz on my mistakes", coach = coach)))
 
     /** Use 5 (phase 6): the model wrote the coach's text from the rules' facts (AiMark); the proposals are the rules'. */

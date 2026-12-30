@@ -29,6 +29,16 @@ class PatternsTest {
     @Test fun spacing() = check(Spacing, "학교에 가요" to "학교에가요")
     @Test fun withoutWhatYouGaveItIsTheWordItself() = check(WrongWord, "학교" to null)
 
+    /** D0229-3: the Korean over a mistake; nothing with a gap, with English, without Korean or already in Expected. */
+    @Test
+    fun theWordOverAMistake() {
+        fun word(expected: String, key: String?) = Mistake("Quiz", expected, null, key, null, 0).word
+        assertEquals("신발", word("Shoe", "신발"))
+        assertEquals("비가 와요", word("It rains", "비가 와요"))
+        assertEquals("먹다", word("먹어서", "먹다"))
+        for ((expected, key) in listOf("Shoe" to null, "거울" to "거울", "책을 읽어요" to "책", "바빠서" to "아서 어서 바쁘___ 못 가요", "Shoe" to "what does 신발 mean")) assertEquals(null, word(expected, key))
+    }
+
     @Test
     fun patternsGroupByKindMostFrequentFirst() {
         val all = listOf(

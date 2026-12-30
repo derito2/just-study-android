@@ -21,12 +21,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.korean.mistakes.Mistake
 import com.dero.juststudykorean.korean.mistakes.Pattern
+import com.dero.juststudykorean.korean.mistakes.word
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.EmptyState
 import com.dero.juststudykorean.ui.components.JsTopBarScreen
@@ -109,6 +113,7 @@ private fun Example(m: Mistake) {
     val muted = JustStudyTheme.colors.muted
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         val korean = HANGUL.containsMatchIn(m.expected)
+        m.word?.let { Text(it, Modifier.padding(bottom = Tokens.Space3), color = MaterialTheme.colorScheme.onSurface, fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center) }
         m.given?.let { TypedResult(it, compareAnswer(it, m.expected, korean = korean), summary = korean) }
         Text("Expected: ${m.expected}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(m.source, style = MaterialTheme.typography.bodySmall, color = muted)

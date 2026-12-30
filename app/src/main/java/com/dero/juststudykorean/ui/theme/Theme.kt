@@ -1,6 +1,8 @@
 package com.dero.juststudykorean.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,8 +18,10 @@ fun JustStudyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
             colorScheme = if (darkTheme) darkScheme else lightScheme,
             typography = JustStudyTypography,
             shapes = JustStudyShapes,
-            content = content,
-        )
+        ) {
+            // D0229-1: inside MaterialTheme, which puts its ripple back. Dialogs and sheets inherit both.
+            CompositionLocalProvider(LocalRippleConfiguration provides null, LocalIndication provides PressIndication(LocalJustStudyColors.current.brandText, reduceMotion()), content = content)
+        }
     }
 }
 

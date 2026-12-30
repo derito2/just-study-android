@@ -195,6 +195,23 @@ class TeacherBehaviourTest {
         assertTrue(value.text, value.text.startsWith("What does"))
     }
 
+    /** D0229-5: what your notes don't have, whether something close was read or not, can be written at once; a real answer has no button. */
+    @Test
+    fun whatIsNotInYourNotesCanBeWritten() {
+        fun of(status: String) = TeacherUi(listOf(Exchange(1, "How do I say spaceship?", notes = com.dero.juststudykorean.korean.teacher.TeacherAnswer(status, "…", emptyList(), "tutor.v1", "none"))))
+        var ui by mutableStateOf(of("not_found"))
+        var opened = 0
+        compose.setContent { JustStudyTheme(darkTheme = false) { TeacherContent(ui, TextFieldValue(), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, onWriteNote = { opened++ }) } }
+        compose.onNodeWithContentDescription("Write a Note").performClick()
+        ui = of("no_context")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Write a Note").performClick()
+        assertEquals(2, opened)
+        ui = of("answered")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Write a Note").assertDoesNotExist()
+    }
+
     /** D021-13: the templates stay with a conversation, no lightbulb; the field's hint is in Korean and TalkBack reads "Ask a question". */
     @Test
     fun templatesStayWithAConversationAndTheHintIsKorean() {
