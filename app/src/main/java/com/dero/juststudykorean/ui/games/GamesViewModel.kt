@@ -163,7 +163,8 @@ class GamesViewModel @Inject constructor(
         // The pause's figures are the saved session's (task 10): what the summary will say.
         viewModelScope.launch {
             runCatchingCancellable { repository.session(paused.ref.sessionId) }.getOrNull()?.let { row ->
-                _counts.update { it.copy(rounds = row.rounds.toInt(), won = row.won.toInt(), bestStreak = row.bestStreak.toInt(), seconds = row.durationSeconds) }
+                // a round that ended meanwhile is not in the row yet: it must not come off the score (D0226-10)
+                _counts.update { if (row.rounds < it.rounds) it else it.copy(rounds = row.rounds.toInt(), won = row.won.toInt(), bestStreak = row.bestStreak.toInt(), seconds = row.durationSeconds) }
             }
         }
     }
