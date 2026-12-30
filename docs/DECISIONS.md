@@ -4,6 +4,14 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Girar el teléfono y letra grande (D0233-1…3)
+
+Salió al probar en el OPPO lo que faltaba de los diseños finales, antes de la 0.21.4.
+
+- **D0233-1 · El círculo de la barra, sobre su icono al girar.** De lado, los botones del sistema ocupan un extremo de la barra; los cinco iconos se repartían lo que quedaba y el círculo, el ancho entero. Ahora los dos usan la misma medida.
+- **D0233-2 · Las cuatro calificaciones no se parten** con letra grande («AGAI/N» desde 130 %): se encogen hasta caber en un renglón. Con letra normal, igual que antes. El «246 left» ya no se pega al nombre del deck.
+- **D0233-3 · Se quedan como están, por ahora:** girada, la media luna saca por arriba a Flash, Grammar y Mistakes (siguen en la barra); con la letra al doble se cortan palabras en el Dashboard, los decks y el encabezado del Quiz. Todo eso ya estaba en la 0.21.3 y pide diseño.
+
 ## 2026-12-30 — Diseños finales, 4 de 4: Teacher y Games (D0232-1…4)
 
 Rama `ui/disenos-4-teacher-games`, sobre `ui/disenos-3-quiz`, sin cambiar el número de versión.
