@@ -62,7 +62,7 @@ fun HangulBuilderGame(spec: RoundSpec.HangulBuilder, paused: Boolean, onResult: 
     var shake by remember { mutableIntStateOf(0) }
     var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
     var errors by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<Pair<String, String>>()) } // GA-03: the last try's wrong pieces
-    // D0201-6: the tries are the scene's lanterns (they go out on a wrong try; the last one trembles).
+    // D0201-6: the tries are the scene's buildings (D0221: one goes dark on a wrong try).
     LaunchedEffect(wrongTries) { stage.lanterns = TRIES to (TRIES - wrongTries) }
 
     fun isVowelCell(i: Int) = i in 1..vowelCells

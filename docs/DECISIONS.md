@@ -12,6 +12,58 @@ Rama `perf/escena-de-su-franja`, sin cambiar el número de versión.
 - **D0225-2 · Con «Quitar animaciones»** ninguna de las dos se desplaza: la nueva se dibuja sobre la vieja, que se queda en su sitio. Antes se veía un cuadro con la escena cortada abajo.
 - **D0225-3 · No cambia** el dibujo, los tiempos ni la curva.
 
+## 2026-12-29 — Importar un respaldo sin quedarse a medias, y números de documento (D0224-1…4)
+
+Rama `fix/respaldo-y-numeros`, sin cambiar el número de versión. Son A5, A6 y A7 de la auditoría.
+
+- **D0224-1 · Los PDFs y la base cambian juntos.** Antes, si el import fallaba al final o ColorOS cerraba la app, la base ya era la del respaldo y los PDFs podían faltar, aunque la app decía «Nothing was changed». Ahora la carpeta de antes se aparta con otro nombre (`backup-files.old-N`) y se borra solo cuando el import N está en la base. La base guarda ese número en su cabecera (`application_id`), dentro de la misma transacción: no cambia el esquema. Al abrir la base se termina o se deshace lo que quedó a medias (`FilesSwap`).
+- **D0224-2 · El import para la cola de PDFs** y espera a que suelte el que está leyendo. Antes su texto podía acabar dentro de un documento importado. Si el import falla, la cola sigue donde estaba.
+- **D0224-3 · Un número de documento no se repite en este teléfono:** el siguiente es mayor que el último dado (`last_document` en `files.json`), que todos los documentos y que los que recuerdan tarjetas, preguntas y decks. Antes, al borrar el PDF más nuevo y guardar sus tarjetas, el siguiente PDF se quedaba con ellas. El último número no va en el respaldo; tras importar mandan los otros tres.
+- **D0224-4 · Las tarjetas ya mezcladas no se mueven ni se borran** (decisión del dueño).
+- **Descartado:** una tabla nueva para marcar el import (cambia el esquema y pide migración).
+
+## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
+
+Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
+
+- **D0223-1 · `deferDecoding = true` al abrir `scene.riv`:** antes se leían todas las animaciones al abrir Games, también las que no salían. Solo la escena de Games: Teacher y la portada no se han medido.
+- **D0223-2 · Límite de memoria del dueño:** 225 MB recién abierto; 280 en una sesión larga, sin seguir subiendo en la tercera vuelta.
+- **Medido en el OPPO** (`.benchmark`, modo avión, de noche, Hangman; dos pasadas; antes → ahora):
+  - Recién abierto: 211 a 213 → 182 a 185 MB. Racha 16: 222 a 245 → 195 a 196.
+  - P90 6 a 7 → 6 a 8 ms; P99 7 a 12 → 7 a 11 ms.
+  - Sesión larga, con los tres edificios de D0221 (prototipo de la auditoría, una pasada): 260 MB al acabar la primera vuelta, 267 la segunda y 268 la tercera; máximo 275. Lo que ya se usó no se suelta.
+- **Se dibuja igual:** 4980 cuadros comparados, 0 distintos (28 dic, rive-android 11.17.2). **Repetirlo al actualizar Rive.**
+
+## 2026-12-29 — Datos que se perdían y tarjetas atascadas (D0222-1…7)
+
+Rama `fix/datos-y-tarjetas`, sin cambiar el número de versión. Salen de la auditoría del 28 de diciembre; el dueño aprobó los arreglos. Cada uno tiene una prueba que fallaba antes.
+
+- **D0222-1 · El respaldo suma lo que copia** (A1). La suma de control de cada PDF y de cada texto sale de los bytes que entran en el ZIP, no de `files.json`: si algo se procesaba a la vez, el respaldo salía «bien» y luego no se podía importar.
+- **D0222-2 · Notes se reconoce por su número y por su nombre** (A2). Al borrarlo, otro PDF puede recibir su número; ya no se toma por Notes ni se sobrescribe.
+- **D0222-3 · Editar y borrar van a la nota que tocaste** (A3). My Notes manda la nota, no solo su lugar; si ya no está, no se cambia nada. La lista sigue sin bloquearse mientras dice «Updating your notes…» (`design/notes.md` 2); si cambia con el menú o la pregunta abiertos, se cierran.
+- **D0222-4 · La tarjeta se borra después de la nota** (A4). Si la nota no se pudo borrar, su tarjeta y su historial siguen.
+- **D0222-5 · La valoración se guarda al tocar** (A11, C7, S4), no 150 ms después; salir enseguida ya no la pierde. La tarjeta vuelve a su sitio después de cada valoración: también si vuelve la misma, y si no se pudo guardar, que ahora lo dice («Couldn't save the review.»). En Listen Only, la tarjeta que vuelve suena otra vez.
+- **D0222-6 · Una ronda que acaba durante la pausa se guarda** (A12) y su resultado sale al seguir. Antes el juego se quedaba atascado.
+- **D0222-7 · Sin probar en el teléfono.** Las pruebas de Notes usan un PDF de mentira, porque el Mac no puede crear uno.
+
+## 2026-12-26 — Las oportunidades son tres edificios (D0221-1…7)
+
+Rama `ui/vidas-edificios`, sin cambiar el número de versión. Dibujo y animaciones aprobados por el dueño.
+
+- **D0221-1 · Tres edificios en lugar de los faroles y su cuerda:** neón, palacio y torre de Namsan. Se apagan de derecha a izquierda y se prenden al empezar otra ronda. `lanterns` solo recibe 0 o 3; se quitan `l4`, `l5` y el temblor (`last`). Su `.rml` no se sube; van el `scene.riv` y el script que lo arma (`armar_escena.py`, `vidas()`).
+- **D0221-2 · Suben desde el suelo y se hunden al salir** (0,4 s), y la ciudad del fondo se esconde detrás de las colinas a la vez. No salen en la portada ni en el resumen. Los juegos sin oportunidades se ven igual que antes.
+- **D0221-3 · Sin oportunidades, la app no apaga los edificios:** se van como están. Si no, al terminar una ronda ganada se vería la animación de perder.
+- **D0221-4 · Deung descansa encima del palacio** mientras hay edificios (x 304, y 60 dp); en su sitio de siempre tapaba el neón. En las rachas 7 y 9 sigue rodeando la fogata, y para la carrera de la 16 y el agua usa su sitio de antes.
+- **D0221-5 · Quitar animaciones:** entrada nueva `l1…l3/still`; van directo al último cuadro. **Sin Rive**, tres siluetas sencillas en el mismo sitio (`drawBuildings`).
+- **D0221-6 · Word Recall pasa a 3 oportunidades** (antes se perdía al segundo error). Los edificios están prendidos desde el principio y cada error apaga uno; ya no se prenden al mostrar las palabras ni al acertar. Con dos errores ahora se gana: sube la racha, el nivel puede subir antes y solo se repasa la palabra fallada (al perder, siguen contando todas).
+- **D0221-7 · TalkBack en Hangman dice «2 buildings left»**, solo en inglés, como el resto de ese aviso.
+- **Medido en el OPPO** (StudyQA, modo avión, de noche, Hangman; escena de D0219 → esta):
+  - Memoria: racha 3, 230 a 234 → 244 a 248 MB; 10, 232 a 233 → 244 a 250; 15, 233 a 237 → 247 a 252; 16, 240 a 243 → 253 a 257. Pesa el dibujo de los edificios; quitarles las animaciones o los recortes no baja nada. En un juego sin edificios quedan unos 5 MB.
+  - Al cambiar de juego sube a unos 270 MB en el tercero y ahí se queda.
+  - Fluidez: P90 5 a 9 ms; P99 6 a 12 ms.
+  - `.benchmark`, donde se fijó el límite de 225: racha 3, 211 a 213 → 226 a 227 MB; 10, 213 a 214 → 228 a 229; 15, 214 a 216 → 230; 16, 220 → 235 a 238. **Pasaba del límite entre 1 y 13 MB; con D0223 ya cabe** (29 dic, `.benchmark`: racha 3, 193 a 194 MB; 10, 195 a 204; 15, 200; 16, 208. P90 6 a 10 ms y P99 8 a 13; las rachas 15 y 16, una sola pasada). P90 6 a 7 → 6 a 8 ms; P99 7 a 10 → 9 a 11 ms.
+- **Sin probar en el teléfono:** *Quitar animaciones* y TalkBack con los ajustes del sistema, y entrar desde el menú de Games (sí con la misma pantalla y su portada).
+
 ## 2026-12-25 — Beom contesta en Teacher (D0220-1…7)
 
 Rama `ui/teacher-beom`, sin cambiar el número de versión. Diseño, tamaño (85 dp), gestos y las siete caras aprobados por el dueño. Medidas y tiempos en `design/teacher.md`.

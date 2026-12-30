@@ -14,10 +14,10 @@ class GamesPluralTest {
     }
 
     @Test
-    fun triesLanternsPlacesAndWords() {
+    fun triesBuildingsPlacesAndWords() {
         assertEquals("1 try", plural(1, "try", "tries"))
         assertEquals("3 tries", plural(3, "try", "tries"))
-        assertEquals("1 lantern", plural(1, "lantern"))
+        assertEquals("1 building", plural(1, "building"))
         assertEquals("1 place", plural(1, "place"))
         assertEquals("4 words", plural(4, "word"))
     }

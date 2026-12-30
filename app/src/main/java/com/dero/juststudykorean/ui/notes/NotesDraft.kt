@@ -85,6 +85,9 @@ data class NoteItem(
     }
 }
 
+/** A note of My Notes as it was when you opened it, and its place in page order. */
+data class EditedNote(val index: Int, val shown: NoteEntry)
+
 /**
  * The notes on their way from Write a Note (or My Notes, to edit one) to Where It Goes, and the Snackbar My Notes
  * shows after. shortcut: in memory only, like MusicDraft; a process death on Where It Goes loses what you typed.
@@ -92,7 +95,7 @@ data class NoteItem(
 @Singleton
 class NotesDraft @Inject constructor() {
     var items: List<NoteItem> = emptyList()
-    /** The page-order index of the note being edited; null for new notes. */
-    var editing: Int? = null
+    /** The note being edited; null for new notes. */
+    var editing: EditedNote? = null
     var snackbar: String? = null
 }

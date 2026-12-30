@@ -82,10 +82,10 @@ class NotesBookTest {
         assertTrue("the reviewed card is still there", db.flashcardsDao().all().any { it.id == card.id })
         assertEquals(1, db.flashcardReviewsDao().all().count { it.flashcardId == card.id })
 
-        book.replace(1, samples[1].copy(meaning = "school building"))
+        book.replace(1, book.entries()[1], samples[1].copy(meaning = "school building"))
         assertEquals("school building", book.entries()[1].meaning)
 
-        book.delete(0, withCard = true)
+        book.delete(0, book.entries()[0], withCard = true)
         assertEquals(listOf("학교"), book.entries().map { it.korean })
         assertTrue("its card and history are gone", db.flashcardsDao().all().none { it.id == card.id } && db.flashcardReviewsDao().all().none { it.flashcardId == card.id })
         assertTrue("the other note keeps its card", db.flashcardsDao().all().any { deckOf(it) == doc.id && it.koreanWord == "학교" })
@@ -133,9 +133,9 @@ class NotesBookTest {
         book.add(listOf(samples[0].copy(note = "seen twice")))
         val id = book.document()!!.id
         assertEquals(1, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
-        book.delete(1, withCard = true)
+        book.delete(1, book.entries()[1], withCard = true)
         assertEquals("found in the QA round of PR 5", 1, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
-        book.delete(0, withCard = true)
+        book.delete(0, book.entries()[0], withCard = true)
         assertEquals(0, db.flashcardsDao().all().count { deckOf(it) == id && it.koreanWord == samples[0].korean })
     }
 }

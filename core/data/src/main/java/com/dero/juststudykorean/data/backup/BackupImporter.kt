@@ -3,11 +3,15 @@ package com.dero.juststudykorean.data.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room3.useReaderConnection
 import androidx.room3.withWriteTransaction
 import androidx.sqlite.SQLiteStatement
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.dero.juststudykorean.data.processing.ProcessingQueue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -30,11 +34,13 @@ import javax.inject.Inject
 
 /**
  * Imports a `.jsbackup.zip` v1 chosen with SAF. First pass: manifest and the sha256 of every table, without
- * writing. Second pass: everything is replaced in one write transaction; any error rolls it all back.
+ * writing. Second pass: everything is replaced in one write transaction; any error rolls it all back, files too ([FilesSwap]).
  */
 class BackupImporter @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val db: JustStudyDatabase,
+    /** Stopped while everything is replaced (tests without PDFs being processed leave it out). */
+    private val queue: ProcessingQueue? = null,
 ) {
     private class Bad(val error: BackupError) : Exception(error.name)
 
@@ -47,6 +53,9 @@ class BackupImporter @Inject constructor(
             context.contentResolver.query(u, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L }
         }.getOrNull() ?: 0L
     }
+
+    /** Where the import is; only the tests change it, to see what a kill there leaves. */
+    internal var onStep: (String) -> Unit = {}
 
     suspend fun import(uri: Uri): ImportResult = withContext(Dispatchers.IO) {
         // H-09: extracting to the staging folder needs about the backup's size again; say so before touching anything.
@@ -61,10 +70,20 @@ class BackupImporter @Inject constructor(
         } catch (e: JSONException) {
             return@withContext ImportResult.Failed(BackupError.Corrupt) // a manifest entry of the wrong type
         }
+        // D0224-2: a PDF being read now would leave its text in the imported document with its number.
+        if (queue == null) replaceAll(uri, manifest) else queue.whileReplacing { replaceAll(uri, manifest) }
+    }
+
+    /** The import in the database: see [IMPORT_MARK]. */
+    private suspend fun mark() = db.useReaderConnection { c -> c.usePrepared(IMPORT_MARK) { it.step(); it.getLong(0) } }
+
+    private suspend fun replaceAll(uri: Uri, manifest: Manifest): ImportResult {
         // extracted/ and pdfs/ go to a staging folder; it replaces the old one only if the transaction commits.
-        val dir = File(context.filesDir, BackupFormat.FILES_DIR)
-        val staging = File(context.filesDir, BackupFormat.FILES_DIR + ".new").apply { deleteRecursively(); mkdirs() }
-        try {
+        val files = FilesSwap(context.filesDir)
+        val staging = files.staging
+        return try {
+            val next = mark().also(files::settle) + 1
+            staging.mkdirs()
             db.withWriteTransaction {
                 // D0212-6: Music too, also with a backup from before it (Replace everything: Music is left empty then).
                 for (table in SCHEMA.keys + MUSIC_SCHEMA.keys) usePrepared("DELETE FROM ${BackupFormat.quote(table)}") { it.step() }
@@ -90,19 +109,25 @@ class BackupImporter @Inject constructor(
                             }
                         }
                         if (rows != manifest.rows.getValue(table)) throw Bad(BackupError.Corrupt)
+                        onStep("table")
                     }
                 }
+                File(staging, BackupFormat.FILES_INDEX).writeText(manifest.index.toString())
+                usePrepared("$IMPORT_MARK = $next") { it.step() }
+                files.swap(next)
+                onStep("swapped")
             }
-            File(staging, BackupFormat.FILES_INDEX).writeText(manifest.index.toString())
-            dir.deleteRecursively()
-            if (!staging.renameTo(dir)) throw IOException("cannot move the backup files")
+            onStep("committed")
             ImportResult.Ok(tables = manifest.rows.size, rows = manifest.rows.values.sum())
         } catch (e: Bad) {
             ImportResult.Failed(e.error)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             ImportResult.Failed(if (e.isNoSpace()) BackupError.NoSpace else BackupError.Corrupt) // else a bad row or value: rolled back
         } finally {
-            staging.deleteRecursively()
+            // What can't be moved or deleted now is settled the next time the database opens.
+            withContext(NonCancellable) { runCatching { files.settle(mark()) } }
         }
     }
 

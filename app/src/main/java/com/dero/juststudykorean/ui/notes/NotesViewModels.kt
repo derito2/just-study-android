@@ -53,14 +53,18 @@ class NotesViewModel @Inject constructor(private val book: NotesBook, private va
     }
 
     fun edit(index: Int) {
-        draft.items = listOf(NoteItem.of(_state.value.entries[index]))
-        draft.editing = index
+        val shown = _state.value.entries.getOrNull(index) ?: return
+        draft.items = listOf(NoteItem.of(shown))
+        draft.editing = EditedNote(index, shown)
     }
 
-    fun delete(index: Int, withCard: Boolean) = viewModelScope.launch {
-        runCatchingCancellable { book.delete(index, withCard) }
-            .onSuccess { events.send(NotesMessage("Note deleted.", it)) }
-            .onFailure { events.send(NotesMessage("Couldn't delete the note.")) }
+    fun delete(index: Int, withCard: Boolean) {
+        val shown = _state.value.entries.getOrNull(index) ?: return // the one you touched, whatever the list becomes meanwhile
+        viewModelScope.launch {
+            runCatchingCancellable { book.delete(index, shown, withCard) }
+                .onSuccess { events.send(NotesMessage("Note deleted.", it)) }
+                .onFailure { events.send(NotesMessage("Couldn't delete the note.")) }
+        }
     }
 
     fun undo(d: DeletedNote) = book.background { undo(d) }
@@ -172,10 +176,10 @@ class NoteSuggestViewModel @Inject constructor(private val book: NotesBook, priv
     /** Add: only the Ready ones (one write, D14-9); the rest stay here. Edit: Save replaces the note. */
     fun add() {
         val s = _state.value
-        val index = draft.editing
-        if (index != null) {
+        val edited = draft.editing
+        if (edited != null) {
             val entry = s.items.single().entry()
-            book.background { replace(index, entry) }
+            book.background { replace(edited.index, edited.shown, entry) }
             draft.snackbar = "Note saved."
             _state.update { it.copy(done = true) }
             return
