@@ -16,6 +16,18 @@ Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.
   - Sesión larga, con los tres edificios de D0221 (prototipo de la auditoría, una pasada): 260 MB al acabar la primera vuelta, 267 la segunda y 268 la tercera; máximo 275. Lo que ya se usó no se suelta.
 - **Se dibuja igual:** 4980 cuadros comparados, 0 distintos (28 dic, rive-android 11.17.2). **Repetirlo al actualizar Rive.**
 
+## 2026-12-29 — Datos que se perdían y tarjetas atascadas (D0222-1…7)
+
+Rama `fix/datos-y-tarjetas`, sin cambiar el número de versión. Salen de la auditoría del 28 de diciembre; el dueño aprobó los arreglos. Cada uno tiene una prueba que fallaba antes.
+
+- **D0222-1 · El respaldo suma lo que copia** (A1). La suma de control de cada PDF y de cada texto sale de los bytes que entran en el ZIP, no de `files.json`: si algo se procesaba a la vez, el respaldo salía «bien» y luego no se podía importar.
+- **D0222-2 · Notes se reconoce por su número y por su nombre** (A2). Al borrarlo, otro PDF puede recibir su número; ya no se toma por Notes ni se sobrescribe.
+- **D0222-3 · Editar y borrar van a la nota que tocaste** (A3). My Notes manda la nota, no solo su lugar; si ya no está, no se cambia nada. La lista sigue sin bloquearse mientras dice «Updating your notes…» (`design/notes.md` 2); si cambia con el menú o la pregunta abiertos, se cierran.
+- **D0222-4 · La tarjeta se borra después de la nota** (A4). Si la nota no se pudo borrar, su tarjeta y su historial siguen.
+- **D0222-5 · La valoración se guarda al tocar** (A11, C7, S4), no 150 ms después; salir enseguida ya no la pierde. La tarjeta vuelve a su sitio después de cada valoración: también si vuelve la misma, y si no se pudo guardar, que ahora lo dice («Couldn't save the review.»). En Listen Only, la tarjeta que vuelve suena otra vez.
+- **D0222-6 · Una ronda que acaba durante la pausa se guarda** (A12) y su resultado sale al seguir. Antes el juego se quedaba atascado.
+- **D0222-7 · Sin probar en el teléfono.** Las pruebas de Notes usan un PDF de mentira, porque el Mac no puede crear uno.
+
 ## 2026-12-26 — Las oportunidades son tres edificios (D0221-1…7)
 
 Rama `ui/vidas-edificios`, sin cambiar el número de versión. Dibujo y animaciones aprobados por el dueño.
