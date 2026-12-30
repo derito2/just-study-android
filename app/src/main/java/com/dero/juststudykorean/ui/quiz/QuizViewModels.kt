@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -127,8 +128,12 @@ class QuizHomeViewModel @Inject constructor(private val quiz: QuizRepository, pr
         }
     }.catch { emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val history: StateFlow<List<HistoryLine>> = quiz.history().map { cards ->
-        cards.map { h -> HistoryLine(h.key, h.items.count { it.result == "correct" }, h.items.size, h.title, whenText(h.startedAt, clock.now(), clock.zone), h.leftEarly) }
+    val history: StateFlow<List<HistoryLine>> = quiz.history().combine(prefs.quizSpoken) { cards, spoken ->
+        cards.map { h ->
+            val aloud = spoken[h.key.removePrefix("run-").toLongOrNull()].orEmpty() // practice: never "left"
+            val left = h.items.count { it.result == "unanswered" && it.questionId !in aloud } + h.aiLeft
+            HistoryLine(h.key, h.items.count { it.result == "correct" }, h.items.size + h.aiLeft, h.title, whenText(h.startedAt, clock.now(), clock.zone), h.leftEarly, left)
+        }
     }.catch { emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
@@ -174,10 +179,17 @@ data class QuestionUi(
     val pendingAi: Int = 0,
     /** Phase 9: the questions answered out loud (practice, not scored). */
     val spoken: Set<Long> = emptySet(),
+    /** D0231-1: the ones you missed, again: all in memory, nothing saved. */
+    val practice: Boolean = false,
 ) {
     val question: QuestionsEntity? get() = run?.questions?.getOrNull(index)
     val isSpoken: Boolean get() = question?.id?.let { it in spoken } == true
     val correct: Int get() = answers.values.count { it.grade.correct }
+    /**
+     * D0231-3: how many you can finish later from Quiz history; 0 when it can't be promised: the history only has a quiz
+     * with a saved answer (the model's questions, ids under 0, are never saved).
+     */
+    val leftForLater: Int get() = if (practice || answers.keys.none { it > 0 }) 0 else run?.questions.orEmpty().count { it.id !in answers && it.id !in spoken }
 }
 
 /** A quiz (design/quiz.md B and C): created from the saved form when [open] gets no run; each answer is saved at once. */
@@ -234,8 +246,11 @@ class QuestionViewModel @Inject constructor(
                 }
                 if (runId == null) run?.let { saved[RUN_ID] = it.id }
                 val spoken = if (runId == null) run?.let { r ->
-                    spokenIds(r.questions, speakOn, "write_ko" in f.types).also { saved[SPOKEN] = it.toLongArray() }
-                }.orEmpty() else saved.get<LongArray>(SPOKEN)?.toSet().orEmpty()
+                    spokenIds(r.questions, speakOn, "write_ko" in f.types).also { ids ->
+                        saved[SPOKEN] = ids.toLongArray()
+                        if (ids.isNotEmpty()) prefs.addQuizSpoken(r.id, ids)
+                    }
+                }.orEmpty() else saved.get<LongArray>(SPOKEN)?.toSet() ?: prefs.quizSpoken.first()[runId].orEmpty()
                 val pending = if (runId == null) planned else 0
                 if (run == null || (run.questions.isEmpty() && pending == 0)) { _state.value = QuestionUi(loading = false, failed = true); return@launch }
                 if (run.questions.isEmpty()) { // A.3: all from the model: state B until the first one
@@ -265,6 +280,21 @@ class QuestionViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * D0231-1: [questions] again, without a run: it never calls createRun nor answer, so nothing is saved. The screen that
+     * asks is the results', with a ViewModel of its own: [open] is not called on it.
+     */
+    fun practice(questions: List<QuestionsEntity>) {
+        _state.value = QuestionUi(loading = false, run = QuizRun(0, questions), practice = true)
+        viewModelScope.launch {
+            val names = runCatchingCancellable { quiz.documentNames(questions) }.getOrDefault(emptyMap())
+            _state.value = _state.value.copy(documents = names)
+        }
+    }
+
+    /** Leaving the practice half way: back to the results it came from. */
+    fun leavePractice() { _state.value = QuestionUi() }
 
     private companion object { const val RUN_ID = "runId"; const val SPOKEN = "spokenIds" }
 
@@ -301,7 +331,7 @@ class QuestionViewModel @Inject constructor(
     /** The results' spoken practice (in memory only): every spoken question of the quiz and the last thing heard. */
     private fun keepSpoken() {
         val s = _state.value
-        val run = s.run ?: return
+        val run = s.run?.takeIf { !s.practice } ?: return
         quiz.setSpoken(run.id, run.questions.filter { it.id in s.spoken }.map { SpokenItem(it, heard[it.id]) })
     }
 
@@ -366,7 +396,8 @@ class QuestionViewModel @Inject constructor(
                 val text = given.trim()
                 // Uses 1: only a typed English answer the rules rejected goes to the meaning judge; it can only approve.
                 val accepted = ai != null && answerMode(q.type) == "text" && !quiz.check(q, text) && ai.sameMeaning(q.prompt, q.correctAnswer, text)
-                val grade = quiz.answer(s.run!!.id, q.id, text, elapsed, accepted)
+                val grade = if (s.practice) Grade(accepted || quiz.check(q, text), q.correctAnswer, q.explanation, aiAccepted = accepted)
+                else quiz.answer(s.run!!.id, q.id, text, elapsed, accepted)
                 val explain = !grade.correct && ai?.ready() == true
                 _state.value = _state.value.copy(answers = _state.value.answers + (q.id to Answered(text, grade, explaining = explain)), error = null)
                 if (explain) explain(q, text, grade)
@@ -410,6 +441,12 @@ class ResultsViewModel @Inject constructor(private val quiz: QuizRepository) : V
     private val _aiFailed = MutableStateFlow(0)
     /** A.3: "{k} GNano questions couldn't be written this time." */
     val aiFailed = _aiFailed.asStateFlow()
+    private val _mark = MutableStateFlow<Pair<Int, Int>?>(null)
+    /** D0231-1: what Quiz history says of this quiz (right to total); null if it isn't there. */
+    val mark = _mark.asStateFlow()
+    private val _missed = MutableStateFlow<Set<Long>>(emptySet())
+    /** The questions that still count as missed (Fix these weaknesses). */
+    val missed = _missed.asStateFlow()
     private var opened = false
 
     fun open(key: String) {
@@ -419,6 +456,9 @@ class ResultsViewModel @Inject constructor(private val quiz: QuizRepository) : V
             _spoken.value = key.removePrefix("run-").toLongOrNull()?.takeIf { key.startsWith("run-") }?.let(quiz::spoken).orEmpty()
             _rows.value = runCatchingCancellable { quiz.results(key) }.getOrDefault(emptyList())
             _aiFailed.value = key.removePrefix("run-").toLongOrNull()?.takeIf { key.startsWith("run-") }?.let(quiz::aiFailed) ?: 0
+            _missed.value = runCatchingCancellable { quiz.mistakesNow(Int.MAX_VALUE) }.getOrDefault(emptyList()).map { it.question.id }.toSet()
+            _mark.value = runCatchingCancellable { quiz.historyNow(20) }.getOrDefault(emptyList()).firstOrNull { it.key == key }
+                ?.let { h -> h.items.count { it.result == "correct" } to h.items.size }
         }
     }
 }

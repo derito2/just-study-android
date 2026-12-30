@@ -4,6 +4,14 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Diseños finales, 3 de 4: Quiz (D0231-1…3)
+
+Rama `ui/disenos-3-quiz`, sobre `ui/disenos-2-flashcards`, sin cambiar el número de versión.
+
+- **D0231-1 · Practicar las que fallaste.** El botón verde abre, encima de los resultados, un quiz solo con las malas. Todo vive en memoria: no llama a `createRun` ni a `answer`, y `QuizPracticeTest` compara todas las tablas antes y después. Cada pregunta conserva su número. La nota del texto es la que dice Quiz history; «these questions still count as missed» solo sale si es verdad (una falla vieja ya arreglada no cuenta). Si se cierra la app a media práctica, vuelven los resultados. Salir a la mitad dice «Leave this practice? Nothing here is saved.»: el texto de hoy habría mentido.
+- **D0231-2 · Deung y Beom en los resultados**, pintados encima del cuadro sin medida propia. No salen si el título llega hasta ellos.
+- **D0231-3 · Seguir un quiz a medias.** «n left» cuenta las guardadas sin contestar y las de GNano que sigan en memoria. Las habladas nunca cuentan: para saber cuáles eran después de cerrar la app se guardan sus números, sin texto, en `UserPrefs` (`quiz_spoken`, no va en el respaldo). El aviso al salir solo promete seguir si hay una respuesta guardada, porque sin ella el quiz no llega a Quiz history. La fila a medias cambia Details por CONTINUE.
+
 ## 2026-12-30 — Diseños finales, 2 de 4: Flashcards (D0230-1…6)
 
 Rama `ui/disenos-2-flashcards`, sobre `ui/disenos-1-gris`, sin cambiar el número de versión.
