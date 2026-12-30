@@ -3,6 +3,9 @@ package com.dero.juststudykorean.ui.mistakes
 import com.dero.juststudykorean.ui.testing.captureScrolled
 import com.dero.juststudykorean.ui.testing.WithBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.mistakes.Mistake
 import com.dero.juststudykorean.korean.mistakes.patterns
@@ -37,10 +40,11 @@ class MistakesScreenshotTest {
     @Test fun patternsDark() = snap("mistakes_patterns_dark", true) { Screen(full) }
     // Beta round 2, B-17: English answers, without "N wrong letters".
     private val meanings = MistakesUi(loading = false, period = 2, patterns = patterns(listOf(
-        Mistake("Quiz", "Shoe", "no idea", null, null, 2), Mistake("Quiz", "Noisily", "quietly", null, null, 1),
+        Mistake("Quiz", "Shoe", "no idea", "신발", null, 2), Mistake("Quiz", "Noisily", "quietly", "시끄럽게", null, 1),
     ), since = 0))
     @Test fun meanings() = snap("mistakes_meanings", false) { Screen(meanings) }
     @Test fun meaningsDark() = snap("mistakes_meanings_dark", true) { Screen(meanings) }
+    @Test fun meanings130() = snap("mistakes_meanings_130", false) { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.3f)) { Screen(meanings) } }
     // Beta round 2, B-18: an extra 으, named alone.
     private val extra = MistakesUi(loading = false, period = 2, patterns = patterns(listOf(Mistake("Grammar Lab", "가면", "가으면", "가다", null, 1)), since = 0))
     @Test fun extraEu() = snap("mistakes_extra_eu", false) { Screen(extra) }

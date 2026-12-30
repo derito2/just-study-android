@@ -35,13 +35,17 @@ class ButtonTableTest {
         )
         rows(
             "JellyRound", Says.En, "Check", "Open flashcards", "AI Explain", "Practice sentence", "Open Library", "Practice the ones I missed", "Add to deck",
-            "Explain this sentence", "Paste Lyrics", "Analyze this Word", "Save Word", "Open Settings", "Study Song Words",
+            "Explain this sentence", "Paste Lyrics", "Analyze this Word", "Save Word", "Open Settings", "Study Song Words", "Study all",
         )
+        rows("JellyRound", Says.Both, "What should I study?|뭘 공부할까요?", "Quiz on my mistakes|틀린 것으로 퀴즈") // Teacher with no conversation (D0232-1)
         rows("JellyRound", Says.Both, "Show answer") // in the Quiz; a card's is in exceptions
     }
 
-    /** A title with another language in one place: the study session, one language per card (design 4). */
-    private val exceptions = mapOf(("StudyScreen.kt" to "Show answer") to Row("JellyRound", Says.Chance))
+    /** A title with another language in one place: in the study session, one language per card (design 4). */
+    private val exceptions = mapOf(
+        ("StudyScreen.kt" to "Show answer") to Row("JellyRound", Says.Chance),
+        ("QuizHistoryCard.kt" to "Continue") to Row("JellyRound", Says.En), // a quiz left half way (D0231-3)
+    )
 
     /** The buttons whose title is made on the fly, by a piece of it: their look and all they can say in Korean. */
     private val made = listOf(
@@ -49,6 +53,7 @@ class ButtonTableTest {
         "See results" to Row("JellyRound", Says.Ko, "다음 문제 결과 보기"), "Pause" to Row("JellyRound", Says.Ko, "일시정지 계속하기 시작"),
         "Play again" to Row("JellyRound", Says.Ko, "시작 다시 하기"), "Checking…" to Row("JellyRound", Says.En),
         "label" to Row("JellyRound", Says.Ko, "저장 추가 \$ready/\${ui.items.size} 그래도 추가 추가"),
+        "you missed" to Row("JellyRound", Says.Ko, "틀린 문제 \${missed.size}개 다시 풀기"),
         "retryLabel" to Row("Soft", Says.Ko, "다시 시도 Try again"), "rating.name" to Row("Jelly", Says.Chance),
     )
 

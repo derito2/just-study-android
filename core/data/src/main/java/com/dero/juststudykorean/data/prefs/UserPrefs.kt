@@ -93,6 +93,19 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     val listenCards: Flow<Boolean> = store.data.map { it[LISTEN_CARDS] ?: false }
     suspend fun setGapCards(on: Boolean) { store.edit { it[GAP_CARDS] = on } }
     suspend fun setListenCards(on: Boolean) { store.edit { it[LISTEN_CARDS] = on } }
+    /** D0230-4: the study options stay over the card (closed lock); put away until you lock them. */
+    val studyOptionsPinned: Flow<Boolean> = store.data.map { it[STUDY_OPTIONS_PINNED] ?: false }
+    suspend fun setStudyOptionsPinned(on: Boolean) { store.edit { it[STUDY_OPTIONS_PINNED] = on } }
+    /**
+     * D0231-3: which questions of a quiz were to be said out loud ("run:question", ids only), so a quiz left half way
+     * neither counts them as left nor asks them typed. Kept while the run is one of the last [SPOKEN_RUNS].
+     */
+    val quizSpoken: Flow<Map<Long, Set<Long>>> = store.data.map { p ->
+        p[QUIZ_SPOKEN].orEmpty().map { it.split(":") }.groupBy({ it[0].toLong() }, { it[1].toLong() }).mapValues { it.value.toSet() }
+    }
+    suspend fun addQuizSpoken(runId: Long, ids: Set<Long>) {
+        store.edit { p -> p[QUIZ_SPOKEN] = p[QUIZ_SPOKEN].orEmpty().filter { it.substringBefore(":").toLong() in runId - SPOKEN_RUNS until runId }.toSet() + ids.map { "$runId:$it" } }
+    }
     /** Grammar Lab (design/beta.md 3): the system keyboard instead of HangulKeys. */
     val labSystemKeyboard: Flow<Boolean> = store.data.map { it[LAB_SYSTEM_KEYBOARD] ?: false }
     suspend fun setLabSystemKeyboard(on: Boolean) { store.edit { it[LAB_SYSTEM_KEYBOARD] = on } }
@@ -150,6 +163,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
         val CARD_DIRECTION = stringPreferencesKey("card_direction")
         val TYPE_ANSWER = booleanPreferencesKey("type_answer")
         val GAP_CARDS = booleanPreferencesKey("gap_cards")
+        val QUIZ_SPOKEN = stringSetPreferencesKey("quiz_spoken")
+        const val SPOKEN_RUNS = 100
+        val STUDY_OPTIONS_PINNED = booleanPreferencesKey("study_options_pinned")
         val LISTEN_CARDS = booleanPreferencesKey("listen_cards")
         val LAB_SYSTEM_KEYBOARD = booleanPreferencesKey("lab_system_keyboard")
         val LISTENING_MODE = stringPreferencesKey("listening_mode")

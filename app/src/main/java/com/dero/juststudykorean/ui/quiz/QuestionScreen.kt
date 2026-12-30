@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
+import com.dero.juststudykorean.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -237,7 +237,11 @@ fun QuestionContent(
     }
     if (leaving) {
         JsDialog(
-            null, null, "Leave this quiz? The answers you already gave are saved, but the rest of the quiz is lost.", { leaving = false },
+            null, null, when {
+                ui.practice -> "Leave this practice? Nothing here is saved."
+                ui.leftForLater > 0 -> "Leave this quiz? Your answers are saved. You can finish the other ${ui.leftForLater} later." // D0231-3
+                else -> "Leave this quiz? The answers you already gave are saved, but the rest of the quiz is lost."
+            }, { leaving = false },
             confirm = { m -> StickerButton("Leave", { leaving = false; onLeave() }, m, color = StickerColor.Danger, look = ButtonLook.Soft) },
             dismiss = { m -> StickerButton("Stay", { leaving = false }, m, color = StickerColor.Gray, look = ButtonLook.Soft) },
         )

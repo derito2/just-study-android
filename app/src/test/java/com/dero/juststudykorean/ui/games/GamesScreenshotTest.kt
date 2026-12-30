@@ -15,6 +15,8 @@ import com.dero.juststudykorean.data.games.SessionSummary
 import com.dero.juststudykorean.korean.games.Outcome
 import com.dero.juststudykorean.korean.games.RoundResult
 import com.dero.juststudykorean.korean.games.RoundSpec
+import com.dero.juststudykorean.ui.games.minigames.Guest
+import com.dero.juststudykorean.ui.games.minigames.GuestPair
 import com.dero.juststudykorean.korean.games.SoundWord
 import com.dero.juststudykorean.ui.games.GameFixtures.WORDS
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
@@ -93,25 +95,27 @@ class GamesScreenshotTest {
         val items = WORDS.take(6)
         Games(SessionState.Playing(REF, RoundSpec.MemoryFlip(1, items, items.indices.flatMap { listOf(it to false, it to true) }.shuffled(kotlin.random.Random(3)), 3, 1000)))
     }
-    // D0201-11: Beom's question over Memory Flip's dimmed board (no cast here: Rive does not run under Robolectric).
+    // D0201-11: Beom's question over Memory Flip's dimmed board with one character (D0232-3).
     private val flip = RoundSpec.MemoryFlip(1, WORDS.take(6), WORDS.take(6).indices.flatMap { listOf(it to false, it to true) }, 3, 1000)
     private val koQ = com.dero.juststudykorean.korean.games.BeomQuestion(0, koreanAsks = true, options = listOf(2, 0, 4))
     private val enQ = com.dero.juststudykorean.korean.games.BeomQuestion(1, koreanAsks = false, options = listOf(1, 3, 5))
 
     @Composable
-    private fun BeomCard(q: com.dero.juststudykorean.korean.games.BeomQuestion, chosen: Int?) =
+    private fun BeomCard(q: com.dero.juststudykorean.korean.games.BeomQuestion, chosen: Int?, who: Guest) =
         androidx.compose.foundation.layout.Box(
             androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background)
-                .background(JustStudyTheme.colors.scrim).padding(24.dp),
+                .background(JustStudyTheme.colors.scrim).padding(horizontal = 8.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center,
-        ) { com.dero.juststudykorean.ui.games.minigames.BeomQuestionCard(flip.items, q, 0, chosen, null, null, {}) }
+        ) { com.dero.juststudykorean.ui.games.minigames.BeomQuestionCard(flip.items, q, 0, chosen, {}, pair = GuestPair(who, who)) }
 
-    @Test fun beomAskKorean() = snap("games_beom_ask_ko") { BeomCard(koQ, null) }
-    @Test fun beomAskEnglishDark() = snap("games_beom_ask_en_dark", dark = true) { BeomCard(enQ, null) }
-    @Test fun beomKoreanRight() = snap("games_beom_ko_right") { BeomCard(koQ, 0) }
-    @Test fun beomKoreanWrongDark() = snap("games_beom_ko_wrong_dark", dark = true) { BeomCard(koQ, 2) }
-    @Test fun beomEnglishWrong() = snap("games_beom_en_wrong") { BeomCard(enQ, 3) }
-    @Test fun beomEnglishRightDark() = snap("games_beom_en_right_dark", dark = true) { BeomCard(enQ, 1) }
+    @Test fun beomAskKorean() = snap("games_beom_ask_ko") { BeomCard(koQ, null, Guest.BeomSonrisa) }
+    @Test fun beomAskEnglishDark() = snap("games_beom_ask_en_dark", dark = true) { BeomCard(enQ, null, Guest.BeomCurioso) }
+    @Test fun beomKoreanRight() = snap("games_beom_ko_right") { BeomCard(koQ, 0, Guest.DeungQue) }
+    @Test fun beomKoreanWrongDark() = snap("games_beom_ko_wrong_dark", dark = true) { BeomCard(koQ, 2, Guest.DeungAdormilado) }
+    @Test fun beomEnglishWrong() = snap("games_beom_en_wrong") { BeomCard(enQ, 3, Guest.BeomPerdido) }
+    @Test fun beomEnglishRightDark() = snap("games_beom_en_right_dark", dark = true) { BeomCard(enQ, 1, Guest.DeungMolido) }
+    @Test fun beomCurioso() = snap("games_beom_curioso") { BeomCard(koQ, null, Guest.BeomCurioso) }
+    @Test fun beomAsk130() = snap("games_beom_ask_130", fontScale = 1.3f) { BeomCard(koQ, null, Guest.DeungQue) }
     @Test fun beomRibbonWon() = snap("games_beom_ribbon_won") {
         Games(SessionState.Feedback(REF, flip, RoundResult(Outcome.WON, 0, 9000, flip.targets, asked = listOf(flip.items[0].key))))
     }

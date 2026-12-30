@@ -19,7 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -222,9 +221,6 @@ internal class GamesRive(
         worker.release("games", "gone")
     }
 }
-
-/** The scene on screen, for the games that show its cast in a card (Memory Flip); null until it loads, or on Canvas. */
-internal val LocalGamesRive = compositionLocalOf<GamesRive?> { null }
 
 /** Loads assets/games/scene.riv; null when Rive cannot start or the file is broken (the Canvas scene stays). */
 internal suspend fun loadGamesRive(context: Context, asset: String = "games/scene.riv"): GamesRive? {

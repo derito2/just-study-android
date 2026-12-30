@@ -8,7 +8,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.IconButton
+import com.dero.juststudykorean.ui.components.IconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement

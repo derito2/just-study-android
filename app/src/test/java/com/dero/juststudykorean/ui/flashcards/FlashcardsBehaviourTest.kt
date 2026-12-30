@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.flashcards
 
+import com.dero.juststudykorean.ui.components.FaceLot
 import com.dero.juststudykorean.ui.components.displayName
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.korean.Rating
@@ -86,6 +87,90 @@ class FlashcardsBehaviourTest {
         vm.speak("학교")
         idleUntil { vm.state.value.volumeHint }
         assertEquals(listOf("가방"), voice.said) // nothing sounds at volume 0: the hint shows instead
+    }
+
+    /** Rates the card on screen and waits for the next state. */
+    private fun rate(vm: StudyViewModel, rating: Rating) {
+        val before = vm.state.value.reviewed
+        idleUntil { // after a reload a rating is not taken until the gaps are read: tried again
+            (vm.state.value.reviewed == before + 1).also { if (!it) { vm.flip(); vm.rate(rating) } }
+        }
+    }
+
+    @Test
+    fun studyAllBringsTheDueCardsAndNoNewOne() {
+        val due = runBlocking { app.flashcards.statsNow() }.dueNow
+        assertTrue("the golden base has cards due and new ones", due > 0 && runBlocking { app.flashcards.statsNow() }.new > 0)
+        val all = study().also { it.open(null) }
+        val vm = study().also { it.open(null, onlyDue = true) }
+        idleUntil { !vm.state.value.loading && !all.state.value.loading }
+        assertEquals(due, vm.state.value.queue.size) // as many as the button says
+        assertTrue(vm.state.value.queue.none { it.isNew })
+        assertTrue("the reminder's session still has new cards", all.state.value.queue.any { it.isNew })
+    }
+
+    @Test
+    fun theLineNeverGoesBackAndTheEndCountsEachCardOnce() {
+        val vm = study()
+        vm.open(null, onlyDue = true)
+        idleUntil { !vm.state.value.loading }
+        val cards = vm.state.value.queue.size
+        val line = mutableListOf(vm.state.value.progress)
+        assertFalse(vm.state.value.done)
+        rate(vm, Rating.Again) // it comes back at the end of the session
+        line += vm.state.value.progress
+        while (vm.state.value.card != null) { rate(vm, Rating.Good); line += vm.state.value.progress }
+        val end = vm.state.value
+        assertEquals(line.sorted(), line)
+        assertEquals(1f, line.last())
+        assertTrue(end.done)
+        assertEquals(cards, end.firstRatings.size)
+        assertTrue("the Again card was rated twice", end.reviewed > cards)
+        assertEquals(1, end.firstRatings.values.count { it == Rating.Again }) // its first rating, not the Good that came later
+        assertEquals(null, end.back) // all of them are days away
+    }
+
+    @Test
+    fun aDeckWithNothingDueIsNotASessionDone() {
+        runBlocking { app.db.flashcardsDao().all().forEach { app.db.flashcardsDao().delete(it) } }
+        val vm = study()
+        vm.open(null)
+        idleUntil { !vm.state.value.loading }
+        assertFalse(vm.state.value.done)
+    }
+
+    @Test
+    fun cardsThatComeBackTodayAreCountedByTheirTime() = runBlocking {
+        val now = app.clock.now().toEpochMilli() // 6:30 PM
+        val (a, b, c, d) = app.db.flashcardsDao().all().take(4)
+        app.db.flashcardsDao().update(a.copy(dueAt = now + 10 * 60_000))
+        app.db.flashcardsDao().update(b.copy(dueAt = now + 10 * 60_000 - 20_000)) // also "10 min"
+        app.db.flashcardsDao().update(c.copy(dueAt = now + 40 * 60_000))
+        app.db.flashcardsDao().update(d.copy(dueAt = now + 6 * 3_600_000)) // after midnight
+        assertEquals(2 to "10 min", app.flashcards.backToday(setOf(a.id, b.id, c.id, d.id)))
+        assertEquals(1 to "40 min", app.flashcards.backToday(setOf(c.id, d.id)))
+        assertEquals(null, app.flashcards.backToday(setOf(d.id)))
+    }
+
+    @Test
+    fun theOptionsStartPutAwayAndTheLockIsRemembered() {
+        val vm = study()
+        idleUntil { true }
+        assertFalse(vm.optionsPinned.value)
+        vm.setOptionsPinned(true)
+        idleUntil { vm.optionsPinned.value }
+        val again = study()
+        idleUntil { again.optionsPinned.value }
+        again.setOptionsPinned(false)
+        idleUntil { !again.optionsPinned.value }
+    }
+
+    @Test
+    fun aFaceNeverComesTwiceInARow() {
+        val lot = FaceLot(8, kotlin.random.Random(1))
+        val faces = List(400) { lot.next() }
+        assertTrue(faces.zipWithNext().none { (x, y) -> x == y })
+        assertEquals((0..7).toSet(), faces.toSet())
     }
 
     @Test

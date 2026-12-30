@@ -69,11 +69,16 @@ class TeacherScreenshotTest {
 
     @Composable
     private fun Content(ui: TeacherUi, input: String, openAll: Boolean) =
-        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll)
+        TeacherContent(ui, TextFieldValue(input), {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, openAll, mistakes = true)
 
     private fun one(e: Exchange) = TeacherUi(listOf(e))
 
     @Test fun teacherEmpty() = snap("teacher_empty", TeacherUi())
+
+    /** D0232-1 and 2: large text; the phone on its side, where Beom has less room or none. */
+    @Test fun teacherEmpty130() = snap("teacher_empty_130", TeacherUi(), fontScale = 1.3f)
+
+    @Test @Config(qualifiers = "w905dp-h411dp-420dpi") fun teacherEmptyLand() = snap("teacher_empty_land", TeacherUi())
 
     @Test fun answerFromNotes() = snap("teacher_answer", one(Exchange(0, "What does 근처 mean?", notes = entry)))
 
@@ -96,6 +101,10 @@ class TeacherScreenshotTest {
     ))))
 
     @Test fun notCovered() = snap("teacher_not_covered", one(Exchange(0, "How do I say spaceship?", notes = notCovered)))
+
+    @Test fun notCoveredDark() = snap("teacher_not_covered_dark", one(Exchange(0, "How do I say spaceship?", notes = notCovered)), dark = true)
+
+    @Test fun notCovered130() = snap("teacher_not_covered_130", one(Exchange(0, "How do I say spaceship?", notes = notCovered)), fontScale = 1.3f)
 
     @Test fun coachWithQuizAndDeck() = snap("teacher_coach", one(Exchange(0, "Quiz on my mistakes", coach = coach)))
 

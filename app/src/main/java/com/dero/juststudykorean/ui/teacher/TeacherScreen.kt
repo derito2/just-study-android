@@ -1,6 +1,5 @@
 package com.dero.juststudykorean.ui.teacher
 
-import com.dero.juststudykorean.ui.navigation.ownSwipe
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalDensity
@@ -24,7 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.material3.IconButton
+import com.dero.juststudykorean.ui.components.IconButton
 import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
@@ -47,7 +46,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +63,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,6 +88,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -120,24 +118,32 @@ internal val TEMPLATES = listOf(
     Triple("Example with…", "…로 예문", "Give me an example sentence with ___."),
 )
 
+/** The columns of the three (dp of the approved design, 379 in all). */
+private val TEMPLATE_WIDTHS = floatArrayOf(127f, 144f, 108f)
+
+/** With very large text "Example" needs some of what the first one has to spare, or it is split. */
+private val TEMPLATE_WIDTHS_LARGE = floatArrayOf(113f, 144f, 122f)
+
 /** A template's text with its gap selected, so typing fills it. */
 internal fun template(text: String) = TextFieldValue(text, TextRange(text.indexOf("___"), text.indexOf("___") + 3))
 
 /** Teacher (design/teacher.md): [coachAsks] grows when the Dashboard's "Ask what to do" opens it; it asks the coach once, then [onCoachAsked] resets it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
+fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, onWriteNote: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
     // D0202-6: the Dashboard's "Ask what to do" sends the coach's question by itself, once.
     LaunchedEffect(coachAsks) { if (coachAsks > 0) { vm.send("What should I study?", TeacherMode.Coach); onCoachAsked() } }
     val ui by vm.state.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf(TextFieldValue()) }
+    val mistakes by vm.mistakes.collectAsStateWithLifecycle()
     val beom = rememberTeacherRive()
     TeacherContent(
         ui, input, onInput = { input = it.copy(text = cut(it.text)) }, onSend = { vm.send(input.text); input = TextFieldValue() },
         onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
         onStartQuiz = { id, p -> vm.startQuiz(id, p, onOpenQuiz) }, onCreateDeck = vm::createDeck, onOpenFlashcards = onOpenFlashcards,
-        keyboard = WindowInsets.isImeVisible,
+        onWriteNote = onWriteNote, keyboard = WindowInsets.isImeVisible,
         beom = if (beom.failed) null else { e, mood, m -> TeacherBeom(beom.rive, e.face, mood, m) },
+        mistakes = mistakes, onCoach = { vm.send("What should I study?", TeacherMode.Coach) }, onMistakes = { vm.quizOnMistakes(onOpenQuiz) },
     )
 }
 
@@ -157,6 +163,10 @@ fun TeacherContent(
     openAll: Boolean = false, // screenshot tests: sources and "How I decided" already open
     keyboard: Boolean = false, // design/teacher.md 6: with the keyboard open, room for the conversation
     beom: (@Composable (Exchange, BeomMood, Modifier) -> Unit)? = null, // D0220: Beom behind the last question's bubble; null (Rive did not start): the bubble alone, without a tail
+    onWriteNote: () -> Unit = {},
+    mistakes: Boolean? = false, // D0232-1: there are some to fix; null: not known yet, so the card waits and its buttons never move
+    onCoach: () -> Unit = {},
+    onMistakes: () -> Unit = {},
 ) {
     val colors = JustStudyTheme.colors
     val last = ui.exchanges.lastOrNull()
@@ -173,7 +183,9 @@ fun TeacherContent(
     }
     FollowAnswer(list, telling, ::isLow)
     JsTopBarScreen("Teacher", "선생님", onMore = onMore, onBack = null, forceFolded = keyboard, modifier = Modifier.imePadding()) { top ->
-        LazyColumn(
+        if (ui.exchanges.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) { if (!keyboard && mistakes != null) EmptyTeacher(top, mistakes, onCoach, onMistakes) }
+        } else LazyColumn(
             Modifier.weight(1f).fillMaxWidth().testTag("conversation"),
             state = list,
             contentPadding = top + androidx.compose.foundation.layout.PaddingValues(Tokens.Space4),
@@ -203,7 +215,7 @@ fun TeacherContent(
                                 onTap = telling::finish.takeIf { isLast && telling.stage == Stage.Writing },
                             ) {
                                 val written = telling.takeIf { isLast }
-                                if (e.notes != null) AnswerBody(e.question, e.notes, openAll, written)
+                                if (e.notes != null) AnswerBody(e.question, e.notes, onWriteNote, openAll, written)
                                 if (e.coach != null) CoachBody(e, e.coach, onStartQuiz, onCreateDeck, onOpenFlashcards, openAll, written)
                             }
                             // Over the bubble: his hands rest on its edge. He takes no room, so nothing moves when he loads.
@@ -262,7 +274,7 @@ private fun FollowAnswer(list: LazyListState, telling: Telling, low: () -> Boole
 
 /** [telling]: the last answer, which may still be being written; null, all of it. */
 @Composable
-private fun AnswerBody(question: String, answer: TeacherAnswer, openAll: Boolean, telling: Telling?) {
+private fun AnswerBody(question: String, answer: TeacherAnswer, onWriteNote: () -> Unit, openAll: Boolean, telling: Telling?) {
     val colors = JustStudyTheme.colors
     if (answer.model == AI_MODEL) AiMark(fromNotes = answer.sources.isNotEmpty()) // use 4; R1-11: with sources it cites your notes
     if (answer.model == DICTIONARY_MODEL) AiMark(dictionary = true) // D021-16
@@ -271,6 +283,7 @@ private fun AnswerBody(question: String, answer: TeacherAnswer, openAll: Boolean
     if (refusal != null) {
         Written(refusal.first, JustStudyTheme.korean.bodyBold, MaterialTheme.colorScheme.onSurface, telling)
         Written(refusal.second, MaterialTheme.typography.bodyMedium, colors.muted, telling, from = refusal.first.length)
+        if (telling?.stage != Stage.Writing) StickerButton("Write a Note", onWriteNote, Modifier.padding(bottom = 6.dp).widthIn(min = 128.dp), color = StickerColor.Action, ko = "노트 쓰기", koreanOnly = true, look = ButtonLook.JellyRound)
     } else Written(answer.answer, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurface, telling)
     if (answer.sources.isNotEmpty() && telling?.stage != Stage.Writing) SourceList(answer.sources, openAll)
 }
@@ -433,14 +446,15 @@ private fun Composer(input: TextFieldValue, onInput: (TextFieldValue) -> Unit, o
     val ime = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         Back(!keyboard) { // D021-13: the templates stay, with or without a conversation
-        Row(Modifier.fillMaxWidth().ownSwipe().horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Space4, vertical = Tokens.Space2), horizontalArrangement = Arrangement.spacedBy(Tokens.Space2)) {
-            TEMPLATES.forEach { (label, ko, text) ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.Space4, vertical = Tokens.Space2)) { // D0232-2: words alone, three columns that don't move
+            val widths = if (LocalDensity.current.fontScale > 1.3f) TEMPLATE_WIDTHS_LARGE else TEMPLATE_WIDTHS
+            TEMPLATES.forEachIndexed { i, (label, ko, text) ->
                 Column(
-                    Modifier.heightIn(min = 48.dp).background(colors.pill, RoundedCornerShape(Tokens.RadiusFull)).clickable { onInput(template(text)); field.requestFocus(); ime?.show() }
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    Modifier.weight(widths[i]).heightIn(min = 48.dp).clickable { onInput(template(text)); field.requestFocus(); ime?.show() },
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(label, style = JustStudyTheme.korean.chip, color = MaterialTheme.colorScheme.onSurface)
-                    Text(ko, fontSize = 11.sp, color = colors.muted)
+                    Text(label, Modifier.padding(end = Tokens.Space1), style = JustStudyTheme.korean.chip.copy(fontSize = 12.5.sp), color = MaterialTheme.colorScheme.onSurface)
+                    Text(ko, Modifier.padding(end = Tokens.Space1), fontSize = 11.sp, color = colors.muted)
                 }
             }
         }

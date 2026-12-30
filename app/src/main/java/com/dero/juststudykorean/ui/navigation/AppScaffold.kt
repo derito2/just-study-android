@@ -75,7 +75,7 @@ fun AppScaffold(
             val back = { nav.back() }
             val screen = route.screen
             when {
-                screen is Screen.Study -> StudyScreen(screen.deckId, screen.deckName, onBack = back)
+                screen is Screen.Study -> StudyScreen(screen.deckId, screen.deckName, onBack = back, onlyDue = screen.onlyDue)
                 screen is Screen.Question -> QuestionScreen(
                     screen.runId, onLeave = back, onResults = { nav.push(TopLevel.Quiz, Screen.Results("run-$it"), replace = true) },
                 )
@@ -109,14 +109,17 @@ fun AppScaffold(
                         onGoLibrary = { nav.select(TopLevel.Library) }, onStartQuiz = { nav.select(TopLevel.Quiz) },
                     )
                     TopLevel.Library -> LibraryScreen(onMore = more, onAllVocabulary = { nav.push(TopLevel.Library, Screen.Vocabulary) }, onTemplate = { nav.open(MoreDestination.Settings) })
-                    TopLevel.Flashcards -> DecksScreen(onMore = more, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it.id, it.name)) })
+                    TopLevel.Flashcards -> DecksScreen(
+                        onMore = more, onStudy = { nav.push(TopLevel.Flashcards, Screen.Study(it.id, it.name)) },
+                        onStudyAll = { nav.push(TopLevel.Flashcards, Screen.Study(null, "All decks", onlyDue = true)) },
+                    )
                     TopLevel.Quiz -> QuizHomeScreen(
                         onMore = more, onGenerate = { nav.push(TopLevel.Quiz, Screen.Question(null)) },
                         onOpenRun = { nav.push(TopLevel.Quiz, Screen.Question(it)) }, onDetails = { nav.push(TopLevel.Quiz, Screen.Results(it)) },
                     )
                     TopLevel.Teacher -> TeacherScreen(
                         coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
-                        onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
+                        onOpenFlashcards = { nav.select(TopLevel.Flashcards) }, onWriteNote = { nav.push(TopLevel.Teacher, Screen.NoteWrite) },
                     )
                     TopLevel.Grammar -> GrammarScreen(onMore = more, onLibrary = { nav.select(TopLevel.Library) })
                     TopLevel.Calendar -> CalendarScreen(onMore = more)

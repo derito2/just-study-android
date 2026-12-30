@@ -25,6 +25,7 @@ import com.dero.juststudykorean.korean.PyRandom
 import com.dero.juststudykorean.korean.Rating
 import com.dero.juststudykorean.korean.fsrsReplay
 import com.dero.juststudykorean.korean.fsrsReview
+import com.dero.juststudykorean.korean.label
 import com.dero.juststudykorean.korean.englishSenses
 import com.dero.juststudykorean.korean.extractGrammar
 import com.dero.juststudykorean.korean.extractPairs
@@ -255,8 +256,9 @@ class FlashcardRepository @Inject constructor(
     /**
      * First the reviewed cards that are due (most overdue first), then new ones (in turns between documents),
      * up to [limit]; if nothing is left, Learning cards due in the next 20 minutes (like Anki).
+     * [withNew] false (Study all): only the due ones.
      */
-    suspend fun dueCards(limit: Int, deckId: Long? = null, rng: PyRandom? = null): List<Pair<FlashcardsEntity, Boolean>> = withContext(Dispatchers.IO) {
+    suspend fun dueCards(limit: Int, deckId: Long? = null, rng: PyRandom? = null, withNew: Boolean = true): List<Pair<FlashcardsEntity, Boolean>> = withContext(Dispatchers.IO) {
         val now = clock.now().toEpochMilli()
         val reviewed = reviewedIds()
         val decks = members(deckId)
@@ -268,7 +270,7 @@ class FlashcardRepository @Inject constructor(
             rng?.shuffle(items)
         }
         val room = limit - items.size
-        if (room > 0) {
+        if (withNew && room > 0) {
             val new = cards.filter { it.id !in reviewed }.sortedBy { it.id }.take(NEW_CANDIDATES).toMutableList()
             rng?.shuffle(new)
             items += mixByDocument(new).take(room).map { it to true }
@@ -290,11 +292,19 @@ class FlashcardRepository @Inject constructor(
     }
 
     /** A round of study for a deck (null: all), shuffled. */
-    suspend fun queue(deckId: Long?, direction: CardDirection, limit: Int = 20): List<StudyCard> =
-        dueCards(limit, deckId, PyRandom(clock.now().toEpochMilli())).let { due ->
+    suspend fun queue(deckId: Long?, direction: CardDirection, limit: Int = 20, withNew: Boolean = true): List<StudyCard> =
+        dueCards(limit, deckId, PyRandom(clock.now().toEpochMilli()), withNew).let { due ->
             val states = fsrsStates(due.map { it.first.id })
             due.map { (card, isNew) -> StudyCard(card, isNew, direction, states.getValue(card.id)) }
         }
+
+    /** Of [cardIds], the next ones that are due again before the day ends: how many and in how long ("10 min"); null: none today. */
+    suspend fun backToday(cardIds: Set<Long>): Pair<Int, String>? = withContext(Dispatchers.IO) {
+        val now = clock.now().toEpochMilli()
+        val midnight = local(now).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        db.flashcardsDao().all().filter { it.id in cardIds && it.dueAt > now && it.dueAt < midnight }.sortedBy { it.dueAt }
+            .groupBy { label((it.dueAt - now + 59_999) / 60_000) }.entries.firstOrNull()?.let { it.value.size to it.key }
+    }
 
     suspend fun history(limit: Int, deckId: Long? = null): List<ReviewItem> = withContext(Dispatchers.IO) {
         val decks = members(deckId)

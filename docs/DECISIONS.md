@@ -4,6 +4,47 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Diseños finales, 4 de 4: Teacher y Games (D0232-1…4)
+
+Rama `ui/disenos-4-teacher-games`, sobre `ui/disenos-3-quiz`, sin cambiar el número de versión.
+
+- **D0232-1 · Teacher sin conversación**: una tarjeta con «What should I study?» (el coach, como el botón del Dashboard) y «Quiz on my mistakes» (`fixWeaknesses()`), que solo sale si hay algo que arreglar. Beom con hanbok va pintado sobre su orilla; con menos sitio es más chico y por debajo de 48 dp no sale. Con el teclado abierto no hay nada de esto. En las respuestas sigue el Beom animado de siempre.
+- **D0232-2 · Las tres preguntas sugeridas** son texto solo, en tres columnas fijas, de 48 dp de alto o más. Con letra grande bajan de renglón.
+- **D0232-3 · «Let's see if you learned» trae un solo personaje**, fijo: Beom o Deung, mitad y mitad, y luego una cara al azar que no salió en la pregunta anterior. Se guarda con la pregunta: es el mismo al girar el teléfono y al contestar. Si no cabe, sale otro que vaya en el otro sitio (arriba o adentro). El cuadro mide 395 dp y sus letras son las de la imagen aprobada. En el OPPO quedan entre 91 y 97 dp sobre el cuadro, menos que el mínimo de 110, así que ahí Beom arriba no sale y casi siempre toca Deung. El dueño lo vio en el teléfono y dejó el mínimo en 110 (2026-12-30).
+- **D0232-4 · Fuera los dos personajes en Rive de ese cuadro**: `rememberCastRive`, `loadBeomRive`, `BeomRive` y `LocalGamesRive`, que solo se usaban ahí. Lo demás de `TeacherBeom.kt` no cambia.
+
+## 2026-12-30 — Diseños finales, 3 de 4: Quiz (D0231-1…3)
+
+Rama `ui/disenos-3-quiz`, sobre `ui/disenos-2-flashcards`, sin cambiar el número de versión.
+
+- **D0231-1 · Practicar las que fallaste.** El botón verde abre, encima de los resultados, un quiz solo con las malas. Todo vive en memoria: no llama a `createRun` ni a `answer`, y `QuizPracticeTest` compara todas las tablas antes y después. Cada pregunta conserva su número. La nota del texto es la que dice Quiz history; «these questions still count as missed» solo sale si es verdad (una falla vieja ya arreglada no cuenta). Si se cierra la app a media práctica, vuelven los resultados. Salir a la mitad dice «Leave this practice? Nothing here is saved.»: el texto de hoy habría mentido.
+- **D0231-2 · Deung y Beom en los resultados**, pintados encima del cuadro sin medida propia. No salen si el título llega hasta ellos.
+- **D0231-3 · Seguir un quiz a medias.** «n left» cuenta las guardadas sin contestar y las de GNano que sigan en memoria. Las habladas nunca cuentan: para saber cuáles eran después de cerrar la app se guardan sus números, sin texto, en `UserPrefs` (`quiz_spoken`, no va en el respaldo). El aviso al salir solo promete seguir si hay una respuesta guardada, porque sin ella el quiz no llega a Quiz history. La fila a medias cambia Details por CONTINUE.
+
+## 2026-12-30 — Diseños finales, 2 de 4: Flashcards (D0230-1…6)
+
+Rama `ui/disenos-2-flashcards`, sobre `ui/disenos-1-gris`, sin cambiar el número de versión.
+
+- **D0230-1 · STUDY ALL · n due** entre los números y Create flashcards; con 0 no existe. Trae solo las pendientes, tantas como dice (`dueCards(withNew = false)`). El recordatorio y cada deck siguen trayendo también las nuevas.
+- **D0230-2 · «Decks Created (4)»**: el número va junto al título, no a la derecha.
+- **D0230-3 · Línea de avance**, de 5 dp de grueso, bajo la barra: hechas ÷ (hechas + las que quedan). Se queda en su máximo cuando una «다시» vuelve a la cola: nunca retrocede.
+- **D0230-4 · Opciones guardadas.** Se abren en una hoja; su candado las deja fijas sobre la tarjeta y el de arriba las vuelve a guardar. Se recuerda en `UserPrefs` (`study_options_pinned`, no va en el respaldo). La primera vez, guardadas.
+- **D0230-5 · Session done**, con la cola vacía y al menos una calificación guardada. Cada tarjeta cuenta una vez, con su primera calificación. Beom asoma 120 dp; con menos sitio es más chico, y por debajo de 48 dp no sale.
+  - «2 cards come back in 10 min.» cuenta las de esa sesión que vuelven antes de medianoche a la hora más próxima. Con las reglas de hoy casi nunca saldrá: las «다시» y «어려움» regresan dentro de la misma sesión, y las demás tardan un día o más.
+- **D0230-6 · No cards due** solo si entraste y no había nada: una de las 8 caras de Deung, sin repetir la última (en memoria: al cerrar la app se olvida). El texto queda en el mismo sitio con todas.
+
+## 2026-12-30 — Diseños finales, 1 de 4: el cuadro gris y arreglos chicos (D0229-1…5)
+
+Rama `ui/disenos-1-gris`, sin cambiar el número de versión. Diseños aprobados por el dueño el 29 de diciembre (`estaticos-v1`, fuera de git).
+
+- **D0229-1 · Pulsar ya no pinta un cuadro gris** en ninguna parte. Lo de dentro baja a 0,97 y vuelve; un toque rápido también se ve. Va en `JustStudyTheme`: sin ripple de Material y con `PressIndication` como indicación de todos. Con *Quitar animaciones* no se encoge. El foco del teclado dibuja un borde de 2 dp. Los botones con canto, la barra y lo que ya tenía su gesto pasan `indication = null`: no se suman.
+  - `IconButton` es ahora de la app (mismo tamaño y mismos píxeles): el de Material solo sabe hacer el ripple y se quedaba sin respuesta. Una prueba impide que vuelva.
+  - El reloj del recordatorio (`TimePicker`) es de Material: pierde el gris, pero sus números no se encogen.
+- **D0229-2 · «Not studied»** en los decks, sin cortarse.
+- **D0229-3 · My Mistakes enseña la palabra en coreano** arriba de cada error. No sale si ya está en *Expected*, si no hay, o si la pregunta tiene hueco o inglés (sería una frase a medias, no una palabra).
+- **D0229-4 · El enlace a Notes template** usa `brandText` en oscuro. En claro no cambia.
+- **D0229-5 · 노트 쓰기 en Teacher** cuando tus notas no lo tienen (`not_found` y `no_context`), al acabar de escribirse. Abre Write a Note.
+
 ## 2026-12-29 — La cabecera del Dashboard ya no desenfoca el vacío (D0228-1…2)
 
 - **D0228-1 · Solo se desenfoca lo que asoma:** con el Dashboard arriba del todo no pasa nada por detrás de la cabecera, salvo la corona de la racha, que sube 8 dp. Entonces se desenfocan 16 dp en vez de la franja entera, con el mismo radio a cada altura. Al deslizar, todo sigue como antes. Quitar el desenfoque del todo cambiaba la corona.

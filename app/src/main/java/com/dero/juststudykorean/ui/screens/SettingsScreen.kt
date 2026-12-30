@@ -15,7 +15,10 @@ import com.dero.juststudykorean.ui.components.JsDialog
 import androidx.compose.foundation.border
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -222,10 +225,17 @@ private fun ReminderTimeDialog(minuteOfDay: Int, onDismiss: () -> Unit, onPick: 
     val state = androidx.compose.material3.rememberTimePickerState(minuteOfDay / 60, minuteOfDay % 60, is24Hour = false)
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { androidx.compose.material3.TextButton({ onPick(state.hour * 60 + state.minute) }) { Text("OK") } },
-        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { DialogText("OK") { onPick(state.hour * 60 + state.minute) } },
+        dismissButton = { DialogText("Cancel", onDismiss) },
         text = { androidx.compose.material3.TimePicker(state) },
     )
+}
+
+/** Material's text button with the app's press (D0229-1). */
+@Composable
+private fun DialogText(text: String, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    androidx.compose.material3.TextButton(onClick, Modifier.indication(source, LocalIndication.current), interactionSource = source) { Text(text) }
 }
 
 /** A Settings row, like MoreSheet's: 56 dp, `control` icon, `body-bold` name and one `muted` line ([below]: under it). */

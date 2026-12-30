@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.Tokens
 
-/** One quiz in the history: score, where its questions came from and when. */
-data class HistoryLine(val key: String, val correct: Int, val total: Int, val title: String, val date: String, val leftEarly: Boolean = false)
+/** One quiz in the history: score, where its questions came from and when. [left]: the questions you can still answer. */
+data class HistoryLine(val key: String, val correct: Int, val total: Int, val title: String, val date: String, val leftEarly: Boolean = false, val left: Int = 0)
 
-/** Quiz history (design/quiz.md A.4): a 44 dp ring with the score, the document and the date, and Details. */
+/** Quiz history (design/quiz.md A.4): a 44 dp ring with the score, the document and the date, and Details; one left half way, CONTINUE (D0231-3). */
 @Composable
-fun QuizHistoryCard(lines: List<HistoryLine>, onDetails: (String) -> Unit, modifier: Modifier = Modifier) {
+fun QuizHistoryCard(lines: List<HistoryLine>, onDetails: (String) -> Unit, onContinue: (Long) -> Unit, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     Column(modifier.fillMaxWidth().border(Tokens.Border, c.line, MaterialTheme.shapes.large).padding(Tokens.Space4)) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -42,16 +42,17 @@ fun QuizHistoryCard(lines: List<HistoryLine>, onDetails: (String) -> Unit, modif
             HorizontalDivider(Modifier.padding(top = if (i == 0) Tokens.Space2 else 0.dp), thickness = Tokens.Border, color = c.line)
             Row(Modifier.fillMaxWidth().padding(vertical = Tokens.Space2), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Space3)) {
                 val ratio = if (l.total == 0) 0.0 else l.correct.toDouble() / l.total
-                val ring = when { ratio >= 0.8 -> c.correctStrong; ratio >= 0.5 -> c.fix; else -> c.wrongInk }
+                val ring = when { l.left > 0 -> c.brand; ratio >= 0.8 -> c.correctStrong; ratio >= 0.5 -> c.fix; else -> c.wrongInk }
                 Box(Modifier.size(44.dp).border(3.dp, ring, CircleShape).clearAndSetSemantics { contentDescription = "${l.correct} of ${l.total} correct" }, contentAlignment = Alignment.Center) {
                     Text("${l.correct}/${l.total}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onSurface)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(l.title, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (l.leftEarly) "${l.date} · Left early" else l.date, style = MaterialTheme.typography.bodySmall, color = c.muted) // R1-08
+                    Text(if (l.left > 0) "${l.date} · ${l.left} left" else if (l.leftEarly) "${l.date} · Left early" else l.date, style = MaterialTheme.typography.bodySmall, color = c.muted) // R1-08
                 }
-                IconAction(Lucide.Info, "Details", { onDetails(l.key) })
+                if (l.left == 0) IconAction(Lucide.Info, "Details", { onDetails(l.key) })
             }
+            if (l.left > 0) StickerButton("Continue", { onContinue(l.key.removePrefix("run-").toLong()) }, Modifier.fillMaxWidth().padding(top = Tokens.Space2, bottom = Tokens.Space4), look = ButtonLook.JellyRound)
         }
     }
 }

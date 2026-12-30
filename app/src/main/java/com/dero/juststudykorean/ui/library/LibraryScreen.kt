@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
@@ -171,7 +172,7 @@ fun LibraryContent(
                             Text("No documents yet. Upload a PDF and get to work.", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = c.muted)
                             // Fase 10: the Notes template lives in Settings; back returns here.
                             Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onTemplate), contentAlignment = Alignment.CenterStart) {
-                                Text("How to write notes: Notes template", style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = c.action)
+                                Text("How to write notes: Notes template", style = JustStudyTheme.korean.bodyBold.copy(fontSize = 14.sp), color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) c.brandText else c.action)
                             }
                         }
                     }
