@@ -4,6 +4,20 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-29 — El salto nuevo de Beom al acertar (D0227-1…3)
+
+Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-edificios` (D0221). Dibujos, movimiento y duración elegidos por el dueño.
+
+- **D0227-1 · El salto con huesos** (versión B): brazos y pies giran con su hueso y los puntos solo corrigen. La mano pasa de dorso a palma en un cuadro, sin mezclar los dos dibujos. Descartada la A, solo con puntos: se veía casi igual y pesaba más.
+- **D0227-2 · El saludo de arriba dura 0,1 s más** (opción 1). Del acierto al reposo: 1,58 → 1,39 s; en el aire: 0,86 → 0,58 s.
+- **D0227-3 · Solo cambian `scene.riv` y una línea de `armar_escena.py`.** El `.rml` de Beom no se sube (D0215-4). `scene.riv`: 8,28 → 8,91 MB.
+- **Medido en el OPPO** (`.benchmark`, modo avión, de noche, con D0221, D0223 y D0225 juntas; una vuelta de cada una; Beom de antes → nuevo):
+  - Recién abierto: 167 → 167 a 169 MB; racha 16: 182 → 179. Límite: 225.
+  - Una vuelta: acaba en 235 → 234 MB, máximo 260 → 263. Límite: 280.
+  - En el acierto, cuadros de más de 16 ms: 3 de 268 → 1 de 270. En reposo, P90 6 → 6 ms.
+  - Grabado y revisado cuadro a cuadro: 142 cuadros, ninguno roto.
+- **Sin probar en el teléfono:** el salto cortado por otro gesto (en la CLI de Rive, 126 órdenes sin error) y de día. Con *Quitar animaciones* no hay salto, como antes.
+
 ## 2026-12-29 — Games lee cada animación cuando se usa (D0223-1…2)
 
 Rama `perf/animaciones-al-usarlas`, sin cambiar el número de versión.

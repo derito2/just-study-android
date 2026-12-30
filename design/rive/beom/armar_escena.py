@@ -56,6 +56,7 @@ def beom(s):
     """Beom con las rachas 14, 15 y 16 nuevas. Va siempre delante de la fogata, y cinco números suyos le dicen a Deung cuándo le toca."""
     for f in (CC/'beom-escena-v2/rig/art').glob('*.rml'):
         if f.name != 'palette.rml': shutil.copy(f, D/'art')
+    shutil.copy(CC/'beom-movimiento-v1/rig-B1/art/posturas.rml', D/'art')      # el salto del acierto, con huesos (D0227)
     s = cambia(s, 'x="400" y="194" name="beom"', f'x="400" y="{194+BAJA}" name="beom"')
     i = s.index('id="5:110">')+len('id="5:110">'); s = s[:i]+s[s.index('</AnimationState>', i):]      # la capa de profundidad se queda en su primer estado
     suyos, de_deung = ((D/'art'/f).read_text() for f in ('beom.rml', 'deung.rml'))
