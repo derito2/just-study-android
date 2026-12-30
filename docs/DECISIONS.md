@@ -4,6 +4,18 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Diseños finales, 1 de 4: el cuadro gris y arreglos chicos (D0229-1…5)
+
+Rama `ui/disenos-1-gris`, sin cambiar el número de versión. Diseños aprobados por el dueño el 29 de diciembre (`estaticos-v1`, fuera de git).
+
+- **D0229-1 · Pulsar ya no pinta un cuadro gris** en ninguna parte. Lo de dentro baja a 0,97 y vuelve; un toque rápido también se ve. Va en `JustStudyTheme`: sin ripple de Material y con `PressIndication` como indicación de todos. Con *Quitar animaciones* no se encoge. El foco del teclado dibuja un borde de 2 dp. Los botones con canto, la barra y lo que ya tenía su gesto pasan `indication = null`: no se suman.
+  - `IconButton` es ahora de la app (mismo tamaño y mismos píxeles): el de Material solo sabe hacer el ripple y se quedaba sin respuesta. Una prueba impide que vuelva.
+  - El reloj del recordatorio (`TimePicker`) es de Material: pierde el gris, pero sus números no se encogen.
+- **D0229-2 · «Not studied»** en los decks, sin cortarse.
+- **D0229-3 · My Mistakes enseña la palabra en coreano** arriba de cada error. No sale si ya está en *Expected*, si no hay, o si la pregunta tiene hueco o inglés (sería una frase a medias, no una palabra).
+- **D0229-4 · El enlace a Notes template** usa `brandText` en oscuro. En claro no cambia.
+- **D0229-5 · 노트 쓰기 en Teacher** cuando tus notas no lo tienen (`not_found` y `no_context`), al acabar de escribirse. Abre Write a Note.
+
 ## 2026-12-29 — El salto nuevo de Beom al acertar (D0227-1…3)
 
 Rama `anim/salto-beom`, sin cambiar el número de versión. Sale de `ui/vidas-edificios` (D0221). Dibujos, movimiento y duración elegidos por el dueño.

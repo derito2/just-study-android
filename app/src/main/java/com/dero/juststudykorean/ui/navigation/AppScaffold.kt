@@ -116,7 +116,7 @@ fun AppScaffold(
                     )
                     TopLevel.Teacher -> TeacherScreen(
                         coachAsks, { coachAsks = 0 }, onMore = more, onOpenQuiz = { nav.push(TopLevel.Quiz, Screen.Question(it)) },
-                        onOpenFlashcards = { nav.select(TopLevel.Flashcards) },
+                        onOpenFlashcards = { nav.select(TopLevel.Flashcards) }, onWriteNote = { nav.push(TopLevel.Teacher, Screen.NoteWrite) },
                     )
                     TopLevel.Grammar -> GrammarScreen(onMore = more, onLibrary = { nav.select(TopLevel.Library) })
                     TopLevel.Calendar -> CalendarScreen(onMore = more)

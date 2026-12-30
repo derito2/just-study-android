@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -201,7 +200,7 @@ private fun DeckRowBody(
                 if (wide) {
                     val word = deck.lastCard?.koreanWord
                     Text(
-                        word ?: "Not studied yet.", Modifier.weight(1f).padding(horizontal = Tokens.Space2),
+                        word ?: "Not studied", Modifier.weight(1f).padding(horizontal = Tokens.Space2),
                         style = if (word != null) JustStudyTheme.korean.bodyBold else MaterialTheme.typography.bodyMedium,
                         color = if (word != null) MaterialTheme.colorScheme.onSurface else colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -279,7 +278,7 @@ private fun DeckCardBody(
             if (word != null) {
                 Text(word, clear, style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
-                Text("Not studied yet.", clear.padding(vertical = 5.dp), style = MaterialTheme.typography.bodyMedium, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Not studied", clear.padding(vertical = 5.dp), style = MaterialTheme.typography.bodyMedium, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (editing) DeleteCorner(deck, onDelete, Modifier.align(Alignment.TopEnd))

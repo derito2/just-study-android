@@ -5,6 +5,7 @@ import com.dero.juststudykorean.korean.hangul.decompose
 import com.dero.juststudykorean.korean.hangul.hasBatchim
 import com.dero.juststudykorean.korean.morph.Morph
 import com.dero.juststudykorean.korean.morph.RulesMorph
+import com.dero.juststudykorean.korean.norm
 
 // F5 (FASE_11_PLAN PR 9, PLAN_FUNCIONES_ESTUDIO F5): your mistakes from every part of the app, grouped by rules. Pure.
 
@@ -28,6 +29,13 @@ data class Mistake(val source: String, val expected: String, val given: String?,
 data class Pattern(val kind: PatternKind, val label: String, val examples: List<Mistake>, val count: Int, val lastAt: Long)
 
 private val HANGUL = Regex("[가-힣]")
+private val KOREAN_ONLY = Regex("[가-힣]+( [가-힣]+)*")
+
+/**
+ * The Korean over a mistake (My Mistakes): its word, or the question's when all of it is Korean. Null when there is none,
+ * when the question has a gap or English in it, or when Expected already says it.
+ */
+val Mistake.word: String? get() = wordKey?.takeIf { KOREAN_ONLY.matches(it) && it !in norm(expected) }
 
 /** 책를 for 책을: the other particle of its pair, with the same noun. */
 private fun particleSwap(expected: String, given: String): Pair<String, String>? {

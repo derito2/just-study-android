@@ -24,7 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.material3.IconButton
+import com.dero.juststudykorean.ui.components.IconButton
 import com.dero.juststudykorean.ui.components.IconAction
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.PillTone
@@ -91,6 +91,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -126,7 +127,7 @@ internal fun template(text: String) = TextFieldValue(text, TextRange(text.indexO
 /** Teacher (design/teacher.md): [coachAsks] grows when the Dashboard's "Ask what to do" opens it; it asks the coach once, then [onCoachAsked] resets it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
+fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onOpenFlashcards: () -> Unit, onWriteNote: () -> Unit, vm: TeacherViewModel = hiltViewModel()) {
     // D0202-6: the Dashboard's "Ask what to do" sends the coach's question by itself, once.
     LaunchedEffect(coachAsks) { if (coachAsks > 0) { vm.send("What should I study?", TeacherMode.Coach); onCoachAsked() } }
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -136,7 +137,7 @@ fun TeacherScreen(coachAsks: Int, onCoachAsked: () -> Unit, onMore: () -> Unit, 
         ui, input, onInput = { input = it.copy(text = cut(it.text)) }, onSend = { vm.send(input.text); input = TextFieldValue() },
         onClear = vm::clear, onRetry = vm::retry, onMore = onMore,
         onStartQuiz = { id, p -> vm.startQuiz(id, p, onOpenQuiz) }, onCreateDeck = vm::createDeck, onOpenFlashcards = onOpenFlashcards,
-        keyboard = WindowInsets.isImeVisible,
+        onWriteNote = onWriteNote, keyboard = WindowInsets.isImeVisible,
         beom = if (beom.failed) null else { e, mood, m -> TeacherBeom(beom.rive, e.face, mood, m) },
     )
 }
@@ -157,6 +158,7 @@ fun TeacherContent(
     openAll: Boolean = false, // screenshot tests: sources and "How I decided" already open
     keyboard: Boolean = false, // design/teacher.md 6: with the keyboard open, room for the conversation
     beom: (@Composable (Exchange, BeomMood, Modifier) -> Unit)? = null, // D0220: Beom behind the last question's bubble; null (Rive did not start): the bubble alone, without a tail
+    onWriteNote: () -> Unit = {},
 ) {
     val colors = JustStudyTheme.colors
     val last = ui.exchanges.lastOrNull()
@@ -203,7 +205,7 @@ fun TeacherContent(
                                 onTap = telling::finish.takeIf { isLast && telling.stage == Stage.Writing },
                             ) {
                                 val written = telling.takeIf { isLast }
-                                if (e.notes != null) AnswerBody(e.question, e.notes, openAll, written)
+                                if (e.notes != null) AnswerBody(e.question, e.notes, onWriteNote, openAll, written)
                                 if (e.coach != null) CoachBody(e, e.coach, onStartQuiz, onCreateDeck, onOpenFlashcards, openAll, written)
                             }
                             // Over the bubble: his hands rest on its edge. He takes no room, so nothing moves when he loads.
@@ -262,7 +264,7 @@ private fun FollowAnswer(list: LazyListState, telling: Telling, low: () -> Boole
 
 /** [telling]: the last answer, which may still be being written; null, all of it. */
 @Composable
-private fun AnswerBody(question: String, answer: TeacherAnswer, openAll: Boolean, telling: Telling?) {
+private fun AnswerBody(question: String, answer: TeacherAnswer, onWriteNote: () -> Unit, openAll: Boolean, telling: Telling?) {
     val colors = JustStudyTheme.colors
     if (answer.model == AI_MODEL) AiMark(fromNotes = answer.sources.isNotEmpty()) // use 4; R1-11: with sources it cites your notes
     if (answer.model == DICTIONARY_MODEL) AiMark(dictionary = true) // D021-16
@@ -271,6 +273,7 @@ private fun AnswerBody(question: String, answer: TeacherAnswer, openAll: Boolean
     if (refusal != null) {
         Written(refusal.first, JustStudyTheme.korean.bodyBold, MaterialTheme.colorScheme.onSurface, telling)
         Written(refusal.second, MaterialTheme.typography.bodyMedium, colors.muted, telling, from = refusal.first.length)
+        if (telling?.stage != Stage.Writing) StickerButton("Write a Note", onWriteNote, Modifier.padding(bottom = 6.dp).widthIn(min = 128.dp), color = StickerColor.Action, ko = "노트 쓰기", koreanOnly = true, look = ButtonLook.JellyRound)
     } else Written(answer.answer, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurface, telling)
     if (answer.sources.isNotEmpty() && telling?.stage != Stage.Writing) SourceList(answer.sources, openAll)
 }
