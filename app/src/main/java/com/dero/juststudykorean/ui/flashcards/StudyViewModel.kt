@@ -60,9 +60,18 @@ data class StudyUi(
     val clozes: Map<Long, Cloze>? = null,
     /** 🔊 was tapped with the media volume at 0 (design/beta.md 2.4). */
     val volumeHint: Boolean = false,
+    /** D0230-3: cards done out of done + left, 0 to 1. It never goes back, though an Again card joins the queue. */
+    val progress: Float = 0f,
+    /** D0230-5: the first rating saved for each card in this session; with an empty queue, the session is done. */
+    val firstRatings: Map<Long, Rating> = emptyMap(),
+    /** Session done: how many of its cards are due again today, and in how long. */
+    val back: Pair<Int, String>? = null,
 ) {
     val card: StudyCard? get() = queue.firstOrNull()
+    val done: Boolean get() = !loading && queue.isEmpty() && error == null && firstRatings.isNotEmpty()
 }
+
+private fun StudyUi.advanced() = copy(progress = maxOf(progress, reviewed.toFloat() / (reviewed + queue.size).coerceAtLeast(1)))
 
 /** The side a card shows: with Both, it alternates by card (the web's sideFor). */
 fun sideFor(direction: CardDirection, card: StudyCard): CardDirection = when (direction) {
@@ -106,6 +115,7 @@ class StudyViewModel @Inject constructor(
     val voiceReady: StateFlow<Boolean> = voice.state.map { it == VoiceState.Ready }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val voiceMissing: StateFlow<Boolean> = voice.state.map { it == VoiceState.Missing }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val gapCards: StateFlow<Boolean> = prefs.gapCards.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val optionsPinned: StateFlow<Boolean> = prefs.studyOptionsPinned.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val listenCards: StateFlow<Boolean> = prefs.listenCards.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private var speaking: Job? = null
     val direction: StateFlow<CardDirection> = prefs.cardDirection.stateIn(viewModelScope, SharingStarted.Eagerly, CardDirection.KoToEn)
@@ -113,28 +123,33 @@ class StudyViewModel @Inject constructor(
     val retention: StateFlow<Int> = prefs.retention.stateIn(viewModelScope, SharingStarted.Eagerly, RETENTION_DEFAULT)
 
     private var deckId: Long? = null
+    private var onlyDue = false
     private var opened = false
     private var rating = false
     private var shownAt = 0L
     private var flippedAt: Long? = null // R1-13: flipping is activity too
 
-    /** Loads the deck's cards that are due (all of them, like the web). Once per screen. */
-    fun open(deck: Long?) {
+    /** Loads the deck's cards that are due (all of them, like the web); [onlyDue]: without new ones. Once per screen. */
+    fun open(deck: Long?, onlyDue: Boolean = false) {
         if (opened) return
         opened = true
         deckId = deck
+        this.onlyDue = onlyDue
         viewModelScope.launch { load() }
     }
 
     private suspend fun load(rated: Int = 0) {
         try {
-            val cards = repo.queue(deckId, prefs.cardDirection.first(), limit = 2000)
+            val cards = repo.queue(deckId, prefs.cardDirection.first(), limit = 2000, withNew = !onlyDue)
             val entities = cards.map { it.card }
+            val seen = _state.value.firstRatings.keys
+            val back = if (cards.isEmpty() && seen.isNotEmpty()) repo.backToday(seen) else null
             _state.value = _state.value.copy(
                 loading = false, queue = cards, flipped = false, typed = "", error = null, aiAccepted = null,
                 details = repo.details(entities), sources = repo.sources(entities),
                 reviewed = _state.value.reviewed + rated, ratings = _state.value.ratings + rated, // with the queue, so the rated card never shows again
-            )
+                back = back,
+            ).advanced()
             shownAt = System.nanoTime()
             flippedAt = null
             findGaps(cards)
@@ -186,6 +201,8 @@ class StudyViewModel @Inject constructor(
 
     fun setGapCards(on: Boolean) = viewModelScope.launch { prefs.setGapCards(on) }
 
+    fun setOptionsPinned(on: Boolean) = viewModelScope.launch { prefs.setStudyOptionsPinned(on) }
+
     fun setListenCards(on: Boolean) = viewModelScope.launch { prefs.setListenCards(on) }
 
     override fun onCleared() = voice.release()
@@ -207,9 +224,11 @@ class StudyViewModel @Inject constructor(
                 val now = System.nanoTime()
                 val active = activeCardMs(shownAt / 1_000_000, flippedAt?.let { it / 1_000_000 }, now / 1_000_000)
                 withContext(NonCancellable) { repo.review(card.card.id, value, (now - shownAt) / 1_000_000, retention.value, activeMs = active) } // leaving now must not lose it (C7)
+                val first = _state.value.firstRatings.let { if (card.card.id in it) it else it + (card.card.id to value) }
+                _state.value = _state.value.copy(firstRatings = first)
                 val rest = s.queue.drop(1)
                 if (rest.isNotEmpty()) {
-                    _state.value = _state.value.copy(queue = rest, flipped = false, typed = "", reviewed = s.reviewed + 1, ratings = s.ratings + 1, error = null, aiAccepted = null, volumeHint = false)
+                    _state.value = _state.value.copy(queue = rest, flipped = false, typed = "", reviewed = s.reviewed + 1, ratings = s.ratings + 1, error = null, aiAccepted = null, volumeHint = false).advanced()
                     shownAt = System.nanoTime()
                     flippedAt = null
                 } else {

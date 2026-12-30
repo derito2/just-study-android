@@ -35,7 +35,7 @@ class ButtonTableTest {
         )
         rows(
             "JellyRound", Says.En, "Check", "Open flashcards", "AI Explain", "Practice sentence", "Open Library", "Practice the ones I missed", "Add to deck",
-            "Explain this sentence", "Paste Lyrics", "Analyze this Word", "Save Word", "Open Settings", "Study Song Words",
+            "Explain this sentence", "Paste Lyrics", "Analyze this Word", "Save Word", "Open Settings", "Study Song Words", "Study all",
         )
         rows("JellyRound", Says.Both, "Show answer") // in the Quiz; a card's is in exceptions
     }

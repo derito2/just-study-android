@@ -117,7 +117,7 @@ class DecksAdjustmentsTest {
     fun decksCreatedShowsTheNumberOfDecks() {
         show()
         compose.onNodeWithContentDescription("Decks Created, 3 decks").assertExists()
-        compose.onNodeWithText("3").assertExists()
+        compose.onNodeWithText(" (3)").assertExists()
     }
 
     @Test

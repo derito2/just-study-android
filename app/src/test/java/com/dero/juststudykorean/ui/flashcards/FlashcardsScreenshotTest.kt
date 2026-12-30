@@ -3,6 +3,8 @@ package com.dero.juststudykorean.ui.flashcards
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,7 +24,9 @@ import com.dero.juststudykorean.data.prefs.CardDirection
 import com.dero.juststudykorean.data.prefs.DecksLayout
 import com.dero.juststudykorean.ui.components.JsBottomBar
 import com.dero.juststudykorean.ui.navigation.TopLevel
+import com.dero.juststudykorean.korean.Rating
 import com.dero.juststudykorean.korean.flashcards.Cloze
+import com.dero.juststudykorean.ui.components.SheetHeader
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.dero.juststudykorean.ui.theme.LocalFrozenMotion
 import com.dropbox.differ.ImageComparator
@@ -104,8 +108,8 @@ class FlashcardsScreenshotTest {
     @Composable
     private fun Study(
         ui: StudyUi, direction: CardDirection = CardDirection.KoToEn, typing: Boolean = false,
-        gap: Boolean = false, listen: Boolean = false, voiceReady: Boolean = false,
-    ) = StudyContent(ui, "Unit 3 · At school.pdf", direction, typing, 90, {}, {}, {}, {}, {}, {}, gap = gap, listen = listen, voiceReady = voiceReady)
+        gap: Boolean = false, listen: Boolean = false, voiceReady: Boolean = false, pinned: Boolean = gap || listen || typing,
+    ) = StudyContent(ui, "Unit 3 · At school.pdf", direction, typing, 90, {}, {}, {}, {}, {}, {}, gap = gap, listen = listen, voiceReady = voiceReady, pinned = pinned)
 
     // F2 (design/beta.md 2): Fill the Gap and Listen Only, front and back, light and dark.
     private val gap = mapOf(7L to Cloze("학교 ", "에 살아요.", "근처", "I live near the school."))
@@ -228,6 +232,56 @@ class FlashcardsScreenshotTest {
 
     @Test
     fun noCardsDue() = snap("flashcards_none_due", bar = false) { Study(StudyUi(loading = false)) }
+
+    @Test
+    fun noCardsDueDark() = snap("flashcards_none_due_dark", bar = false, dark = true) { Study(StudyUi(loading = false)) }
+
+    // D0230-3…5: the line, the options over the card and in their sheet, and the end of a session.
+    private val halfway = StudyUi(loading = false, queue = List(4) { near.saying(true) }, details = details, sources = sources, reviewed = 8, progress = 8f / 12)
+
+    @Test
+    fun progressLine() = snap("flashcards_progress", bar = false) { Study(halfway) }
+
+    @Test
+    fun progressLineDark() = snap("flashcards_progress_dark", bar = false, dark = true) { Study(halfway) }
+
+    @Test
+    fun optionsPinned() = snap("flashcards_options_pinned", bar = false) { Study(halfway, pinned = true) }
+
+    @Test
+    fun optionsPinnedDark() = snap("flashcards_options_pinned_dark", bar = false, dark = true) { Study(halfway, pinned = true) }
+
+    @Composable
+    private fun Sheet() = Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
+        SheetHeader(null, null)
+        StudyOptionsTitle {}
+        StudyOptions(halfway, CardDirection.KoToEn, typeAnswer = false, gap = false, listen = false, voiceReady = false, voiceMissing = true, {}, {}, {}, {})
+    }
+
+    @Test
+    fun optionsSheet() = snap("flashcards_options_sheet", bar = false) { Sheet() }
+
+    @Test
+    fun optionsSheetDark() = snap("flashcards_options_sheet_dark", bar = false, dark = true) { Sheet() }
+
+    @Test
+    fun optionsSheetAt130() = snap("flashcards_options_sheet_130", fontScale = 1.3f, bar = false) { Sheet() }
+
+    private val rated = listOf(Rating.Again to 2, Rating.Hard to 1, Rating.Good to 6, Rating.Easy to 3).flatMap { (r, n) -> List(n) { r } }
+    private val done = StudyUi(loading = false, reviewed = 14, progress = 1f, firstRatings = rated.withIndex().associate { (i, r) -> i.toLong() to r }, back = 2 to "10 min")
+
+    @Test
+    fun sessionDone() = snap("flashcards_done", bar = false) { Study(done) }
+
+    @Test
+    fun sessionDoneDark() = snap("flashcards_done_dark", bar = false, dark = true) { Study(done) }
+
+    @Test
+    fun sessionDoneAt130() = snap("flashcards_done_130", fontScale = 1.3f, bar = false) { Study(done) }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w905dp-h411dp-420dpi")
+    fun sessionDoneOnItsSide() = snap("flashcards_done_land", bar = false) { Study(done.copy(back = null)) }
 }
 
 /** A pixel counts as changed only if one of its channels moved more than [maxSteps] of 255. */
