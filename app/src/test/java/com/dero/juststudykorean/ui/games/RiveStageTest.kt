@@ -117,15 +117,18 @@ class RiveStageTest {
     }
 
     @Test
-    fun lanternsShowThreeToFiveAndTheLastOneTrembles() {
+    fun theChancesAreThreeBuildings() {
         val hangman = riveLanterns(3 to 1, before = 0, still = false)
         assertTrue(Num("lanterns", 3f) in hangman)
         assertTrue(Flag("l1/lit", true) in hangman && Flag("l2/lit", false) in hangman)
-        assertTrue(Flag("l1/last", true) in hangman && Flag("deung/nervous", true) in hangman)
-        val recall = riveLanterns(5 to 5, before = 0, still = false)
-        assertTrue(Num("lanterns", 5f) in recall && Flag("l5/lit", true) in recall && Flag("l1/last", false) in recall)
-        assertTrue(Num("lanterns", 0f) in riveLanterns(null, before = 0, still = false))
-        // D0219-4: Beom worries when they go out down to one; not when the first one lights up (Word Recall), nor with motion off.
+        assertTrue(Flag("deung/nervous", true) in hangman && Flag("l1/still", false) in hangman)
+        // D0221: without chances they go as they are: switching them off would play the lost chance on the way out.
+        val none = riveLanterns(null, before = 3, still = false)
+        assertTrue(Num("lanterns", 0f) in none && none.none { it.path.endsWith("/lit") })
+        // Motion off: straight to the last frame, told before what changes.
+        val frozen = riveLanterns(3 to 2, before = 3, still = true)
+        assertTrue(frozen.indexOf(Flag("l3/still", true)) < frozen.indexOf(Flag("l3/lit", false)))
+        // D0219-4: Beom worries when they go out down to one; not with motion off.
         fun worries(before: Int, now: Int, still: Boolean = false) = Fire("beom/lastLife") in riveLanterns(3 to now, before, still)
         assertTrue(worries(2, 1))
         assertFalse(worries(0, 1)); assertFalse(worries(3, 2)); assertFalse(worries(1, 0)); assertFalse(worries(2, 1, still = true))

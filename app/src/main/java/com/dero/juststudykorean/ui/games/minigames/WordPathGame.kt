@@ -65,7 +65,7 @@ fun WordPathGame(spec: RoundSpec.WordPath, paused: Boolean, onResult: (RoundResu
     val path = com.dero.juststudykorean.ui.games.rememberSavedList<Int>()
     var tries by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(TRIES) }
     var outcome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Outcome?>(null) }
-    // D0201-6: the tries are the scene's lanterns (no dots).
+    // D0201-6: the tries are the scene's buildings (no dots).
     LaunchedEffect(tries) { stage.lanterns = TRIES to tries }
     var other by remember { mutableStateOf<String?>(null) }
     var flash by remember { mutableIntStateOf(0) }
