@@ -4,6 +4,20 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-30 — Splash nuevas de Beom y Deung, en Rive (D0234-1…8)
+
+Las 7 animaciones aprobadas por el dueño sustituyen a las 12 escenas anteriores. Ficha: `design/splash.md`.
+
+- **D0234-1 · Un archivo por escena para los dos temas.** ViewModel `Splash` con las instancias `Claro` y `Oscuro`: `SplashPreload` empieza a cargar antes de saber el tema y la app elige los colores al ponerla.
+- **D0234-2 · Versión ligera: hasta 1 px del OPPO, no 0,25.** Con 0,25 px la 2 y la 4 pesaban 604 y 534 KB (meta: 400). El dueño eligió la ligera después de ver las tres juntas en video: 2,9 MB las 7 (1,4 MB dentro del APK; las 12 de antes, 0,7 MB). **Descartado:** quitar detalle al dibujo.
+- **D0234-3 · Cada escena dura lo suyo** (2,28–2,90 s) y luego 200 ms de fundido; adiós a los 1,7 s fijos (D19-23), que quedan solo para la imagen quieta.
+- **D0234-4 · El título va dentro de la escena.** El de Compose solo sale si Rive no arranca o si ninguna escena carga en 2 s; ese tope evita que una carga atascada tape la app.
+- **D0234-5 · Encaje.** `Fit.Cover`; pero el título de `7_foto` acaba cerca del borde y se cortaría en 9:16 o con el teléfono de lado: fuera de las proporciones 0,41–0,51, `Fit.Contain` sobre el fondo liso.
+- **D0234-6 · Fuera del repo:** `design/rive/splash/`, `tools/design/splash_vector.py`, los SVG `flash1–3`, `SceneData.kt` y `SplashScene.kt`. Siguen en el historial de git. Los proyectos Rive de las nuevas no van a git: solo los 7 `.riv`.
+- **D0234-7 · Sin destello del otro color.** Hasta que la app lee su tema, la ventana salía con el del sistema. Ahora la app se lo dice a Android (`UiModeManager.setApplicationNightMode`), que lo recuerda: vale desde el segundo arranque tras actualizar. `configChanges="uiMode"` evita que la pantalla se reinicie al cambiarlo.
+- **D0234-8 · Solo los cuadros del diseño (60 por segundo), también a 120 Hz.** Entre dos cuadros buenos Rive inventaba otro, y en algunos una pata daba la vuelta o un ojo se doblaba durante 1/120 s. La animación lleva `quantize`, que muestra solo cuadros enteros. **Descartado:** rehacer los huesos para que también los intermedios fueran buenos (el diseño aprobado no los tiene).
+- `splash_scene` (abrir una escena concreta) también funciona en StudyQA y `.benchmark`, que no son *debuggable*. Nunca en la release.
+
 ## 2026-12-30 — Entrega 0.21.4
 
 - **Versión** 0.21.4 (`versionCode` 25), rama `release/0.21.4` desde `main` con #185 a #203 (la #189 entró dentro de la #190), más la #199 y D0233.
