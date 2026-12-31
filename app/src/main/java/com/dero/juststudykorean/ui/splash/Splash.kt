@@ -166,13 +166,22 @@ private val CoverRatios = 0.41f..0.51f
 var splashCovers by mutableStateOf(false)
     private set
 
+/**
+ * Whether the scene is still moving: what the app loads behind it waits (the Dashboard's data, the screen beside it). Each of those
+ * held the main thread 40-50 ms on the OPPO, seen as a jerk; they run on the scene's last frame, which is still.
+ */
+var splashPlays by mutableStateOf(false)
+    private set
+
+private const val SettleFrames = 4 // on the last frame, for what waited
+
 /** One scene at random each time the app opens, over the app, on the app theme's background. A tap closes it. */
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class) // a short load without a scope of its own; read only once it completed
 @Composable
 fun SplashOverlay(dark: Boolean) {
     var visible by rememberSaveable { mutableStateOf(true) } // not again after a rotation
     if (!visible) return
-    DisposableEffect(Unit) { splashCovers = true; onDispose { splashCovers = false } }
+    DisposableEffect(Unit) { splashCovers = true; splashPlays = true; onDispose { splashCovers = false; splashPlays = false } }
     val context = LocalContext.current
     val still = reduceMotion()
     var scene by remember { mutableStateOf<RiveScene?>(null) }
@@ -193,6 +202,8 @@ fun SplashOverlay(dark: Boolean) {
             settled = true
         }
         delay(if (loaded == null || still) StillMs else loaded.millis.toLong())
+        splashPlays = false
+        repeat(SettleFrames) { withFrameNanos { } }
         fade.animateTo(0f, tween(FadeMs, easing = LinearEasing)) // at once with "Remove animations"
         visible = false
     }
@@ -200,6 +211,8 @@ fun SplashOverlay(dark: Boolean) {
     DisposableEffect(Unit) { onDispose { prepared.invokeOnCompletion { if (it == null) prepared.getCompleted().close() } } }
     LaunchedEffect(tapped) {
         if (!tapped) return@LaunchedEffect
+        splashPlays = false
+        repeat(SettleFrames) { withFrameNanos { } }
         exit.animateTo(0f, tween(Motion.Fast, easing = Motion.EaseOut)) // at once with "Remove animations"
         visible = false
     }

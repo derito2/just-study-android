@@ -30,7 +30,7 @@ Un archivo por escena, `app/src/main/assets/splash/<escena>.riv`, con el dibujo 
 - **Encaje:** `Fit.Cover`, centrado. El título de `7_foto` acaba a 62 unidades del borde de abajo: en pantallas más anchas que 0,51 (9:16, o el teléfono de lado) o más estrechas que 0,41 se usa `Fit.Contain` sobre el fondo liso, para no cortarlo.
 - **Si Rive no arranca o ninguna escena carga en 2 s:** el fondo y el título quieto en Compose, 1,7 s. Claro: `#0047A0` y `#5C7299`; oscuro: `#FFFFFF` y `#BFD9FF`.
 - **TalkBack:** «Just Study Korean, by DERO».
-- El Dashboard espera a que se vaya (`splashCovers`).
+- La entrada de los KPIs espera a que se vaya (`splashCovers`). Los datos del Dashboard y la pantalla vecina esperan al último cuadro de la escena (`splashPlays`): dibujarlos antes la paraba.
 
 ## 3 · Pruebas
 

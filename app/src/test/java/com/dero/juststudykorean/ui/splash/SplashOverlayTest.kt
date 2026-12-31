@@ -54,6 +54,17 @@ class SplashOverlayTest {
         assertFalse(splashCovers)
     }
 
+    /** Seen on the OPPO: the Dashboard and the screen beside it were made behind the scene, and it jerked. */
+    @Test
+    fun theAppBehindWaitsForTheLastFrame() {
+        show()
+        assertTrue("moving", splashPlays)
+        while (splashPlays && compose.mainClock.currentTime < 6_000) { compose.mainClock.advanceTimeBy(16); compose.waitForIdle() }
+        assertTrue("the splash still covers what comes in", splashCovers)
+        untilGone()
+        assertFalse(splashPlays)
+    }
+
     @Test
     fun aTapClosesIt() {
         show()

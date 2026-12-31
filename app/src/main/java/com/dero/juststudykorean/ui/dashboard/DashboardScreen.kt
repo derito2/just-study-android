@@ -5,6 +5,7 @@ import com.dero.juststudykorean.ui.components.rememberKpiClock
 import com.dero.juststudykorean.ui.components.KpiCountUp
 import com.dero.juststudykorean.ui.components.KpiGrid
 import com.dero.juststudykorean.ui.splash.splashCovers
+import com.dero.juststudykorean.ui.splash.splashPlays
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +38,8 @@ import com.dero.juststudykorean.ui.theme.Tokens
 
 @Composable
 fun DashboardScreen(onMore: () -> Unit, onOpenQuiz: (Long) -> Unit, onAsk: () -> Unit, onGoLibrary: () -> Unit, onStartQuiz: () -> Unit, viewModel: DashboardViewModel = hiltViewModel()) {
-    val ui by viewModel.state.collectAsStateWithLifecycle()
+    val loaded by viewModel.state.collectAsStateWithLifecycle()
+    val ui = if (splashPlays) DashboardUi(loaded.today) else loaded // drawing the data behind the scene would freeze it
     val peeking = LocalPeeking.current
     LaunchedEffect(viewModel, peeking) { if (!peeking) viewModel.openQuiz.collect(onOpenQuiz) }
     DashboardContent(ui, onMore = onMore, onUnit = viewModel::setUnit, onPractice = { viewModel.practice(it) }, onAsk = onAsk, onRetry = viewModel::retry, onGoLibrary = onGoLibrary, onStartQuiz = onStartQuiz)
