@@ -4,7 +4,19 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2026-12-30 — Splash nuevas de Beom y Deung, en Rive (D0234-1…8)
+## 2026-12-31 — Entrega 0.21.5
+
+- **Versión** 0.21.5 (`versionCode` 26), rama `release/0.21.5` desde `main` con la #206 (D0234-1 a D0234-9): las 7 splash nuevas.
+- **Manifiesto unido (release):** los mismos permisos que 0.21.4, sin `INTERNET`, solo `MainActivity` exportada; lo único nuevo es `configChanges="uiMode"` (D0234-7). Skills de permisos e Intents: sin hallazgos. Ninguna dependencia nueva.
+- **Pruebas:** 1447 sin fallos (1 saltada), capturas y lint.
+- **Medido contra 0.21.4** (OPPO, `.benchmark`, modo avión, las dos compiladas con su perfil):
+  - Arranque en frío (4 rondas de 5 en orden alterno, media de las medianas) 157,9 → 160,6 ms (+1,8 %).
+  - Splash mientras se mueve, CPU del hilo principal por fotograma: las 7 escenas, dos veces cada una, P90 1,3–2,6 ms, P99 2,7–3,5 ms, pausa más larga 14–19 ms y ningún fotograma de más de 12 ms. En la 0.21.4, 4 de sus escenas al azar: P90 2,0–2,2 ms, P99 9,2–10,5 ms, pausa más larga 18–23 ms. Las escenas no son las mismas.
+  - Al final, en el último cuadro, una pausa de 37–55 ms: lo que esperaba detrás (D0234-9).
+  - ⚠️ Un toque la cierra en 214–224 ms (5 toques); en la 0.21.4, 172–188 ms (3 toques). Es el Dashboard, que se dibuja en ese momento.
+- **Sin medir:** cambiar de pestaña (en la 0.21.4, P90 +10,3 %) y, en el teléfono, la splash girada y con *Quitar animaciones*.
+
+## 2026-12-30 — Splash nuevas de Beom y Deung, en Rive (D0234-1…9)
 
 Las 7 animaciones aprobadas por el dueño sustituyen a las 12 escenas anteriores. Ficha: `design/splash.md`.
 
