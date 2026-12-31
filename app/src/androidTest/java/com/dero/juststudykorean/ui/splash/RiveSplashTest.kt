@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Phase 19B: the 12 Rive scenes (D19-22: no photo_05) load with the real runtime on the phone, and a broken or missing one is skipped. */
+/** design/splash.md: the seven Rive scenes load with the real runtime on the phone, with the colours of both themes, and a broken or missing one is skipped. */
 @RunWith(AndroidJUnit4::class)
 class RiveSplashTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
@@ -20,13 +20,13 @@ class RiveSplashTest {
     fun close() = worker.release("RiveSplashTest", "done")
 
     @Test
-    fun theTwelveScenesLoad() = runBlocking<Unit> {
-        val names = riveSceneNames(inst.targetContext).sorted()
-        assertEquals(listOf("flash1", "flash2", "flash3") + ((1..10) - 5).map { "photo_%02d".format(it) }, names)
-        for (name in names) {
+    fun theSevenScenesLoadWithTheColoursOfBothThemes() = runBlocking<Unit> {
+        for (name in SplashScenes.keys) {
             val scene = loadRiveScene(inst.targetContext, worker, listOf(name))
             assertNotNull(name, scene)
             assertEquals(name, scene!!.name)
+            assertEquals("$name light", "Claro", scene.colors(dark = false).getName())
+            assertEquals("$name dark", "Oscuro", scene.colors(dark = true).getName())
             scene.close()
         }
     }
@@ -35,8 +35,8 @@ class RiveSplashTest {
     fun aBrokenSceneIsSkipped() = runBlocking<Unit> {
         // The test APK carries splash/broken.riv: not a Rive file. It never throws, it gives null.
         assertNull(loadRiveScene(inst.context, worker, listOf("broken")))
-        val scene = loadRiveScene(inst.targetContext, worker, listOf("missing", "flash1"))
-        assertEquals("flash1", scene?.name)
+        val scene = loadRiveScene(inst.targetContext, worker, listOf("missing", "2_pelota"))
+        assertEquals("2_pelota", scene?.name)
         scene?.close()
     }
 }
