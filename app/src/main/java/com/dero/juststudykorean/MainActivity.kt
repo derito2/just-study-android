@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +88,16 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Light -> false
                 ThemeMode.Dark -> true
             }
+            // Android keeps it: from the next launch the window before the first frame has the app's colour, not the system's.
+            LaunchedEffect(mode) {
+                getSystemService(android.app.UiModeManager::class.java).setApplicationNightMode(
+                    when (mode) {
+                        ThemeMode.Light -> android.app.UiModeManager.MODE_NIGHT_NO
+                        ThemeMode.Dark -> android.app.UiModeManager.MODE_NIGHT_YES
+                        else -> android.app.UiModeManager.MODE_NIGHT_AUTO
+                    },
+                )
+            }
             // Also waited for: the bar comes out in the owner's order from its first frame (D022-15).
             val barOrder = prefs.barOrder.collectAsState(initial = null).value ?: return@setContent
             val scope = rememberCoroutineScope()
@@ -110,7 +121,7 @@ class MainActivity : ComponentActivity() {
                         barOrder = barOrder,
                         onBarOrder = { order -> scope.launch { prefs.setBarOrder(order) } },
                     )
-                    SplashOverlay()
+                    SplashOverlay(dark)
                 }
             }
         }

@@ -54,6 +54,7 @@
         android:theme="@style/Theme.JustStudyKorean" >
         <activity
             android:name="com.dero.juststudykorean.MainActivity"
+            android:configChanges="uiMode"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -41,6 +41,7 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultTransitionSpec
 import com.dero.juststudykorean.ui.components.BarDestination
+import com.dero.juststudykorean.ui.splash.splashPlays
 import com.dero.juststudykorean.ui.theme.Tokens
 import com.dero.juststudykorean.ui.theme.reduceMotion
 
@@ -115,7 +116,7 @@ private fun Pages(sceneKey: Any, nav: AppNavState, slide: PageSlide, screens: Ma
         if (missing == null) return@LaunchedEffect
         delay(REST_MS)
         scene.currentStateFlow.first { it == Lifecycle.State.RESUMED } // no fade under way
-        snapshotFlow { slide.moving }.first { !it }
+        snapshotFlow { slide.moving || splashPlays }.first { !it }
         slide.prepare(missing)
     }
     Box(Modifier.fillMaxSize()) {

@@ -58,16 +58,16 @@ class KpiCountUpTest {
         assertEquals(KpiEntry.End, clock())
     }
 
-    /** Seen on the OPPO: the data arrives before the 1.7 s splash goes, and the whole entry ran behind it. */
+    /** Seen on the OPPO: the data arrives before the splash goes, and the whole entry ran behind it. */
     @Test
     fun itWaitsForTheSplashToGo() {
         compose.mainClock.autoAdvance = false
-        compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(ready = !splashCovers); SplashOverlay() } }
+        compose.setContent { JustStudyTheme(darkTheme = false) { clock = rememberKpiClock(ready = !splashCovers); SplashOverlay(dark = false) } }
         advance(1_500)
         assertTrue("the splash is there", splashCovers)
-        assertEquals("behind the splash: it waits", 0f, clock())
-        advance(700)
-        assertTrue("gone: ${clock()}", !splashCovers && clock() in 1f..700f)
+        repeat(60) { if (splashCovers) { assertEquals("behind the splash: it waits", 0f, clock()); advance(50) } }
+        advance(100)
+        assertTrue("gone: ${clock()}", !splashCovers && clock() in 1f..200f)
     }
 
     @Test

@@ -131,7 +131,7 @@ Subject                                      ← función
 | PDF | MuPDF 1.28.5 (versión fijada: las doradas del lector se hicieron con ella) |
 | IA | ML Kit GenAI Prompt API (Gemini Nano por AICore), detrás de una sola puerta (`NanoGate`) con cola, validación y caché |
 | Voz | TextToSpeech y SpeechRecognizer del sistema, forzados a funcionar sin red |
-| Animación | Compose `Canvas` y `graphicsLayer` (personajes de Games y pantallas de carga vectoriales en `assets/splash/`), sin Lottie ni imágenes |
+| Animación | Compose `Canvas` y `graphicsLayer` (personajes de Games) y Rive (pantallas de carga en `assets/splash/`), sin Lottie ni imágenes |
 | Pruebas | JUnit 4 · Robolectric · Roborazzi (capturas) · kotlinx-coroutines-test · Macrobenchmark + UI Automator · Baseline Profile |
 | CI | GitHub Actions (Linux): pruebas, capturas, lint, builds debug, release y androidTest, y comprobación del manifiesto |
 
@@ -240,7 +240,7 @@ Todo medido en el OPPO Find X8 Pro, con el build release salvo que se diga otra 
 - MacBook Air M1 con 8 GB: sin emulador, se prueba en el OPPO por USB.
 - Se trabaja en dos sesiones: **diseño** (fichas en `design/` y planes en `docs/`) y **código** (Claude Code: Kotlin, pruebas, PR). Ver [`CLAUDE.md`](CLAUDE.md).
 - Cada PR pasa CI y lo mergea el dueño.
-- Nunca se suben: `local.properties`, claves (`*.jks`, `*.keystore`), modelos, `golden/private/`, `qa/` ni escenas privadas (`assets/splash/photo_*.svg`).
+- Nunca se suben: `local.properties`, claves (`*.jks`, `*.keystore`), modelos, `golden/private/` ni `qa/`.
 
 ---
 
