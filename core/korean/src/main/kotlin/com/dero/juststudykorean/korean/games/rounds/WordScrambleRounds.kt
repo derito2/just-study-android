@@ -8,8 +8,7 @@ import com.dero.juststudykorean.korean.games.RoundSpec
 /** 4.5: no word whose blocks are all equal, or whose blocks in another order are another word of the bank. */
 internal fun scramblable(item: GameItem, bank: GameBank): Boolean {
     if (item.blocks.distinct().size < 2) return false
-    val sorted = item.blocks.sorted()
-    return bank.words.none { it.key != item.key && it.blocks != item.blocks && it.blocks.sorted() == sorted }
+    return bank.sameBlocks[item.blocks.sorted()].orEmpty().none { it.key != item.key && it.blocks != item.blocks }
 }
 
 /** Level 1: 2–3 blocks; 2: 3–4; 3: 4–5 and one extra block that does not belong. The first order is never the right one. */

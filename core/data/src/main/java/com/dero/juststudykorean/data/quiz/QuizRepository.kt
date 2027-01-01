@@ -286,7 +286,7 @@ class QuizRepository @Inject constructor(
             val wanted = request.words.map(::norm).toSet()
             keep = { norm(it.korean) in wanted }
         }
-        val run = RuleRun(chunks, all, request.count, types, keep)
+        val run = RuleRun(chunks, all, request.count, types, keep, if ("write_ko" in types) ready.flatMap(notes::chunks) else all)
         run.go(resting, rng)
         val topics = Topics(db, progress)
         val now = clock.now().toEpochMilli()

@@ -535,7 +535,7 @@ class FlashcardRepository @Inject constructor(
         for (chunk in docs.flatMap(notes::chunks)) {
             val (earlierWords, earlierGrammar) = earlier.getOrPut(chunk.documentId) { earlierWords(chunk.documentId, ready) to earlierGrammar(chunk.documentId, ready) }
             suspend fun add(front: String, back: String, romanization: String?, exampleKo: String?, exampleEn: String?, difficulty: Long) = FlashcardsEntity(
-                id = nextId++, vocabularyId = null, front = front, back = back, koreanWord = front.cut(120), translation = back.cut(255),
+                id = nextId++, vocabularyId = null, front = front, back = back, koreanWord = front.cut(120), translation = back,
                 romanization = romanization?.takeIf { it.isNotEmpty() }?.cut(120), exampleSentence = exampleKo,
                 topicId = topics.idFor(chunk), difficulty = difficulty, ease = 2.5, intervalHours = 0, repetitions = 0, dueAt = now,
                 sourceChunkId = chunk.chromaId, exampleTranslation = exampleEn, createdAt = now, customDeckId = null,
@@ -592,7 +592,7 @@ class FlashcardRepository @Inject constructor(
                 ?: CustomDecksEntity(progress.nextId("custom_decks"), deckName, now).also { db.customDecksDao().insert(it) }
             val card = FlashcardsEntity(
                 id = progress.nextId("flashcards"), vocabularyId = null, front = korean, back = meaning, koreanWord = korean.cut(120),
-                translation = meaning.cut(255), romanization = null, exampleSentence = null, topicId = null, difficulty = 1, ease = 2.5,
+                translation = meaning, romanization = null, exampleSentence = null, topicId = null, difficulty = 1, ease = 2.5,
                 intervalHours = 0, repetitions = 0, dueAt = now, sourceChunkId = null, exampleTranslation = null, createdAt = now, customDeckId = deck.id,
             )
             db.flashcardsDao().insert(card)
@@ -638,7 +638,7 @@ class FlashcardRepository @Inject constructor(
             val card = fromNotes[key]?.let { (chunk, item) ->
                 FlashcardsEntity(
                     id = nextId, vocabularyId = null, front = item.korean, back = item.english, koreanWord = item.korean.cut(120),
-                    translation = item.english.cut(255), romanization = item.romanization?.takeIf { it.isNotEmpty() }?.cut(120),
+                    translation = item.english, romanization = item.romanization?.takeIf { it.isNotEmpty() }?.cut(120),
                     exampleSentence = item.exampleKo, topicId = topics.idFor(chunk), difficulty = 1, ease = 2.5, intervalHours = 0, repetitions = 0,
                     dueAt = now, sourceChunkId = chunk.chromaId, exampleTranslation = item.exampleEn, createdAt = now, customDeckId = deckId,
                 )
@@ -711,7 +711,7 @@ class FlashcardRepository @Inject constructor(
             val word = merged.getValue(key)
             val sorted = cards.sortedWith(compareBy({ deckKey(it.sourceChunkId) != word.firstDoc }, { it.id }))
             var keep = sorted[0]
-            val meaning = joinedMeaning(word).cut(255)
+            val meaning = joinedMeaning(word)
             if (keep.translation != meaning || keep.back != meaning) keep = keep.copy(translation = meaning, back = meaning)
             if (keep.exampleSentence.isNullOrEmpty() && word.examples.isNotEmpty()) {
                 keep = keep.copy(exampleSentence = word.examples[0].first, exampleTranslation = word.examples[0].second.ifEmpty { null })

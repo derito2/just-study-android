@@ -59,4 +59,17 @@ class QuizRoundOneTest {
         quiz.answer(run.id, 1, "Water", 2000)
         assertFalse(quiz.historyNow(20).first { it.key == "run-${run.id}" }.leftEarly)
     }
+
+    @Test
+    fun writeInKoreanAcceptsTheWordsOfYourOtherPdfs() { // D0238-6
+        fun chunk(doc: Long, text: String) = com.dero.juststudykorean.korean.Chunk(doc, "notes$doc.pdf", 1, 0, "Words", "Words", "vocabulary", "mixed", text)
+        val first = chunk(1, "1. 나중에 = Later\n2. 우유 = Milk")
+        val second = chunk(2, "1. 이따가 = Later\n2. 우유 = Milk\n3. 물 = Water")
+        val run = RuleRun(listOf(first), listOf(first, second), 2, listOf("write_ko"), null)
+        run.go(mutableSetOf(), com.dero.juststudykorean.korean.PyRandom(1))
+        val later = run.candidates.first { "Later" in it.prompt }
+        assertEquals("나중에 / 이따가", later.answer)
+        assertTrue(later.explanation, "Also accepted: 이따가." in later.explanation)
+        assertEquals("우유", run.candidates.first { "Milk" in it.prompt }.answer)
+    }
 }

@@ -137,7 +137,7 @@ class DocumentIndexer @Inject constructor(
             val point = points[norm(card.koreanWord.replace(ENGLISH_GLOSS, ""))]?.let { all -> all.firstOrNull { it.first.chromaId == card.sourceChunkId } ?: all.first() }
             if (point != null) {
                 val (ko, en) = point.second.examples.firstOrNull() ?: (null to null)
-                val meaning = point.second.meaning.cut(255)
+                val meaning = point.second.meaning
                 val title = if (card.difficulty == GRAMMAR_CARD) card.koreanWord else point.second.pattern.cut(255) // as a new card of that point
                 val now = card.copy(front = if (card.difficulty == GRAMMAR_CARD) card.front else title, koreanWord = title, difficulty = GRAMMAR_CARD, sourceChunkId = point.first.chromaId, back = meaning, translation = meaning, exampleSentence = ko, exampleTranslation = en)
                 if (now != card) db.flashcardsDao().update(now)

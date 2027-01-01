@@ -47,7 +47,8 @@ internal fun runnerVerbs(bank: GameBank): List<GameItem> = bank.words.filter { i
 val ConjugationRunnerRounds = RoundFactory { ctx ->
     val endings = runnerEndings(ctx.level, ctx.bank)
     val wrong = 4
-    val byVerb = ctx.pick(runnerVerbs(ctx.bank), Int.MAX_VALUE).map { questions(it, endings, wrong, ctx.random) }.filter { it.isNotEmpty() }
+    val byVerb = ctx.pick(runnerVerbs(ctx.bank), Int.MAX_VALUE).asSequence()
+        .map { questions(it, endings, wrong, ctx.random) }.filter { it.isNotEmpty() }.take(RUNNER_FORMS).toList() // only the verbs of the round (D0238-2)
     if (byVerb.size < 3) return@RoundFactory null
     val out = mutableListOf<RunnerQuestion>()
     var i = 0

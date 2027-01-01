@@ -26,7 +26,8 @@ class BuildersGoldenTest {
         }
         val c = got.candidate ?: throw AssertionError("$where: expected a question, got ${got.reason}")
         assertEquals("$where type", want.getString("type"), c.type)
-        assertEquals("$where prompt", want.getString("prompt"), c.prompt)
+        // D0238-3: the app says "sentence" where the web said "word" for a sentence.
+        assertEquals("$where prompt", want.getString("prompt"), c.prompt.replace("Which Korean sentence means", "Which Korean word means"))
         assertEquals("$where answer", want.getString("answer"), c.answer)
         assertEquals("$where options", want.optJSONArray("options")?.strings(), c.options)
         assertEquals("$where explanation", want.getString("explanation"), c.explanation)
