@@ -79,9 +79,9 @@ internal val DeckRowHeight = 72.dp
 @Composable
 private fun fixedHeight(base: Dp): Dp = LocalDensity.current.fontScale.let { if (it >= 1.3f) base * it else base }
 
-/** D0202-14: Beom's pose on a deck (official v3 poses, still WebP). */
+/** D0202-14: Beom's pose on a deck (art: D0235-1, still WebP). */
 enum class DeckPose(@DrawableRes val res: Int) {
-    Curious(R.drawable.beom_03_sentado_neutral), Wave(R.drawable.beom_10_saludo), Lurk(R.drawable.beom_08_al_acecho), Rest(R.drawable.beom_04_acostado_guino),
+    Curious(R.drawable.beom_mazo_curioso), Wave(R.drawable.beom_mazo_saluda), Lurk(R.drawable.beom_mazo_acecha), Rest(R.drawable.beom_mazo_calma),
 }
 
 /** Never studied → curious; something due → waves you over; only New/Study → lurks; nothing now → rests. */

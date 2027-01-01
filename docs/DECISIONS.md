@@ -4,6 +4,10 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2026-12-31 — Beom nuevo en los mazos (D0235-1)
+
+- **D0235-1 · Los 4 Beom de los mazos son los aprobados por el dueño el 31 de diciembre.** Reemplaza el arte de D0202-14; la regla de `deckPose`, los tamaños, el lugar y el fundido no cambian. Nunca estudiado → `beom_mazo_curioso`; `due > 0` → `beom_mazo_saluda`; `availableNow > 0` → `beom_mazo_acecha`; nada → `beom_mazo_calma`. WebP sin pérdida a 4 px por dp (256 px de ancho), copiados sin recomprimir ni recortar: ya están medidos para el corte de la tarjeta. Los 4 dibujos viejos se borran: nada más los usaba.
+
 ## 2026-12-31 — Entrega 0.21.5
 
 - **Versión** 0.21.5 (`versionCode` 26), rama `release/0.21.5` desde `main` con la #206 (D0234-1 a D0234-9): las 7 splash nuevas.
