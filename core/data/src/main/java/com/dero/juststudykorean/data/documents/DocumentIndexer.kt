@@ -11,6 +11,7 @@ import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.time.AppClock
 import com.dero.juststudykorean.korean.GENERAL_TOPIC
+import com.dero.juststudykorean.korean.extractGrammar
 import com.dero.juststudykorean.korean.extractPairs
 import com.dero.juststudykorean.korean.illustratesGrammar
 import com.dero.juststudykorean.korean.norm
@@ -105,23 +106,45 @@ class DocumentIndexer @Inject constructor(
      * QA round 1 (R1-15, R1-16): when a document is processed again, its cards follow the reader. A card whose example
      * is now a note of its word takes the word's example; a grammar sentence that was a card goes (its reviews stay:
      * your history). Coach decks and examples from other documents are not touched.
+     * D0236-6: a better reader cuts the text in other places, so a card is looked for in the whole document and never loses
+     * its reviews: it follows its word to its new chunk, and a word that is now a grammar point becomes that point's card.
+     * The example of a particle that was a card goes only if you never reviewed it.
      */
     suspend fun refreshCards(documentId: Long) = db.withWriteTransaction {
         val doc = db.documentsDao().all().firstOrNull { it.id == documentId } ?: return@withWriteTransaction
-        val chunks = notes.chunks(doc).associateBy { it.chromaId }
-        val pairs = HashMap<String, List<com.dero.juststudykorean.korean.VocabPair>>()
+        val chunks = notes.chunks(doc)
+        val byId = chunks.associateBy { it.chromaId }
+        val words = chunks.flatMap { c -> extractPairs(c).map { c to it } }.groupBy { norm(it.second.korean) }
+        val points = chunks.flatMap { c -> extractGrammar(c).map { c to it } }.groupBy { norm(it.second.pattern) }
+        val reviewed = db.flashcardReviewsDao().all().map { it.flashcardId }.toSet()
         for (card in db.flashcardsDao().all()) {
-            if (card.customDeckId != null || card.difficulty == GRAMMAR_CARD) continue
-            val chunk = chunks[card.sourceChunkId] ?: continue
-            val pair = pairs.getOrPut(chunk.chromaId) { extractPairs(chunk) }.firstOrNull { norm(it.korean) == norm(card.koreanWord) }
-            if (pair == null) {
-                if (illustratesGrammar(chunk, card.koreanWord)) db.flashcardsDao().delete(card)
+            if (card.customDeckId != null || card.sourceChunkId?.startsWith("$documentId:") != true) continue
+            val key = norm(card.koreanWord)
+            val found = words[key].takeIf { card.difficulty != GRAMMAR_CARD }?.let { all -> all.firstOrNull { it.first.chromaId == card.sourceChunkId } ?: all.first() }
+            if (found != null) {
+                val (chunk, pair) = found
+                var now = card.copy(sourceChunkId = chunk.chromaId)
+                val example = card.exampleSentence
+                if (example != null && pair.examples.none { it.first == example } && pair.notes.any { example in it }) {
+                    now = now.copy(exampleSentence = pair.exampleKo, exampleTranslation = pair.exampleEn)
+                }
+                if (now != card) db.flashcardsDao().update(now)
                 continue
             }
-            val example = card.exampleSentence ?: continue
-            if (pair.examples.none { it.first == example } && pair.notes.any { example in it }) {
-                db.flashcardsDao().update(card.copy(exampleSentence = pair.exampleKo, exampleTranslation = pair.exampleEn))
+            val point = points[key]?.let { all -> all.firstOrNull { it.first.chromaId == card.sourceChunkId } ?: all.first() }
+            if (point != null) {
+                val (ko, en) = point.second.examples.firstOrNull() ?: (null to null)
+                val meaning = point.second.meaning.cut(255)
+                val now = card.copy(difficulty = GRAMMAR_CARD, sourceChunkId = point.first.chromaId, back = meaning, translation = meaning, exampleSentence = ko, exampleTranslation = en)
+                if (now != card) db.flashcardsDao().update(now)
+                continue
             }
+            if (card.difficulty == GRAMMAR_CARD) continue
+            val own = byId[card.sourceChunkId]
+            val illustrates = own != null && card.koreanWord in own.text && illustratesGrammar(own, card.koreanWord)
+            val ofParticle = card.id !in reviewed && ' ' in card.koreanWord &&
+                points.values.any { all -> all.any { (_, p) -> p.kind == "particle" && p.examples.any { it.first.trimEnd('.').endsWith(card.koreanWord.trimEnd('.')) } } }
+            if (illustrates || ofParticle) db.flashcardsDao().delete(card)
         }
     }
 

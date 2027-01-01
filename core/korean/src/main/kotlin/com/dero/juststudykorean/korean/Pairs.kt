@@ -32,7 +32,7 @@ private fun readPairs(chunk: Chunk): List<VocabPair> {
     val section = (chunk.section ?: "").pyStrip()
     var body = lines.filter { it.pyStrip().isNotEmpty() }.map { it.pyStrip() }
     if (section.isNotEmpty() && body.isNotEmpty() && nfc(body[0]) == nfc(section)) body = body.drop(1)
-    if (isGrammarEntry(chunk.section, body) || isParticleTable(body)) return emptyList()
+    if (isGrammarEntry(chunk.section, body) || isParticleTable(body, chunk.section)) return emptyList()
     if (grammarTitleLine(section)) body = listOf(section) + body // its examples belong to that grammar point
     val pairs = linkedMapOf<String, VocabPair>()
     for (item in parseLines(body)) {
@@ -45,6 +45,14 @@ private fun readPairs(chunk: Chunk): List<VocabPair> {
     return pairs.values.toList()
 }
 
-/** R1-16 (the app departs from the web): a numbered sentence inside an explanation illustrates grammar; it is not a card. */
+private val LIST_TITLE = py("\\s*(?:vocabulary|words|sentences)\\b", ignoreCase = true)
+
+/** Under these titles (Vocabulary, Words, Sentences 26–50…) you list what you want as cards. */
+internal fun isListTitle(section: String?) = LIST_TITLE.pyMatch(section ?: "") != null
+
+/**
+ * R1-16 (the app departs from the web): a numbered sentence inside an explanation illustrates grammar; it is not a card.
+ * D0236-2: except under a list title, where every numbered entry is one.
+ */
 fun illustratesGrammar(chunk: Chunk, korean: String): Boolean =
-    chunk.contentType == "explanation" && com.dero.juststudykorean.korean.teacher.isSentence(korean)
+    chunk.contentType == "explanation" && !isListTitle(chunk.section) && com.dero.juststudykorean.korean.teacher.isSentence(korean)

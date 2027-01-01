@@ -78,4 +78,38 @@ class RefreshCardsTest {
         assertEquals("빨간 사과", cards.getValue(5).exampleSentence)
         assertEquals(1, db.flashcardReviewsDao().all().size) // your history stays
     }
+
+    /** D0236-6: the reader now cuts the text in other places. No card that goes on existing loses its reviews. */
+    @Test
+    fun aBetterReaderNeverLosesTheProgress() = runBlocking {
+        val particles = "에서부터\nFrom: a starting point\n집에서부터 걸었어요. — I walked from home.\n에다(가)\nOnto\n책상에다가 놓으세요. — Put it on the desk.\n" +
+            "도\nAlso (replaces 은/는)\n저도 차를 좋아해요. — I like tea too."
+        val grammar = "1. -네요\nMeaning: surprise\nExamples:\n좋네요. = Nice.\n7. 경우\nMeaning: case\nStructure:\n- V + 는 경우에\nExamples:\n늦는 경우에 전화하세요. = If you are late, call."
+        val pages = org.json.JSONArray()
+            .put(org.json.JSONObject().put("page_number", 1).put("section", "Vocabulary").put("text", "1. 우산 = Umbrella"))
+            .put(org.json.JSONObject().put("page_number", 2).put("section", "Particles").put("text", particles))
+            .put(org.json.JSONObject().put("page_number", 3).put("section", "Grammar").put("text", grammar))
+        File(context.filesDir, "${BackupFormat.FILES_DIR}/${BackupFormat.extractedEntry("1")}").writeText(org.json.JSONObject().put("pages", pages).toString())
+        val studied = { c: FlashcardsEntity -> c.copy(repetitions = 4, intervalHours = 240, dueAt = 99, ease = 2.1) }
+        db.flashcardsDao().insert(studied(card(1, "우산", "1:1:7", null, null))) // its chunk had another number
+        db.flashcardsDao().insert(studied(card(2, "경우", "1:3:0", null, null))) // it was read as a word
+        db.flashcardsDao().insert(card(3, "집에서부터 걸었어요", "1:2:0", null, null)) // never reviewed
+        db.flashcardsDao().insert(studied(card(4, "책상에다가 놓으세요", "1:2:0", null, null))) // reviewed
+        db.flashcardsDao().insert(studied(card(5, "도", "1:2:0", "은/는) 저도 차를 좋아해요.", "I like tea too.").copy(difficulty = 2, back = "Also (replaces", translation = "Also (replaces")))
+        for (id in listOf(1L, 2L, 4L, 5L)) db.flashcardReviewsDao().insert(FlashcardReviewsEntity(id, id, "good", 0, 24, 0))
+
+        indexer.refreshCards(1)
+
+        val cards = db.flashcardsDao().all().associateBy { it.id }
+        assertEquals(setOf(1L, 2L, 4L, 5L), cards.keys)
+        assertEquals(4, db.flashcardReviewsDao().all().size)
+        for (c in cards.values) assertEquals(listOf<Any>(4L, 240L, 99L, 2.1), listOf<Any>(c.repetitions, c.intervalHours, c.dueAt, c.ease))
+        assertEquals("1:1:0", cards.getValue(1).sourceChunkId)
+        assertEquals(listOf(2L, "case", "늦는 경우에 전화하세요."), cards.getValue(2).let { listOf(it.difficulty, it.back, it.exampleSentence) })
+        assertEquals(card(4, "책상에다가 놓으세요", "1:2:0", null, null).let(studied), cards.getValue(4)) // as it was: the owner decides
+        assertEquals(listOf("Also (replaces 은/는)", "저도 차를 좋아해요."), cards.getValue(5).let { listOf(it.back, it.exampleSentence) })
+        val once = db.flashcardsDao().all()
+        indexer.refreshCards(1)
+        assertEquals(once, db.flashcardsDao().all())
+    }
 }

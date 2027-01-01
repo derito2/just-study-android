@@ -4,6 +4,16 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — El lector de PDF entiende toda la plantilla (D0236-1…7)
+
+- **D0236-1 · Partículas por líneas.** La fila se reconoce por lo que es cada línea (partícula / función en inglés / «ejemplo — traducción»), no por la forma de la partícula: valen largas, con paréntesis o espacio (`에다(가)`, `을/를 통해(서)`), la función puede llevar dos puntos o nombrar coreano y el ejemplo puede empezar con un número. Una celda puede ocupar varias líneas. Lo de antes queda como segunda lectura, si encuentra más filas.
+- **D0236-2 · Bajo Vocabulary, Words o Sentences todo lo numerado es tarjeta**, aunque el trozo se clasifique como `explanation`. R1-16 sigue en los demás títulos.
+- **D0236-3 · Título de gramática sin guion:** `7. 경우` con `Meaning:` justo debajo y con `Structure:` o `Explanation:` es gramática; sin esas partes, palabra. Una palabra con `Meaning:` después de un punto de gramática vuelve al título de su lista.
+- **D0236-4 · Coreano entre paréntesis en el significado:** `= To smile (미소를 짓다)` se lee; el coreano pasa a nota. **Descartado:** dejarlo en el significado, que es lo que enseñan Quiz y las tarjetas: daría la respuesta.
+- **D0236-5 · Siglas** (2 a 6 mayúsculas: TV, KTX, TOPIK) dentro de una frase coreana: sigue siendo coreana. También si empieza con un número.
+- **D0236-6 · Los documentos ya subidos se leen otra vez solos, una vez** (`READER_VERSION`), desde el texto que MuPDF ya sacó: no hace falta el PDF y siguen disponibles mientras tanto. También después de importar un respaldo, que puede ser de una versión anterior. Cada tarjeta sigue a su palabra por todo el documento y conserva sus repasos; una palabra que ahora es gramática se vuelve la tarjeta de ese punto.
+- **D0236-7 · Ejemplos de partículas que eran tarjetas:** se borran solo las que nunca se repasaron. Las que tienen repasos se quedan como están hasta que el dueño decida.
+
 ## 2026-12-31 — Entrega 0.21.5
 
 - **Versión** 0.21.5 (`versionCode` 26), rama `release/0.21.5` desde `main` con la #206 (D0234-1 a D0234-9): las 7 splash nuevas.

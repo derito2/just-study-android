@@ -21,7 +21,6 @@ private val REF_BULLET = py("^\\s*[●•○◦▪\\-*]\\s*")
 private val REF_FIELD = py("^\\s*[●•○◦▪\\-*]?\\s*(?<key>[A-Za-z][A-Za-z ]{1,30}?)\\s*:\\s*(?<value>.*)$")
 private val CHOICE = py("^\\s*[A-F]\\)\\s*")
 private val SENTENCE_END = py("[.!?:)\\]\"”]$")
-private val TWO_LATIN = py("[A-Za-z]{2,}")
 
 private val MEANING_KEYS = setOf("meaning")
 private val STRUCTURE_KEYS = setOf("tense and structure", "structure", "forms", "form")
@@ -79,7 +78,7 @@ private fun patternPoint(chunk: Chunk, lines: List<String>): ReferencePoint? {
             part = "examples"
             continue
         }
-        if (part == "meaning" && HANGUL.containsMatchIn(line) && TWO_LATIN.find(line) == null) {
+        if (part == "meaning" && HANGUL.containsMatchIn(line) && !englishWord(line)) {
             point.examples += mutableListOf(line, "") // "비싸네요" under Meaning
             part = "examples"
             continue

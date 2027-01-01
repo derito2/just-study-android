@@ -30,6 +30,7 @@ import com.dero.juststudykorean.ui.navigation.AppScaffold
 import com.dero.juststudykorean.ui.splash.SplashOverlay
 import com.dero.juststudykorean.ui.splash.SplashPreload
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
+import com.dero.juststudykorean.korean.READER_VERSION
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             indexer.ensureIndex()
+            if (prefs.readerVersion.first() < READER_VERSION) { queue.readAgain(); prefs.setReaderVersion(READER_VERSION) }
             if (queue.hasWork()) ProcessingService.start(this@MainActivity)
         }
         setContent {

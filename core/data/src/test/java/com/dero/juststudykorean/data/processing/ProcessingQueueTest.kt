@@ -125,6 +125,30 @@ class ProcessingQueueTest {
         assertEquals(chunks.sumOf { referencePoints(it).size }, rows(id)["grammar_points"])
     }
 
+    /** D0236-6: after an update your documents are read again without the PDF, and keep what you had. */
+    @Test
+    fun anUpdatedReaderReadsYourDocumentsAgainWithoutThePdf() = runBlocking {
+        val first = upload("first")
+        val second = upload("second")
+        queue.runAll()
+        val before = listOf(first, second).map { rows(it) }
+        val text = files.extracted(first).readText()
+        db.grammarPointsDao().all().forEach { db.grammarPointsDao().delete(it) } // as an older reader left it
+        db.notesFtsDao().deleteAll()
+        db.documentsDao().all().forEach { db.documentsDao().update(it.copy(warnings = "[\"Page 2 has no text\"]")) }
+
+        queue.readAgain()
+        assertEquals("they can be studied meanwhile", listOf("ready", "ready"), db.documentsDao().all().map { it.status })
+        queue.runAll()
+
+        assertEquals(before, listOf(first, second).map { rows(it) })
+        assertEquals("MuPDF did not read them again", 2, parses.get())
+        assertEquals(text, files.extracted(first).readText())
+        assertEquals(List(2) { "[\"Page 2 has no text\"]" }, db.documentsDao().all().map { it.warnings })
+        assertEquals(listOf("ready", "ready"), db.documentsDao().all().map { it.status })
+        assertFalse(queue.hasWork())
+    }
+
     @Test
     fun samePdfTwiceIsRejected() = runBlocking {
         upload("same")

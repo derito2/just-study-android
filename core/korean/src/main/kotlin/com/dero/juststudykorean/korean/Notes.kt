@@ -49,12 +49,29 @@ internal fun usesEntry(korean: String, phrase: String): Boolean {
     }
 }
 
+private val ACRONYM = Regex("(?<![A-Za-z])[A-Z]{2,6}(?![A-Za-z])")
+
+/** D0236-5: a Korean sentence may carry acronyms (TV, KTX, TOPIK); without them, it has no Latin letter left. */
+internal fun noAcronyms(text: String) = ACRONYM.replace(text, "").pyStrip()
+
+private val STARTS_KOREAN = py("[\\d ]*[$H]") // "10시에 만나요", "TV를 봐요" (without its acronym)
+
 internal fun nfc(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
 
-internal fun cleanEnglish(text: String, maxChars: Int = MAX_ENGLISH_CHARS): String? {
+private val KOREAN_PAREN = py("\\s*\\(([^()]*[$H][^()]*)\\)")
+
+/** [koreanInParentheses]: "To smile (미소를 짓다)" is a meaning too (a numbered entry's, D0236-4). */
+internal fun cleanEnglish(text: String, maxChars: Int = MAX_ENGLISH_CHARS, koreanInParentheses: Boolean = false): String? {
     val t = text.pyStrip().trimEnd('.').pyStrip()
-    if (t.isEmpty() || t.pyLen > maxChars || NOTE_HANGUL.containsMatchIn(t)) return null
-    return if (LATIN.containsMatchIn(t)) t else null
+    val english = if (koreanInParentheses) KOREAN_PAREN.replace(t, "") else t
+    if (t.pyLen > maxChars || NOTE_HANGUL.containsMatchIn(english)) return null
+    return if (LATIN.containsMatchIn(english)) t else null
+}
+
+/** Its Korean in parentheses becomes a note: the meaning is what the quiz and the cards show, and it would give the answer away. */
+private fun NoteItem.koreanToNotes() = apply {
+    KOREAN_PAREN.findAll(english).forEach { notes += it.groupValues[1].pyStrip() }
+    english = KOREAN_PAREN.replace(english, "").pyStrip()
 }
 
 /**
@@ -63,7 +80,7 @@ internal fun cleanEnglish(text: String, maxChars: Int = MAX_ENGLISH_CHARS): Stri
  */
 internal fun splitPair(input: String, maxEnglish: Int = MAX_ENGLISH_CHARS): Triple<String, String?, String>? {
     val text = input.pyStrip()
-    if (text.isEmpty() || (NOTE_HANGUL.pyMatch(text) == null && GRAMMAR_HEAD.pyMatch(text) == null)) return null
+    if (text.isEmpty() || (STARTS_KOREAN.pyMatch(noAcronyms(text)) == null && GRAMMAR_HEAD.pyMatch(text) == null)) return null
     for (sep in SEP.findAll(text)) {
         var left = text.substring(0, sep.range.first).pyStrip()
         val right = text.substring(sep.range.last + 1).pyStrip()
@@ -73,8 +90,8 @@ internal fun splitPair(input: String, maxEnglish: Int = MAX_ENGLISH_CHARS): Trip
             rom = roman.groups["rom"]!!.value.pyStrip()
             left = left.substring(0, roman.range.first).pyStrip()
         }
-        if (LATIN.containsMatchIn(left)) return null // the English is before the separator
-        val english = cleanEnglish(right, maxEnglish)
+        if (LATIN.containsMatchIn(noAcronyms(left))) return null // the English is before the separator
+        val english = cleanEnglish(right, maxEnglish, koreanInParentheses = maxEnglish == Int.MAX_VALUE)
         return if (english != null) Triple(left, rom, english) else null
     }
     return null
@@ -90,7 +107,7 @@ private fun example(text: String): Pair<String, String>? {
         return null
     }
     splitPair(text)?.let { return it.first to it.third }
-    if (NOTE_HANGUL.containsMatchIn(text) && !LATIN.containsMatchIn(text)) return text to ""
+    if (NOTE_HANGUL.containsMatchIn(text) && !LATIN.containsMatchIn(noAcronyms(text))) return text to ""
     return null
 }
 
@@ -103,7 +120,8 @@ private fun addDetail(item: NoteItem, raw: String) {
         val value = label.groups["value"]!!.value.pyStrip()
         when {
             key == "meaning" && item.english.isEmpty() ->
-                item.english = if (item.grammar && LATIN.containsMatchIn(value)) value.trimEnd('.') else cleanEnglish(value) ?: ""
+                if (item.grammar && LATIN.containsMatchIn(value)) item.english = value.trimEnd('.')
+                else { item.english = cleanEnglish(value, koreanInParentheses = item.numbered) ?: ""; item.koreanToNotes() }
             key == "translation" && item.examples.isNotEmpty() && item.examples.last().second.isEmpty() ->
                 item.examples[item.examples.lastIndex] = item.examples.last().first to value
             key in setOf("example", "examples", "ex") && value.isNotEmpty() ->
@@ -134,7 +152,7 @@ private fun legacyHead(input: String): Pair<String, String?>? {
         rom = roman.groups["rom"]!!.value.pyStrip()
         text = text.substring(0, roman.range.first).pyStrip()
     }
-    if (text.isNotEmpty() && NOTE_HANGUL.pyMatch(text) != null && !LATIN.containsMatchIn(text) && !SEP.containsMatchIn(text)) return text to rom
+    if (STARTS_KOREAN.pyMatch(noAcronyms(text)) != null && !LATIN.containsMatchIn(noAcronyms(text)) && !SEP.containsMatchIn(text)) return text to rom
     return null
 }
 
@@ -153,7 +171,7 @@ internal fun parseLines(lines: List<String>): List<NoteItem> {
             val text = line.substring(numbered.range.last + 1)
             val pair = splitPair(text, Int.MAX_VALUE)
             if (pair != null) {
-                current = NoteItem(pair.first, pair.third, pair.second, numbered = true).also { items += it }
+                current = NoteItem(pair.first, pair.third, pair.second, numbered = true).koreanToNotes().also { items += it }
                 continue
             }
             if (GRAMMAR_HEAD.pyMatch(text) != null && !SEP.containsMatchIn(text)) {

@@ -3,13 +3,16 @@ package com.dero.juststudykorean.korean
 // Port of backend/app/rag/chunker.py (extracted text -> chunks with metadata, deterministic rules),
 // checked against golden/chunks/*.json.
 
+/** Raise it when the rules read more or differently: the app reads your documents again, once (D0236-6). */
+const val READER_VERSION = 1
+
 const val MAX_CHARS = 450
 const val GRAMMAR_MAX_CHARS = 1500
 const val GENERAL_TOPIC = "General"
 
 internal val HANGUL = py("[\\u3131-\\u318e\\uac00-\\ud7a3]")
 internal val LATIN = py("[A-Za-z]")
-private val UNIT_START = py("^(\\d{1,3}[.)]|[-•*])\\s+")
+internal val UNIT_START = py("^(\\d{1,3}[.)]|[-•*])\\s+")
 private val HEADING = py("^## (.+)$")
 private val QUESTION_START = py(
     "^\\s*(\\d{1,3}[.)]\\s*)?(what|which|how|why|choose|select|complete|fill|translate|write|match|circle|identify)\\b",
@@ -32,6 +35,8 @@ private val KOREAN_ONLY = py("^[^A-Za-z]*[\\u3131-\\ud7a3][^A-Za-z]*$")
 internal val PARTICLE_CELL = py("^(?:\\([으이]\\))?[\\uac00-\\ud7a3]{1,3}(/(?:\\([으이]\\))?[\\uac00-\\ud7a3]{1,3})?$")
 private val NUMBERED_UNIT = py("^\\d{1,3}[.)]\\s")
 private val NUMBERED_PATTERN = py("^\\s*\\d{1,3}[.)]\\s*(?:-|~|\\(으\\)|\\(이\\))\\s*\\(?[\\u3131-\\ud7a3][^=]*$")
+private val PLAIN_TITLE = py("^\\s*\\d{1,3}[.)]\\s+[^=]*[\\u3131-\\ud7a3][^=]*$")
+private val GRAMMAR_ONLY_PART = py("^\\s*(Tense and structure|Structure|Explanation)\\s*:", ignoreCase = true)
 private val SENTENCE_END = py("[.!?](\\s|$)")
 
 /** One page of the extracted text (data/extracted, the parser's output). Only what chunking reads. */
@@ -59,11 +64,12 @@ data class Chunk(
 fun isGrammarEntry(section: String?, lines: List<String>): Boolean =
     !section.isNullOrEmpty() &&
         HANGUL.containsMatchIn(section) &&
-        PATTERN_HEADING.containsMatchIn(section) &&
+        (PATTERN_HEADING.containsMatchIn(section) || (PLAIN_TITLE.pyMatch(section) != null && lines.any { GRAMMAR_ONLY_PART.pyMatch(it) != null })) &&
         lines.any { MEANING_LINE.pyMatch(it) != null } &&
-        lines.any { GRAMMAR_PART.pyMatch(it) != null || EXAMPLE_PAIR.pyMatch(it) != null || KOREAN_ONLY.pyMatch(it) != null }
+        lines.any { GRAMMAR_PART.pyMatch(it) != null || noAcronyms(it).let { l -> EXAMPLE_PAIR.pyMatch(l) != null || KOREAN_ONLY.pyMatch(l) != null } }
 
-fun isParticleTable(lines: List<String>): Boolean {
+fun isParticleTable(lines: List<String>, section: String? = null): Boolean {
+    if (!isListTitle(section) && particleRows(lines).size >= 3) return true
     val cells = lines.count { PARTICLE_CELL.pyMatch(it.pyStrip()) != null }
     val examples = lines.count { " — " in it }
     return cells >= 3 && examples >= 3
@@ -163,18 +169,33 @@ private fun units(lines: List<String>): List<String> {
     return out
 }
 
-private fun grammarTitle(line: String, after: List<String>) = NUMBERED_PATTERN.pyMatch(line) != null && after.any { MEANING_LINE.pyMatch(it) != null }
+private fun meaningAt(lines: List<String>, i: Int) = i < lines.size && MEANING_LINE.pyMatch(lines[i]) != null
+
+/** "3. -네요" with its Meaning below or, D0236-3, "7. 경우" whose entry has a Structure or an Explanation (a word with a Meaning has neither). */
+private fun grammarTitle(lines: List<String>, i: Int): Boolean {
+    if (NUMBERED_PATTERN.pyMatch(lines[i]) != null) return meaningAt(lines, i + 1) || meaningAt(lines, i + 2)
+    if (PLAIN_TITLE.pyMatch(lines[i]) == null || !meaningAt(lines, i + 1)) return false
+    var examples = false // below "Examples:" a number is an example's, not the next entry's
+    for (k in i + 2 until lines.size) {
+        if (GRAMMAR_ONLY_PART.pyMatch(lines[k]) != null) return true
+        if (EXAMPLE_LINE.pyMatch(lines[k]) != null) examples = true
+        if (HEADING.pyMatch(lines[k]) != null || (NUMBERED_UNIT.pyMatch(lines[k]) != null && (!examples || meaningAt(lines, k + 1)))) return false
+    }
+    return false
+}
 
 private fun pageSegments(page: ExtractedPage): List<Pair<String?, List<String>>> {
     var section = page.section
+    var title = page.section // the last "## " title: what is not grammar goes back to it
     val segments = mutableListOf<Pair<String?, MutableList<String>>>(section to mutableListOf())
     val lines = page.text.pySplitlines()
     lines.forEachIndexed { i, line ->
         val heading = HEADING.pyMatch(line)
         when {
-            heading != null -> { section = heading.groupValues[1].pyStrip(); segments += section to mutableListOf() }
-            grammarTitle(line, lines.subList(minOf(i + 1, lines.size), minOf(i + 3, lines.size))) -> {
-                section = line.pyStrip(); segments += section to mutableListOf()
+            heading != null -> { section = heading.groupValues[1].pyStrip(); title = section; segments += section to mutableListOf() }
+            grammarTitle(lines, i) -> { section = line.pyStrip(); segments += section to mutableListOf() }
+            section != title && PLAIN_TITLE.pyMatch(line) != null && meaningAt(lines, i + 1) -> { // a word after a grammar point
+                section = title; segments += section to mutableListOf(line.pyStrip())
             }
             line.pyStrip().isNotEmpty() -> segments.last().second += line.pyStrip()
         }
@@ -227,7 +248,7 @@ private fun segmentPieces(segment: Segment, maxChars: Int): List<Piece> {
     val (section, lines) = segment.section to segment.lines
     val kind = when {
         isGrammarEntry(section, lines) -> "grammar"
-        isParticleTable(lines) -> "table"
+        isParticleTable(lines, section) -> "table"
         else -> return pack(units(lines), maxChars).map { Piece(section, it, false, null) }
     }
     val body = lines.joinToString("\n")
