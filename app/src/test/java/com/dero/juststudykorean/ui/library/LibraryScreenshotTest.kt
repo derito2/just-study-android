@@ -153,6 +153,12 @@ class LibraryScreenshotTest {
 
     @Test fun deleteDialogKeep130() = at130 { snap("library_delete_dialog_keep_130", fontScale = 1.3f) { Deleting(keep = true) } }
 
+    private val longName = "Extra_Korean_Unit1_Lessons_1-25_Summer.pdf"
+
+    @Test fun deleteDialogLong() = snap("library_delete_dialog_long") { Deleting(file = longName) }
+
+    @Test fun deleteDialogLong130() = at130 { snap("library_delete_dialog_long_130", fontScale = 1.3f) { Deleting(file = longName) } }
+
     @Test fun deleteDialogNotes() = snap("library_delete_dialog_notes") { Deleting(file = "Notes.pdf", goes = WhatGoes(8, 0, 0, 0)) }
 
     private val words = listOf(

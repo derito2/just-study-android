@@ -98,12 +98,13 @@ class DeleteModeTest {
         show()
         tap("Delete files")
         tap("Delete Unit 2.pdf")
-        compose.onNodeWithText("$goneText 12 are also in other PDFs and stay. $last").assertExists()
+        compose.onNodeWithText("Delete Unit 2.pdf?").assertExists()
+        compose.onNodeWithText("$goneText 12 are also in other PDFs and stay.$last").assertExists()
         tap("Cancel")
         assertEquals(emptyList<Any>(), deleted)
         tap("Delete Unit 2.pdf")
         compose.onNodeWithText("Keep its flashcards").performClick()
-        compose.onNodeWithText("This deletes 94 quiz answers. Its 246 flashcards stay, with their reviews. 12 are also in other PDFs and stay. $last").assertExists()
+        compose.onNodeWithText("This deletes 94 quiz answers. Its 246 flashcards stay, with their reviews. 12 are also in other PDFs and stay.$last").assertExists()
         tap("Delete")
         assertEquals(listOf(2L to false), deleted)
         count("Delete Unit 1.pdf", 1) // still deleting
@@ -114,16 +115,16 @@ class DeleteModeTest {
     }
 
     private val goneText = "This deletes 246 flashcards, their reviews and 94 quiz answers."
-    private val last = "This can't be undone. Your streak and study time stay."
+    private val last = "\n\nThis can't be undone. Your streak and study time stay."
 
     @Test
     fun theDialogSaysOnlyWhatThereIs() {
-        assertEquals("$goneText $last", deleteText(WhatGoes(246, 31, 94, 0), keep = false))
-        assertEquals("This deletes 1 flashcard and 1 quiz answer. 1 is also in another PDF and stays. $last", deleteText(WhatGoes(1, 0, 1, 1), keep = false))
-        assertEquals("This deletes the PDF and its text. Its 3 flashcards are also in other PDFs and stay. $last", deleteText(WhatGoes(0, 0, 0, 3), keep = false))
-        assertEquals("This deletes the PDF and its text. Its flashcard stays, with its reviews. $last", deleteText(WhatGoes(1, 1, 0, 0), keep = true))
-        assertEquals("This deletes the PDF and its text. $last", deleteText(WhatGoes(0, 0, 0, 0), keep = false))
-        assertEquals("This deletes 8 flashcards. Every note you wrote in Notes goes too. $last", deleteText(WhatGoes(8, 0, 0, 0), keep = false, notes = true))
+        assertEquals("$goneText$last", deleteText(WhatGoes(246, 31, 94, 0), keep = false))
+        assertEquals("This deletes 1 flashcard and 1 quiz answer. 1 is also in another PDF and stays.$last", deleteText(WhatGoes(1, 0, 1, 1), keep = false))
+        assertEquals("This deletes the PDF and its text. Its 3 flashcards are also in other PDFs and stay.$last", deleteText(WhatGoes(0, 0, 0, 3), keep = false))
+        assertEquals("This deletes the PDF and its text. Its flashcard stays, with its reviews.$last", deleteText(WhatGoes(1, 1, 0, 0), keep = true))
+        assertEquals("This deletes the PDF and its text.$last", deleteText(WhatGoes(0, 0, 0, 0), keep = false))
+        assertEquals("This deletes 8 flashcards. Every note you wrote in Notes goes too.$last", deleteText(WhatGoes(8, 0, 0, 0), keep = false, notes = true))
     }
 
     @Test

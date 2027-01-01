@@ -191,7 +191,7 @@ fun LibraryContent(
 /** D0240-8: [goes] null while it is counted; [keep]: «Keep its flashcards» is ticked. */
 @Composable
 internal fun DeleteDialog(filename: String, goes: WhatGoes?, keep: Boolean, onKeep: (Boolean) -> Unit, onDismiss: () -> Unit, onDelete: () -> Unit) = JsDialog(
-    null, null,
+    "Delete ${filename.replace("_", "_\u200B")}?", null, // a long name goes on in the next line, after a "_"
     if (goes == null) "Counting its flashcards…" else deleteText(goes, keep, notes = filename == NOTES_PDF),
     onDismiss,
     confirm = { m -> StickerButton("Delete", onDelete, m, enabled = goes != null, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
@@ -225,8 +225,7 @@ internal fun deleteText(w: WhatGoes, keep: Boolean, notes: Boolean = false): Str
             else -> if (w.cards == 0) "Its ${w.shared} flashcards are also in other PDFs and stay." else "${w.shared} are also in other PDFs and stay."
         },
         "Every note you wrote in Notes goes too.".takeIf { notes },
-        "This can't be undone. Your streak and study time stay.",
-    ).joinToString(" ")
+    ).joinToString(" ") + "\n\nThis can't be undone. Your streak and study time stay."
 }
 
 /** Upload a PDF: dashed 2 dp `field` border, 24 dp padding, centered; Choose files opens SAF (several PDFs at once). */
