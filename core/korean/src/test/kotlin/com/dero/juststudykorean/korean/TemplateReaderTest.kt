@@ -176,6 +176,30 @@ class TemplateReaderTest {
         bothRead("${lines(talk.first to english)}\n$one\n오래 해요.\nTranslation: I like walking slowly.", talk.first to english, "$one 오래 해요." to "I like walking slowly.")
     }
 
+    private val thanks = "고마워요! — 뭘요." to "Thanks! — It's nothing"
+
+    /** D0236-9: a dialogue in one line, "A — B = X — Y": its translation starts at the "=". */
+    @Test
+    fun aDialogueInOneLine() {
+        bothRead("${thanks.first} = ${thanks.second}.\n${talk.first} = We talk while eating.", thanks, talk.first to "We talk while eating")
+        bothRead("1. ${thanks.first} = ${thanks.second}.\n2. TV 봐요? — 아니요, 자요. = Watching TV? — No, sleeping.", thanks, "TV 봐요? — 아니요, 자요." to "Watching TV? — No, sleeping")
+    }
+
+    @Test
+    fun aDialogueUnderAWordAndAsANumberedSentence() {
+        assertEquals(listOf(thanks), words("## Vocabulary\n1. 뭘요 = It's nothing\n${thanks.first} = ${thanks.second}.").single().examples)
+        assertEquals(thanks, words("## Sentences\n1. ${thanks.first} = ${thanks.second}\n2. 지갑 = Wallet").first().let { it.korean to it.english })
+    }
+
+    /** With a dash alone, with English before the "=" and in the particles, the dash goes on separating. */
+    @Test
+    fun theOtherDashesAreReadAsBefore() {
+        bothRead("${talk.first} — We talk while eating.", talk.first to "We talk while eating")
+        bothRead("${walk.first} — I walk, x = y.", walk.first to "I walk, x = y")
+        val rows = "## Particles\n도\nAlso\n저도 차를 좋아해요. — I like tea too.\n만\nOnly\n물만 마셔요. — I only drink water (only = just).\n에\nPlace\n서랍 속에 있어요. — It is in the drawer."
+        assertEquals(listOf("저도 차를 좋아해요." to "I like tea too.", "물만 마셔요." to "I only drink water (only = just).", "서랍 속에 있어요." to "It is in the drawer."), grammar(rows).map { it.examples.single() })
+    }
+
     @Test
     fun englishFirstIsStillNotAKoreanEntry() = assertEquals(emptyList<VocabPair>(), words("## Vocabulary\n1. TV = 텔레비전\n2. To watch TV = 텔레비전을 보다"))
 }

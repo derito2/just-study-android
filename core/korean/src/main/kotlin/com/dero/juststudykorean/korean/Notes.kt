@@ -81,7 +81,11 @@ private fun NoteItem.koreanToNotes() = apply {
 internal fun splitPair(input: String, maxEnglish: Int = MAX_ENGLISH_CHARS): Triple<String, String?, String>? {
     val text = input.pyStrip()
     if (text.isEmpty() || (STARTS_KOREAN.pyMatch(noAcronyms(text)) == null && GRAMMAR_HEAD.pyMatch(text) == null)) return null
+    // D0236-9: in a dialogue, "A — B = X — Y", the dash before the "=" is part of the Korean.
+    val before = text.substringBefore('=', "")
+    val start = if ('—' in before && !LATIN.containsMatchIn(noAcronyms(before))) before.length else 0
     for (sep in SEP.findAll(text)) {
+        if (sep.range.last < start) continue
         var left = text.substring(0, sep.range.first).pyStrip()
         val right = text.substring(sep.range.last + 1).pyStrip()
         if (left.isEmpty() || !NOTE_HANGUL.containsMatchIn(left)) continue
@@ -140,8 +144,9 @@ private fun addDetail(item: NoteItem, raw: String) {
  */
 private fun aboutAnother(item: NoteItem, text: String): Boolean {
     if (item.grammar) return false
-    if (!text.startsWith("==") && !ARROW.containsMatchIn(text) && splitPair(text) == null) return false
-    val korean = text.removePrefix("==").split(SEP, limit = 2)[0].pyStrip()
+    val pair = splitPair(text)
+    if (!text.startsWith("==") && !ARROW.containsMatchIn(text) && pair == null) return false
+    val korean = pair?.first ?: text.removePrefix("==").split(SEP, limit = 2)[0].pyStrip()
     return korean.isNotEmpty() && !usesEntry(item.korean, korean)
 }
 
