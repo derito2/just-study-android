@@ -57,7 +57,7 @@ class ReprocessAndDeleteTest {
         val good: (File) -> ParsedDocument = { ParsedDocument(1, listOf(PageContent(1, text, emptyList(), "Vocabulary", emptyList(), 0, text.length)), text.length, 0, 0, listOf("a warning")) }
         reader = good
         val id = upload("messy"); queue.runAll()
-        files.writeExtracted(id, files.extracted(id).readText().replace("\\napple", "\\napple\\n사과 = apple")) // what accepting a messy pair writes
+        files.writeExtracted(id, files.extracted(id).readText().replace("\\napple", "\\napple\\n사과 = apple")) // what 추가 wrote (D0237-1)
         indexer.index(id)
         val before = db.documentsDao().all().single(); val rows = db.notesFtsDao().count()
 

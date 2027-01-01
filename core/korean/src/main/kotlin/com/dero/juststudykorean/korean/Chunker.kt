@@ -38,6 +38,8 @@ private val NUMBERED_PATTERN = py("^\\s*\\d{1,3}[.)]\\s*(?:-|~|\\(으\\)|\\(이\
 private val PLAIN_TITLE = py("^\\s*\\d{1,3}[.)]\\s+[^=]*[\\u3131-\\ud7a3][^=]*$")
 private val GRAMMAR_ONLY_PART = py("^\\s*(Tense and structure|Structure|Explanation)\\s*:", ignoreCase = true)
 private val SENTENCE_END = py("[.!?](\\s|$)")
+private val ADDED_WORD = py("^[가-힣]+(?: [가-힣]+)* = \\S[^=]*$") // what 추가 wrote in Library up to 0.21.5
+private val OPTIONAL = Regex("\\((.+?)\\)")
 
 /** One page of the extracted text (data/extracted, the parser's output). Only what chunking reads. */
 data class ExtractedPage(val pageNumber: Int, val section: String?, val text: String, val tables: List<String> = emptyList())
@@ -244,6 +246,22 @@ private fun documentSegments(pages: List<ExtractedPage>): List<Segment> {
 
 private data class Piece(val section: String?, val body: String, val isTable: Boolean, val kind: String?)
 
+/** "은/는" -> 은, 는; "(으)로" -> 로, 으로. */
+private fun particleForms(pattern: String) = koreanVariants(pattern).flatMap { listOf(it.replace(OPTIONAL, ""), it.replace(OPTIONAL, "$1")) }.map(::norm)
+
+/**
+ * D0237-2: the words you added in Library are lines at the end of their page. Below a particles group they are words of
+ * their own, not the end of its last example, without the particles the document already has.
+ */
+private fun addedWords(segment: Segment, particles: Set<String>): Piece? {
+    if (!isParticleTable(segment.lines, segment.section)) return null
+    val added = segment.lines.takeLastWhile { ADDED_WORD.pyMatch(it) != null }
+    if (added.isEmpty()) return null
+    segment.lines = segment.lines.dropLast(added.size)
+    val body = added.filter { norm(it.substringBefore(" = ")) !in particles }.joinToString("\n")
+    return Piece(segment.section, body, false, classify(body))
+}
+
 private fun segmentPieces(segment: Segment, maxChars: Int): List<Piece> {
     val (section, lines) = segment.section to segment.lines
     val kind = when {
@@ -260,7 +278,12 @@ private fun segmentPieces(segment: Segment, maxChars: Int): List<Piece> {
 /** Chunks never cross sections and, except a grammar point that goes on in the next page, never pages. */
 fun chunkDocument(documentId: Long, filename: String, pages: List<ExtractedPage>, maxChars: Int = MAX_CHARS): List<Chunk> {
     val byPage = linkedMapOf<Int, MutableList<Piece>>()
-    for (segment in documentSegments(pages)) byPage.getOrPut(segment.page) { mutableListOf() } += segmentPieces(segment, maxChars)
+    val segments = documentSegments(pages)
+    val particles = segments.filter { isParticleTable(it.lines, it.section) }.flatMap { particleRows(it.lines) }.flatMap { particleForms(it.pattern) }.toSet()
+    for (segment in segments) {
+        val added = addedWords(segment, particles)
+        byPage.getOrPut(segment.page) { mutableListOf() } += segmentPieces(segment, maxChars) + listOfNotNull(added)
+    }
     val chunks = mutableListOf<Chunk>()
     for (page in pages) {
         val pieces = byPage[page.pageNumber].orEmpty().toMutableList()

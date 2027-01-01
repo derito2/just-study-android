@@ -60,7 +60,7 @@ class DocumentIndexer @Inject constructor(
 ) {
     /** EXTRACTING: the parsed pages to extracted/<id>.json (the web's asdict(page)) and the document's counts. */
     /**
-     * Reprocessing (phase 7): the words added from messy notes (MessyNotes.accept) are "Korean = English" lines of the
+     * Reprocessing (phase 7): the words you added in Library up to 0.21.5 (추가, D0237-1) are "Korean = English" lines of the
      * extracted text, not of the PDF. Per page, the ones of the old text that the new one doesn't have; MuPDF gives the
      * same text for the same PDF, so these are only the added ones.
      */
