@@ -84,6 +84,15 @@ class SettingsViewModelTest {
         }
     }
 
+    /** D0236-6: an older app may have read what the backup brings. */
+    @Test
+    fun importingABackupReadsItsDocumentsAgainAtTheNextOpen() {
+        kotlinx.coroutines.runBlocking { app.prefs.setReaderVersion(com.dero.juststudykorean.korean.READER_VERSION) }
+        vm.import(Uri.fromFile(File("../golden/db/fixture.jsbackup.zip")))
+        done()
+        assertEquals(0, kotlinx.coroutines.runBlocking { app.prefs.readerVersion.first() })
+    }
+
     @Test
     fun aFileThatIsNotABackupChangesNothingAndSaysSo() {
         vm.import(Uri.fromFile(File("../golden/db/does-not-exist.zip")))

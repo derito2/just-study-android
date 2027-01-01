@@ -15,12 +15,10 @@ class ParticleRowsTest {
     private val subject = listOf("이/가", "Subject", "고양이가 집 뒤에 숨었어요. — The cat hid behind the house.")
 
     @Test
-    fun hangulInTheFunctionCutsItThere() {
-        // The function line goes in English only (NOTES_TEMPLATE.md §3): the reader cuts it at the first Hangul
-        // and the rest goes to the front of the example.
+    fun hangulInTheFunctionStaysInIt() { // D0236-1: it was cut there and the rest went to the example
         val p = particles(also, only, of).single { it.pattern == "도" }
-        assertEquals("Also, too (replaces", p.meaning)
-        assertEquals("은/는, 이/가, 을/를) 저도 커피를 좋아해요." to "I like coffee too.", p.examples.single())
+        assertEquals("Also, too (replaces 은/는, 이/가, 을/를)", p.meaning)
+        assertEquals("저도 커피를 좋아해요." to "I like coffee too.", p.examples.single())
     }
 
     @Test

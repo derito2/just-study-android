@@ -138,6 +138,9 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     /** D021-14: fsrs_state was written from the whole review history once (first open on 0.21). */
     val fsrsBuilt: Flow<Boolean> = store.data.map { it[FSRS_BUILT] ?: false }
     suspend fun setFsrsBuilt(built: Boolean) { store.edit { it[FSRS_BUILT] = built } }
+    /** D0236-6: the READER_VERSION your documents were last read with. */
+    val readerVersion: Flow<Int> = store.data.map { it[READER] ?: 0 }
+    suspend fun setReaderVersion(version: Int) { store.edit { it[READER] = version } }
     suspend fun setChartUnit(unit: TimelineUnit) { store.edit { it[CHART_UNIT] = unit.name } }
     suspend fun setLastStreak(days: Int) { store.edit { it[LAST_STREAK] = days } }
     suspend fun setQuizForm(f: QuizForm) {
@@ -153,6 +156,7 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
         val BAR_ORDER = stringPreferencesKey("bar_order")
+        val READER = intPreferencesKey("reader_version")
         val DECKS_LAYOUT = stringPreferencesKey("decks_layout")
         val SKIPPED_DUPLICATES = stringSetPreferencesKey("skipped_duplicates")
         val GAMES_SPEAK_WORD = booleanPreferencesKey("games_speak_word")

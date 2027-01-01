@@ -21,7 +21,6 @@ private val REF_BULLET = py("^\\s*[●•○◦▪\\-*]\\s*")
 private val REF_FIELD = py("^\\s*[●•○◦▪\\-*]?\\s*(?<key>[A-Za-z][A-Za-z ]{1,30}?)\\s*:\\s*(?<value>.*)$")
 private val CHOICE = py("^\\s*[A-F]\\)\\s*")
 private val SENTENCE_END = py("[.!?:)\\]\"”]$")
-private val TWO_LATIN = py("[A-Za-z]{2,}")
 
 private val MEANING_KEYS = setOf("meaning")
 private val STRUCTURE_KEYS = setOf("tense and structure", "structure", "forms", "form")
@@ -63,9 +62,9 @@ private fun patternPoint(chunk: Chunk, lines: List<String>): ReferencePoint? {
             key == "anki answer" -> { part = ""; continue }
         }
         if (part == "choices" && CHOICE.pyMatch(line) != null) continue
-        if (key == "translation" && point.examples.isNotEmpty() && part in setOf("examples", "")) {
+        if (key == "translation" && point.examples.isNotEmpty() && part in setOf("examples", "translation", "")) {
             point.examples.last()[1] = value
-            part = "examples"
+            part = "translation"
             continue
         }
         if (key in MEANING_KEYS) { part = "meaning"; if (value.isNotEmpty()) meaning += value; continue }
@@ -73,13 +72,13 @@ private fun patternPoint(chunk: Chunk, lines: List<String>): ReferencePoint? {
         if (key in EXAMPLE_KEYS) { part = "examples"; if (value.isNotEmpty()) point.examples += mutableListOf(value, ""); continue }
         if (key in EXPLANATION_KEYS) { part = "explanation"; if (value.isNotEmpty()) point.explanation += value; continue }
         val pair = if (part != "choices") splitPair(NUMBERED.replace(line) { it.groups["rest"]!!.value }) else null
-        if (pair != null && part in setOf("meaning", "examples", "")) {
+        if (pair != null && part in setOf("meaning", "examples", "translation", "")) {
             // Simple format: "먹는 것 같아요 = I think that I'm eating", with or without "Examples:".
             point.examples += mutableListOf(pair.first, pair.third)
             part = "examples"
             continue
         }
-        if (part == "meaning" && HANGUL.containsMatchIn(line) && TWO_LATIN.find(line) == null) {
+        if (part == "meaning" && HANGUL.containsMatchIn(line) && !englishWord(line)) {
             point.examples += mutableListOf(line, "") // "비싸네요" under Meaning
             part = "examples"
             continue
@@ -88,10 +87,16 @@ private fun patternPoint(chunk: Chunk, lines: List<String>): ReferencePoint? {
             "meaning" -> wrap(meaning, line, before)
             "structure" -> if (REF_BULLET.pyMatch(line) != null || point.structure.isEmpty()) point.structure += REF_BULLET.replaceFirst(line, "")
             else point.structure[point.structure.size - 1] += " $line"
-            "examples" -> {
+            "examples", "translation" -> {
                 val numbered = NUMBERED.pyMatch(line)
                 if (numbered != null && HANGUL.containsMatchIn(numbered.groups["rest"]!!.value)) {
                     point.examples += mutableListOf(numbered.groups["rest"]!!.value.pyStrip(), "")
+                    part = "examples"
+                } else if (part == "translation" && koreanOnly(line)) { // D0236-8: as the quiz reads it
+                    point.examples += mutableListOf(line, "")
+                    part = "examples"
+                } else if (part == "translation") {
+                    point.examples.last()[1] = (point.examples.last()[1] + " " + line).pyStrip()
                 } else if (point.examples.isNotEmpty() && before.pyLen >= WRAPPED_LINE && SENTENCE_END.find(before) == null) {
                     val last = point.examples.last() // the PDF split the previous line: this continues it
                     val i = if (last[1].isNotEmpty()) 1 else 0

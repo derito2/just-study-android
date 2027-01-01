@@ -8,6 +8,8 @@ private val G_NUMBERED = py("^\\s*\\d{1,3}[.)]\\s*(?<rest>.+)$")
 private val G_BULLET = py("^\\s*[●•○◦▪\\-*]\\s*")
 internal val FIELD = py("^\\s*(?<key>[A-Za-z][A-Za-z ]{1,30}?)\\s*:\\s*(?<value>.*)$")
 private val G_LATIN = py("[A-Za-z]{2,}") // a word in English (Vㄴ/는대요 is still Korean)
+internal fun englishWord(line: String) = G_LATIN.containsMatchIn(noAcronyms(line))
+internal fun koreanOnly(line: String) = HANGUL.containsMatchIn(line) && !englishWord(line)
 private val TRANSLATION = py("^\\s*[○◦•\\-*]?\\s*Translation\\s*:\\s*(?<value>.+)$", ignoreCase = true)
 private val TABLE_HEADER = setOf("particle", "main function", "function", "example", "examples", "meaning")
 private val CHOICE = py("^\\s*(?<letter>[A-F])\\)\\s*(?<text>.+?)\\s*$")
@@ -86,9 +88,11 @@ private fun pattern(chunk: Chunk, lines: List<String>): GrammarPoint? {
                     numbered != null && HANGUL.containsMatchIn(numbered.groups["rest"]!!.value) -> {
                         examples += arrayOf(numbered.groups["rest"]!!.value.pyStrip(), ""); part = "examples"
                     }
-                    examples.isNotEmpty() && part == "translation" -> examples.last()[1] += " $line"
+                    // D0236-8: a Korean line after "Translation:" is the next example; one with English goes on with the translation.
+                    part == "translation" && koreanOnly(line) -> { examples += arrayOf(line, ""); part = "examples" }
+                    part == "translation" -> examples.last()[1] += " $line"
                     // A Korean-only line of its own unless the one before filled the line and did not end (the PDF wrapped it).
-                    HANGUL.containsMatchIn(line) && !G_LATIN.containsMatchIn(line) &&
+                    HANGUL.containsMatchIn(line) && !englishWord(line) &&
                         (examples.isEmpty() || examples.last()[0].pyLen < WRAPPED_LINE || ENDS_SENTENCE.find(examples.last()[0]) != null) ->
                         examples += arrayOf(line, "") // a Korean-only line of its own: another example
                     // R1-21: English never goes on the Korean side; a wrapped translation goes on with the translation.
@@ -97,7 +101,7 @@ private fun pattern(chunk: Chunk, lines: List<String>): GrammarPoint? {
                 }
             }
             part == "explanation" -> explanation += line
-            part == "meaning" && HANGUL.containsMatchIn(line) && !G_LATIN.containsMatchIn(line) -> { examples += arrayOf(line, ""); part = "examples" }
+            part == "meaning" && HANGUL.containsMatchIn(line) && !englishWord(line) -> { examples += arrayOf(line, ""); part = "examples" }
             part == "meaning" -> meaning += " $line"
         }
     }
@@ -118,7 +122,44 @@ private fun pattern(chunk: Chunk, lines: List<String>): GrammarPoint? {
     )
 }
 
+private val DASH = Regex("(?:^|\\s)—(?:\\s|$)")
+private const val MAX_PARTICLE_CHARS = 20
+private const val MAX_ROW_LINES = 6
+
+/**
+ * D0236-1: the template's particle rows: the particle / its function in English (it may name Korean) / "example — translation".
+ * The cells are found by what each line is, not by the particle's shape, and a cell may take several lines.
+ */
+internal fun particleRows(all: List<String>): List<GrammarPoint> {
+    val lines = all.map { it.pyStrip() }.filter { it.isNotEmpty() && it.lowercase() !in TABLE_HEADER }
+    fun dash(i: Int) = i < lines.size && DASH.containsMatchIn(lines[i])
+    fun korean(i: Int) = HANGUL.containsMatchIn(lines[i]) && !LATIN.containsMatchIn(noAcronyms(lines[i]))
+    fun particle(i: Int) = korean(i) && !dash(i) && lines[i].pyLen <= MAX_PARTICLE_CHARS && UNIT_START.pyMatch(lines[i]) == null && lines[i].last() !in ",.?!" &&
+        i + 1 < lines.size && LATIN.containsMatchIn(lines[i + 1]) && !dash(i + 1)
+    val starts = lines.indices.filter(::particle)
+    return starts.mapIndexedNotNull { k, start ->
+        val end = starts.getOrNull(k + 1) ?: lines.size
+        val dash = (start + 2 until minOf(end, start + MAX_ROW_LINES)).firstOrNull(::dash) ?: return@mapIndexedNotNull null
+        // The Korean lines right above the dash are the example's, unless they close a parenthesis of the function: "(replaces 은/는," + "이/가)".
+        var example = dash
+        while (example - 1 > start + 1 && korean(example - 1) && lines.subList(start + 1, example - 1).joinToString("").let { f -> f.count { it == '(' } <= f.count { it == ')' } }) example--
+        // "Study tip: …" below the group is nobody's translation (a line that filled the page goes on in the next one).
+        val tip = (dash + 1 until end).firstOrNull { i ->
+            FIELD.pyMatch(lines[i]) != null && !HANGUL.containsMatchIn(lines[i].substringBefore(':')) && (lines[i - 1].pyLen < WRAPPED_LINE || ENDS_SENTENCE.find(lines[i - 1]) != null)
+        } ?: end
+        val (ko, en) = lines.subList(example, tip).joinToString(" ").split(DASH, limit = 2).map { it.pyStrip() }
+        if (!HANGUL.containsMatchIn(ko) || en.isEmpty()) return@mapIndexedNotNull null
+        GrammarPoint("particle", lines[start], lines.subList(start + 1, example).joinToString(" "), examples = listOf(ko to en))
+    }
+}
+
+/** The template's rows, or the older reading (function and example on one line, a particle cut in two) if it finds more. */
 private fun particles(lines: List<String>): List<GrammarPoint> {
+    val old = oldParticles(lines)
+    return particleRows(lines).takeIf { it.isNotEmpty() && it.size >= old.size } ?: old
+}
+
+private fun oldParticles(lines: List<String>): List<GrammarPoint> {
     val rows = mutableListOf<MutableList<String>>() // [particle, texts...]
     for (line in lines) {
         if (line.lowercase() in TABLE_HEADER) continue
@@ -156,7 +197,7 @@ fun extractGrammar(chunk: Chunk): List<GrammarPoint> = grammarCache.getOrPut(chu
 private fun readGrammar(chunk: Chunk): List<GrammarPoint> {
     var lines = body(chunk)
     if (isGrammarEntry(chunk.section, lines)) return listOfNotNull(pattern(chunk, lines))
-    if (isParticleTable(lines)) return particles(lines)
+    if (isParticleTable(lines, chunk.section)) return particles(lines)
     if (grammarTitleLine(chunk.section)) lines = listOf(chunk.section!!) + lines // "3. -(으)ㄴ 후에 = …" as title
     return oneLiners(lines)
 }

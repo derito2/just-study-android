@@ -4,6 +4,18 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — El lector de PDF entiende toda la plantilla (D0236-1…9)
+
+- **D0236-1 · Partículas por líneas.** La fila se reconoce por lo que es cada línea (partícula / función en inglés / «ejemplo — traducción»), no por la forma de la partícula: valen largas, con paréntesis o espacio (`에다(가)`, `을/를 통해(서)`), la función puede llevar dos puntos o nombrar coreano y el ejemplo puede empezar con un número. Una celda puede ocupar varias líneas. Lo de antes queda como segunda lectura, si encuentra más filas.
+- **D0236-2 · Bajo Vocabulary, Words o Sentences todo lo numerado es tarjeta**, aunque el trozo se clasifique como `explanation`. R1-16 sigue en los demás títulos.
+- **D0236-3 · Título de gramática sin guion:** `7. 경우` con `Meaning:` justo debajo y con `Structure:` o `Explanation:` es gramática; sin esas partes, palabra. Una palabra con `Meaning:` después de un punto de gramática vuelve al título de su lista.
+- **D0236-4 · Coreano entre paréntesis en el significado:** `= To smile (미소를 짓다)` se lee; el coreano pasa a nota. **Descartado:** dejarlo en el significado, que es lo que enseñan Quiz y las tarjetas: daría la respuesta.
+- **D0236-5 · Siglas** (2 a 6 mayúsculas: TV, KTX, TOPIK) dentro de una frase coreana: sigue siendo coreana. También si empieza con un número.
+- **D0236-6 · Los documentos ya subidos se leen otra vez solos, una vez** (`READER_VERSION`), desde el texto que MuPDF ya sacó: no hace falta el PDF y siguen disponibles mientras tanto. También después de importar un respaldo, que puede ser de una versión anterior. Cada tarjeta sigue a su palabra por todo el documento y conserva sus repasos; una palabra que ahora es gramática se vuelve la tarjeta de ese punto.
+- **D0236-7 · Ejemplos de gramática que eran tarjetas** (de partículas o de un título sin guion): se borran solo las que nunca se repasaron. Las que tienen repasos se quedan como están hasta que el dueño decida; esto cambia R1-16, que también las borraba.
+- **D0236-8 · Después de `Translation:`, una línea en coreano es el ejemplo siguiente** (también con siglas); si lleva inglés, aunque cite una palabra coreana, sigue la traducción. Antes el Quiz, las tarjetas y Games pegaban la frase a la traducción: se perdía un ejemplo y el primero se quedaba con la traducción del otro. La pantalla Grammar sigue la misma regla.
+- **D0236-9 · Diálogo en una línea, «A — B = X — Y»:** si antes del «=» hay una raya larga y todo es coreano, la traducción empieza en el «=». Con la raya sola, con inglés antes del «=» y en las partículas, la raya separa como siempre.
+
 ## 2026-12-31 — Beom nuevo en los mazos (D0235-1)
 
 - **D0235-1 · Los 4 Beom de los mazos son los aprobados por el dueño el 31 de diciembre.** Reemplaza el arte de D0202-14; la regla de `deckPose`, los tamaños, el lugar y el fundido no cambian. Nunca estudiado → `beom_mazo_curioso`; `due > 0` → `beom_mazo_saluda`; `availableNow > 0` → `beom_mazo_acecha`; nada → `beom_mazo_calma`. WebP sin pérdida a 4 px por dp (256 px de ancho), copiados sin recomprimir ni recortar: ya están medidos para el corte de la tarjeta. Los 4 dibujos viejos se borran: nada más los usaba.

@@ -184,8 +184,9 @@ class ProcessingQueue @Inject constructor(
         val id = job.documentId
         val start = System.nanoTime()
         val doc = db.documentsDao().all().firstOrNull { it.id == id } ?: return db.processingJobsDao().delete(id)
-        db.documentsDao().update(doc.copy(status = "processing", errorMessage = null, warnings = null))
         var stage = if (job.stage == STAGE_PENDING) STAGE_EXTRACTING else job.stage
+        // The warnings are MuPDF's: they stay if it does not read the PDF again.
+        db.documentsDao().update(doc.copy(status = "processing", errorMessage = null, warnings = doc.warnings.takeIf { stage != STAGE_EXTRACTING }))
         try {
             while (true) {
                 onStage(id, stage)
@@ -251,6 +252,19 @@ class ProcessingQueue @Inject constructor(
             db.processingJobsDao().delete(id)
         }
         db.notesFtsDao().deleteOrphanTopics()
+    }
+
+    /**
+     * D0236-6: after an update with a better reader, your documents are read again from the text MuPDF already took out of
+     * them (the words you added are in it). They stay ready meanwhile, and the oldest goes first: it keeps the repeated grammar.
+     */
+    suspend fun readAgain() = db.withWriteTransaction {
+        val now = clock.now().toEpochMilli()
+        for (doc in db.documentsDao().all()) {
+            if (doc.status == "ready" && files.extracted(doc.id).isFile && db.processingJobsDao().get(doc.id) == null) {
+                db.processingJobsDao().upsert(ProcessingJobsEntity(doc.id, STAGE_PARSING, now))
+            }
+        }
     }
 
     /** True while there is something to process (the foreground service runs until this is false). */
