@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             indexer.ensureIndex()
-            if (prefs.readerVersion.first() < READER_VERSION) { queue.readAgain(); prefs.setReaderVersion(READER_VERSION) }
+            if (prefs.readerVersion.first() < READER_VERSION) { indexer.topicsByDocument(); queue.readAgain(); prefs.setReaderVersion(READER_VERSION) }
             if (queue.hasWork()) ProcessingService.start(this@MainActivity)
         }
         setContent {

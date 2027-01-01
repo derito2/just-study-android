@@ -98,11 +98,24 @@ class ProcessingGoldenTest {
         BackupExporter(context, db).export(Uri.fromFile(out))
         ZipFile(File("../../golden/db/base.jsbackup.zip")).use { want ->
             ZipFile(out).use { got ->
-                for (table in listOf("documents", "topics", "document_topics", "grammar_points")) {
-                    fun rows(z: ZipFile) = String(z.getInputStream(z.getEntry("tables/$table.jsonl")).readBytes()).lines().filter(String::isNotEmpty)
-                        .map { Json.parseToJsonElement(it).jsonObject }
-                    val w = rows(want)
-                    val g = rows(got)
+                fun rows(z: ZipFile, table: String) = String(z.getInputStream(z.getEntry("tables/$table.jsonl")).readBytes()).lines().filter(String::isNotEmpty)
+                    .map { Json.parseToJsonElement(it).jsonObject }
+                // D0239-1: the web's topics and their pages, but for the titles that say nothing: those are their PDF.
+                fun topics(z: ZipFile): List<List<Any>> {
+                    val files = rows(z, "documents").associate { it.getValue("id") to it.getValue("original_name").jsonPrimitive.content.removeSuffix(".pdf").replace('_', ' ') }
+                    val names = rows(z, "topics").associate { it.getValue("id") to it.getValue("name").jsonPrimitive.content }
+                    return rows(z, "document_topics").groupBy { r -> r.getValue("document_id") to names.getValue(r.getValue("topic_id")).let { if (it in setOf("Sentences", "Particles", "Vocabulary")) files.getValue(r.getValue("document_id")) else it } }
+                        .map { (k, r) -> listOf(k.first.jsonPrimitive.int, k.second, r.minOf { it.getValue("page_start").jsonPrimitive.int }, r.maxOf { it.getValue("page_end").jsonPrimitive.int }) }
+                        .sortedBy { it.toString() }
+                }
+                assertEquals(topics(want), topics(got))
+                val kept = rows(want, "topics").map { it - "id" }.filter { it.getValue("name").jsonPrimitive.content !in setOf("Sentences", "Particles", "Vocabulary") }
+                val now = rows(got, "topics").map { it - "id" }
+                assertEquals(kept, now.filter { it in kept })
+                assertEquals(setOf("Frases dramas y redes", "Gramatica semana 14", "Korean Notes Example"), (now - kept.toSet()).map { it.getValue("name").jsonPrimitive.content }.toSet())
+                for (table in listOf("documents", "grammar_points")) {
+                    val w = rows(want, table)
+                    val g = rows(got, table)
                     assertEquals("$table rows", w.size, g.size)
                     w.zip(g).forEachIndexed { i, (a, b) ->
                         // The golden wrote its documents directly; the web's pipeline (and this one) stores warnings = [].

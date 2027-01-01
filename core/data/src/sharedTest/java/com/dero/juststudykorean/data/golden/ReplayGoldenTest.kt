@@ -1,9 +1,16 @@
 package com.dero.juststudykorean.data.golden
 
 import android.net.Uri
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.backup.BackupExporter
+import com.dero.juststudykorean.data.backup.BackupImporter
+import com.dero.juststudykorean.data.backup.ImportResult
 import com.dero.juststudykorean.data.backup.SCHEMA
+import com.dero.juststudykorean.data.db.JustStudyDatabase
+import com.dero.juststudykorean.data.documents.DocumentFiles
+import com.dero.juststudykorean.data.documents.DocumentIndexer
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
 import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
@@ -31,7 +38,8 @@ import java.util.zip.ZipFile
 /**
  * The writes: base.jsbackup.zip (after processing) + every operation of ops.json at its time, through the
  * repositories, gives the same 18 tables as fixture.jsbackup.zip (the web did the same through its services), but for
- * the scheduling columns (FSRS since 0.21, D021-14; SM-2 keeps its own golden test, Sm2GoldenTest).
+ * the scheduling columns (FSRS since 0.21, D021-14; SM-2 keeps its own golden test, Sm2GoldenTest) and the topics that
+ * are now their PDF (D0239): moving the progress before those operations or after them gives the same.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -39,9 +47,25 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
     /** D021-14: the app schedules with FSRS-6, the web did with SM-2; everything but these columns must still match. */
     private val scheduling = mapOf("flashcards" to setOf("ease", "interval_hours", "repetitions", "due_at"), "flashcard_reviews" to setOf("previous_interval", "new_interval"))
 
-    private fun unscheduled(table: String, lines: List<String>): List<String> = scheduling[table]?.let { keys ->
+    private fun indexer(db: JustStudyDatabase) = DocumentIndexer(db, clock, ProgressRepository(db, clock), NotesSource(context), DocumentFiles(context))
+
+    /** Every row with a topic, with its name instead of its id. */
+    private suspend fun byTopic(db: JustStudyDatabase): Map<String, List<String>> {
+        val topics = db.topicsDao().all().associateBy { it.id }
+        fun name(id: Long?) = topics[id]?.name
+        return mapOf(
+            "topics" to topics.values.map { "${it.name} ${it.category}" }.sorted(),
+            "document_topics" to db.documentTopicsDao().all().map { "${it.documentId} ${name(it.topicId)} ${it.pageStart}-${it.pageEnd}" }.sorted(),
+            "questions" to db.questionsDao().all().map { "${it.id} ${name(it.topicId)}" },
+            "flashcards" to db.flashcardsDao().all().map { "${it.id} ${name(it.topicId)}" },
+            "study_session_topics" to db.studySessionTopicsDao().all().map { "${it.sessionId} ${name(it.topicId)}" }.sorted(),
+            "user_topic_progress" to db.userTopicProgressDao().all().map { "${name(it.topicId)} ${it.attempts} ${it.correct} ${it.accuracy} ${it.mastery} ${it.lastStudiedAt}" }.sorted(),
+        )
+    }
+
+    private fun unscheduled(table: String, lines: List<String>): List<String> = (scheduling[table].orEmpty() + "topic_id").let { keys ->
         lines.map { l -> if (l.isBlank()) l else JsonObject(Json.parseToJsonElement(l).jsonObject.filterKeys { it !in keys }).toString() }
-    } ?: lines
+    }
 
     @Test
     fun replayGivesTheFixture() = runBlocking {
@@ -49,6 +73,7 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
         val notes = NotesSource(context)
         val cards = FlashcardRepository(db, clock, progress, notes)
         val quiz = QuizRepository(db, clock, progress, notes)
+        indexer(db).run { rebuildIndex(); topicsByDocument() } // as the app does after importing a backup
         val ops = golden("ops").jsonArray
         for (element in ops) {
             val op = element.jsonObject
@@ -75,7 +100,7 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
         BackupExporter(context, db).export(Uri.fromFile(out))
         ZipFile(file("fixture.jsbackup.zip")).use { want ->
             ZipFile(out).use { got ->
-                for (table in SCHEMA.keys) {
+                for (table in SCHEMA.keys - setOf("topics", "document_topics", "study_session_topics", "user_topic_progress")) {
                     val name = "tables/$table.jsonl"
                     val w = unscheduled(table, String(want.getInputStream(want.getEntry(name)).readBytes()).lines())
                     // D0238-3: the app says "sentence" where the web said "word" for a sentence.
@@ -85,6 +110,12 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
                 }
             }
         }
+        val studied = Room.inMemoryDatabaseBuilder(context, JustStudyDatabase::class.java).setDriver(AndroidSQLiteDriver()).build()
+        check(BackupImporter(context, studied).import(Uri.fromFile(file("fixture.jsbackup.zip"))) is ImportResult.Ok)
+        indexer(studied).run { rebuildIndex(); topicsByDocument() }
+        val want = byTopic(studied)
+        for ((table, rows) in byTopic(db)) assertEquals("$table\n  only want ${want.getValue(table) - rows.toSet()}\n  only got ${rows - want.getValue(table).toSet()}", want.getValue(table), rows)
+        studied.close()
         println("replayed ${ops.size} operations")
     }
 }

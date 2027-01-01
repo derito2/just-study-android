@@ -4,6 +4,12 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — El tema es el nombre del PDF (D0239-1…3)
+
+- **D0239-1 · Un título que no dice nada es su PDF.** Si la sección se llama Vocabulary, Words, Sentences, Grammar o Particles, con o sin número, el tema es el nombre del PDF sin extensión y con espacios (`Mis_Palabras_1.pdf` → «Mis Palabras 1»). Lo decide solo `topicName` (`Practice.kt`), y lo usan Dashboard, calendario, Quiz, Flashcards y Teacher. Cada punto de gramática y los títulos propios («Food») siguen siendo su tema. `Chunk.topic` no cambia: ni las doradas, ni la búsqueda por significado, ni Games.
+- **D0239-2 · Tu progreso va a su PDF.** Al actualizar, y al importar un respaldo, lo respondido y repasado en esos temas pasa al PDF de cada pregunta o tarjeta, y la precisión de cada tema se vuelve a contar. Hacerlo dos veces no cambia nada. Un tema viejo que se queda vacío desaparece.
+- **D0239-3 · Lo que no se puede saber se queda.** Las preguntas y tarjetas de un PDF borrado siguen en «Vocabulary». Una sesión de Flashcards se reparte por las tarjetas repasadas mientras duró.
+
 ## 2027-01-01 — Arreglos de la prueba grande (D0238-1…6)
 
 - **D0238-1 · Una palabra entra en una categoría por su significado entero** (Word Sort y los temas de Teacher), no porque una de sus palabras esté en la lista: el significado entero, o la última palabra si es lo que nombra («Rice cake» es comida, «Rice cooker» no). El paréntesis decide («Fish (food)», «To be cold (thing)»). Un verbo solo entra si dice la categoría («To cry», «To rain»). Una oficina, una estación o un número cuentan solo si son el significado entero. Entra nueva: `worker`. **Descartado:** el modelo de significado, ya descartado en la fase 11.
