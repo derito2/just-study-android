@@ -84,7 +84,7 @@ class ProcessingQueueTest {
         val progress = ProgressRepository(db, clock)
         indexer = DocumentIndexer(db, clock, progress, notes, files)
         queue = ProcessingQueue(db, clock, progress, files, indexer) { reader(it) }
-        repo = DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes), queue)
+        repo = DocumentRepository(db, clock, notes, files, indexer, queue)
     }
 
     @After

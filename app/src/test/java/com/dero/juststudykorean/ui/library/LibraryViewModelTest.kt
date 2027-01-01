@@ -39,7 +39,7 @@ class LibraryViewModelTest {
     private val files = DocumentFiles(app.context)
     private val indexer = DocumentIndexer(app.db, app.clock, app.progress, app.notes, files)
     private val queue = ProcessingQueue(app.db, app.clock, app.progress, files, indexer) { error("not parsed in this test") }
-    private val repo = DocumentRepository(app.db, app.clock, app.notes, files, indexer, app.flashcards, queue)
+    private val repo = DocumentRepository(app.db, app.clock, app.notes, files, indexer, queue)
     private val vm = LibraryViewModel(app.context, repo, queue, files)
     private val messages = Collections.synchronizedList(mutableListOf<String>())
     private val collector = CoroutineScope(Dispatchers.IO).launch { vm.messages.collect { messages += it } }

@@ -1,6 +1,8 @@
 package com.dero.juststudykorean.ui.library
 
+import com.dero.juststudykorean.data.documents.WhatGoes
 import com.dero.juststudykorean.data.meaning.MeaningIndex
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.transformLatest
 import android.content.Context
 import android.net.Uri
@@ -122,6 +124,19 @@ class LibraryViewModel @Inject constructor(
             watching.update { it + id }
             _extracted.update { it - id }
             ProcessingService.start(context)
+        }
+    }
+
+    private val _goes = MutableStateFlow<Pair<Long, WhatGoes>?>(null)
+    /** The numbers of the delete dialog that is open: the document and what goes with it. */
+    val goes = _goes.asStateFlow()
+    private var counting: Job? = null
+
+    fun askDelete(id: Long) {
+        _goes.value = null
+        counting?.cancel()
+        counting = viewModelScope.launch {
+            runCatchingCancellable { repo.whatGoes(id) }.onSuccess { _goes.value = id to it }.onFailure { events.send("Could not read the document.") }
         }
     }
 

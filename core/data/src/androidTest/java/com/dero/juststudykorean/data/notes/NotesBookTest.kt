@@ -52,7 +52,7 @@ class NotesBookTest {
     private val indexer = DocumentIndexer(db, clock, progress, notes, files)
     private val queue = ProcessingQueue(db, clock, progress, files, indexer, reader = MuPdfReader())
     private val cards = FlashcardRepository(db, clock, progress, notes)
-    private val documents = DocumentRepository(db, clock, notes, files, indexer, cards, queue)
+    private val documents = DocumentRepository(db, clock, notes, files, indexer, queue)
     private val prefs = UserPrefs(PreferenceDataStoreFactory.create(scope = scope) { File(context.cacheDir, "notes-test-${System.nanoTime()}.preferences_pb") })
     private val book = NotesBook(context, db, clock, notes, files, documents, queue, cards, prefs, NotesPdfWriter())
     private val samples = NOTES_30.map(NoteTemplate::normalize)

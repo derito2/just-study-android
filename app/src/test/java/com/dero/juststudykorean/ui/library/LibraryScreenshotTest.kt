@@ -23,12 +23,14 @@ import com.dero.juststudykorean.data.documents.LibraryDocument
 import com.dero.juststudykorean.data.documents.STAGE_CHUNKING
 import com.dero.juststudykorean.data.documents.STAGE_PENDING
 import com.dero.juststudykorean.data.documents.VocabularyWord
+import com.dero.juststudykorean.data.documents.WhatGoes
 import com.dero.juststudykorean.ui.components.JsBottomBar
 import com.dero.juststudykorean.ui.navigation.TopLevel
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.ZoneId
@@ -83,12 +85,11 @@ class LibraryScreenshotTest {
         docs: List<LibraryDocument>?,
         open: Long? = null,
         duplicates: DuplicatesShown? = null,
-        deleteAtStart: LibraryDocument? = null,
         removing: Boolean = false,
         error: Boolean = false,
     ) = LibraryContent(
         DocumentsState(docs, error), false, open, open?.let { mapOf(it to ExtractedState.Loaded(extracted)) }.orEmpty(), duplicates,
-        remember { SnackbarHostState() }, zone, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, deleteAtStart = deleteAtStart, removingAtStart = removing,
+        remember { SnackbarHostState() }, zone, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, removingAtStart = removing,
     )
 
     @Test fun libraryEmpty() = snap("library_empty") { Library(emptyList()) }
@@ -130,7 +131,29 @@ class LibraryScreenshotTest {
         )
     }
 
-    @Test fun deleteDialog() = snap("library_delete_dialog") { Library(listOf(ready, warned), deleteAtStart = ready) }
+    /** D0240-8: the numbers of what goes and, with «Keep its flashcards», of what stays. */
+    @Composable
+    private fun Deleting(keep: Boolean = false, file: String = "My_Notes_1.pdf", goes: WhatGoes? = WhatGoes(246, 31, 94, 12)) {
+        Library(listOf(ready, warned))
+        DeleteDialog(file, goes, keep, {}, {}, {})
+    }
+
+    @Test fun deleteDialog() = snap("library_delete_dialog") { Deleting() }
+
+    @Test fun deleteDialogDark() = snap("library_delete_dialog_dark", dark = true) { Deleting() }
+
+    /** A dialog is a window of its own: its letter is the device's, not the one [snap] sets. */
+    private fun at130(content: () -> Unit) { RuntimeEnvironment.setFontScale(1.3f); content() }
+
+    @Test fun deleteDialog130() = at130 { snap("library_delete_dialog_130", fontScale = 1.3f) { Deleting() } }
+
+    @Test fun deleteDialogKeep() = snap("library_delete_dialog_keep") { Deleting(keep = true) }
+
+    @Test fun deleteDialogKeepDark() = snap("library_delete_dialog_keep_dark", dark = true) { Deleting(keep = true) }
+
+    @Test fun deleteDialogKeep130() = at130 { snap("library_delete_dialog_keep_130", fontScale = 1.3f) { Deleting(keep = true) } }
+
+    @Test fun deleteDialogNotes() = snap("library_delete_dialog_notes") { Deleting(file = "Notes.pdf", goes = WhatGoes(8, 0, 0, 0)) }
 
     private val words = listOf(
         VocabularyWord("가방", "Bag"), VocabularyWord("계산하다", "To pay (the bill)"), VocabularyWord("근처", "Nearby"),

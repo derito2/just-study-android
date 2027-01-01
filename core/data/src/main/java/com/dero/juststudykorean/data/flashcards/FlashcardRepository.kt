@@ -151,6 +151,51 @@ fun deckOf(card: FlashcardsEntity): Long = card.customDeckId?.let { -it } ?: dec
 /** s[:n] by code points (Python slicing). */
 internal fun String.cut(n: Int): String = if (codePointCount(0, length) <= n) this else substring(0, offsetByCodePoints(0, n))
 
+internal class Word(val korean: String, val firstDoc: Long, val meanings: MutableList<String> = mutableListOf(), val examples: MutableList<Pair<String, String>> = mutableListOf())
+
+/** Each vocabulary word once, with all its meanings and examples from your ready documents, in upload order. */
+internal fun mergedWords(notes: NotesSource, ready: List<DocumentsEntity>): Map<String, Word> {
+    val words = LinkedHashMap<String, Word>()
+    for (doc in ready) for (pair in notes.chunks(doc).flatMap(::extractPairs)) {
+        val korean = pair.korean.trim()
+        val english = pair.english.trim()
+        if (korean.isEmpty() || english.isEmpty()) continue
+        val word = words.getOrPut(norm(korean)) { Word(korean, doc.id) }
+        if (norm(english) !in word.meanings.map(::norm)) word.meanings += english
+        val example = (pair.exampleKo ?: "").trim() to (pair.exampleEn ?: "").trim()
+        if (example.first.isNotEmpty() && example !in word.examples) word.examples += example
+    }
+    return words
+}
+
+/** All meanings without repeats: "Seat" and "Seat / Spot" -> "Seat / Spot". */
+internal fun joinedMeaning(word: Word): String {
+    var kept = mutableListOf<Pair<String, Set<String>>>()
+    for (meaning in word.meanings) {
+        val senses = englishSenses(meaning)
+        if (kept.any { it.second.containsAll(senses) }) continue
+        kept = kept.filterNot { senses.containsAll(it.second) }.toMutableList()
+        kept += meaning to senses
+    }
+    return kept.joinToString(MEANING_SEPARATOR) { it.first }.ifEmpty { word.meanings.joinToString(MEANING_SEPARATOR) }
+}
+
+/**
+ * [others]: cards of the same word or point as [keep]. Their reviews go to it, and the card you reviewed last says when it
+ * is due (D0240-2). Its FSRS state is replayed from all of them at the next review.
+ */
+internal suspend fun JustStudyDatabase.joinCards(keep: FlashcardsEntity, others: List<FlashcardsEntity>): FlashcardsEntity {
+    if (others.isEmpty()) return keep
+    val ids = others.map { it.id } + keep.id
+    val reviews = wordStateDao().reviewsOf(ids)
+    reviews.filter { it.flashcardId != keep.id }.forEach { flashcardReviewsDao().update(it.copy(flashcardId = keep.id)) }
+    fsrsStateDao().delete(ids)
+    others.forEach { flashcardsDao().delete(it) }
+    val last = reviews.maxWithOrNull(compareBy({ it.reviewedAt }, { it.id }))?.flashcardId
+    val by = others.firstOrNull { it.id == last } ?: return keep
+    return keep.copy(dueAt = by.dueAt, intervalHours = by.intervalHours, repetitions = by.repetitions).also { flashcardsDao().update(it) }
+}
+
 @Singleton
 class FlashcardRepository @Inject constructor(
     private val db: JustStudyDatabase,
@@ -670,34 +715,7 @@ class FlashcardRepository @Inject constructor(
         return db.grammarPointsDao().all().filter { it.documentId in ids }.map { norm(it.pattern) }.toSet()
     }
 
-    internal class Word(val korean: String, val firstDoc: Long, val meanings: MutableList<String> = mutableListOf(), val examples: MutableList<Pair<String, String>> = mutableListOf())
-
-    /** Each vocabulary word once, with all its meanings and examples from your ready documents, in upload order. */
-    internal fun mergedWords(ready: List<DocumentsEntity>): Map<String, Word> {
-        val words = LinkedHashMap<String, Word>()
-        for (doc in ready) for (pair in notes.chunks(doc).flatMap(::extractPairs)) {
-            val korean = pair.korean.trim()
-            val english = pair.english.trim()
-            if (korean.isEmpty() || english.isEmpty()) continue
-            val word = words.getOrPut(norm(korean)) { Word(korean, doc.id) }
-            if (norm(english) !in word.meanings.map(::norm)) word.meanings += english
-            val example = (pair.exampleKo ?: "").trim() to (pair.exampleEn ?: "").trim()
-            if (example.first.isNotEmpty() && example !in word.examples) word.examples += example
-        }
-        return words
-    }
-
-    /** All meanings without repeats: "Seat" and "Seat / Spot" -> "Seat / Spot". */
-    internal fun joinedMeaning(word: Word): String {
-        var kept = mutableListOf<Pair<String, Set<String>>>()
-        for (meaning in word.meanings) {
-            val senses = englishSenses(meaning)
-            if (kept.any { it.second.containsAll(senses) }) continue
-            kept = kept.filterNot { senses.containsAll(it.second) }.toMutableList()
-            kept += meaning to senses
-        }
-        return kept.joinToString(MEANING_SEPARATOR) { it.first }.ifEmpty { word.meanings.joinToString(MEANING_SEPARATOR) }
-    }
+    internal fun mergedWords(ready: List<DocumentsEntity>) = mergedWords(notes, ready)
 
     /** A word in several documents ends in ONE card with all its meanings; the others' reviews move to it. */
     private suspend fun mergeRepeatedCards(ready: List<DocumentsEntity>) {
@@ -717,10 +735,7 @@ class FlashcardRepository @Inject constructor(
                 keep = keep.copy(exampleSentence = word.examples[0].first, exampleTranslation = word.examples[0].second.ifEmpty { null })
             }
             if (keep != sorted[0]) db.flashcardsDao().update(keep)
-            for (other in sorted.drop(1)) {
-                db.flashcardReviewsDao().all().filter { it.flashcardId == other.id }.forEach { db.flashcardReviewsDao().update(it.copy(flashcardId = keep.id)) }
-                db.flashcardsDao().delete(other)
-            }
+            db.joinCards(keep, sorted.drop(1))
         }
     }
 }

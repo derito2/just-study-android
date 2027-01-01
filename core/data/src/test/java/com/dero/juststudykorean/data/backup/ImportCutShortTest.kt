@@ -61,7 +61,7 @@ class ImportCutShortTest {
         private val indexer = DocumentIndexer(db, clock, progress, notes, files)
         val queue = ProcessingQueue(db, clock, progress, files, indexer) { reader() }
         val cards = FlashcardRepository(db, clock, progress, notes)
-        val documents = DocumentRepository(db, clock, notes, files, indexer, cards, queue)
+        val documents = DocumentRepository(db, clock, notes, files, indexer, queue)
         val importer = BackupImporter(context, db, queue)
 
         suspend fun upload(tag: String) = (queue.upload("%PDF-1.4\n% $tag\n".byteInputStream(), "$tag.pdf") as UploadResult.Queued).documentId

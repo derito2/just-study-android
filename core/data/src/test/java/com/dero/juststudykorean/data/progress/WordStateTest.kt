@@ -141,7 +141,7 @@ class WordStateTest : GoldenDb() {
         val files = DocumentFiles(context)
         val indexer = DocumentIndexer(db, clock, progress, notes, files)
         val queue = ProcessingQueue(db, clock, progress, files, indexer, words) { goldenParsed("Korean_Notes_Example") }
-        val repo = DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes, words), queue)
+        val repo = DocumentRepository(db, clock, notes, files, indexer, queue, progress = words)
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
 
         val learnedBefore = words.computed().values.count { it.status.mastered }

@@ -11,6 +11,7 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val DELETING = "deleting" // as LAST_DOCUMENT
 private const val LAST_DOCUMENT = "last_document" // in files.json; not in the backup
 
 /**
@@ -70,12 +71,31 @@ class DocumentFiles @Inject constructor(@param:ApplicationContext private val co
         setIndex("pdfs", storedName, null)
     }
 
+    /** Before a document is deleted: its files go with [finishDeletes], also if the app closes in between. */
+    @Synchronized
+    fun willDelete(documentId: Long, storedName: String) {
+        val json = JSONObject(index.takeIf { it.isFile }?.readText() ?: "{}")
+        write(json.put(DELETING, (json.optJSONObject(DELETING) ?: JSONObject()).put("$documentId", storedName)))
+    }
+
+    /** Deletes the files of the documents of [willDelete] that are really gone ([there]: it is still in the database). */
+    fun finishDeletes(there: (Long) -> Boolean) {
+        val json = JSONObject(index.takeIf { it.isFile }?.readText() ?: return)
+        val deleting = json.optJSONObject(DELETING) ?: return
+        for (id in deleting.keys().asSequence().toList()) if (!there(id.toLong())) { deleteExtracted(id.toLong()); deletePdf(deleting.getString(id)) }
+        synchronized(this) { write(JSONObject(index.readText()).apply { remove(DELETING) }) }
+    }
+
     @Synchronized
     private fun setIndex(map: String, key: String, sha256: String?, newId: Long? = null) {
         val json = index.takeIf { it.isFile }?.let { JSONObject(it.readText()) } ?: JSONObject()
         val entries = json.optJSONObject(map) ?: JSONObject().also { json.put(map, it) }
         if (sha256 == null) entries.remove(key) else entries.put(key, sha256)
         newId?.let { json.put(LAST_DOCUMENT, it) }
+        write(json)
+    }
+
+    private fun write(json: JSONObject) {
         if (!json.has("extracted")) json.put("extracted", JSONObject())
         if (!json.has("pdfs")) json.put("pdfs", JSONObject())
         dir.mkdirs()

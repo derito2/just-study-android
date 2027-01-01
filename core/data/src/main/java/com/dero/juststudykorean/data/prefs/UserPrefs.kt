@@ -103,6 +103,13 @@ class UserPrefs @Inject constructor(private val store: DataStore<Preferences>) {
     val quizSpoken: Flow<Map<Long, Set<Long>>> = store.data.map { p ->
         p[QUIZ_SPOKEN].orEmpty().map { it.split(":") }.groupBy({ it[0].toLong() }, { it[1].toLong() }).mapValues { it.value.toSet() }
     }
+    /** D0240: a deleted PDF is not chosen in the quiz form; what you said aloud in quizzes that are gone is forgotten. */
+    suspend fun forgetDocument(id: Long, quizzes: Set<Long>) {
+        store.edit { p ->
+            p[QUIZ_DOCS]?.let { docs -> p[QUIZ_DOCS] = docs.split(",").filter { it != "$id" }.joinToString(",") }
+            p[QUIZ_SPOKEN]?.let { said -> p[QUIZ_SPOKEN] = said.filter { it.substringBefore(":").toLong() in quizzes }.toSet() }
+        }
+    }
     suspend fun addQuizSpoken(runId: Long, ids: Set<Long>) {
         store.edit { p -> p[QUIZ_SPOKEN] = p[QUIZ_SPOKEN].orEmpty().filter { it.substringBefore(":").toLong() in runId - SPOKEN_RUNS until runId }.toSet() + ids.map { "$runId:$it" } }
     }

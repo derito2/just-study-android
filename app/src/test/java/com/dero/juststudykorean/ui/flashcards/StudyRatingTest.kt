@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.room3.useWriterConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.games.GameContentProvider
@@ -47,6 +48,8 @@ class StudyRatingTest {
     private fun reviews() = runBlocking { app.db.flashcardReviewsDao().all().size }
     private fun button(vararg names: String): SemanticsNodeInteraction =
         compose.onNode(names.map { hasText(it, true, true) or hasContentDescription(it, true, true) }.reduce { x, y -> x or y } and hasClickAction())
+
+    private fun sql(text: String) = runBlocking { app.db.useWriterConnection { c -> c.usePrepared(text) { it.step() } } }
 
     /** The deck down to its last card, turned over. */
     private fun lastCard(onRate: (Rating) -> Unit = vm::rate) {
@@ -98,9 +101,8 @@ class StudyRatingTest {
     @Test
     fun aRatingThatCouldNotBeSavedSaysSoAndLeavesTheCard() {
         lastCard()
-        val card = runBlocking { app.db.flashcardsDao().all().single() }
         val before = reviews()
-        runBlocking { app.db.flashcardsDao().delete(card) } // saving it fails now
+        sql("CREATE TRIGGER full BEFORE INSERT ON flashcard_reviews BEGIN SELECT RAISE(ABORT, 'full'); END") // saving it fails now
         repeat(2) { // the second failure in a row, too
             button("Good", "알맞", "좋").assertIsEnabled().performClick()
             idleUntil { compose.waitForIdle(); vm.state.value.error != null }
@@ -108,7 +110,7 @@ class StudyRatingTest {
             compose.onNodeWithText("Couldn't save the review.").assertExists()
         }
         assertEquals(before, reviews())
-        runBlocking { app.db.flashcardsDao().insert(card) }
+        sql("DROP TRIGGER full")
         button("Good", "알맞", "좋").assertIsEnabled().performClick()
         idleUntil { compose.waitForIdle(); vm.state.value.reviewed == 1 }
         compose.onNodeWithText("Couldn't save the review.").assertDoesNotExist()

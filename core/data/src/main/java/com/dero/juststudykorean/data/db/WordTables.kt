@@ -55,6 +55,8 @@ interface QuestionWordsDao {
     @Query("SELECT * FROM question_words") suspend fun all(): List<QuestionWordsEntity>
     @Query("SELECT * FROM question_words WHERE word_key IN (:keys)") suspend fun ofWords(keys: List<String>): List<QuestionWordsEntity>
     @Query("SELECT word_key FROM question_words WHERE question_id = :questionId") suspend fun wordsOf(questionId: Long): List<String>
+    /** Of questions that are gone (D0240). */
+    @Query("DELETE FROM question_words WHERE question_id NOT IN (SELECT id FROM questions)") suspend fun deleteLoose()
     @Query("DELETE FROM question_words") suspend fun deleteAll()
 }
 

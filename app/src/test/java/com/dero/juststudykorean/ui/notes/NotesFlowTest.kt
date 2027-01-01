@@ -56,7 +56,7 @@ class NotesFlowTest {
     private val indexer = DocumentIndexer(app.db, app.clock, app.progress, app.notes, files)
     private val queue = ProcessingQueue(app.db, app.clock, app.progress, files, indexer, reader = { pdf -> if (full) throw java.io.IOException("No space left on device") else read(pdf) })
     private val book = NotesBook(
-        app.context, app.db, app.clock, app.notes, files, DocumentRepository(app.db, app.clock, app.notes, files, indexer, app.flashcards, queue),
+        app.context, app.db, app.clock, app.notes, files, DocumentRepository(app.db, app.clock, app.notes, files, indexer, queue),
         queue, app.flashcards, app.prefs, NotesPdfWriter(),
     )
     private val reader = ReaderRepository(app.db, files, app.flashcards, TeacherService(app.db))

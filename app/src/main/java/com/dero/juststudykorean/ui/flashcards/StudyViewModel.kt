@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dero.juststudykorean.data.ai.QuizAi
 import com.dero.juststudykorean.data.flashcards.CardDetails
+import com.dero.juststudykorean.data.flashcards.FlashcardException
 import com.dero.juststudykorean.korean.Verdict
 import com.dero.juststudykorean.korean.compareAnswer
 import com.dero.juststudykorean.ui.components.runCatchingCancellable
@@ -236,6 +237,8 @@ class StudyViewModel @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: FlashcardException) {
+                load() // you deleted its PDF with this review open: on with the cards that are left
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = "Couldn't save the review.", ratings = _state.value.ratings + 1)
             } finally {

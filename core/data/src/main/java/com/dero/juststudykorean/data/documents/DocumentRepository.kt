@@ -4,15 +4,18 @@ import androidx.room3.withWriteTransaction
 import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.ProcessingJobsEntity
-import com.dero.juststudykorean.data.flashcards.FlashcardException
-import com.dero.juststudykorean.data.flashcards.FlashcardRepository
+import com.dero.juststudykorean.data.flashcards.joinedMeaning
+import com.dero.juststudykorean.data.flashcards.mergedWords
 import com.dero.juststudykorean.data.notes.NotesSource
+import com.dero.juststudykorean.data.prefs.UserPrefs
+import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.data.time.AppClock
 import com.dero.juststudykorean.korean.extractGrammar
 import com.dero.juststudykorean.korean.extractPairs
 import com.dero.juststudykorean.korean.norm
 import com.dero.juststudykorean.korean.referencePoints
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -68,8 +71,10 @@ class DocumentRepository @Inject constructor(
     private val notes: NotesSource,
     private val files: DocumentFiles,
     private val indexer: DocumentIndexer,
-    private val cards: FlashcardRepository,
     private val queue: com.dero.juststudykorean.data.processing.ProcessingQueue,
+    private val prefs: UserPrefs? = null,
+    /** H-03 B: keeps word_state up to date (tests that do not look at it leave it out). */
+    private val progress: WordProgress? = null,
 ) {
     /** Your documents, newest first (the web's list order), with the pipeline stage of the ones being processed. */
     fun documents(): Flow<List<LibraryDocument>> =
@@ -106,7 +111,7 @@ class DocumentRepository @Inject constructor(
     /** All vocabulary: every word once, in Korean dictionary order; [query] filters by Korean or meaning. */
     suspend fun vocabulary(query: String = ""): List<VocabularyWord> = withContext(Dispatchers.Default) {
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
-        val words = cards.mergedWords(ready).values.map { VocabularyWord(it.korean, cards.joinedMeaning(it)) }
+        val words = mergedWords(notes, ready).values.map { VocabularyWord(it.korean, joinedMeaning(it)) }
             .sortedWith(compareBy({ com.dero.juststudykorean.data.grammar.sortKey(it.korean) }, { it.korean }))
         filterVocabulary(words, query)
     }
@@ -143,13 +148,13 @@ class DocumentRepository @Inject constructor(
                 gp.meaning, first?.get(0)?.jsonPrimitive?.content ?: "", first?.get(1)?.jsonPrimitive?.content ?: "", names.getValue(gp.documentId), gp.pageNumber.toInt(),
             )
         }
-        val merged = cards.mergedWords(ready.sortedBy { it.id })
+        val merged = mergedWords(notes, ready.sortedBy { it.id })
         val out = mutableListOf<Duplicate>()
         for ((key, current) in oldWords) {
             val (pair, page) = newWords.getValue(key)
             out += Duplicate(
                 "word", pair.korean, current, DuplicateInfo(pair.english, pair.exampleKo ?: "", pair.exampleEn ?: "", doc.originalName, page),
-                merged[key]?.let(cards::joinedMeaning),
+                merged[key]?.let(::joinedMeaning),
             )
         }
         for ((key, current) in oldGrammar) {
@@ -185,19 +190,26 @@ class DocumentRepository @Inject constructor(
         reprocess(documentId)
     }
 
-    /** Deletes the document, its PDF, its text and its index; [withCards]: also its deck and the deck's history. */
-    suspend fun delete(documentId: Long, withCards: Boolean) {
+    /** The numbers of the delete dialog, before deleting. */
+    suspend fun whatGoes(documentId: Long): WhatGoes = withContext(Dispatchers.Default) { indexer.whatGoes(documentId) }
+
+    /**
+     * D0240: deletes the document with everything of it: cards, reviews, answers, practice and its topic. Without
+     * [withCards] its deck stays, called like the PDF. All or nothing: closed half way, the document is whole or gone.
+     */
+    suspend fun delete(documentId: Long, withCards: Boolean) = withContext(Dispatchers.Default) {
         val doc = document(documentId)
-        queue.whileDeleting(documentId) { // deleting the one being processed stops it first; nothing of it is left behind
-            if (withCards) try { cards.delete(documentId) } catch (e: FlashcardException) { /* it had no cards */ }
-            indexer.discard(documentId)
-            db.withWriteTransaction {
-                db.processingJobsDao().delete(documentId)
-                db.documentsDao().delete(doc)
+        try {
+            queue.whileDeleting(documentId) { // deleting the one being processed stops it first; nothing of it is left behind
+                files.willDelete(documentId, doc.storedName)
+                progress?.outdated()
+                indexer.erase(documentId, keepCards = !withCards)
+                indexer.finishDeletes()
             }
+            prefs?.forgetDocument(documentId, db.quizRunsDao().all().map { it.id }.toSet())
+        } finally {
+            withContext(NonCancellable) { progress?.rebuildWordState() }
         }
-        files.deletePdf(doc.storedName)
-        indexer.cleanupAfterDelete()
     }
 }
 

@@ -2,6 +2,7 @@ package com.dero.juststudykorean.data.db
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
+import androidx.room3.Delete
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.Insert
@@ -44,6 +45,8 @@ data class DrillMisses(val pointKey: String, val verb: String, val misses: Int)
 interface GrammarDrillAttemptsDao {
     @Insert suspend fun insert(row: GrammarDrillAttemptsEntity)
     @Query("SELECT COALESCE(MAX(id), 0) FROM grammar_drill_attempts") suspend fun maxId(): Long
+    @Query("SELECT * FROM grammar_drill_attempts ORDER BY id") suspend fun all(): List<GrammarDrillAttemptsEntity>
+    @Delete suspend fun delete(row: GrammarDrillAttemptsEntity)
     @Query("SELECT COUNT(*) FROM grammar_drill_attempts") suspend fun count(): Int
     @Query("SELECT point_key AS pointKey, verb, COUNT(*) AS misses FROM grammar_drill_attempts WHERE correct = 0 GROUP BY point_key, verb")
     suspend fun misses(): List<DrillMisses>
@@ -54,6 +57,7 @@ interface ListeningAttemptsDao {
     @Insert suspend fun insert(row: ListeningAttemptsEntity)
     @Query("SELECT COALESCE(MAX(id), 0) FROM listening_attempts") suspend fun maxId(): Long
     @Query("SELECT * FROM listening_attempts ORDER BY id") suspend fun all(): List<ListeningAttemptsEntity>
+    @Delete suspend fun delete(row: ListeningAttemptsEntity)
 }
 
 /** v6 → v7 only creates the two tables and their indices, empty. */
