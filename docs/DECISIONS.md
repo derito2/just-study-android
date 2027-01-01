@@ -12,7 +12,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **D0236-4 · Coreano entre paréntesis en el significado:** `= To smile (미소를 짓다)` se lee; el coreano pasa a nota. **Descartado:** dejarlo en el significado, que es lo que enseñan Quiz y las tarjetas: daría la respuesta.
 - **D0236-5 · Siglas** (2 a 6 mayúsculas: TV, KTX, TOPIK) dentro de una frase coreana: sigue siendo coreana. También si empieza con un número.
 - **D0236-6 · Los documentos ya subidos se leen otra vez solos, una vez** (`READER_VERSION`), desde el texto que MuPDF ya sacó: no hace falta el PDF y siguen disponibles mientras tanto. También después de importar un respaldo, que puede ser de una versión anterior. Cada tarjeta sigue a su palabra por todo el documento y conserva sus repasos; una palabra que ahora es gramática se vuelve la tarjeta de ese punto.
-- **D0236-7 · Ejemplos de partículas que eran tarjetas:** se borran solo las que nunca se repasaron. Las que tienen repasos se quedan como están hasta que el dueño decida.
+- **D0236-7 · Ejemplos de gramática que eran tarjetas** (de partículas o de un título sin guion): se borran solo las que nunca se repasaron. Las que tienen repasos se quedan como están hasta que el dueño decida; esto cambia R1-16, que también las borraba.
 
 ## 2026-12-31 — Entrega 0.21.5
 
