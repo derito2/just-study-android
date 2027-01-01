@@ -16,6 +16,10 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **D0236-8 · Después de `Translation:`, una línea en coreano es el ejemplo siguiente** (también con siglas); si lleva inglés, aunque cite una palabra coreana, sigue la traducción. Antes el Quiz, las tarjetas y Games pegaban la frase a la traducción: se perdía un ejemplo y el primero se quedaba con la traducción del otro. La pantalla Grammar sigue la misma regla.
 - **D0236-9 · Diálogo en una línea, «A — B = X — Y»:** si antes del «=» hay una raya larga y todo es coreano, la traducción empieza en el «=». Con la raya sola, con inglés antes del «=» y en las partículas, la raya separa como siempre.
 
+## 2026-12-31 — Beom nuevo en los mazos (D0235-1)
+
+- **D0235-1 · Los 4 Beom de los mazos son los aprobados por el dueño el 31 de diciembre.** Reemplaza el arte de D0202-14; la regla de `deckPose`, los tamaños, el lugar y el fundido no cambian. Nunca estudiado → `beom_mazo_curioso`; `due > 0` → `beom_mazo_saluda`; `availableNow > 0` → `beom_mazo_acecha`; nada → `beom_mazo_calma`. WebP sin pérdida a 4 px por dp (256 px de ancho), copiados sin recomprimir ni recortar: ya están medidos para el corte de la tarjeta. Los 4 dibujos viejos se borran: nada más los usaba.
+
 ## 2026-12-31 — Entrega 0.21.5
 
 - **Versión** 0.21.5 (`versionCode` 26), rama `release/0.21.5` desde `main` con la #206 (D0234-1 a D0234-9): las 7 splash nuevas.
