@@ -137,6 +137,45 @@ class TemplateReaderTest {
         assertEquals(expected, read(text).flatMap(::referencePoints).single().examples.map { it[0] to it[1] })
     }
 
+    /** D0236-8: what the Quiz and the cards read, and what the Grammar screen shows, for the same examples. */
+    private fun bothRead(examples: String, vararg expected: Pair<String, String>) {
+        val text = "## Grammar\n1. -(으)면서\nMeaning: while\nExamples:\n$examples"
+        assertEquals("Quiz", expected.toList(), grammar(text).single().examples)
+        assertEquals("Grammar", expected.toList(), read(text).flatMap(::referencePoints).single().examples.map { it[0] to it[1] })
+    }
+
+    private val talk = "밥을 먹으면서 이야기해요." to "We talk while eating."
+    private val walk = "노래를 들으면서 걸어요." to "I walk while listening to music."
+    private val rest = "TV를 보면서 쉬어요." to "I rest while watching TV."
+    private fun lines(vararg examples: Pair<String, String>) = examples.joinToString("\n") { "${it.first}\nTranslation: ${it.second}" }
+
+    @Test
+    fun twoExamplesWithTheirTranslationBelow() = bothRead(lines(talk, walk), talk, walk)
+
+    @Test
+    fun threeExamplesWithTheirTranslationBelow() = bothRead(lines(talk, walk, "웃으면서 인사해요." to "I greet people with a smile."), talk, walk, "웃으면서 인사해요." to "I greet people with a smile.")
+
+    @Test
+    fun anExampleWithAnAcronymAfterATranslation() = bothRead(lines(talk, rest, walk), talk, rest, walk)
+
+    @Test
+    fun aTranslationInTwoLinesStaysWhole() = bothRead(
+        lines(talk.first to "We talk while eating, and then\nwe go back to work.", walk), talk.first to "We talk while eating, and then we go back to work.", walk,
+    )
+
+    @Test
+    fun aTranslationWhoseSecondLineNamesKoreanStaysWhole() = bothRead(
+        lines(talk.first to "We talk while eating (the verb here\nis 먹다, to eat).", walk), talk.first to "We talk while eating (the verb here is 먹다, to eat).", walk,
+    )
+
+    /** A translation that fills its line without a full stop, and a Korean sentence that the PDF cut in two. */
+    @Test
+    fun longLinesDoNotMixTwoExamples() {
+        val english = "My friend and I always talk for a very long time while we are eating dinner together at the small restaurant near my house"
+        val one = "저는 주말마다 친구하고 같이 공원에서 음악을 들으면서 천천히 걷는 것을 정말 좋아하고 가끔은 벤치에 앉아서 커피도 마시면서 이런저런 이야기를"
+        bothRead("${lines(talk.first to english)}\n$one\n오래 해요.\nTranslation: I like walking slowly.", talk.first to english, "$one 오래 해요." to "I like walking slowly.")
+    }
+
     @Test
     fun englishFirstIsStillNotAKoreanEntry() = assertEquals(emptyList<VocabPair>(), words("## Vocabulary\n1. TV = 텔레비전\n2. To watch TV = 텔레비전을 보다"))
 }

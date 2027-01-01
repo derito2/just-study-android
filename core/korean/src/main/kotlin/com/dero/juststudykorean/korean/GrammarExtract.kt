@@ -9,6 +9,7 @@ private val G_BULLET = py("^\\s*[●•○◦▪\\-*]\\s*")
 internal val FIELD = py("^\\s*(?<key>[A-Za-z][A-Za-z ]{1,30}?)\\s*:\\s*(?<value>.*)$")
 private val G_LATIN = py("[A-Za-z]{2,}") // a word in English (Vㄴ/는대요 is still Korean)
 internal fun englishWord(line: String) = G_LATIN.containsMatchIn(noAcronyms(line))
+internal fun koreanOnly(line: String) = HANGUL.containsMatchIn(line) && !englishWord(line)
 private val TRANSLATION = py("^\\s*[○◦•\\-*]?\\s*Translation\\s*:\\s*(?<value>.+)$", ignoreCase = true)
 private val TABLE_HEADER = setOf("particle", "main function", "function", "example", "examples", "meaning")
 private val CHOICE = py("^\\s*(?<letter>[A-F])\\)\\s*(?<text>.+?)\\s*$")
@@ -87,7 +88,9 @@ private fun pattern(chunk: Chunk, lines: List<String>): GrammarPoint? {
                     numbered != null && HANGUL.containsMatchIn(numbered.groups["rest"]!!.value) -> {
                         examples += arrayOf(numbered.groups["rest"]!!.value.pyStrip(), ""); part = "examples"
                     }
-                    examples.isNotEmpty() && part == "translation" -> examples.last()[1] += " $line"
+                    // D0236-8: a Korean line after "Translation:" is the next example; one with English goes on with the translation.
+                    part == "translation" && koreanOnly(line) -> { examples += arrayOf(line, ""); part = "examples" }
+                    part == "translation" -> examples.last()[1] += " $line"
                     // A Korean-only line of its own unless the one before filled the line and did not end (the PDF wrapped it).
                     HANGUL.containsMatchIn(line) && !englishWord(line) &&
                         (examples.isEmpty() || examples.last()[0].pyLen < WRAPPED_LINE || ENDS_SENTENCE.find(examples.last()[0]) != null) ->

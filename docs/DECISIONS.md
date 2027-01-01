@@ -4,7 +4,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
-## 2027-01-01 — El lector de PDF entiende toda la plantilla (D0236-1…7)
+## 2027-01-01 — El lector de PDF entiende toda la plantilla (D0236-1…8)
 
 - **D0236-1 · Partículas por líneas.** La fila se reconoce por lo que es cada línea (partícula / función en inglés / «ejemplo — traducción»), no por la forma de la partícula: valen largas, con paréntesis o espacio (`에다(가)`, `을/를 통해(서)`), la función puede llevar dos puntos o nombrar coreano y el ejemplo puede empezar con un número. Una celda puede ocupar varias líneas. Lo de antes queda como segunda lectura, si encuentra más filas.
 - **D0236-2 · Bajo Vocabulary, Words o Sentences todo lo numerado es tarjeta**, aunque el trozo se clasifique como `explanation`. R1-16 sigue en los demás títulos.
@@ -13,6 +13,7 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 - **D0236-5 · Siglas** (2 a 6 mayúsculas: TV, KTX, TOPIK) dentro de una frase coreana: sigue siendo coreana. También si empieza con un número.
 - **D0236-6 · Los documentos ya subidos se leen otra vez solos, una vez** (`READER_VERSION`), desde el texto que MuPDF ya sacó: no hace falta el PDF y siguen disponibles mientras tanto. También después de importar un respaldo, que puede ser de una versión anterior. Cada tarjeta sigue a su palabra por todo el documento y conserva sus repasos; una palabra que ahora es gramática se vuelve la tarjeta de ese punto.
 - **D0236-7 · Ejemplos de gramática que eran tarjetas** (de partículas o de un título sin guion): se borran solo las que nunca se repasaron. Las que tienen repasos se quedan como están hasta que el dueño decida; esto cambia R1-16, que también las borraba.
+- **D0236-8 · Después de `Translation:`, una línea en coreano es el ejemplo siguiente** (también con siglas); si lleva inglés, aunque cite una palabra coreana, sigue la traducción. Antes el Quiz, las tarjetas y Games pegaban la frase a la traducción: se perdía un ejemplo y el primero se quedaba con la traducción del otro. La pantalla Grammar sigue la misma regla.
 
 ## 2026-12-31 — Entrega 0.21.5
 
