@@ -11,6 +11,11 @@ App Android nativa (Kotlin + Jetpack Compose, Material 3) para el OPPO Find X8 P
 ## Proyecto web: referencia de solo lectura
 El proyecto web ya no está en el Mac. Todo lo necesario (doradas en golden/, código portado y docs) ya está en este repo. El repo derito2/korean-study-assistant de GitHub solo se consulta si el dueño lo pide.
 
+## Una sola carpeta
+- Se trabaja solo en `/Users/dero/Documents/JustStudyApp`. No crear carpetas ni worktrees fuera de ella (las antiguas `JustStudyApp-*` ya no se usan).
+- Los diseños buenos están en `design/rive/characters/claudeCode` (fuera de git): leer primero su `LEEME.md`. `claudeCode` es únicamente para los personajes y sus animaciones; lo demás va en `qa/inbox/`.
+- No borrar nada de `claudeCode` ni de `chatCodex`.
+
 ## Protocolo (dos sesiones)
 1. **Diseño (claude.ai):** planes de fase, sistema de diseño, pantallas, revisión de diffs y prompts cortos para Claude Code. No compila ni usa git.
 2. **Claude Code (aquí):** Kotlin, pruebas, `android run` en el OPPO, git/gh y PR. No rediseña pantallas por su cuenta.
