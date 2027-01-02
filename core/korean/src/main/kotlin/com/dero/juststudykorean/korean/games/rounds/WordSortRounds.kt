@@ -1,7 +1,6 @@
 package com.dero.juststudykorean.korean.games.rounds
 
 import com.dero.juststudykorean.korean.coach.CATEGORIES
-import com.dero.juststudykorean.korean.coach.belongs
 import com.dero.juststudykorean.korean.games.GameItem
 import com.dero.juststudykorean.korean.games.RoundFactory
 import com.dero.juststudykorean.korean.games.RoundSpec
@@ -37,8 +36,9 @@ val WordSortRounds = RoundFactory { ctx ->
     // By theme: every combination of categories where each has enough words that belong to it and to no other of the round.
     fun combos(names: List<String>, k: Int): List<List<String>> =
         if (k == 0) listOf(emptyList()) else names.indices.flatMap { i -> combos(names.drop(i + 1), k - 1).map { listOf(names[i]) + it } }
+    val themed = words.mapNotNull { w -> ctx.bank.categories[w]?.let { w to it } }
     for (combo in combos(CATEGORIES.keys.toList(), binCount)) {
-        val bins = combo.map { c -> words.filter { w -> belongs(c, w.meaning) && combo.none { o -> o != c && belongs(o, w.meaning) } } }
+        val bins = combo.map { c -> themed.filter { (_, own) -> c in own && combo.none { it != c && it in own } }.map { it.first } }
         if (bins.indices.all { bins[it].size >= maxOf(3, perBin[it]) }) options += combo.map { it.replaceFirstChar(Char::uppercase) } to bins
     }
     val typed = words.groupBy(::wordType).filterKeys { it != null }.mapKeys { it.key!! }

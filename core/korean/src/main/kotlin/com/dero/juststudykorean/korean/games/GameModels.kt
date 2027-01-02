@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.korean.games
 
+import com.dero.juststudykorean.korean.coach.categoriesOf
 import kotlin.random.Random
 
 // FASE_8_PLAN 2 and 4.1: what Games plays with. Pure Kotlin: no Compose, no android.*.
@@ -74,6 +75,10 @@ class GameBank(val words: List<GameItem>, val sentences: List<GameItem>, val poi
     val koreanForms: Set<String> = items.flatMap { listOf(it.korean) + it.variants }.map(::flat).toSet()
     val wordForms: Set<String> = words.flatMap { listOf(it.korean) + it.variants }.map(::flat).toSet()
     val allBlocks: Set<String> = words.flatMap { it.blocks }.toSet()
+    /** The words with the same blocks in any order, by those blocks sorted (D0238-2). */
+    internal val sameBlocks: Map<List<String>, List<GameItem>> by lazy { words.groupBy { it.blocks.sorted() } }
+    /** The words with a category, in order, and theirs: read once, not once per combination (D0238-2). */
+    val categories: Map<GameItem, Set<String>> by lazy { words.associateWith { categoriesOf(it.meaning) }.filterValues { it.isNotEmpty() } }
 
     fun isWord(korean: String) = flat(korean) in wordForms
 }

@@ -9,6 +9,7 @@ import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.db.FlashcardReviewsEntity
 import com.dero.juststudykorean.data.db.FlashcardsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
+import com.dero.juststudykorean.data.flashcards.FlashcardRepository
 import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.time.SystemClock
@@ -118,5 +119,27 @@ class RefreshCardsTest {
         val once = db.flashcardsDao().all()
         indexer.refreshCards(1)
         assertEquals(once, db.flashcardsDao().all())
+    }
+
+    @Test
+    fun aLongMeaningIsWholeOnTheCard() = runBlocking { // D0238-4: it was cut at 255
+        val long = "To describe " + "something with many words that go on and on, ".repeat(8) + "the end"
+        val text = "1. 묘사하다 = $long\n2. 우유 = Milk"
+        val point = "1. -거든요\nMeaning: $long\nExamples:\n바쁘거든요 = Because I am busy"
+        val pages = org.json.JSONArray()
+            .put(org.json.JSONObject().put("page_number", 1).put("section", "Words 1–25").put("text", text).put("tables", org.json.JSONArray()))
+            .put(org.json.JSONObject().put("page_number", 2).put("section", "1. -거든요").put("text", point).put("tables", org.json.JSONArray()))
+        File(context.filesDir, "${BackupFormat.FILES_DIR}/${BackupFormat.extractedEntry("2")}").writeText(org.json.JSONObject().put("document_id", 2).put("pages", pages).toString())
+        db.documentsDao().insert(doc.copy(id = 2, sha256 = "sha2"))
+        val repo = SystemClock().let { FlashcardRepository(db, it, ProgressRepository(db, it), notes) }
+        repo.createCards(listOf(2))
+        suspend fun card(word: String) = db.flashcardsDao().all().first { it.koreanWord == word }
+        assertEquals(listOf(long, long), card("묘사하다").let { listOf(it.back, it.translation) })
+        val grammar = card("-거든요")
+        assertEquals(listOf(long, long), listOf(grammar.back, grammar.translation))
+
+        db.flashcardsDao().update(grammar.copy(back = long.take(255), translation = long.take(255))) // a card of before
+        indexer.refreshCards(2)
+        assertEquals(listOf(long, long), card("-거든요").let { listOf(it.back, it.translation) })
     }
 }

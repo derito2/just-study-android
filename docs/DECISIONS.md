@@ -4,6 +4,15 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — Arreglos de la prueba grande (D0238-1…6)
+
+- **D0238-1 · Una palabra entra en una categoría por su significado entero** (Word Sort y los temas de Teacher), no porque una de sus palabras esté en la lista: el significado entero, o la última palabra si es lo que nombra («Rice cake» es comida, «Rice cooker» no). El paréntesis decide («Fish (food)», «To be cold (thing)»). Un verbo solo entra si dice la categoría («To cry», «To rain»). Una oficina, una estación o un número cuentan solo si son el significado entero. Entra nueva: `worker`. **Descartado:** el modelo de significado, ya descartado en la fase 11.
+- **D0238-2 · Velocidad de Games:** las categorías de cada palabra y los bloques de Word Scramble se calculan una vez por sesión, y Conjugation Runner prepara solo los verbos de la ronda. Con la misma semilla salen las mismas rondas (salvo Word Sort, por D0238-1).
+- **D0238-3 · «Which Korean sentence means…?»** cuando la respuesta es una frase; una expresión sin verbo conjugado («버스 정류장») sigue siendo «word». Las doradas de la web dicen siempre «word»: las pruebas lo igualan, los archivos no cambian.
+- **D0238-4 · Significados largos:** con más de 160 caracteres no son opción del Quiz, ni buena ni mala. En la tarjeta salen enteros: se quita el corte a 255, que venía de la web. La columna es `TEXT` sin límite, así que no cambian ni la base de datos ni el respaldo. Por delante (English → Korean) la tarjeta se desliza si no cabe.
+- **D0238-5 · Teacher encuentra un punto por cualquiera de sus nombres:** sin la aclaración entre paréntesis, por cada forma separada con «/», o por el título entero. Si el título es inglés con el nombre coreano entre paréntesis («Loanwords (차용어)»), también por ese. Una palabra tuya con su propia entrada va antes (`이` = Tooth, no la partícula).
+- **D0238-6 · Write in Korean** acepta también las palabras de tus otros PDF con el mismo significado exacto.
+
 ## 2027-01-01 — GNano deja de buscar palabras en los PDF (D0237-1…2)
 
 - **D0237-1 · Fuera «Found by GNano in messy notes»** (uso 6 de la fase 6), con 추가, 모두 추가, el aviso de la Card y las llamadas a Gemini Nano. Con D0236 las reglas leen todo lo que pide la plantilla, y lo que GNano proponía era sobre todo partículas ya leídas. GNano sigue en Quiz, Teacher, Reader, Music y Notes.

@@ -76,6 +76,13 @@ class Teacher(private val store: NotesStore, private val k: Int = 4, private val
             if (t.word != null && isGrammarWord(t.word) && indexedPoint(t.word) != null) return@Responder null
             compareWords(compared)
         },
+        // A point by another of its names ("놀다 (uses)", "매- (每) / 매X일"), unless that word has its own entry (D0238-5).
+        Responder { t ->
+            val name = askedName(t.question)?.takeIf { t.word == null || !isGrammarWord(t.word) } ?: return@Responder null
+            val named = calledPoint(name) ?: return@Responder null
+            if (t.word != null && definingEntries(t.quick?.hits.orEmpty(), variants(t.word)).isNotEmpty()) return@Responder null
+            grammar(named, t.quick ?: Retrieval.EMPTY, t.example, name)
+        },
         // One word your notes define ("1. 가게 = Store"): that entry as written; else its verb or the examples it is in.
         Responder { t ->
             val word = t.word ?: return@Responder null
@@ -156,13 +163,18 @@ class Teacher(private val store: NotesStore, private val k: Int = 4, private val
     private fun indexedPoint(word: String): Pair<Hit, ReferencePoint>? {
         val points = index().points
         val wanted = word.pySplit().joinToString(" ")
-        return points.firstOrNull { (_, p) -> p.pattern.pySplit().joinToString(" ") == wanted } ?: points.firstOrNull { (_, p) -> sameGrammar(word, p.pattern) }
+        return points.firstOrNull { (_, p) -> p.pattern.pySplit().joinToString(" ") == wanted } ?: calledPoint(word) ?: points.firstOrNull { (_, p) -> sameGrammar(word, p.pattern) }
     }
 
     private fun namedPoint(word: String): Pair<Hit, ReferencePoint>? {
         val wanted = word.pySplit().joinToString(" ")
         if (wanted.isEmpty() || !hasHangul(wanted) || wanted.length > 20) return null
         return index().points.firstOrNull { (_, p) -> p.pattern.pySplit().joinToString(" ") == wanted }
+    }
+
+    private fun calledPoint(name: String): Pair<Hit, ReferencePoint>? {
+        val wanted = casefold(name.pySplit().joinToString(" "))
+        return index().points.firstOrNull { (_, p) -> wanted in pointNames(p.pattern) }
     }
 
     private fun find(texts: List<String>, limit: Int = 30): List<Hit> =

@@ -223,7 +223,7 @@ fun StudyContent(
                                     cloze != null -> GapFront(cloze, card.card.back, m, field)
                                     listening -> ListenFront({ onSpeak(word) }, m, field)
                                     else -> WithSpeaker(speakWord.takeIf { !enToKo }, m) { inner ->
-                                        CardFront(if (enToKo) card.card.back else card.card.front, korean = !enToKo, isNew = card.isNew, modifier = inner, typingField = field)
+                                        CardFront(if (enToKo) card.card.back else card.card.front, korean = !enToKo, isNew = card.isNew, modifier = inner, scrolls = !ui.flipped, typingField = field)
                                     }
                                 }
                             },

@@ -74,6 +74,8 @@ private const val MAX_TYPED_CHARS = 40
 private const val MAX_KOREAN_ANSWER_CHARS = 80
 private const val MAX_BLANK_ANSWER_CHARS = 40
 private const val MAX_EXAMPLE_CHARS = 160
+/** D0238-4: a longer meaning is never an option, right or wrong: nobody reads four of those. */
+private const val MAX_OPTION_CHARS = 160
 const val RULES_VERSION = "rules.v1"
 const val GRAMMAR_VERSION = "grammar.v1"
 
@@ -138,9 +140,10 @@ fun wordClass(input: String): String {
 }
 
 internal fun pickDistractors(answer: String, pool: List<String>, rng: PyRandom, sameClass: Boolean = false): List<String> {
+    if (answer.pyLen > MAX_OPTION_CHARS) return emptyList()
     val seen = mutableSetOf(norm(answer))
     var unique = mutableListOf<String>()
-    for (item in pool) if (norm(item).isNotEmpty() && seen.add(norm(item))) unique += item
+    for (item in pool) if (item.pyLen <= MAX_OPTION_CHARS && norm(item).isNotEmpty() && seen.add(norm(item))) unique += item
     if (sameClass) {
         // Verbs with verbs (so 밥 does not show up between 마시다 and 오다), if there are enough.
         val similar = unique.filter { wordClass(it) == wordClass(answer) }
@@ -161,8 +164,10 @@ internal fun sameCase(answer: String, distractors: List<String>): Pair<String, L
 internal fun shuffled(answer: String, distractors: List<String>, rng: PyRandom): List<String> =
     (listOf(answer) + distractors).toMutableList().also(rng::shuffle)
 
-/** A vocabulary question made only with rules. [pool]: the pairs of the same document. */
-fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabPair>, grounding: String, rng: PyRandom): Built {
+private val SENTENCE = py("[가-힣].*(?:[.?!]$|\\s\\S*(?:요|니다|니까|까|죠|잖아|거야|는데|은데|[았었했갔왔됐]어)~*$)")
+
+/** A vocabulary question made only with rules. [pool]: the pairs of the same document; [all]: those of all your notes (any of them is right when you write, D0238-6). */
+fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabPair>, grounding: String, rng: PyRandom, all: List<VocabPair> = pool): Built {
     val ko = pair.korean
     val en = pair.english
     // Neither the same word nor another one sharing a meaning: they would be right too.
@@ -186,7 +191,7 @@ fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabP
             sameCase(answer, distractors).let { answer = it.first; distractors = it.second }
         }
         "en_to_ko" -> {
-            prompt = "Which Korean word means \"$en\"?"; answer = ko
+            prompt = "Which Korean ${if (SENTENCE.containsMatchIn(ko.pyStrip())) "sentence" else "word"} means \"$en\"?"; answer = ko
             distractors = pickDistractors(answer, others.map { it.korean }, rng, true)
         }
         "write_ko" -> {
@@ -209,7 +214,7 @@ fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabP
     }
     if (kind == "write_ko") {
         // Another word of your notes with the same meaning ("Inside": 안 and 속) is right too.
-        val also = pool.filter { norm(it.english) == norm(en) && norm(it.korean) != norm(ko) }.map { it.korean }.distinct()
+        val also = all.filter { norm(it.english) == norm(en) && norm(it.korean) != norm(ko) }.map { it.korean }.distinctBy(::norm)
         if (also.isNotEmpty()) {
             answer = (listOf(ko) + also).joinToString(KOREAN_ALTERNATIVES)
             explanation = "$explanation Also accepted: ${also.joinToString(", ")}.".pyStrip()
@@ -285,7 +290,7 @@ private fun keyWords(text: String) = latinWords.findAll(casefold(text)).map { it
 
 /** Options shaped like the answer: same style (question or not) and the closest lengths, fewest shared words first. */
 private fun alike(answer: String, options: List<String>, keep: Int = 6): List<String> {
-    val sameStyle = options.filter { isQuestion(it) == isQuestion(answer) }
+    val sameStyle = options.filter { it.pyLen <= MAX_OPTION_CHARS && isQuestion(it) == isQuestion(answer) }
     val key = keyWords(answer)
     val shared = { o: String -> (key intersect keyWords(o)).size }
     val ordered = sameStyle.sortedWith(compareBy<String>({ shared(it) > 0 }, { Math.abs(it.pyLen - answer.pyLen) }))

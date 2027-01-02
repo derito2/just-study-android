@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,12 +66,16 @@ fun FlipCard(flipped: Boolean, front: @Composable (Modifier) -> Unit, back: @Com
     if (showFront) front(modifier.then(layer)) else back(modifier.then(layer))
 }
 
-/** Front: NEW, the word (or its meaning, English → Korean) and, with Type the answer, the field. Fills the free space. */
+/**
+ * Front: NEW, the word (or its meaning, English → Korean) and, with Type the answer, the field. Fills the free space.
+ * [scrolls]: a meaning that does not fit is scrolled (D0238-4); false while the card turns, inside a column that already scrolls.
+ */
 @Composable
-fun CardFront(prompt: String, korean: Boolean, isNew: Boolean, modifier: Modifier = Modifier, typingField: (@Composable () -> Unit)? = null) {
+fun CardFront(prompt: String, korean: Boolean, isNew: Boolean, modifier: Modifier = Modifier, scrolls: Boolean = false, typingField: (@Composable () -> Unit)? = null) {
     val colors = JustStudyTheme.colors
+    val scroll = rememberScrollState()
     Column(
-        modifier.heightIn(min = 256.dp).card(Tokens.Space8).semantics { contentDescription = "Card front" },
+        modifier.heightIn(min = 256.dp).card(Tokens.Space8).then(if (scrolls) Modifier.verticalScroll(scroll) else Modifier).semantics { contentDescription = "Card front" },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.Space4, Alignment.CenterVertically),
     ) {

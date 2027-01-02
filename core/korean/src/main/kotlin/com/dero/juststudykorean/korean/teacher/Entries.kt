@@ -186,16 +186,28 @@ fun comparedWords(question: String): List<String>? {
     return null
 }
 
+/** What you ask about, however long: "보다 (try / compare)". */
+fun askedName(question: String): String? = (WORD_QUESTIONS + EXAMPLE_QUESTION)
+    .firstNotNullOfOrNull { it.find(question.pyStrip()) }?.let { m -> m.groupValues[1].replaceFirst(LEADING, "").trim { it in QUOTES } }
+
 /** The word you ask about, or null if the question is not about one word. */
 fun askedWord(question: String): String? {
-    for (pattern in WORD_QUESTIONS + EXAMPLE_QUESTION) {
-        val m = pattern.find(question.pyStrip()) ?: continue
-        val word = m.groupValues[1].replaceFirst(LEADING, "").trim { it in QUOTES }
-        if (casefold(word) in PRONOUNS) return null
-        val limit = if (isGrammarWord(word)) 8 else MAX_WORDS
-        return if (word.isNotEmpty() && word.pySplit().size <= limit) word else null
-    }
-    return null
+    val word = askedName(question) ?: return null
+    if (casefold(word) in PRONOUNS) return null
+    val limit = if (isGrammarWord(word)) 8 else MAX_WORDS
+    return if (word.isNotEmpty() && word.pySplit().size <= limit) word else null
+}
+
+private val CLARIFICATION = py("\\s+\\(([^()]*)\\)")
+private val KOREAN_NAME = py("[가-힣]{2,}")
+
+/** How a point of your notes is called (D0238-5): its title, without the clarification, and each of its forms; "Loanwords (차용어)" is also 차용어. */
+fun pointNames(pattern: String): Set<String> {
+    val whole = casefold(pattern.pySplit().joinToString(" "))
+    val bare = whole.replace(CLARIFICATION, "")
+    val forms = if (whole[0] in "-~(") bare.split(" / ") else bare.split("/")
+    val korean = if (hasHangul(bare)) emptyList() else CLARIFICATION.findAll(whole).map { it.groupValues[1] }.filter { KOREAN_NAME.matches(it) }.toList()
+    return (listOf(whole, bare) + forms.map { it.pyStrip() } + korean).filter { it.isNotEmpty() }.toSet()
 }
 
 /** Forms to look for: "to go" -> also "go"; "schools" -> "school"; 학교는 -> 학교. */

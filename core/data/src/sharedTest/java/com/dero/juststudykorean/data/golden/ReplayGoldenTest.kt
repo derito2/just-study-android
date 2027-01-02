@@ -78,7 +78,8 @@ class ReplayGoldenTest : GoldenDb(zip = "base") {
                 for (table in SCHEMA.keys) {
                     val name = "tables/$table.jsonl"
                     val w = unscheduled(table, String(want.getInputStream(want.getEntry(name)).readBytes()).lines())
-                    val g = unscheduled(table, String(got.getInputStream(got.getEntry(name)).readBytes()).lines())
+                    // D0238-3: the app says "sentence" where the web said "word" for a sentence.
+                    val g = unscheduled(table, String(got.getInputStream(got.getEntry(name)).readBytes()).lines()).map { it.replace("Which Korean sentence means", "Which Korean word means") }
                     val first = w.indices.firstOrNull { it >= g.size || w[it] != g[it] }
                     assertEquals("$table: ${w.size} vs ${g.size} lines; first difference at line $first:\n  want ${first?.let { w.getOrNull(it) }}\n  got  ${first?.let { g.getOrNull(it) }}", w, g)
                 }

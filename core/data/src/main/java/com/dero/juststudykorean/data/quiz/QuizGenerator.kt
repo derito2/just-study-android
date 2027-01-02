@@ -46,10 +46,13 @@ internal class RuleRun(
     private val count: Int,
     private val types: List<String>,
     private val pairFilter: ((VocabPair) -> Boolean)?,
+    mine: List<Chunk> = pool,
 ) {
     val candidates = mutableListOf<Candidate>()
     private val groups = types.map { if (it in FREE_TYPES) "free" else it }.distinct().toMutableList()
     private val poolPairs = HashMap<Long, MutableList<VocabPair>>()
+    /** Every pair of your notes, of any document: what Write in Korean accepts. */
+    private val allPairs = mine.flatMap(::extractPairs)
     private val poolGrammar = HashMap<Long, MutableList<GrammarPoint>>()
     private val grounding: Map<Long, String>
     private val pairItems: List<Pair<Chunk, VocabPair>>
@@ -164,7 +167,7 @@ internal class RuleRun(
         if (queue.isEmpty()) return false
         val index = queue.indexOfFirst { norm(it.second.korean) !in usedWords }.takeIf { it >= 0 } ?: 0
         val (chunk, pair) = queue.removeAt(index)
-        val built = buildFromPair(group, pair, chunk, poolPairs.getValue(chunk.documentId), grounding.getValue(chunk.documentId), rng)
+        val built = buildFromPair(group, pair, chunk, poolPairs.getValue(chunk.documentId), grounding.getValue(chunk.documentId), rng, allPairs)
         val before = candidates.size
         accept(built.candidate, seen)
         if (candidates.size > before) usedWords += norm(pair.korean)
