@@ -69,7 +69,10 @@ data class HistoryCard(val key: String, val title: String, val startedAt: Long, 
     val leftEarly: Boolean get() = items.any { it.result == "unanswered" }
 }
 
-class QuizException(message: String) : Exception(message)
+open class QuizException(message: String) : Exception(message)
+
+/** The question went with its PDF while its quiz was open (D0240). */
+class QuestionGoneException : QuizException("Question not found.")
 
 private val COOLDOWN = Duration.ofDays(7)
 private val HISTORY_DAYS = Duration.ofDays(15)
@@ -191,6 +194,12 @@ class QuizRepository @Inject constructor(
         val wanted = ids(run.questionIds)
         val questions = db.hotDao().questions(wanted).associateBy { it.id }
         QuizRun(run.id, mixed(wanted.mapNotNull { questions[it] }, aiRuns[run.id].orEmpty()))
+    }
+
+    /** Of an open quiz's [questions], the ones that are still there (the model's, ids under 0, are in memory). */
+    suspend fun stillThere(questions: List<QuestionsEntity>): List<QuestionsEntity> = withContext(Dispatchers.IO) {
+        val there = db.hotDao().questions(questions.map { it.id }).map { it.id }.toSet()
+        questions.filter { it.id < 0 || it.id in there }
     }
 
     /** The answers of a history card ("run-{id}" or "session-{id}"): the last answer to each question, in order. */
@@ -331,7 +340,7 @@ class QuizRepository @Inject constructor(
     }
 
     private suspend fun answerNow(runId: Long?, questionId: Long, given: String, elapsedMs: Long, accepted: Boolean): Grade {
-        val question = db.hotDao().question(questionId) ?: throw QuizException("Question not found.")
+        val question = db.hotDao().question(questionId) ?: throw QuestionGoneException()
         if (runId != null) {
             val run = db.hotDao().quizRun(runId) ?: throw QuizException("Quiz not found.")
             if (question.id !in ids(run.questionIds)) throw QuizException("That question is not part of this quiz.")

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.documents.LibraryDocument
+import com.dero.juststudykorean.data.documents.WhatGoes
 import com.dero.juststudykorean.ui.testing.RegisterComponentActivity
 import com.dero.juststudykorean.ui.theme.JustStudyTheme
 import org.junit.Assert.assertEquals
@@ -42,6 +43,7 @@ class DeleteModeTest {
     private var docs by mutableStateOf(listOf(doc(1, "Unit 1.pdf"), doc(2, "Unit 2.pdf")))
     private var open by mutableStateOf<Long?>(null)
     private var here by mutableStateOf(true)
+    private var goes by mutableStateOf<Pair<Long, WhatGoes>?>(null)
     private val deleted = mutableListOf<Pair<Long, Boolean>>()
     private lateinit var back: OnBackPressedDispatcher
 
@@ -51,6 +53,7 @@ class DeleteModeTest {
             if (here) LibraryContent(
                 DocumentsState(docs), false, open, emptyMap(), null, SnackbarHostState(), ZoneId.of("UTC"),
                 {}, {}, {}, {}, { open = if (open == it) null else it }, { id, cards -> deleted += id to cards; docs = docs.filter { it.document.id != id } }, {}, {}, {}, {},
+                goes = goes, onAskDelete = { goes = it to WhatGoes(246, 31, 94, 12) },
             )
         }
     }
@@ -95,18 +98,33 @@ class DeleteModeTest {
         show()
         tap("Delete files")
         tap("Delete Unit 2.pdf")
-        compose.onNodeWithText("Delete this document and its extracted text?").assertExists()
+        compose.onNodeWithText("Delete Unit 2.pdf?").assertExists()
+        compose.onNodeWithText("$goneText 12 are also in other PDFs and stay.$last").assertExists()
         tap("Cancel")
         assertEquals(emptyList<Any>(), deleted)
         tap("Delete Unit 2.pdf")
-        compose.onNodeWithText("Also delete its flashcards and their review history").performClick()
+        compose.onNodeWithText("Keep its flashcards").performClick()
+        compose.onNodeWithText("This deletes 94 quiz answers. Its 246 flashcards stay, with their reviews. 12 are also in other PDFs and stay.$last").assertExists()
         tap("Delete")
-        assertEquals(listOf(2L to true), deleted)
+        assertEquals(listOf(2L to false), deleted)
         count("Delete Unit 1.pdf", 1) // still deleting
         tap("Delete Unit 1.pdf")
         tap("Delete")
-        assertEquals(listOf(2L to true, 1L to false), deleted)
+        assertEquals(listOf(2L to false, 1L to true), deleted)
         for (bin in listOf("Delete files", "Done deleting")) count(bin, 0) // no files, no bin
+    }
+
+    private val goneText = "This deletes 246 flashcards, their reviews and 94 quiz answers."
+    private val last = "\n\nThis can't be undone. Your streak and study time stay."
+
+    @Test
+    fun theDialogSaysOnlyWhatThereIs() {
+        assertEquals("$goneText$last", deleteText(WhatGoes(246, 31, 94, 0), keep = false))
+        assertEquals("This deletes 1 flashcard and 1 quiz answer. 1 is also in another PDF and stays.$last", deleteText(WhatGoes(1, 0, 1, 1), keep = false))
+        assertEquals("This deletes the PDF and its text. Its 3 flashcards are also in other PDFs and stay.$last", deleteText(WhatGoes(0, 0, 0, 3), keep = false))
+        assertEquals("This deletes the PDF and its text. Its flashcard stays, with its reviews.$last", deleteText(WhatGoes(1, 1, 0, 0), keep = true))
+        assertEquals("This deletes the PDF and its text.$last", deleteText(WhatGoes(0, 0, 0, 0), keep = false))
+        assertEquals("This deletes 8 flashcards. Every note you wrote in Notes goes too.$last", deleteText(WhatGoes(8, 0, 0, 0), keep = false, notes = true))
     }
 
     @Test

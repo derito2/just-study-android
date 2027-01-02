@@ -35,7 +35,7 @@ class AllVocabularyBehaviourTest {
         val files = DocumentFiles(app.context)
         val indexer = DocumentIndexer(app.db, app.clock, app.progress, app.notes, files)
         val queue = ProcessingQueue(app.db, app.clock, app.progress, files, indexer) { error("no PDF is read here") }
-        return DocumentRepository(app.db, app.clock, app.notes, files, indexer, app.flashcards, queue)
+        return DocumentRepository(app.db, app.clock, app.notes, files, indexer, queue)
     }
 
     @Test

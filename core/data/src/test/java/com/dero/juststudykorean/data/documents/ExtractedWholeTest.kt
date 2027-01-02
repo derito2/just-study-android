@@ -45,7 +45,7 @@ class ExtractedWholeTest {
         val files = DocumentFiles(context)
         val progress = ProgressRepository(db, clock)
         val indexer = DocumentIndexer(db, clock, progress, notes, files)
-        val repo = DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes), ProcessingQueue(db, clock, progress, files, indexer) { error("no PDFs here") })
+        val repo = DocumentRepository(db, clock, notes, files, indexer, ProcessingQueue(db, clock, progress, files, indexer) { error("no PDFs here") })
         assertTrue("the entry is long enough to be split", notes.chunks(db.documentsDao().all().single()).size > 1)
         assertEquals(60, repo.extracted(1)!!.words.single { it.korean == "물" }.examples.size)
     }

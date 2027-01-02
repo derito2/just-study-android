@@ -73,6 +73,8 @@ data class GameTotals(val game: String, val rounds: Int, val won: Int, val avera
 @Dao
 interface GameRoundsDao {
     @Insert suspend fun insert(row: GameRoundsEntity)
+    @Update suspend fun update(row: GameRoundsEntity)
+    @Query("SELECT * FROM game_rounds ORDER BY id") suspend fun all(): List<GameRoundsEntity>
     @Query("SELECT COALESCE(MAX(id), 0) FROM game_rounds") suspend fun maxId(): Long
     @Query("SELECT outcome FROM game_rounds WHERE game = :game ORDER BY created_at DESC, id DESC LIMIT :limit")
     suspend fun lastOutcomes(game: String, limit: Int): List<String>
@@ -96,6 +98,7 @@ interface GameRoundsDao {
 interface GameItemProgressDao {
     @Upsert suspend fun upsert(row: GameItemProgressEntity)
     @Query("SELECT * FROM game_item_progress WHERE item_key = :key") suspend fun get(key: String): GameItemProgressEntity?
+    @Query("DELETE FROM game_item_progress WHERE item_key IN (:keys)") suspend fun delete(keys: List<String>)
     @Query("SELECT * FROM game_item_progress") suspend fun all(): List<GameItemProgressEntity>
     @Query("SELECT item_key FROM game_item_progress WHERE wrong > 0 ORDER BY wrong DESC, last_wrong_at DESC LIMIT :limit")
     suspend fun mostFailed(limit: Int): List<String>

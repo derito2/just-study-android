@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.data.quiz.QuestionGoneException
 import com.dero.juststudykorean.ui.components.speech.SpeakingMachine
 import com.dero.juststudykorean.ui.components.speech.SpeakPhase
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
@@ -403,12 +404,28 @@ class QuestionViewModel @Inject constructor(
                 if (explain) explain(q, text, grade)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: QuestionGoneException) {
+                leaveGone()
             } catch (e: Exception) { // never logs the answer
                 _state.value = _state.value.copy(error = "Couldn't save your answer. Try again.")
             } finally {
                 busy = false
             }
         }
+    }
+
+    /** You deleted a PDF with this quiz open: its questions leave, and the quiz goes on with the others. */
+    private suspend fun leaveGone() {
+        val s = _state.value
+        val left = quiz.stillThere(s.run!!.questions)
+        val answers = s.answers.filterKeys { id -> left.any { it.id == id } }
+        val next = left.indexOfFirst { it.id !in answers && it.id !in s.spoken }
+        _state.value = if (left.isEmpty() && s.pendingAi == 0) QuestionUi(loading = false, failed = true) else s.copy(
+            run = s.run.copy(questions = left), answers = answers, index = if (next < 0) left.size - (if (s.pendingAi > 0) 0 else 1) else next,
+            finished = next < 0 && s.pendingAi == 0, typed = "", error = "Its PDF was deleted: that question is gone.",
+        )
+        shownAt = System.nanoTime()
+        startSpeaking()
     }
 
     /** Use 2: the model explains the mistake; if it can't (or its answer is rejected), your grammar point as it is. */

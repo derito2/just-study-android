@@ -119,6 +119,9 @@ class WordProgress @Inject constructor(private val db: JustStudyDatabase, privat
     suspend fun all(): Map<String, WordState> =
         if (prefs.wordStateBuiltV6.first()) withContext(Dispatchers.IO) { db.wordStateDao().all().associate { it.wordKey to it.state() } } else computed()
 
+    /** Before something that could be cut half way: the numbers come from the sources until the next rebuild. */
+    suspend fun outdated() = prefs.setWordStateBuiltV6(false)
+
     /** Writes question_words and word_state again from the sources (first open on v6, import, deleting cards, reprocessing). */
     suspend fun rebuildWordState() = lock.withLock {
         val start = System.nanoTime()

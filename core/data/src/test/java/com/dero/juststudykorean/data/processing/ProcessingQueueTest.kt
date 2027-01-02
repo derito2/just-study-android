@@ -84,7 +84,7 @@ class ProcessingQueueTest {
         val progress = ProgressRepository(db, clock)
         indexer = DocumentIndexer(db, clock, progress, notes, files)
         queue = ProcessingQueue(db, clock, progress, files, indexer) { reader(it) }
-        repo = DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes), queue)
+        repo = DocumentRepository(db, clock, notes, files, indexer, queue)
     }
 
     @After
@@ -196,28 +196,29 @@ class ProcessingQueueTest {
 
     /**
      * Deletes a document at an exact step of its processing (issue #163), with each side waiting for the other's steps:
-     * if the work goes on while it is deleted, it writes the index after the delete has cleared it and the topics after
-     * the document is gone. A work that is stopped ([stopped]) waits for nothing.
+     * if the work goes on while it is deleted, it writes the index and the topics after the document is gone. A work that
+     * is stopped ([stopped]) waits for nothing, and the delete never waits inside a transaction: the work needs it to go on.
      */
     private inner class Steps {
         val works = CopyOnWriteArrayList<Job>()
         @Volatile var chunking = false
         @Volatile var cleared = false
-        @Volatile var indexed = false
+        @Volatile var goesOn = false // runAll has taken what comes after the work that was stopped
         @Volatile var deleted = false
         @Volatile var next = false // runAll is already with the other document
         fun stopped() = next || works.last().isCancelled
 
         fun stage(stage: String) = when (stage) {
             STAGE_CHUNKING -> { chunking = true; until("cleared") { cleared || stopped() } }
-            STAGE_INDEXING -> { indexed = true; until("deleted") { deleted || stopped() } }
+            STAGE_INDEXING -> until("deleted") { deleted || stopped() }
             else -> Unit
         }
 
         suspend fun delete(id: Long) {
-            // deleteExtracted comes right after discard has cleared the rows.
             onFiles = {
-                if (!cleared && Thread.currentThread().stackTrace.any { it.methodName == "deleteExtracted" }) { cleared = true; until("indexed") { indexed || stopped() } }
+                val at = Thread.currentThread().stackTrace.map { it.methodName }
+                if ("willDelete" in at) until("runAll goes on") { chunking || goesOn } // the work is stopped and nothing is deleted yet
+                if ("deleteExtracted" in at) cleared = true // the document and its rows are gone
             }
             repo.delete(id, withCards = false)
             deleted = true
@@ -258,6 +259,7 @@ class ProcessingQueueTest {
         }
         withContext(Dispatchers.IO) { queue.runAll { id, stage -> if (id == first) steps.stage(stage) } }
         delete.await()
+        assertTrue("the work was stopped", steps.works[0].isCancelled)
         steps.check(first, second)
     }
 
@@ -274,28 +276,20 @@ class ProcessingQueueTest {
             }
         }
         val runner = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-        val deleter = Executors.newSingleThreadExecutor()
         val run = async(runner) {
             queue.runAll { id, stage ->
                 if (stage == STAGE_EXTRACTING) {
                     taken += id
-                    if (taken.size == 1) until("stopped") { steps.works[0].isCancelled }
+                    if (taken.size == 1) until("stopped") { steps.works[0].isCancelled } else steps.goesOn = true
                 }
                 if (id == second) steps.next = true else if (taken.size > 1) steps.stage(stage)
             }
         }
         withContext(Dispatchers.IO) { until("taken") { taken.isNotEmpty() } }
         withContext(runner) { } // runAll waits for the work: it is no longer in gap 1
-        var held = false
-        val gate = object : CoroutineDispatcher() {
-            override fun dispatch(context: CoroutineContext, block: Runnable) = deleter.execute {
-                if (!held && steps.works[0].isCompleted) { held = true; until("runAll goes on") { steps.chunking || steps.next } }
-                block.run()
-            }
-        }
-        withContext(gate) { steps.delete(first) }
+        steps.delete(first)
         run.await()
-        runner.close(); deleter.shutdown()
+        runner.close()
         steps.check(first, second)
         assertEquals(listOf(first, second), taken)
     }

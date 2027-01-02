@@ -5,6 +5,7 @@ import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.documents.DocumentFiles
 import com.dero.juststudykorean.data.flashcards.Deck
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
+import com.dero.juststudykorean.data.flashcards.joinedMeaning
 import com.dero.juststudykorean.data.teacher.TeacherService
 import com.dero.juststudykorean.korean.reader.Gloss
 import com.dero.juststudykorean.korean.reader.ReaderNotes
@@ -68,7 +69,7 @@ class ReaderRepository @Inject constructor(
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
         val names = ready.associate { it.id to it.originalName }
         val words = cards.mergedWords(ready).values.associate { w ->
-            w.korean to Gloss.Entry(w.korean, cards.joinedMeaning(w), names[w.firstDoc].orEmpty(), w.examples.take(2))
+            w.korean to Gloss.Entry(w.korean, joinedMeaning(w), names[w.firstDoc].orEmpty(), w.examples.take(2))
         }
         val index = teacher.index()
         ReaderNotes(

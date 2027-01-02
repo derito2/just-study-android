@@ -4,11 +4,24 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — Borrar un PDF (D0240-1…8)
+
+Reemplaza D0239-3. Todo en `DeletedDocuments` y `DocumentIndexer.erase`; sin cambios en la base de datos ni en el respaldo.
+
+- **D0240-1 · Por defecto se va todo lo del PDF:** tarjetas (también sus copias en tus mazos), repasos, preguntas, respuestas, ejercicios, su progreso en Games y su tema. Con «Keep its flashcards» se quedan las tarjetas con sus repasos, en un mazo con el nombre del PDF o el que le pusiste. Lo que también está en otro PDF pasa a ese PDF con su historia en los dos casos, y su significado y su ejemplo salen de los PDF que quedan. Una palabra solo es la misma palabra, y un punto el mismo punto: «별» (estrella) no es «-별» (por). **Límite:** si una cosa es palabra en un PDF y gramática en otro, son dos tarjetas, y se va la del PDF borrado.
+- **D0240-2 · Cuando dos tarjetas de la misma palabra se juntan, manda la repasada al final:** su fecha y su intervalo. Antes mandaba la más atrasada. El estado FSRS se vuelve a calcular con todos los repasos.
+- **D0240-3 · Volver a subir el PDF** devuelve a su sitio las tarjetas que conservaste, con el nombre y el lugar de su mazo; ninguna se repite.
+- **D0240-4 · La racha, los días y los minutos no cambian.** Un día que se queda sin nada recibe una sesión de 0 segundos (`kept-day`). Las partidas de Games se quedan, sin las palabras borradas.
+- **D0240-5 · «Fix this next» solo ofrece temas con material,** y un tema sin respuestas no tiene fila de progreso.
+- **D0240-6 · Todo o nada:** un solo cambio en la base de datos; los archivos se borran después y, si la app se cierra en medio, al abrirla. Los números de tarjetas, preguntas y quizzes borrados no se vuelven a usar mientras la app siga abierta, que es cuando una pantalla puede tenerlos todavía; en lo guardado no queda nada que apunte a ellos.
+- **D0240-7 · Lo de PDF borrados antes** se arregla una vez al actualizar y al importar un respaldo: lo que esté en un PDF actual pasa a él, las demás respuestas se borran y las demás tarjetas se quedan en su mazo.
+- **D0240-8 · El diálogo dice los números de verdad,** contados con las mismas reglas que borran. Un Quiz o un repaso abierto sigue con lo que queda.
+
 ## 2027-01-01 — El tema es el nombre del PDF (D0239-1…3)
 
 - **D0239-1 · Un título que no dice nada es su PDF.** Si la sección se llama Vocabulary, Words, Sentences, Grammar o Particles, con o sin número, el tema es el nombre del PDF sin extensión y con espacios (`Mis_Palabras_1.pdf` → «Mis Palabras 1»). Lo decide solo `topicName` (`Practice.kt`), y lo usan Dashboard, calendario, Quiz, Flashcards y Teacher. Cada punto de gramática y los títulos propios («Food») siguen siendo su tema. `Chunk.topic` no cambia: ni las doradas, ni la búsqueda por significado, ni Games.
 - **D0239-2 · Tu progreso va a su PDF.** Al actualizar, y al importar un respaldo, lo respondido y repasado en esos temas pasa al PDF de cada pregunta o tarjeta, y la precisión de cada tema se vuelve a contar. Hacerlo dos veces no cambia nada. Un tema viejo que se queda vacío desaparece.
-- **D0239-3 · Lo que no se puede saber se queda.** Las preguntas y tarjetas de un PDF borrado siguen en «Vocabulary». Una sesión de Flashcards se reparte por las tarjetas repasadas mientras duró.
+- **D0239-3 · Reemplazada por D0240-1 y D0240-7** (las preguntas y tarjetas de un PDF borrado ya no se quedan en «Vocabulary»). Una sesión de Flashcards se reparte por las tarjetas repasadas mientras duró.
 
 ## 2027-01-01 — Arreglos de la prueba grande (D0238-1…6)
 

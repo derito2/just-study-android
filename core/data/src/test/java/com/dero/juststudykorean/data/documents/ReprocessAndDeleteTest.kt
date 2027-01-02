@@ -45,7 +45,7 @@ class ReprocessAndDeleteTest {
     private val indexer = DocumentIndexer(db, clock, progress, notes, files)
     private var reader: (File) -> ParsedDocument = { goldenParsed("Korean_Notes_Example") }
     private val queue = ProcessingQueue(db, clock, progress, files, indexer) { reader(it) }
-    private val repo = DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes), queue)
+    private val repo = DocumentRepository(db, clock, notes, files, indexer, queue)
 
     @After fun close() = db.close()
 

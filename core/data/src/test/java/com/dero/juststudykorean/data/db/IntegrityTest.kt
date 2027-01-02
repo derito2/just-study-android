@@ -66,7 +66,7 @@ class IntegrityTest : GoldenDb() {
     private val files get() = DocumentFiles(context)
     private val indexer get() = DocumentIndexer(db, clock, progress, notes, files)
     private val queue by lazy { ProcessingQueue(db, clock, progress, files, indexer) { goldenParsed("Korean_Notes_Example") } }
-    private val repo by lazy { DocumentRepository(db, clock, notes, files, indexer, FlashcardRepository(db, clock, progress, notes), queue) }
+    private val repo by lazy { DocumentRepository(db, clock, notes, files, indexer, queue) }
 
     private fun assertNoNewDangling(before: Map<String, Int>, step: String) {
         val after = dangling()

@@ -60,7 +60,7 @@ class NotesBookSafetyTest {
     private var reader: (File) -> ParsedDocument = ::written
     private val queue = ProcessingQueue(db, clock, progress, files, indexer) { reader(it) }
     private val cards = FlashcardRepository(db, clock, progress, notes)
-    private val documents = DocumentRepository(db, clock, notes, files, indexer, cards, queue)
+    private val documents = DocumentRepository(db, clock, notes, files, indexer, queue)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val prefs = UserPrefs(PreferenceDataStoreFactory.create(scope = scope) { File(Files.createTempDirectory("p").toFile(), "p.preferences_pb") })
     private val book = NotesBook(context, db, clock, notes, files, documents, queue, cards, prefs, NotesPdfWriter())

@@ -78,8 +78,13 @@ class MainActivity : ComponentActivity() {
             if (!prefs.fsrsBuilt.first()) { flashcards.rebuildFsrs(); prefs.setFsrsBuilt(true) }
         }
         lifecycleScope.launch {
+            indexer.finishDeletes() // a PDF deleted just as the app was closed: its files go too (D0240-6)
             indexer.ensureIndex()
-            if (prefs.readerVersion.first() < READER_VERSION) { indexer.topicsByDocument(); queue.readAgain(); prefs.setReaderVersion(READER_VERSION) }
+            if (prefs.readerVersion.first() < READER_VERSION) {
+                indexer.settleDeleted() // what PDFs deleted before had left (D0240-7)
+                indexer.topicsByDocument(); queue.readAgain(); prefs.setReaderVersion(READER_VERSION)
+                words.rebuildWordState()
+            }
             if (queue.hasWork()) ProcessingService.start(this@MainActivity)
         }
         setContent {

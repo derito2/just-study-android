@@ -202,6 +202,7 @@ class ProcessingQueue @Inject constructor(
                     STAGE_INDEXING -> {
                         indexer.syncTopics(id)
                         indexer.refreshCards(id)
+                        indexer.settleDeleted() // the same PDF again: the cards you kept go back to it (D0240-3)
                         db.withWriteTransaction {
                             db.documentsDao().all().firstOrNull { it.id == id }?.let {
                                 db.documentsDao().update(it.copy(status = "ready", processedAt = clock.now().toEpochMilli()))

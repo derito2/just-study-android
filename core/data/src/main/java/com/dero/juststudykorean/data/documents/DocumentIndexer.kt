@@ -3,6 +3,7 @@ package com.dero.juststudykorean.data.documents
 import androidx.room3.withWriteTransaction
 import com.dero.juststudykorean.data.backup.BackupFormat
 import com.dero.juststudykorean.data.db.DocumentTopicsEntity
+import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.db.GrammarPointsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.NotesFtsEntity
@@ -53,7 +54,7 @@ private const val GRAMMAR_CARD = 2L // FlashcardRepository.GRAMMAR_DIFFICULTY
 private val PAIR_LINE = Regex("^[^=\\n]*[가-힣][^=\\n]* = [^=\\n]+$")
 
 /** "인사말 (greetings)": a word's card does not carry the English of a grammar title. */
-private val ENGLISH_GLOSS = Regex("\\s*\\([A-Za-z][A-Za-z '.,-]*\\)$")
+internal val ENGLISH_GLOSS = Regex("\\s*\\([A-Za-z][A-Za-z '.,-]*\\)$")
 
 @Singleton
 class DocumentIndexer @Inject constructor(
@@ -157,11 +158,11 @@ class DocumentIndexer @Inject constructor(
         }
     }
 
-    /** PARSING: the document's grammar points, without those already in an earlier ready document (the first stays). */
+    /** PARSING: the document's grammar points, without those already in an earlier document (the first stays). */
     suspend fun storeGrammar(documentId: Long) = db.withWriteTransaction {
         val doc = db.documentsDao().all().first { it.id == documentId }
         db.grammarPointsDao().all().filter { it.documentId == documentId }.forEach { db.grammarPointsDao().delete(it) }
-        val earlierDocs = db.documentsDao().all().filter { it.status == "ready" && it.id < documentId }.map { it.id }.toSet()
+        val earlierDocs = db.documentsDao().all().filter { it.wasRead && it.id < documentId }.map { it.id }.toSet()
         val known = db.grammarPointsDao().all().filter { it.documentId in earlierDocs }.map { norm(it.pattern) }.toSet()
         var position = 0L
         for (chunk in notes.chunks(doc)) {
@@ -220,7 +221,7 @@ class DocumentIndexer @Inject constructor(
 
     /**
      * D0239-2: what you answered and reviewed under a title that says nothing ("Vocabulary") goes to the topic of the PDF it
-     * came from. Once after the update and after an import; again, it changes nothing. What came from a deleted PDF stays as it is.
+     * came from. Once after the update and after an import; again, it changes nothing.
      */
     suspend fun topicsByDocument(): Unit = db.withWriteTransaction {
         val docs = db.documentsDao().all().associateBy { it.id }
@@ -267,22 +268,63 @@ class DocumentIndexer @Inject constructor(
         db.notesFtsDao().deleteOrphanTopics()
     }
 
-    /** A rejected or deleted document leaves nothing the app could still show or cite. */
+    /** A rejected document leaves nothing the app could still show or cite. */
     suspend fun discard(documentId: Long) {
-        db.withWriteTransaction {
-            db.grammarPointsDao().all().filter { it.documentId == documentId }.forEach { db.grammarPointsDao().delete(it) }
-            db.notesFtsDao().deleteDocument(documentId)
-            db.documentTopicsDao().all().filter { it.documentId == documentId }.forEach { db.documentTopicsDao().delete(it) }
-        }
+        db.withWriteTransaction { clear(documentId) }
         files.deleteExtracted(documentId)
     }
 
-    /** After deleting a document: grammar it hid in later documents comes back (rebuild_all), orphan topics go. All or nothing (A9). */
-    suspend fun cleanupAfterDelete() = db.withWriteTransaction {
-        db.grammarPointsDao().all().forEach { db.grammarPointsDao().delete(it) }
-        for (doc in db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }) storeGrammar(doc.id)
-        db.notesFtsDao().deleteOrphanTopics()
+    private suspend fun clear(documentId: Long) {
+        db.grammarPointsDao().all().filter { it.documentId == documentId }.forEach { db.grammarPointsDao().delete(it) }
+        db.notesFtsDao().deleteDocument(documentId)
+        db.documentTopicsDao().all().filter { it.documentId == documentId }.forEach { db.documentTopicsDao().delete(it) }
     }
+
+    private val deleted = DeletedDocuments(db, clock, progress, notes)
+
+    /** Tests: runs after each part of [erase], where the app could be closed. */
+    internal var onStep: (String) -> Unit = {}
+
+    suspend fun whatGoes(documentId: Long): WhatGoes = deleted.whatGoes(documentId)
+
+    /**
+     * D0240: the document and everything of it out of the database, all or nothing. What other documents have too stays with
+     * them, and what it hid in later ones (repeated pages and grammar) comes back. Its files go after, with [finishDeletes].
+     */
+    suspend fun erase(documentId: Long, keepCards: Boolean): Unit = db.withWriteTransaction {
+        val doc = db.documentsDao().all().first { it.id == documentId }
+        val text = notes.chunks(doc)
+        val indexed = db.notesFtsDao().forDocument(documentId).map { it.textHash }.toSet()
+        val topics = db.documentTopicsDao().all().filter { it.documentId == documentId }.map { it.topicId }
+        val points = db.grammarPointsDao().all().filter { it.documentId == documentId }.map { it.pattern }
+        if (keepCards) deleted.nameDeck(documentId)
+        clear(documentId)
+        db.processingJobsDao().delete(documentId)
+        db.documentsDao().delete(doc)
+        onStep("document")
+        val others = db.documentsDao().all().filter { it.wasRead }.sortedBy { it.id }
+        for (later in others.filter { d -> d.id > documentId && notes.chunks(d).any { textHash(it.text) in indexed } }) { index(later.id); syncTopics(later.id) }
+        db.grammarPointsDao().all().forEach { db.grammarPointsDao().delete(it) }
+        for (other in others) storeGrammar(other.id)
+        onStep("others")
+        deleted.settle(drop = documentId.takeIf { !keepCards }, topics = topics)
+        onStep("cards")
+        deleted.meaningsWithout(text)
+        deleted.practice(text, points)
+        onStep("practice")
+    }
+
+    /** The files of the documents that are no longer in the database: after a delete, and at the start if the app closed in between. */
+    suspend fun finishDeletes() = db.withWriteTransaction {
+        val ids = db.documentsDao().all().map { it.id }.toSet()
+        files.finishDeletes { it in ids }
+    }
+
+    /**
+     * D0240-7: the cards and answers of PDFs deleted before. What a PDF of now has goes to it; the other answers go and the
+     * other cards stay in their deck. Once after the update and after an import; after reading a PDF, the cards you kept of it.
+     */
+    suspend fun settleDeleted(): Settled = db.withWriteTransaction { deleted.settle(topics = deleted.looseTopics()) }
 
     /** After the v1 → v2 migration the index is empty: it is built once from extracted/ (nothing else changes). */
     suspend fun ensureIndex() {
@@ -300,3 +342,6 @@ class DocumentIndexer @Inject constructor(
 
 /** s[:n] by code points. */
 private fun String.cut(n: Int): String = if (codePointCount(0, length) <= n) this else substring(0, offsetByCodePoints(0, n))
+
+/** Its text is there to use, also while it is read again. */
+private val DocumentsEntity.wasRead get() = status == "ready" || processedAt != null

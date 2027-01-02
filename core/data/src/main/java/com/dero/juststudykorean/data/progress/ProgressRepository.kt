@@ -343,7 +343,7 @@ class ProgressRepository @Inject constructor(private val db: JustStudyDatabase, 
             val mastery = p?.mastery ?: 0.0
             val dueCards = due[topic.id] ?: 0
             val days = p?.lastStudiedAt?.let { Math.floorDiv(now - it, Duration.ofDays(1).toMillis()) }
-            if (topic.id !in material && dueCards == 0) continue // nothing to practise it with
+            if (topic.id !in material) continue // nothing to practise it with (D0240-5)
             val reasons = mutableListOf<String>()
             var level: String
             val gap: Double
@@ -394,7 +394,7 @@ class ProgressRepository @Inject constructor(private val db: JustStudyDatabase, 
     /** user_topic_progress is a cache: recomputed after every answer. */
     internal suspend fun recomputeTopic(topicId: Long) {
         val totals = db.hotDao().topicTotals(topicId)
-        if (totals.attempts == 0L) return
+        if (totals.attempts == 0L) return db.userTopicProgressDao().all().filter { it.topicId == topicId }.forEach { db.userTopicProgressDao().delete(it) }
         val latest = db.hotDao().latestAttemptsOfTopic(topicId, MASTERY_WINDOW) // the totals are counted by SQLite
         val row = UserTopicProgressEntity(
             topicId, totals.attempts, totals.correct, totals.correct.toDouble() / totals.attempts,
@@ -404,7 +404,14 @@ class ProgressRepository @Inject constructor(private val db: JustStudyDatabase, 
         if (dao.all().any { it.topicId == topicId }) dao.update(row) else dao.insert(row)
     }
 
-    internal suspend fun nextId(table: String): Long = db.useReaderConnection { c ->
-        c.usePrepared("SELECT COALESCE(MAX(id), 0) + 1 FROM \"$table\"") { it.step(); it.getLong(0) }
-    }
+    internal suspend fun nextId(table: String): Long = maxOf(
+        db.useReaderConnection { c -> c.usePrepared("SELECT COALESCE(MAX(id), 0) + 1 FROM \"$table\"") { it.step(); it.getLong(0) } },
+        reserved[table] ?: 0,
+    )
+
+    /** Until the app closes: a card or a question deleted while a screen still shows it. What is saved never points at one that is gone. */
+    private val reserved = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Before rows of [table] are deleted: their numbers are not given to others (D0240-6). */
+    internal suspend fun neverAgain(table: String) { reserved[table] = nextId(table) }
 }

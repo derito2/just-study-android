@@ -32,6 +32,7 @@ interface FsrsStateDao {
     /** The last review of a few cards (index flashcard_id, reviewed_at: it does not grow with the history). */
     @Query("SELECT flashcard_id AS flashcardId, MAX(reviewed_at) AS reviewedAt FROM flashcard_reviews WHERE flashcard_id IN (:cardIds) GROUP BY flashcard_id")
     suspend fun lastReviews(cardIds: List<Long>): List<LastReview>
+    @Query("DELETE FROM fsrs_state WHERE card_id IN (:cardIds)") suspend fun delete(cardIds: List<Long>)
     @Query("DELETE FROM fsrs_state") suspend fun deleteAll()
 }
 

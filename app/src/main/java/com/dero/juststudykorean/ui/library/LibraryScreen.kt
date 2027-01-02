@@ -1,5 +1,7 @@
 package com.dero.juststudykorean.ui.library
 
+import androidx.compose.foundation.selection.toggleable
+import com.dero.juststudykorean.data.documents.WhatGoes
 import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.IconAction
@@ -73,6 +75,7 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
     val open by vm.open.collectAsStateWithLifecycle()
     val extracted by vm.extracted.collectAsStateWithLifecycle()
     val duplicates by vm.duplicates.collectAsStateWithLifecycle()
+    val goes by vm.goes.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val peeking = LocalPeeking.current
     LaunchedEffect(peeking) { if (!peeking) vm.messages.collect { snackbar.showSnackbar(it) } }
@@ -101,6 +104,7 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
         onReprocess = vm::reprocess, onDetails = vm::toggle, onDelete = vm::delete,
         onSave = { d -> saving = d.document.storedName; save.launch(d.document.originalName) },
         onRetry = vm::retry, onSkip = vm::skipDuplicate, onSkipAll = vm::skipAllDuplicates,
+        goes = goes, onAskDelete = vm::askDelete,
     )
 }
 
@@ -125,12 +129,14 @@ fun LibraryContent(
     onRetry: () -> Unit,
     onSkip: () -> Unit,
     onSkipAll: () -> Unit,
-    deleteAtStart: LibraryDocument? = null,
     removingAtStart: Boolean = false,
     onTemplate: () -> Unit = {},
+    /** What deleting a document takes, counted when its dialog opens ([onAskDelete]). */
+    goes: Pair<Long, WhatGoes>? = null,
+    onAskDelete: (Long) -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
-    var deleting by remember { mutableStateOf(deleteAtStart) }
+    var deleting by remember { mutableStateOf<LibraryDocument?>(null) }
     // design/botones.md 5: leaving Library forgets it.
     var removing by remember { mutableStateOf(removingAtStart) }
     val hasFiles = state.documents?.isNotEmpty() == true
@@ -167,7 +173,7 @@ fun LibraryContent(
                         DocumentCard(
                             d, open == d.document.id, extracted[d.document.id], zone,
                             onReprocess = { onReprocess(d.document.id) }, onDetails = { onDetails(d.document.id) },
-                            onDelete = { deleting = d }, onSave = { onSave(d) }, removing = removing,
+                            onDelete = { deleting = d; onAskDelete(d.document.id) }, onSave = { onSave(d) }, removing = removing,
                         )
                     }
                 }
@@ -176,25 +182,50 @@ fun LibraryContent(
         JsSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
     deleting?.let { d ->
-        var withCards by rememberSaveable { mutableStateOf(false) }
-        JsDialog(
-            null, null,
-            "Delete this document and its extracted text?" + if (d.document.originalName == NOTES_PDF) " This deletes every note you wrote in Notes." else "", // design/notes.md 5
-            { deleting = null },
-            confirm = { m -> StickerButton("Delete", { deleting = null; onDelete(d.document.id, withCards) }, m, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
-            dismiss = { m -> StickerButton("Cancel", { deleting = null }, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
-        ) {
-            Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { withCards = !withCards }.padding(vertical = Tokens.Space3),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                JsCheckbox(withCards)
-                Spacer(Modifier.width(Tokens.Space3))
-                Text("Also delete its flashcards and their review history", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
+        var keep by rememberSaveable { mutableStateOf(false) }
+        DeleteDialog(d.document.originalName, goes?.takeIf { it.first == d.document.id }?.second, keep, { keep = it }, { deleting = null }) { deleting = null; onDelete(d.document.id, !keep) }
     }
     duplicates?.let { DuplicateDialog(it, onSkip, onSkipAll) }
+}
+
+/** D0240-8: [goes] null while it is counted; [keep]: «Keep its flashcards» is ticked. */
+@Composable
+internal fun DeleteDialog(filename: String, goes: WhatGoes?, keep: Boolean, onKeep: (Boolean) -> Unit, onDismiss: () -> Unit, onDelete: () -> Unit) = JsDialog(
+    "Delete ${filename.replace("_", "_\u200B")}?", null, // a long name goes on in the next line, after a "_"
+    if (goes == null) "Counting its flashcards…" else deleteText(goes, keep, notes = filename == NOTES_PDF),
+    onDismiss,
+    confirm = { m -> StickerButton("Delete", onDelete, m, enabled = goes != null, color = StickerColor.Danger, ko = "삭제", koreanOnly = true, look = ButtonLook.Soft) },
+    dismiss = { m -> StickerButton("Cancel", onDismiss, m, color = StickerColor.Gray, ko = "취소", koreanOnly = true, look = ButtonLook.Soft) },
+) {
+    if (goes != null && goes.cards > 0) Row(
+        Modifier.fillMaxWidth().toggleable(keep, role = Role.Checkbox, onValueChange = onKeep).padding(vertical = Tokens.Space3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        JsCheckbox(keep)
+        Spacer(Modifier.width(Tokens.Space3))
+        Text("Keep its flashcards", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+private fun count(n: Int, one: String) = if (n == 1) "1 $one" else "$n ${one}s"
+
+/** D0240-8: what goes and what stays, with the real numbers ([keep]: its deck stays; [notes]: it is the PDF of Notes, design/notes.md 5). */
+internal fun deleteText(w: WhatGoes, keep: Boolean, notes: Boolean = false): String {
+    val cards = count(w.cards, "flashcard")
+    val reviews = if (w.cards == 1) "its reviews" else "their reviews"
+    val gone = listOfNotNull(
+        cards.takeIf { w.cards > 0 && !keep }, reviews.takeIf { w.reviews > 0 && !keep }, count(w.answers, "quiz answer").takeIf { w.answers > 0 },
+    ).ifEmpty { listOf("the PDF and its text") }
+    return listOfNotNull(
+        "This deletes ${if (gone.size < 3) gone.joinToString(" and ") else "${gone[0]}, ${gone[1]} and ${gone[2]}"}.",
+        if (w.cards == 1) "Its flashcard stays, with its reviews.".takeIf { keep } else "Its $cards stay, with their reviews.".takeIf { keep && w.cards > 0 },
+        when {
+            w.shared == 0 -> null
+            w.shared == 1 -> if (w.cards == 0) "Its flashcard is also in another PDF and stays." else "1 is also in another PDF and stays."
+            else -> if (w.cards == 0) "Its ${w.shared} flashcards are also in other PDFs and stay." else "${w.shared} are also in other PDFs and stay."
+        },
+        "Every note you wrote in Notes goes too.".takeIf { notes },
+    ).joinToString(" ") + "\n\nThis can't be undone. Your streak and study time stay."
 }
 
 /** Upload a PDF: dashed 2 dp `field` border, 24 dp padding, centered; Choose files opens SAF (several PDFs at once). */
