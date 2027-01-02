@@ -13,7 +13,7 @@ El proyecto web ya no está en el Mac. Todo lo necesario (doradas en golden/, c�
 
 ## Una sola carpeta
 - Se trabaja solo en `/Users/dero/Documents/JustStudyApp`. No crear carpetas ni worktrees fuera de ella (las antiguas `JustStudyApp-*` ya no se usan).
-- Los diseños buenos están en `design/rive/characters/claudeCode` (fuera de git): leer primero su `LEEME.md`. Todo lo nuevo de diseño y Rive se guarda ahí.
+- Los diseños buenos están en `design/rive/characters/claudeCode` (fuera de git): leer primero su `LEEME.md`. `claudeCode` es únicamente para los personajes y sus animaciones; lo demás va en `qa/inbox/`.
 - No borrar nada de `claudeCode` ni de `chatCodex`.
 
 ## Protocolo (dos sesiones)
