@@ -209,6 +209,19 @@ class FlashcardsBehaviourTest {
         collector.cancel()
     }
 
+    /** D0241-1: every word has its card somewhere: the notice does not say in which deck. */
+    @Test
+    fun creatingAgainSaysEveryWordAlreadyHasACard() {
+        val vm = DecksViewModel(app.flashcards, app.prefs, app.words)
+        val collector = CoroutineScope(Dispatchers.IO).launch { vm.state.collect { } }
+        vm.createCards(emptyList())
+        idleUntil { vm.state.value.notice != null && !vm.state.value.creating }
+        vm.createCards(emptyList())
+        idleUntil { vm.state.value.notice?.startsWith("No new") == true }
+        assertEquals("No new cards: every word in those documents already has a card in your decks.", vm.state.value.notice)
+        collector.cancel()
+    }
+
     @Test
     fun renameEmptyKeepsOldName() {
         val vm = DecksViewModel(app.flashcards, app.prefs, app.words)

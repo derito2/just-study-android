@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.quiz
 
+import com.dero.juststudykorean.korean.isKoreanSentence
 import com.dero.juststudykorean.ui.components.ButtonLook
 import com.dero.juststudykorean.ui.components.speech.findActivity
 import com.dero.juststudykorean.ui.components.speech.SpeakingUi
@@ -187,7 +188,7 @@ fun QuestionContent(
                         }
                         val korean = Regex("[가-힣]").containsMatchIn(q.prompt)
                         if (!ui.isSpoken) Text(q.prompt, style = if (korean) JustStudyTheme.korean.koPrompt else TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-                        if (!ui.isSpoken) type?.let { Text("${it.third}.", style = MaterialTheme.typography.bodySmall, color = c.muted) }
+                        if (!ui.isSpoken) type?.let { Text("${if (q.type == "en_to_ko" && isKoreanSentence(q.correctAnswer)) "Pick the Korean sentence" else it.third}.", style = MaterialTheme.typography.bodySmall, color = c.muted) }
                         if (ui.isSpoken) Unit
                         else if (mode == "choice") {
                             val options = q.options()

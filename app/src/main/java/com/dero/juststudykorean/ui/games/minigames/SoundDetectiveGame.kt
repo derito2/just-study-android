@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -114,7 +114,7 @@ fun SoundDetectiveGame(spec: SoundDetective, paused: Boolean, onResult: (RoundRe
 @Composable
 internal fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Speaker, answered: Boolean, canAnswer: Boolean, answer: (Boolean, List<Pair<String, String>>) -> Unit) {
     val c = JustStudyTheme.colors
-    // D0201-9: rounded cards (not circles) that grow with the text: up to 3 lines, the type down to 12 sp, never cut; both
+    // D0201-9: rounded cards (not circles) that grow with the text, never cut; both
     // as tall as the taller one.
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         listOf(spec.first, spec.second).forEachIndexed { i, w ->
@@ -130,8 +130,7 @@ internal fun SameOrDifferent(spec: SoundDetective.SameOrDifferent, speaker: Spea
                     val ko = JustStudyTheme.korean.koPrompt
                     BasicText(w.korean, style = ko.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center), maxLines = 2,
                         autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = ko.fontSize))
-                    BasicText(w.meaning, style = TextStyle(fontSize = 13.sp, color = c.muted, textAlign = TextAlign.Center), maxLines = 3,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 13.sp))
+                    BasicText(w.meaning, style = TextStyle(fontSize = 13.sp, color = c.muted, textAlign = TextAlign.Center))
                 } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${i + 1}", fontWeight = FontWeight.Bold, color = c.brandText)
                     VoiceBars(on)
@@ -174,7 +173,7 @@ private fun CameTwice(spec: SoundDetective.CameTwice, speaker: Speaker, outcome:
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         spec.words.forEachIndexed { i, w ->
             val state = when { outcome == null -> TileState.Normal; i == spec.twice -> TileState.Correct; i == picked -> TileState.Wrong; else -> TileState.Normal }
-            Tile("${w.korean}\n${w.meaning}", { if (canAnswer) { picked = i; val won = Evaluators.cameTwice(spec, i); answer(won, if (won) emptyList() else listOf(w.korean to spec.words[spec.twice].korean)) } }, korean = true, state = state, minHeight = 64.dp, maxLines = 2, description = w.korean)
+            Tile("${w.korean}\n${w.meaning}", { if (canAnswer) { picked = i; val won = Evaluators.cameTwice(spec, i); answer(won, if (won) emptyList() else listOf(w.korean to spec.words[spec.twice].korean)) } }, korean = true, state = state, minHeight = 64.dp, maxLines = Int.MAX_VALUE, description = w.korean)
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.dero.juststudykorean.ui.games.pieces
 
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
@@ -19,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +59,9 @@ import com.dero.juststudykorean.ui.theme.Motion
 import com.dero.juststudykorean.ui.theme.reduceMotion
 import kotlin.math.roundToInt
 
+/** An English meaning in a narrow place: a word longer than the line is split with a hyphen. */
+fun TextStyle.hyphenated() = copy(hyphens = Hyphens.Auto, localeList = LocaleList("en"))
+
 /** A tile's states (games.md 6.1); never told by colour alone: correct and wrong carry an icon. */
 enum class TileState { Normal, Selected, Correct, Wrong, Used }
 
@@ -77,7 +83,7 @@ fun Tile(
     minWidth: Dp = 48.dp,
     minHeight: Dp = 48.dp,
     maxLines: Int = 2,
-    textStyle: androidx.compose.ui.text.TextStyle? = null,
+    textStyle: TextStyle? = null,
     description: String? = null,
     /** GA-04: a dragged piece is over this one's place: the border turns brand. */
     highlight: Boolean = false,
@@ -119,7 +125,7 @@ fun Tile(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text, style = textStyle ?: if (korean) JustStudyTheme.korean.koTitle else JustStudyTheme.korean.bodyBold,
+            text, style = textStyle ?: if (korean) JustStudyTheme.korean.koTitle else JustStudyTheme.korean.bodyBold.hyphenated(),
             color = if (state == TileState.Correct || state == TileState.Wrong) c.fillInk else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         )
@@ -170,7 +176,7 @@ fun Instruction(text: String, ko: String, tip: String? = null, modifier: Modifie
                 contentAlignment = Alignment.Center,
             ) { LucideIcon(Lucide.Lightbulb, contentDescription = null, size = 24.dp, tint = c.control) }
             androidx.compose.animation.AnimatedVisibility(shown, enter = if (still) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Motion.Fast))) {
-                Hint(tip)
+                Hint(tip, Modifier.widthIn(max = 180.dp)) // a long one wraps: the instruction keeps its place
             }
         }
     }
@@ -180,12 +186,12 @@ fun Instruction(text: String, ko: String, tip: String? = null, modifier: Modifie
 fun Hint(meaning: String, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     Row(
-        modifier.background(c.tint, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp).semantics { contentDescription = "Hint: $meaning" },
+        modifier.background(c.tint, RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 4.dp).semantics { contentDescription = "Hint: $meaning" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LucideIcon(Lucide.Lightbulb, contentDescription = null, size = 14.dp, tint = c.brandText)
         Spacer(Modifier.width(4.dp))
-        Text(meaning, style = JustStudyTheme.korean.chip, color = c.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(meaning, style = JustStudyTheme.korean.chip, color = c.brandText)
     }
 }
 

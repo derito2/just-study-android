@@ -13,7 +13,7 @@ const val SYSTEM_PROMPT = "You are an English-speaking tutor. Write your whole a
 
 private val HANGUL_WORD = Regex("[가-힣]+")
 private val HANGUL_OR_JAMO = Regex("[ㄱ-ㆎ가-힣]")
-private val OTHER_SCRIPTS = Regex("[\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff]") // kana and Han: never in an English answer
+internal val OTHER_SCRIPTS = Regex("[\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff]") // kana and Han: never in an English answer
 private val LATIN_WORD = Regex("[A-Za-z]{2,}")
 private val CITATION = Regex("\\[(\\d{1,3})]")
 private val PARTICLES = listOf("에서", "으로", "이랑", "하고", "을", "를", "이", "가", "은", "는", "도", "에", "만", "과", "와", "랑", "의", "로", "요")

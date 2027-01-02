@@ -4,6 +4,16 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — Fallos pequeños de la prueba en el teléfono (D0241-1…6)
+**Decisión del dueño**, sobre lo que salió al probar StudyQA.
+
+- **D0241-1 · Una sola tarjeta de cada palabra y de cada punto de gramática.** «Create cards» se salta una palabra solo si ya tiene tarjeta en el mazo de un PDF que sigue en la app; si no, la crea en el PDF elegido. La tarjeta se queda en el mazo donde se creó, aunque después se creen las de un PDF anterior. Los mazos conservados de un PDF borrado siguen como en D0240-3. El aviso cuenta cada palabra una vez, y si no se crea ninguna: «No new cards: every word in those documents already has a card in your decks.» Antes, una palabra de un PDF anterior se saltaba aunque no tuviera tarjeta en ningún sitio. Con todos los PDF el resultado es el mismo que antes.
+- **D0241-2 · Ningún juego corta un significado,** tampoco con letra al 130 %: las piezas, las cartas, la pista y el resumen crecen, y el tablero se desplaza si no cabe, también detrás de la tarjeta del resultado. En los sitios estrechos una palabra larga se parte con guion. En Memory Flip todas las cartas miden lo mismo, para que el tamaño no dé pistas.
+- **D0241-3 · Quiz, English → Korean:** si la respuesta es una oración, «Pick the Korean sentence». La misma regla que escribe la pregunta (D0238).
+- **D0241-4 · Music, Words con una sola palabra:** a GNano se le pide una línea con el significado, no una lista (en el OPPO, con 18 palabras inventadas: 36 de 36 respuestas válidas; con la lista se rechazaban 9 de 24). Se acepta una respuesta corta si da el significado en inglés; sigue sin aceptarse coreano inventado. El aviso de error solo pide una selección más corta cuando hay varias líneas.
+- **D0241-5 · «1 card»,** no «1 cards».
+- **D0241-6 · Word Match cuando no cabe** (letra al 130 % y significados largos): deslizar hacia arriba o abajo mueve el tablero, también con el dedo sobre una pieza, y deslizar hacia el otro lado une. Si cabe, arrastrar en cualquier dirección une, como antes. Tocar las dos piezas siempre vale. Las líneas van con sus piezas. Revisados los demás juegos al 130 %: lo que no cabe se alcanza desde cualquier punto.
+
 ## 2027-01-01 — Borrar un PDF (D0240-1…8)
 
 Reemplaza D0239-3. Todo en `DeletedDocuments` y `DocumentIndexer.erase`; sin cambios en la base de datos ni en el respaldo.

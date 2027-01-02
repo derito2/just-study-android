@@ -104,7 +104,7 @@ fun ListenGuessGame(spec: RoundSpec.ListenGuess, paused: Boolean, onResult: (Rou
                             val state = when { i in solved -> TileState.Correct; i in pointed || i == wrong -> TileState.Wrong; else -> TileState.Normal }
                             Tile(
                                 if (i in solved || i in pointed) "$shown\n$other" else shown, { tap(i) }, Modifier.width(170.dp),
-                                korean = spec.showKorean, state = state, shake = if (i == wrong) shake else 0, minHeight = 72.dp, maxLines = 3,
+                                korean = spec.showKorean, state = state, shake = if (i == wrong) shake else 0, minHeight = 72.dp, maxLines = Int.MAX_VALUE,
                             )
                         }
                     }

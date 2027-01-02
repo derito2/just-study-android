@@ -19,6 +19,7 @@ enum class MusicAction(val version: String, val maxTokens: Int) {
 
 /** [text]: the chosen lines ("\n"); [before] / [after]: the nearby lines when asked for; [facts]: from the rules only. */
 data class MusicSelection(val text: String, val before: String?, val after: String?, val facts: List<String>) {
+    val oneWord get() = text.trim().none { it.isWhitespace() }
     val mixed get() = HANGUL_CHAR.containsMatchIn(text) && LATIN_CHAR.containsMatchIn(text)
 }
 
@@ -81,6 +82,8 @@ fun musicPrompt(action: MusicAction, sel: MusicSelection): String = buildString 
                 (if (sel.mixed) "How Korean and English combine: (what each language adds)\n" else "") +
                 "Other readings: (only if it is ambiguous, else None)\nCertainty: (what the words say for sure, and what is your interpretation)\nNever say what the artist meant or intended, and never invent a story, a person or a place that is not in the words."
             MusicAction.Grammar -> "Explain the Korean grammar of the song text in at most 5 lines starting with '- ': endings and particles (use the facts), and song style such as talking to oneself, contractions or a missing subject. For English words, only their role in the line. No romanization."
+            // One word (D0241-4): asked for a list, the model left the format and added Korean of its own.
+            MusicAction.Words if sel.oneWord -> "Say what this word means, in English. Reply with exactly one line and nothing else, the word and then its meaning in at most 8 words:\n${sel.text.trim()}: (meaning)"
             MusicAction.Words -> "List at most 5 useful words or expressions that appear in the song text (Korean or English), one per line:\n- word (base form): meaning here — function in the line\nUse the base forms from the facts when given. No romanization."
             // music-3e (D12-4): v3's Explain without its two Korean examples; the examples come from your notes.
             MusicAction.Explain -> "Explain it to a beginner in at most 2 sentences after 'Explanation:'."
@@ -106,10 +109,13 @@ private fun continues(output: String, sel: MusicSelection, songLines: List<Strin
 fun musicProblems(action: MusicAction, output: String, sel: MusicSelection, songLines: List<String>): List<String> {
     val out = mutableListOf<String>()
     val text = output.trim()
-    if (text.length < 20) out += "short"
+    // Words may be one short row (one word chosen, D0241-4): its meanings are what must be there, in English.
+    val meanings = if (action == MusicAction.Words) wordRows(text).joinToString("\n") { it.second } else null
+    if (if (meanings != null) meanings.isEmpty() else text.length < 20) out += "short"
     if (text.length > 1500) out += "long"
     if (continues(text, sel, songLines)) out += "continues"
-    if (!isEnglish(text, minWords = if (action == MusicAction.Translation) 2 else 5)) out += "not-english"
+    val minWords = when (action) { MusicAction.Words -> 1; MusicAction.Translation -> 2; else -> 5 }
+    if (OTHER_SCRIPTS.containsMatchIn(text) || !isEnglish(meanings ?: text, minWords)) out += "not-english"
     val given = listOfNotNull(sel.text, sel.before, sel.after).joinToString("\n") + "\n" + sel.facts.joinToString("\n")
     if (inventedKorean(text, given).isNotEmpty()) out += "korean-outside"
     when (action) {

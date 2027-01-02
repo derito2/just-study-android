@@ -317,4 +317,4 @@ internal class DeletedDocuments(
 private fun undashed(pattern: String) = pointKey(pattern).trimStart('-', '~', '–')
 
 /** A grammar title without its English: "~고 (and)" is the point "~고". */
-private fun pointKey(pattern: String) = norm(pattern.replace(ENGLISH_GLOSS, ""))
+internal fun pointKey(pattern: String) = norm(pattern.replace(ENGLISH_GLOSS, ""))

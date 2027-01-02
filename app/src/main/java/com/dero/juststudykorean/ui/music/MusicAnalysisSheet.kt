@@ -85,7 +85,7 @@ fun AnalysisSheet(an: AnalysisUi, a: AnalysisActions) {
             }
             TabState.Busy -> Retry("GNano is busy. Try again in a moment.", a.onRetry)
             TabState.Failed -> ResultBanner(
-                BannerTone.Wrong, "Couldn't analyze this text. Try a shorter selection.", Modifier.fillMaxWidth(),
+                BannerTone.Wrong, if (an.first == an.last) "Couldn't analyze this text. Try again." else "Couldn't analyze this text. Try a shorter selection.", Modifier.fillMaxWidth(),
                 action = { StickerButton("Retry", a.onRetry, size = StickerSize.Small, color = StickerColor.Gray, look = ButtonLook.Soft) },
             )
             TabState.Cancelled -> Retry("Analysis cancelled.", a.onRetry)

@@ -189,7 +189,7 @@ private fun DeckRowBody(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // In a row the corner has no room for the mark (it would cover Due), so it stays here while editing.
                         if (deck.custom) { TeacherMark(); Spacer(Modifier.width(Tokens.Space1)) }
-                        Pill("${deck.total} cards", PillTone.Neutral)
+                        Pill(plural(deck.total, "card"), PillTone.Neutral)
                     }
                 }
                 RowDivider()
@@ -263,7 +263,7 @@ private fun DeckCardBody(
                     TeacherMark()
                     Spacer(Modifier.width(Tokens.Space1))
                 }
-                Pill("${deck.total} cards", PillTone.Neutral)
+                Pill(plural(deck.total, "card"), PillTone.Neutral)
             }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 Count(deck.new, "New", colors.countNew, Modifier.weight(1f))
