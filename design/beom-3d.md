@@ -2,7 +2,9 @@
 
 Diseño y animaciones finales de Beom. Sustituye el arte vectorial plano por **texturas con volumen 3D horneado** (luz, sombra, brillo, borde frío y pelo ya pintados en la imagen), montadas sobre **mallas con huesos** para que se doblen como goma. Las referencias de fluidez del dueño son tres animaciones de Pinterest: el pato que camina, el oso que se frota la barriga y los pájaros que bailan.
 
-Material: `design/rive/characters/beom-3d-final-v1/`. Las previsualizaciones (GIF/MP4) son el objetivo visual: muestran el resultado esperado.
+> **Ya no se usa** (D0235-2, 2027-01-01): los kits de este encargo (`beom-3d-final-v1` y `beom-final-v3`) salieron del repo. Las rutas de abajo son las de entonces; los archivos siguen en el historial de git.
+
+Material (entonces): `beom-3d-final-v1/`. Las previsualizaciones (GIF/MP4) son el objetivo visual: muestran el resultado esperado.
 
 > **Qué es y qué no es.** Esto no es un modelo 3D. Son imágenes 2D con el volumen ya pintado, deformadas por mallas en Rive (2,5D). Así funciona en Android sin el renderizador 3D experimental de Rive y sin internet. Las previsualizaciones las generé con mis propios scripts, que hacen la misma cuenta que Rive (skinning lineal por pesos). No salen de Rive: el filtrado y la interpolación de Rive pueden cambiar algún detalle.
 
@@ -188,5 +190,5 @@ Los tiempos marcados son los de las previsualizaciones (míralas en bucle). En l
 ## Anexo — Prompt corto para Code
 
 ```
-Lee design/beom-3d.md y design/rive/characters/beom-3d-final-v1/README.md. Fase 20C: cambia el arte vectorial de Beom por las texturas 3D del kit (41 PNG al 0,6x, escala 1,6667), con las mallas y los pesos de beom3d_mallas.json (brazos de goma nuevos incluidos), y rehaz las animaciones con las reglas de fluidez del §5. Los GIF de animaciones/ son el objetivo visual. Primero el Paso 1: si el RML no admite imágenes o mallas con pesos, para y avísame. RML a mano, sin rive push. Mide memoria y tiempo de fotograma. Push al PR abierto de fase-20-beom-oficial, sin merge.
+Lee design/beom-3d.md y el README.md de beom-3d-final-v1. Fase 20C: cambia el arte vectorial de Beom por las texturas 3D del kit (41 PNG al 0,6x, escala 1,6667), con las mallas y los pesos de beom3d_mallas.json (brazos de goma nuevos incluidos), y rehaz las animaciones con las reglas de fluidez del §5. Los GIF de animaciones/ son el objetivo visual. Primero el Paso 1: si el RML no admite imágenes o mallas con pesos, para y avísame. RML a mano, sin rive push. Mide memoria y tiempo de fotograma. Push al PR abierto de fase-20-beom-oficial, sin merge.
 ```

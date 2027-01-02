@@ -52,6 +52,7 @@ Reemplaza D0239-3. Todo en `DeletedDocuments` y `DocumentIndexer.erase`; sin cam
 ## 2026-12-31 — Beom nuevo en los mazos (D0235-1)
 
 - **D0235-1 · Los 4 Beom de los mazos son los aprobados por el dueño el 31 de diciembre.** Reemplaza el arte de D0202-14; la regla de `deckPose`, los tamaños, el lugar y el fundido no cambian. Nunca estudiado → `beom_mazo_curioso`; `due > 0` → `beom_mazo_saluda`; `availableNow > 0` → `beom_mazo_acecha`; nada → `beom_mazo_calma`. WebP sin pérdida a 4 px por dp (256 px de ancho), copiados sin recomprimir ni recortar: ya están medidos para el corte de la tarjeta. Los 4 dibujos viejos se borran: nada más los usaba.
+- **D0235-2 · Fuera lo viejo de Beom (2027-01-01).** Salen del repo `design/rive/characters/beom-final-v3/`, `beom-3d-final-v1/` y `deung_dal.svg`: nada los usaba. También `design/rive/beom/art/beom.rml`, el Beom anterior, que apuntaba a las texturas de `beom-3d-final-v1`: `armar_escena.py` lo sustituye siempre por el nuevo. **Comprobado:** la escena de Games armada sin ellos es idéntica, byte a byte, a la que lleva la app (`assets/games/scene.riv`). Por eso `design/rive/beom/` ya no se abre solo: la escena se arma con `armar_escena.py`. Todo sigue en el historial de git.
 
 ## 2026-12-31 — Entrega 0.21.5
 
@@ -873,7 +874,7 @@ Del lienzo `qa/inbox/v0202/DECKS_OPCIONES.md`: colores y Beom de la opción 6, p
 
 ## 2026-12-12 — Fase 20: el Beom oficial en Rive, con un cuerpo vivo (D20-1…D20-9)
 
-- **D20-1 · El arte.** Entra el de `design/rive/characters/beom-final-v3/` por `rive svg`, sin retocarlo (Inkscape y Krita no hacen falta).
+- **D20-1 · El arte.** Entra el de `beom-final-v3/` (fuera del repo desde D0235-2) por `rive svg`, sin retocarlo (Inkscape y Krita no hacen falta).
   - Se conservan los ids de la máquina de estados, así que la app no cambia.
   - Las envolturas `headDp`, `eyesDp` y `FX`, escaladas 16,39882 / 0,06098, mantienen válidas en dp las claves viejas de cabeza y ojos.
   - `eyesSleepy` es una copia de `Eyes_Shut`, porque el arte no trae ojos de sueño propios.

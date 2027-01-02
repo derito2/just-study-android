@@ -146,8 +146,6 @@ def vidas(s):
     s = E.tostring(R, encoding='unicode'); assert not re.search(r'["-][37]:\d', s); return s
 
 shutil.rmtree(D, ignore_errors=True); shutil.copytree(A, D, ignore=shutil.ignore_patterns('build', 'review', '*.svg', '*.py', '.DS_Store'))
-for f in (D/'art').glob('*.rml'):                      # las texturas del Beom de hoy, dos carpetas más arriba
-    t = f.read_text(); f.write_text(t.replace('"../characters/', '"../../../characters/')) if '"../characters/' in t else None
 e_ = D/'art/scene.rml'; e_.write_text(vidas(beom(deung(fogata(e_.read_text())))))
 x = subprocess.run(['rive', str(D), '--publish'], capture_output=True, text=True); riv = D/'build/beom.riv'
 print('\n'.join(l[-220:] for l in (x.stdout+x.stderr).splitlines() if 'published' in l or ' error ' in l or 'draw-target' in l)); print(riv.stat().st_size, 'bytes') if riv.exists() else None

@@ -32,7 +32,9 @@ El texto del dueño sobre cómo debe moverse Beom está en el **Anexo A**. Es pa
 
 ## 1. Archivos de entrada
 
-Todo en `design/rive/characters/beom-final-v3/` (es la v2 completa más lo nuevo; la v2 queda como estaba):
+> **Ya no se usa** (D0235-2, 2027-01-01): el kit salió del repo; sigue en el historial de git.
+
+Todo estaba en `beom-final-v3/` (es la v2 completa más lo nuevo; la v2 queda como estaba):
 
 | Archivo | Qué es |
 |---|---|

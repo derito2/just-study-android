@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
   <!-- Deung 등 (design/games-characters.md §4), dp × 4, centre of the body at (120, 170).
-       Style of design/rive/characters/deung_dal.svg: soft gradient paper, no outline, night-deep face. -->
+       Style: soft gradient paper, no outline, night-deep face. -->
   <defs>
     <radialGradient id="dHalo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="88"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.32"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
     <linearGradient id="dPaper" gradientUnits="userSpaceOnUse" x1="-44" y1="-48" x2="44" y2="48"><stop offset="0" stop-color="#F2707A"/><stop offset="0.5" stop-color="#E5484D"/><stop offset="1" stop-color="#A82A36"/></linearGradient>

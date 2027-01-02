@@ -78,7 +78,7 @@ Todo lo de esta tabla son estimaciones: en 19A no se midió nada en el teléfono
   - View model: `attention` (booleano); disparadores `correct`, `wrong`, `streak`, `levelUp`, `sessionEnd` y `next`.
   - Estados: Idle, Attention, Correct, Wrong → PointAtAnswer (señala la respuesta hasta `next`), Streak (voltereta), LevelUp, SessionEnd y un parpadeo en otra capa.
   - **Wrong es solo animación: nada vibra.**
-- `design/rive/characters/deung_dal.svg`: propuesta de estilo para Deung y Dal, con los mismos degradados suaves y sin contorno.
+- `deung_dal.svg` (borrado el 2027-01-01, D0235-2; sigue en el historial de git): propuesta de estilo para Deung y Dal, con los mismos degradados suaves y sin contorno.
 
 **Quitado de la PR tras D19-1…D19-6 (19A-2):** `design/rive/ui/` (los 3 prototipos de la interfaz), `design/logos/` (los 5 logos) y `tools/redesign/` (maquetas Compose). Sus PNG y GIF quedan como referencia en `qa/inbox/fase-19/out/` (fuera de git). **Se quedan** `design/rive/splash/` y `design/rive/beom/`, que en 19A-2 pasa a ser el reparto entero de Games (§7).
 
