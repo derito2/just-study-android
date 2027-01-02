@@ -70,6 +70,18 @@ class MusicPromptsTest {
         assertTrue("too short", "short" in musicProblems(MusicAction.Words, "- 비", one, song))
     }
 
+    /** D0241-4: one word gets a short answer, and that is right: what counts is that it says its meaning in English. */
+    @Test
+    fun wordsOfOneWordMayBeShort() {
+        val umbrella = MusicSelection("우산", before = null, after = null, facts = emptyList())
+        assertTrue(musicPrompt(MusicAction.Words, umbrella).endsWith("\n우산: (meaning)"))
+        assertTrue("List at most 5" in musicPrompt(MusicAction.Words, one))
+        for (good in listOf("- 우산: umbrella", "우산 (우산): umbrella", "- 우산 (우산): umbrella — the thing carried in the rain"))
+            assertEquals(good, emptyList<String>(), musicProblems(MusicAction.Words, good, umbrella, song))
+        for (bad in listOf("- 우산", "- 우산:", "umbrella", "- 우산: 우산", "- 우산: 傘 umbrella", "- 우산: umbrella, as in 눈사람"))
+            assertTrue(bad, musicProblems(MusicAction.Words, bad, umbrella, song).isNotEmpty())
+    }
+
     @Test
     fun theAnswersSections() {
         val out = "Meaning: It rains.\nTone: Calm.\nOther readings: None\nCertainty: Sure."

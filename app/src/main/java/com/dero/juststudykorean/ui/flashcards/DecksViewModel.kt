@@ -101,7 +101,7 @@ class DecksViewModel @Inject constructor(
 
     fun delete(deck: Deck) = viewModelScope.launch {
         runCatchingCancellable { repo.delete(deck.id) }
-            .onSuccess { messages.send(DecksMessage("Deleted ${it.cards.size} cards from ${displayName(deck.name, 40)}.", undo = it)) }
+            .onSuccess { messages.send(DecksMessage("Deleted ${plural(it.cards.size, "card")} from ${displayName(deck.name, 40)}.", undo = it)) }
             .onFailure { messages.send(DecksMessage(it.message ?: "Couldn't delete the deck.")) }
     }
 
@@ -119,7 +119,7 @@ class DecksViewModel @Inject constructor(
             notice.value = if (r.created > 0) {
                 "Created ${plural(r.created, "new card")}" + if (r.skipped > 0) " (${plural(r.skipped, "word")} already had a card)." else "."
             } else {
-                "No new cards: every word in ${if (documentIds.isNotEmpty()) "those documents" else "your documents"} already has a card in its deck. Continue it below."
+                "No new cards: every word in those documents already has a card in your decks."
             }
         } catch (e: CancellationException) {
             throw e

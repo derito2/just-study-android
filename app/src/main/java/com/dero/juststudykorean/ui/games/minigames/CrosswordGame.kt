@@ -245,7 +245,7 @@ fun CrosswordGame(spec: RoundSpec.Crossword, paused: Boolean, onResult: (RoundRe
 }
 
 /**
- * D0201-10b: the clue bar over the keys, one row high (two when the clue is long, its type down to 12 sp, never cut):
+ * D0201-10b: the clue bar over the keys, one row high (more when the clue is long, never cut):
  * tint with a tint-border, radius 12. ‹ and › (48 dp) go to the previous or next word; the number and direction (3 ↓)
  * on the left of the clue. A new word cross-fades in 150 ms, sliding 8 dp from the arrow's side (motion off: at once).
  */
@@ -274,10 +274,7 @@ private fun ClueBar(entry: CrossEntry, slide: Int, enabled: Boolean, onPrevious:
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${e.number} ${if (e.across) "→" else "↓"}", style = JustStudyTheme.korean.bodyBold, color = c.brandText)
                 androidx.compose.foundation.layout.Spacer(Modifier.size(10.dp))
-                androidx.compose.foundation.text.BasicText(
-                    e.item.meaning, Modifier.padding(vertical = 6.dp), style = TextStyle(fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface), maxLines = 2,
-                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp),
-                )
+                Text(e.item.meaning, Modifier.padding(vertical = 6.dp), style = TextStyle(fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface))
             }
         }
         Arrow(true, "Next clue", enabled, onNext)

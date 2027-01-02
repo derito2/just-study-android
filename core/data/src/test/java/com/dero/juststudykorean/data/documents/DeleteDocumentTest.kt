@@ -270,6 +270,73 @@ class DeleteDocumentTest {
         assertEquals(2, reviewsOf(now))
     }
 
+    // ---------- one card of each word and point (D0241-1)
+
+    private val one = listOf("Vocabulary\n1. 우산 = Umbrella\n우산을 샀어요 = I bought an umbrella\n2. 창문 = Window\n3. 바다 = Sea\n4. 가방 = Bag\n5. 구름 = Cloud", grammar("-거든요", "because", "바쁘거든요 = Because I am busy"))
+    private val two = listOf("Vocabulary\n1. 우산 = Umbrella\n우산이 커요 = The umbrella is big\n2. 연필 = Pencil\n3. 사과 = Apple\n4. 겨울 = Winter\n5. 모자 = Hat", grammar("-거든요 (reason)", "you see", "좋거든요 = It is good, you see"))
+
+    private suspend fun both() = add("My_Notes_1", one, withCards = false) to add("My_Notes_2", two, withCards = false)
+    private suspend fun umbrella() = all().single { it.koreanWord == "우산" }
+    private suspend fun point() = all().single { it.koreanWord.startsWith("-거든요") }
+
+    /** The card is made in the PDF you choose and stays there; deleting either PDF leaves one card, with its review. */
+    private fun oneCardOfEach(secondFirst: Boolean, deleteFirst: Boolean) = runBlocking {
+        val (x, y) = both()
+        val (chosen, other) = if (secondFirst) y to x else x to y
+        assertEquals(6 to 0, cards.createCards(listOf(chosen)).let { it.created to it.skipped })
+        assertEquals(listOf(chosen, chosen), listOf(umbrella(), point()).map(::deckOf))
+        study("우산"); cards.review(point().id, Rating.Good, 4000, activeMs = 4000)
+        val before = listOf(umbrella(), point()).map { it.id to it.dueAt }
+
+        assertEquals("우산 and -거든요 are skipped", 4 to 2, cards.createCards(listOf(other)).let { it.created to it.skipped })
+        assertEquals("they stay where they were made", listOf(chosen, chosen), listOf(umbrella(), point()).map(::deckOf))
+        assertEquals(0 to 6, cards.createCards(listOf(chosen)).let { it.created to it.skipped })
+        assertEquals("each word once, in two PDFs", 0 to 10, cards.createCards(emptyList()).let { it.created to it.skipped })
+
+        val gone = if (deleteFirst) chosen else other
+        assertEquals(if (deleteFirst) 2 else 0, repo.whatGoes(gone).shared)
+        repo.delete(gone, withCards = true)
+        val left = if (deleteFirst) other else chosen
+        assertEquals(listOf(left, left), listOf(umbrella(), point()).map(::deckOf))
+        assertEquals(before, listOf(umbrella(), point()).map { it.id to it.dueAt })
+        assertEquals(listOf(1, 1), listOf(reviewsOf(umbrella()), reviewsOf(point())))
+        assertEquals(6, all().size)
+        nothingLoose()
+    }
+
+    @Test fun theFirstPdfThenTheSecondDeletingTheFirst() = oneCardOfEach(secondFirst = false, deleteFirst = true)
+    @Test fun theFirstPdfThenTheSecondDeletingTheSecond() = oneCardOfEach(secondFirst = false, deleteFirst = false)
+    @Test fun theSecondPdfThenTheFirstDeletingTheSecond() = oneCardOfEach(secondFirst = true, deleteFirst = true)
+    @Test fun theSecondPdfThenTheFirstDeletingTheFirst() = oneCardOfEach(secondFirst = true, deleteFirst = false)
+
+    @Test
+    fun allThePdfsGiveEachWordToTheFirst() = runBlocking {
+        val (x, y) = both()
+        assertEquals(10 to 0, cards.createCards(emptyList()).let { it.created to it.skipped })
+        assertEquals(mapOf(x to listOf("-거든요", "가방", "구름", "바다", "우산", "창문"), y to listOf("겨울", "모자", "사과", "연필")), all().groupBy(::deckOf) { it.koreanWord }.mapValues { it.value.sorted() })
+    }
+
+    @Test
+    fun theOrderYouChooseThemInDoesNotMatter() = runBlocking {
+        val (x, y) = both()
+        cards.createCards(listOf(y, x))
+        assertEquals(listOf(x, x), listOf(umbrella(), point()).map(::deckOf))
+    }
+
+    /** A deck that was left without its PDF is not a PDF you have: uploading it again gives it its cards back (D0240-3). */
+    @Test
+    fun aKeptDeckIsStillTakenBackByItsPdf() = runBlocking {
+        val x = add("My_Notes_1", one)
+        study("우산")
+        val before = umbrella()
+        repo.delete(x, withCards = false)
+        val again = add("My_Notes_1", one, withCards = false)
+        assertEquals(0 to 6, cards.createCards(listOf(again)).let { it.created to it.skipped })
+        assertEquals(before.id to before.dueAt, umbrella().let { it.id to it.dueAt })
+        assertEquals(again, deckOf(umbrella()))
+        assertEquals(6, all().size)
+    }
+
     // ---------- 3: streak, days and minutes
 
     private suspend fun days() = progress.calendarNow(2026, 11).days.associate { it.date to (it.studied to it.minutes) }

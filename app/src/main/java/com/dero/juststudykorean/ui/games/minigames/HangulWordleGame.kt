@@ -1,5 +1,6 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +84,7 @@ fun HangulWordleGame(spec: RoundSpec.HangulWordle, paused: Boolean, onResult: (R
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // The meaning always shows on top (design/beta.md 7): without it Wordle would be guessing blind. The tip is extra.
-        Text(spec.item.meaning, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
+        Text(spec.item.meaning, style = JustStudyTheme.korean.bodyBold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         // 4 dp between rows (was 6): on the OPPO the keys' last row was 4 dp under the edge; the cells stay 44 dp.
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = said }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // GA-26: a loose jamo (the first consonant of every guess) shows too; drawing only whole syllables made the

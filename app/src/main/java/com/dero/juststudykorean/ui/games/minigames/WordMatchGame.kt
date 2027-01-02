@@ -1,6 +1,11 @@
 package com.dero.juststudykorean.ui.games.minigames
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,8 +31,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.dero.juststudykorean.korean.games.Outcome
@@ -70,7 +73,10 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
     val shown = com.dero.juststudykorean.ui.games.rememberSavedList<Int>() // Korean rows the check's wave has reached
     val bounds = remember { mutableStateMapOf<Pair<Boolean, Int>, Rect>() } // (meaning side, row) → bounds in the board
     var drag by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
-    var origin by remember { mutableStateOf(Offset.Zero) } // the box in the root: tiles' bounds are kept relative to it
+    // The board: the tiles' bounds are kept relative to it and never clipped, so a line goes with its tiles when it scrolls.
+    var board by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val area = com.dero.juststudykorean.ui.games.LocalGameArea.current
+    fun place(meaningSide: Boolean, row: Int, tile: LayoutCoordinates) { board?.takeIf { it.isAttached }?.let { bounds[meaningSide to row] = it.localBoundingBoxOf(tile, clipBounds = false) } }
     var done by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Phase 19C-2 (D19-12): when the check reaches a right pair, a glint runs along its line and both ends ring (motion off: none).
     val still = LocalFrozenMotion.current || reduceMotion()
@@ -126,23 +132,27 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
     Box(
         Modifier
             .fillMaxWidth()
-            .onGloballyPositioned { origin = it.positionInRoot() }
-            .pointerInput(spec, paused) {
+            .onGloballyPositioned { board = it }
+            .pointerInput(spec, paused, area) {
                 if (paused) return@pointerInput
-                var from: Pair<Boolean, Int>? = null
-                detectDragGestures(
-                    onDragStart = { at -> from = hit(at)?.takeIf { (side, row) -> !done && !joined(side, row) }; from?.let { (s, r) -> anchor(s, r)?.let { a -> drag = a to at } } },
-                    onDrag = { change, _ -> drag = drag?.let { it.first to change.position } },
-                    onDragEnd = {
-                        val start = from
-                        val end = drag?.second?.let(::hit)
-                        drag = null
-                        if (start != null && end != null && start.first != end.first && !joined(end.first, end.second)) {
-                            if (start.first) attempt(end.second, start.second) else attempt(start.second, end.second)
-                        }
-                    },
-                    onDragCancel = { drag = null },
-                )
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // D0241-6: a board that does not fit leaves up and down to its scroll; only a finger that goes to the
+                    // other side draws a line. One that fits takes a drag in any direction, as always.
+                    val scrolls = area > 0.dp && size.height > area.roundToPx()
+                    val moved = (if (scrolls) awaitHorizontalTouchSlopOrCancellation(down.id) { c, _ -> c.consume() }
+                        else awaitTouchSlopOrCancellation(down.id) { c, _ -> c.consume() }) ?: return@awaitEachGesture
+                    val from = hit(down.position)?.takeIf { (side, row) -> !done && !joined(side, row) }
+                    val start = from?.let { (side, row) -> anchor(side, row) }
+                    fun move(to: Offset) { if (start != null) drag = start to to }
+                    move(moved.position)
+                    val lifted = drag(moved.id) { move(it.position); it.consume() }
+                    val end = drag?.second?.let(::hit)
+                    drag = null
+                    if (lifted && from != null && end != null && from.first != end.first && !joined(end.first, end.second)) {
+                        if (from.first) attempt(end.second, from.second) else attempt(from.second, end.second)
+                    }
+                }
             }
             .drawBehind {
                 fun path(a: Offset, b: Offset): Path {
@@ -173,7 +183,7 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                     val description = if (r != null) "${items[i].korean}, joined with ${items[item(true, r)].meaning}" else "${items[i].korean}, not joined"
                     Tile(
                         items[i].korean, { tap(false, row) },
-                        Modifier.fillMaxWidth().onGloballyPositioned { bounds[false to row] = it.boundsInRoot().translate(-origin) },
+                        Modifier.fillMaxWidth().onGloballyPositioned { place(false, row, it) },
                         state = if (left == row) TileState.Selected else checked(row) ?: TileState.Normal, outline = outlineOf(row), shadow = shadowOf(row), minHeight = 56.dp, maxLines = 2, description = description,
                     )
                 }
@@ -184,8 +194,8 @@ fun WordMatchGame(spec: RoundSpec.WordMatch, paused: Boolean, onResult: (RoundRe
                     val l = pairs.entries.firstOrNull { it.value == row }?.key
                     Tile(
                         items[i].meaning, { tap(true, row) },
-                        Modifier.fillMaxWidth().onGloballyPositioned { bounds[true to row] = it.boundsInRoot().translate(-origin) },
-                        korean = false, state = if (right == row) TileState.Selected else checked(l) ?: TileState.Normal, outline = l?.let(::outlineOf), shadow = shadowOf(l), minHeight = 56.dp, maxLines = 2,
+                        Modifier.fillMaxWidth().onGloballyPositioned { place(true, row, it) },
+                        korean = false, state = if (right == row) TileState.Selected else checked(l) ?: TileState.Normal, outline = l?.let(::outlineOf), shadow = shadowOf(l), minHeight = 56.dp, maxLines = Int.MAX_VALUE,
                         description = if (l != null) "${items[i].meaning}, joined" else "${items[i].meaning}, not joined",
                     )
                 }

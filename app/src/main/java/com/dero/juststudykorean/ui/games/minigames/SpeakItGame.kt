@@ -112,7 +112,7 @@ fun SpeakItGame(spec: RoundSpec.SpeakIt, paused: Boolean, onResult: (RoundResult
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(spec.item.meaning, style = JustStudyTheme.korean.koPrompt, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 2)
+        Text(spec.item.meaning, style = JustStudyTheme.korean.koPrompt, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         if (ui != null) {
             SpeakingBlock(
                 ui,

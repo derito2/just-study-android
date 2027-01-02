@@ -166,6 +166,9 @@ internal fun shuffled(answer: String, distractors: List<String>, rng: PyRandom):
 
 private val SENTENCE = py("[가-힣].*(?:[.?!]$|\\s\\S*(?:요|니다|니까|까|죠|잖아|거야|는데|은데|[았었했갔왔됐]어)~*$)")
 
+/** A whole sentence, not a word or a phrase. */
+fun isKoreanSentence(korean: String) = SENTENCE.containsMatchIn(korean.pyStrip())
+
 /** A vocabulary question made only with rules. [pool]: the pairs of the same document; [all]: those of all your notes (any of them is right when you write, D0238-6). */
 fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabPair>, grounding: String, rng: PyRandom, all: List<VocabPair> = pool): Built {
     val ko = pair.korean
@@ -191,7 +194,7 @@ fun buildFromPair(kind: String, pair: VocabPair, chunk: Chunk, pool: List<VocabP
             sameCase(answer, distractors).let { answer = it.first; distractors = it.second }
         }
         "en_to_ko" -> {
-            prompt = "Which Korean ${if (SENTENCE.containsMatchIn(ko.pyStrip())) "sentence" else "word"} means \"$en\"?"; answer = ko
+            prompt = "Which Korean ${if (isKoreanSentence(ko)) "sentence" else "word"} means \"$en\"?"; answer = ko
             distractors = pickDistractors(answer, others.map { it.korean }, rng, true)
         }
         "write_ko" -> {

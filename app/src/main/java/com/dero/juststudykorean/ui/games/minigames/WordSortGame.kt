@@ -1,5 +1,13 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.games.pieces.hyphenated
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.border
 import com.dero.juststudykorean.ui.games.pieces.DragBoard
 import androidx.compose.foundation.background
@@ -89,13 +97,13 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
     val trayRows = (spec.tiles.size + 2) / 3
     val binsHeight = maxOf(140.dp, area - 20.dp - (56 * trayRows + 10 * (trayRows - 1)).dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             spec.bins.forEachIndexed { b, label ->
                 val inside = placed.filterValues { it == b }.keys.sorted()
                 val total = spec.tiles.count { it.second == b }
                 val border = when { done -> c.line; selected != null || drag.over == b -> c.brand; else -> c.line }
                 Column(
-                    Modifier.weight(1f).height(binsHeight)
+                    Modifier.weight(1f).heightIn(min = binsHeight).fillMaxHeight()
                         .background(c.canvas, RoundedCornerShape(16.dp))
                         .drawBehind {
                             val dash = if (done || selected != null || drag.over == b) null else PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
@@ -109,7 +117,7 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
                 ) {
                     // GA-18: the bin's name and its Korean, centred at the top (the Korean below, GA-02).
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = c.muted, maxLines = 1)
+                        BasicText(label.uppercase(), style = MaterialTheme.typography.labelMedium.copy(color = c.muted), maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize))
                         Text(BIN_KO[label] ?: "", fontSize = 11.sp, color = c.muted, maxLines = 1)
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -119,7 +127,7 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
                             key(t) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        if (done) "${item.korean} · ${item.meaning}" else item.korean, fontSize = 12.sp, maxLines = 1,
+                                        if (done) "${item.korean} · ${item.meaning}" else item.korean, fontSize = 12.sp, lineHeight = if (done) 16.sp else TextUnit.Unspecified, style = LocalTextStyle.current.hyphenated(),
                                         modifier = Modifier.draggablePiece(drag, canMove) { put(t, it) }
                                             .background(c.tint, RoundedCornerShape(8.dp))
                                             .then(if (done) Modifier.border(2.dp, if (right) c.correctDeco else c.wrongBorder, RoundedCornerShape(8.dp)) else if (selected == t) Modifier.border(2.dp, c.brand, RoundedCornerShape(8.dp)) else Modifier)
@@ -128,7 +136,7 @@ fun WordSortGame(spec: RoundSpec.WordSort, paused: Boolean, onResult: (RoundResu
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     // Its right bin, under a wrong word.
-                                    if (done && !right) Text(spec.bins[spec.tiles[t].second], fontSize = 11.sp, color = c.wrongInk, maxLines = 1)
+                                    if (done && !right) Text(spec.bins[spec.tiles[t].second], fontSize = 11.sp, color = c.wrongInk)
                                 }
                             }
                         }

@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dero.juststudykorean.data.flashcards.Deck
@@ -266,6 +267,22 @@ class DecksAdjustmentsTest {
     @Test
     fun fixedHeightGrowsWithLargeText() {
         heights(asRow = true, fontScale = 1.3f).forEach { assertEquals(72f * 1.3f, it, 0.5f) }
+    }
+
+    /** D0241-5: «1 card», in the grid and in the list. */
+    @Test
+    fun aDeckOfOneCardSaysOneCard() {
+        compose.setContent {
+            JustStudyTheme {
+                Column(Modifier.width(379.dp)) {
+                    DeckCard(deck(1, "Unit 3").copy(total = 1), {}, {})
+                    DeckCard(deck(1, "Unit 3").copy(total = 1), {}, {}, asRow = true)
+                    DeckCard(deck(2, "Unit 4"), {}, {})
+                }
+            }
+        }
+        compose.onAllNodesWithText("1 card").assertCountEquals(2)
+        compose.onAllNodesWithText("20 cards").assertCountEquals(1)
     }
 
     // AJ-29

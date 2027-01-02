@@ -16,6 +16,7 @@ import com.dero.juststudykorean.data.quiz.Topics
 import com.dero.juststudykorean.data.time.AppClock
 import android.util.Log
 import com.dero.juststudykorean.data.db.FsrsStateEntity
+import com.dero.juststudykorean.data.documents.pointKey
 import com.dero.juststudykorean.data.prefs.RETENTION_DEFAULT
 import com.dero.juststudykorean.korean.FsrsCard
 import com.dero.juststudykorean.korean.FsrsConfig
@@ -107,6 +108,7 @@ data class DeletedDeck(
     val groups: List<DeckGroupsEntity>,
 )
 
+/** [skipped]: the words and points of those documents that already had a card, each once. */
 data class CreateResult(val created: Int, val skipped: Int, val totalCards: Int)
 
 class FlashcardException(message: String) : Exception(message)
@@ -194,6 +196,24 @@ internal suspend fun JustStudyDatabase.joinCards(keep: FlashcardsEntity, others:
     val last = reviews.maxWithOrNull(compareBy({ it.reviewedAt }, { it.id }))?.flashcardId
     val by = others.firstOrNull { it.id == last } ?: return keep
     return keep.copy(dueAt = by.dueAt, intervalHours = by.intervalHours, repetitions = by.repetitions).also { flashcardsDao().update(it) }
+}
+
+/** The words and the grammar points that have a card: "별" (star) is not "-별" (by). */
+private class Carded(cards: List<FlashcardsEntity>) {
+    private val words = HashSet<String>()
+    private val points = HashSet<String>()
+    private val glossless = HashSet<String>()
+
+    init { cards.forEach { add(it.koreanWord, it.difficulty == GRAMMAR_DIFFICULTY) } }
+
+    fun add(korean: String, grammar: Boolean) {
+        if (grammar) { points += norm(korean); glossless += pointKey(korean) } else words += norm(korean)
+    }
+
+    fun word(korean: String) = norm(korean) in words
+
+    /** The same point, also if only one of the two has an English name, as when a PDF is deleted: "-는 (topic)" is not "-는 (that)". */
+    fun point(pattern: String) = norm(pattern) in points || pointKey(pattern) in points || norm(pattern) in glossless
 }
 
 @Singleton
@@ -564,21 +584,23 @@ class FlashcardRepository @Inject constructor(
     }.also { this.words?.rebuildWordState() } // cards came or went: word_state is written again from the sources
 
     /**
-     * Creates the cards still missing for some documents (empty: all). A word that already has a card in that
-     * deck, or that was in an earlier document, is skipped; then each word keeps one card with all its meanings.
+     * Creates the cards still missing for some documents (empty: all), the oldest document first. A word or a point is
+     * skipped only if it has a card in the deck of a document you have, whichever it is (D0241-1); each word keeps one card
+     * with all its meanings.
      */
     suspend fun createCards(documentIds: List<Long>): CreateResult = db.withWriteTransaction {
         val now = clock.now().toEpochMilli()
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
-        val docs = if (documentIds.isEmpty()) ready else documentIds.distinct().map { id -> ready.firstOrNull { it.id == id } ?: throw FlashcardException("Document not found.") }
-        val existing = db.flashcardsDao().all().filter { it.customDeckId == null }.map { deckKey(it.sourceChunkId) to norm(it.koreanWord) }.toMutableSet()
+        val docs = if (documentIds.isEmpty()) ready else documentIds.distinct().map { id -> ready.firstOrNull { it.id == id } ?: throw FlashcardException("Document not found.") }.sortedBy { it.id }
+        val there = db.documentsDao().all().map { it.id }.toSet()
+        val decks = db.flashcardsDao().all().filter { it.customDeckId == null && deckKey(it.sourceChunkId) in there }
+        val had = Carded(decks)
+        val have = Carded(decks)
         val topics = Topics(db, progress)
-        val earlier = HashMap<Long, Pair<Set<String>, Set<String>>>()
         var created = 0
-        var skipped = 0
+        val skipped = mutableSetOf<Pair<Boolean, String>>()
         var nextId = progress.nextId("flashcards")
         for (chunk in docs.flatMap(notes::chunks)) {
-            val (earlierWords, earlierGrammar) = earlier.getOrPut(chunk.documentId) { earlierWords(chunk.documentId, ready) to earlierGrammar(chunk.documentId, ready) }
             suspend fun add(front: String, back: String, romanization: String?, exampleKo: String?, exampleEn: String?, difficulty: Long) = FlashcardsEntity(
                 id = nextId++, vocabularyId = null, front = front, back = back, koreanWord = front.cut(120), translation = back,
                 romanization = romanization?.takeIf { it.isNotEmpty() }?.cut(120), exampleSentence = exampleKo,
@@ -586,23 +608,21 @@ class FlashcardRepository @Inject constructor(
                 sourceChunkId = chunk.chromaId, exampleTranslation = exampleEn, createdAt = now, customDeckId = null,
             )
             for (pair in extractPairs(chunk)) {
-                val key = chunk.documentId to norm(pair.korean)
-                if (key in existing || key.second in earlierWords) { skipped++; continue }
-                existing += key
+                if (have.word(pair.korean)) { if (had.word(pair.korean)) skipped += false to norm(pair.korean); continue }
+                have.add(pair.korean, grammar = false)
                 db.flashcardsDao().insert(add(pair.korean, pair.english, pair.romanization, pair.exampleKo, pair.exampleEn, 1))
                 created++
             }
             for (point in extractGrammar(chunk)) {
-                val key = chunk.documentId to norm(point.pattern)
-                if (key in existing || key.second in earlierGrammar) { skipped++; continue }
-                existing += key
+                if (have.point(point.pattern)) { if (had.point(point.pattern)) skipped += true to pointKey(point.pattern); continue }
+                have.add(point.pattern, grammar = true)
                 val (ko, en) = point.examples.firstOrNull() ?: (null to null)
                 db.flashcardsDao().insert(add(point.pattern, point.meaning, null, ko, en, GRAMMAR_DIFFICULTY))
                 created++
             }
         }
         mergeRepeatedCards(ready)
-        CreateResult(created, skipped, db.flashcardsDao().count())
+        CreateResult(created, skipped.size, db.flashcardsDao().count())
     }.also { this.words?.rebuildWordState() } // cards came or went: word_state is written again from the sources
 
     /**
@@ -704,15 +724,6 @@ class FlashcardRepository @Inject constructor(
         val dated = "$name · " + clock.now().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.US))
         if (dated !in taken) return dated
         return generateSequence(2) { it + 1 }.map { "$dated ($it)" }.first { it !in taken }
-    }
-
-    /** Words (normalized) of the ready documents uploaded before [documentId]: what a new PDF repeats is not saved again. */
-    private fun earlierWords(documentId: Long, ready: List<DocumentsEntity>): Set<String> =
-        ready.filter { it.id < documentId }.flatMap(notes::chunks).flatMap(::extractPairs).map { norm(it.korean) }.toSet()
-
-    private suspend fun earlierGrammar(documentId: Long, ready: List<DocumentsEntity>): Set<String> {
-        val ids = ready.filter { it.id < documentId }.map { it.id }.toSet()
-        return db.grammarPointsDao().all().filter { it.documentId in ids }.map { norm(it.pattern) }.toSet()
     }
 
     internal fun mergedWords(ready: List<DocumentsEntity>) = mergedWords(notes, ready)

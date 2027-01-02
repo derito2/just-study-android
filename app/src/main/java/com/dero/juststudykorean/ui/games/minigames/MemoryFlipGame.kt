@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.games.minigames
 
+import com.dero.juststudykorean.ui.games.pieces.hyphenated
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
@@ -43,7 +46,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dero.juststudykorean.korean.games.Evaluators
@@ -139,7 +141,18 @@ fun MemoryFlipGame(spec: RoundSpec.MemoryFlip, paused: Boolean, onResult: (Round
         else { picks += p; chosen = null }
     }
 
-    val (w, h) = if (columns == 3) 118.dp to 96.dp else 88.dp to 88.dp
+    val (w, least) = if (columns == 3) 118.dp to 96.dp else 88.dp to 88.dp
+    // D0241-2: every card as tall as the longest text needs (all alike: the size tells nothing).
+    val measurer = rememberTextMeasurer()
+    val (korean, english) = faceStyle(false) to faceStyle(true)
+    val density = LocalDensity.current
+    val h = with(density) {
+        val texts = remember(spec, columns, density) {
+            val inside = Constraints(maxWidth = (w - 12.dp).roundToPx())
+            spec.cards.maxOf { (i, meaning) -> measurer.measure(spec.items[i].let { if (meaning) it.meaning else it.korean }, if (meaning) english else korean, constraints = inside).size.height }
+        }
+        maxOf(least, texts.toDp() + 12.dp)
+    }
     val quiz = questions.getOrNull(picks.size)
     Box(Modifier.fillMaxWidth().heightIn(min = com.dero.juststudykorean.ui.games.LocalGameArea.current), contentAlignment = Alignment.Center) {
     Column(Modifier.fillMaxWidth().then(if (quiz != null) Modifier.clearAndSetSemantics { } else Modifier), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -170,6 +183,9 @@ private fun Modifier.wider(each: Dp) = layout { m, c ->
     val p = m.measure(c.copy(minWidth = c.maxWidth + 2 * more, maxWidth = c.maxWidth + 2 * more))
     layout(c.maxWidth, p.height) { p.place(-more, 0) }
 }
+
+@Composable
+private fun faceStyle(meaning: Boolean) = if (meaning) JustStudyTheme.korean.bodyBold.copy(fontSize = 13.sp).hyphenated() else JustStudyTheme.korean.koTitle
 
 /**
  * A card: the back (action, the taegeuk: GA-42) or a face (Korean: tint; meaning: canvas; no language label: GA-11); the turn is a rotation in Y.
@@ -222,8 +238,7 @@ private fun MemoryCard(index: Int, text: String, meaning: Boolean, faceUp: Boole
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text, style = if (meaning) JustStudyTheme.korean.bodyBold.copy(fontSize = 13.sp) else JustStudyTheme.korean.koTitle,
-                color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                text, style = faceStyle(meaning), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
             )
         }
     }

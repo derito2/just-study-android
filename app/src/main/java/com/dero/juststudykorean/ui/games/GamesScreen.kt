@@ -1,5 +1,8 @@
 package com.dero.juststudykorean.ui.games
 
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.unit.Dp
 
 import androidx.compose.foundation.layout.FlowRow
@@ -332,6 +335,9 @@ fun GamesContent(
         if (!opened || full.value > 0.01f && !ended) OpeningTitle({ full.value }, Modifier.align(Alignment.Center).clickable(remember { MutableInteractionSource() }, null) { opened = true })
         if (ended && !still) RisingLanterns(((state as SessionState.Ended).summary.won / 3).toInt().coerceAtMost(12), Modifier.fillMaxSize())
         if (!ended) {
+            val ribbonMax = (maxH - boardY) * 0.4f
+            val boardScroll = rememberScrollState()
+            LaunchedEffect(round) { boardScroll.scrollTo(0) }
             GameTopBar(game, counts, onPause, Modifier.padding(top = top).graphicsLayer { alpha = 1f - full.value })
             // The board: from [boardTop] (GA-38), rising from below during the opening.
             Column(
@@ -362,13 +368,13 @@ fun GamesContent(
                 // across the whole width with 4 dp at the sides; the board takes the space above it.
                 val keys = keyboard.content
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (keys == null) 16.dp + bottom else 12.dp)) {
-                    CompositionLocalProvider(LocalKeyboardSlot provides keyboard, LocalStreak provides counts.streak) { Board(state, round, stage, typingTimer, onResult, onLibrary, onDone, onRetry) }
+                    CompositionLocalProvider(LocalKeyboardSlot provides keyboard, LocalStreak provides counts.streak) { Board(state, round, stage, typingTimer, boardScroll, if (state is SessionState.Feedback) ribbonMax else 0.dp, onResult, onLibrary, onDone, onRetry) }
                 }
                 if (keys != null) Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = bottom + 16.dp)) { keys() } // GA-25: 16 dp above the inset
             }
             if (state is SessionState.Feedback) {
                 // GA-03: the ribbon grows up to 40 % of the board's height.
-                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, (maxH - boardY) * 0.4f, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
+                FeedbackRibbon(state.round, state.result, counts, onFeedbackDone, ribbonMax, boardScroll, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottom))
             }
             if (state is SessionState.Paused) {
                 Box(Modifier.fillMaxSize().background(JustStudyTheme.colors.scrim).clickable(remember { MutableInteractionSource() }, null) { })
@@ -424,9 +430,9 @@ private fun Pill(icon: Lucide, text: String, description: String, tint: Color) {
     }
 }
 
-/** The board's content by state (11), and the round with its instruction, hint and origin (6). */
+/** The board's content by state (11), and the round with its instruction, hint and origin (6). [under]: the room the result card covers, so what is behind it can be scrolled up (D0241-2). */
 @Composable
-private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionState, round: RoundSpec?, stage: StageScope, typingTimer: Boolean, onResult: (RoundResult) -> Unit, onLibrary: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit) {
+private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionState, round: RoundSpec?, stage: StageScope, typingTimer: Boolean, scroll: ScrollState, under: Dp, onResult: (RoundResult) -> Unit, onLibrary: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit) {
     when {
         state is SessionState.Empty -> EmptyState(
             Lucide.Gamepad2, "No notes to play with yet", "아직 노트가 없어요", "Add a PDF in Library and your words become games.",
@@ -446,7 +452,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Board(state: SessionS
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("game-area")) {
                 val area = maxHeight
                 androidx.compose.runtime.CompositionLocalProvider(LocalGameArea provides area) {
-                Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Box(Modifier.fillMaxWidth().verticalScroll(scroll).padding(bottom = under)) {
                     Box(Modifier.fillMaxWidth().heightIn(min = area), contentAlignment = Alignment.Center) {
                         Box(Modifier.fillMaxWidth().testTag("game-content")) {
                             // A new round starts from scratch; its state lives as long as the round. D0201-1: keyed by its text, whose
@@ -499,7 +505,7 @@ private fun rememberRoundClock(paused: Boolean): () -> Long {
  * only the arrow moves on, and there is no voice button); a lost round lists every wrong piece ([RoundResult.errors]).
  */
 @Composable
-private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: SessionCounts, onDone: () -> Unit, maxHeight: Dp, modifier: Modifier = Modifier) {
+private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: SessionCounts, onDone: () -> Unit, maxHeight: Dp, boardScroll: ScrollState, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     val talkBack = talkBackOn()
     val won = result.outcome == Outcome.WON
@@ -550,9 +556,9 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
     }
     val answer = if (result.outcome == Outcome.WON) null else answerOf(round)
     // Neutral (Sentence Builder) shows the order of your notes under its text.
-    // A tap outside the ribbon does nothing (the board can be looked at calmly); it is not passed to the board either.
+    // A tap outside the ribbon does nothing (the board can be looked at calmly); it is not passed to the board either, only a drag scrolls it.
     // D0201-2: a tap inside the ribbon (other than the arrow) does nothing either: it falls through to this box.
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
+    Box(Modifier.fillMaxSize().scrollable(boardScroll, Orientation.Vertical, reverseDirection = true).clickable(remember { MutableInteractionSource() }, null) { })
     // D0201-2: every word of the round (several: two columns, scrolling inside the ribbon).
     val words = remember(round, result) { wordsOf(round, result) }
     // D0201-13: Hangul Typing shows the word with its meaning, and what you typed under it (not the Yours → Answer rows).
@@ -597,25 +603,24 @@ private fun FeedbackRibbon(round: RoundSpec, result: RoundResult, counts: Sessio
             })
             learn == null -> null
             else -> ({
-                if (!won) Text("Answer:", fontSize = 14.sp, color = c.fillMuted)
-                if (learn.sentence) Text(learn.korean, style = JustStudyTheme.korean.koBody.copy(fontSize = 20.sp), color = c.fillInk)
-                else Box { // a word: one block per syllable, so each can pop
-                    Row {
-                        learn.korean.forEachIndexed { i, ch ->
-                            val s = androidx.compose.animation.core.animateFloatAsState(if (pop == i) 1.12f else 1f, androidx.compose.animation.core.tween(120), label = "pop").value
-                            Text(ch.toString(), Modifier.graphicsLayer { scaleX = s; scaleY = s }, style = JustStudyTheme.korean.koBody.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold), color = c.fillInk)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (!won) Text("Answer:", fontSize = 14.sp, color = c.fillMuted)
+                    if (learn.sentence) Text(learn.korean, style = JustStudyTheme.korean.koBody.copy(fontSize = 20.sp), color = c.fillInk)
+                    else Box { // a word: one block per syllable, so each can pop
+                        Row {
+                            learn.korean.forEachIndexed { i, ch ->
+                                val s = androidx.compose.animation.core.animateFloatAsState(if (pop == i) 1.12f else 1f, androidx.compose.animation.core.tween(120), label = "pop").value
+                                Text(ch.toString(), Modifier.graphicsLayer { scaleX = s; scaleY = s }, style = JustStudyTheme.korean.koBody.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold), color = c.fillInk)
+                            }
                         }
+                        if (learn.mastered && !still) MasteredSparkle(Modifier.matchParentSize())
                     }
-                    if (learn.mastered && !still) MasteredSparkle(Modifier.matchParentSize())
+                    Text(learn.meaning, fontSize = 14.sp, color = c.fillMuted)
+                    if (typed != null) {
+                        Text(typed, Modifier.semantics { contentDescription = "You typed $typed" }, style = JustStudyTheme.korean.koBody.copy(fontSize = 12.sp), color = c.wrongInk, maxLines = 1)
+                    }
+                    if (learn.mastered) Pill("★ Mastered", PillTone.Correct)
                 }
-                if (typed == null) Text(learn.meaning, fontSize = 14.sp, color = c.fillMuted)
-                else {
-                    // If it does not fit, the meaning gets smaller (down to 12 sp); it never goes.
-                    androidx.compose.foundation.text.BasicText(learn.meaning, style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.fillMuted), maxLines = 2,
-                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp))
-                    Text(typed, Modifier.semantics { contentDescription = "You typed $typed" }, style = JustStudyTheme.korean.koBody.copy(fontSize = 12.sp), color = c.wrongInk, maxLines = 1)
-                }
-                if (learn.mastered) Pill("★ Mastered", PillTone.Correct)
             })
         },
     )
@@ -627,7 +632,7 @@ private fun RoundWord(word: Learn, missed: Boolean, modifier: Modifier = Modifie
     val c = JustStudyTheme.colors
     Column(modifier.semantics(mergeDescendants = true) { if (missed) contentDescription = "${word.korean}, ${word.meaning}, missed" }) {
         Text(word.korean, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = if (missed) c.wrongInk else c.fillInk)
-        Text(word.meaning, fontSize = 14.sp, color = if (missed) c.wrongInk else c.fillMuted, maxLines = 2)
+        Text(word.meaning, fontSize = 14.sp, color = if (missed) c.wrongInk else c.fillMuted)
     }
 }
 
@@ -724,7 +729,7 @@ private fun Figures(rounds: Long, won: Long, best: Long, seconds: Long) {
 fun SessionSummaryCard(summary: SessionSummary, counts: SessionCounts, onPlayAgain: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
     val c = JustStudyTheme.colors
     Column(
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).padding(20.dp),
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         val (title, ko) = if (summary.rounds == 0L) "See you next time" to "다음에 봐요" else "Nice session" to "수고했어요"
@@ -751,7 +756,7 @@ fun SessionSummaryCard(summary: SessionSummary, counts: SessionCounts, onPlayAga
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = canSay) { scope.launch { runCatching { voice!!.speak(item.korean) } } }, verticalAlignment = Alignment.CenterVertically) {
                 Text(item.korean, style = JustStudyTheme.korean.koBody.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.width(8.dp))
-                Text(item.meaning, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.muted, maxLines = 1)
+                Text(item.meaning, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.muted)
                 if (canSay) LucideIcon(Lucide.Volume2, contentDescription = "Say ${item.korean}", size = 16.dp, tint = c.muted)
             }
         }
