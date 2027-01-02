@@ -11,6 +11,7 @@ import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.progress.WordProgress
 import com.dero.juststudykorean.data.time.AppClock
+import com.dero.juststudykorean.korean.coach.topicName
 import com.dero.juststudykorean.korean.PyRandom
 import com.dero.juststudykorean.korean.isCorrect
 import com.dero.juststudykorean.korean.extractGrammar
@@ -273,7 +274,7 @@ class QuizRepository @Inject constructor(
         val ready = db.documentsDao().all().filter { it.status == "ready" }.sortedBy { it.id }
         val docs = if (request.documentIds.isEmpty()) ready else request.documentIds.map { id -> ready.firstOrNull { it.id == id } ?: throw QuizException("Document not found.") }
         val all = docs.flatMap(notes::chunks)
-        val targets = request.topic?.trim()?.lowercase()?.let { wanted -> all.filter { (if (it.topic != "General") it.topic else com.dero.juststudykorean.korean.cleanTopic(it.filename.substringBeforeLast("."))).lowercase() == wanted } } ?: all
+        val targets = request.topic?.trim()?.lowercase()?.let { wanted -> all.filter { topicName(it).lowercase() == wanted } } ?: all
         val chunks = pickChunks(targets, rng, request.contentType)
         if (chunks.isEmpty()) return@withWriteTransaction null
         val existing = db.questionsDao().all()

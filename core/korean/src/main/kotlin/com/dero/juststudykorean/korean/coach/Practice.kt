@@ -17,8 +17,13 @@ import com.dero.juststudykorean.korean.teacher.keywords
 
 data class Word(val korean: String, val english: String, val topic: String, val chunkId: String)
 
-/** The topic of a chunk: its section, or the document's name for "General" chunks (quiz_service._topic_name). */
-fun topicName(chunk: Chunk): String = if (chunk.topic != GENERAL_TOPIC) chunk.topic else cleanTopic(chunk.filename.substringBeforeLast("."))
+private val GENERIC_TITLE = py("^(?:vocabulary|words|sentences|grammar|particles)(?:\\s*\\d+(?:\\s*[-–]\\s*\\d+)?)?$", ignoreCase = true)
+
+/** The topic you see for a section ([title]) of a PDF: the section, or the PDF's name when the title says nothing ("Vocabulary", "Particles 3"). The only place that decides it (D0239-1). */
+fun topicName(title: String, filename: String): String =
+    if (title == GENERAL_TOPIC || GENERIC_TITLE.matches(title)) cleanTopic(filename.substringBeforeLast(".").replace('_', ' ')) else title
+
+fun topicName(chunk: Chunk): String = topicName(chunk.topic, chunk.filename)
 
 /** Every word (Korean-English pair) of your notes, once. */
 fun noteWords(chunks: List<Chunk>): List<Word> {

@@ -6,11 +6,16 @@ import com.dero.juststudykorean.data.db.DocumentTopicsEntity
 import com.dero.juststudykorean.data.db.GrammarPointsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.NotesFtsEntity
+import com.dero.juststudykorean.data.db.StudySessionTopicsEntity
 import com.dero.juststudykorean.data.db.TopicsEntity
 import com.dero.juststudykorean.data.notes.NotesSource
+import com.dero.juststudykorean.data.processing.CHUNK_DOCUMENT
 import com.dero.juststudykorean.data.progress.ProgressRepository
+import com.dero.juststudykorean.data.quiz.Topics
 import com.dero.juststudykorean.data.time.AppClock
 import com.dero.juststudykorean.korean.GENERAL_TOPIC
+import com.dero.juststudykorean.korean.cleanTopic
+import com.dero.juststudykorean.korean.coach.topicName
 import com.dero.juststudykorean.korean.extractGrammar
 import com.dero.juststudykorean.korean.extractPairs
 import com.dero.juststudykorean.korean.illustratesGrammar
@@ -190,16 +195,16 @@ class DocumentIndexer @Inject constructor(
         rows.size
     }
 
-    /** INDEXING: a topic per section name (found case-insensitively or created) and its pages in this document. */
+    /** INDEXING: a topic per section, called as [topicName] says (found case-insensitively or created) and its pages in this document. */
     suspend fun syncTopics(documentId: Long): Unit = db.withWriteTransaction {
-        if (db.documentsDao().all().none { it.id == documentId }) return@withWriteTransaction // deleted meanwhile
+        val filename = db.documentsDao().all().firstOrNull { it.id == documentId }?.originalName ?: return@withWriteTransaction // deleted meanwhile
         db.documentTopicsDao().all().filter { it.documentId == documentId }.forEach { db.documentTopicsDao().delete(it) }
         val groups = LinkedHashMap<String, MutableList<NotesFtsEntity>>()
         for (row in db.notesFtsDao().forDocument(documentId).sortedBy { it.rowId }) {
-            if (row.topic != GENERAL_TOPIC) groups.getOrPut(row.topic.lowercase()) { mutableListOf() } += row
+            if (row.topic != GENERAL_TOPIC) groups.getOrPut(topicName(row.topic, filename).lowercase()) { mutableListOf() } += row
         }
         for (group in groups.values) {
-            val name = group[0].topic
+            val name = topicName(group[0].topic, filename)
             val topic = db.topicsDao().all().firstOrNull { it.name.lowercase() == name.lowercase() } ?: run {
                 val counts = LinkedHashMap<String, Int>()
                 group.forEach { counts[it.contentType] = (counts[it.contentType] ?: 0) + 1 }
@@ -210,6 +215,55 @@ class DocumentIndexer @Inject constructor(
             val pages = group.map { it.page }
             db.documentTopicsDao().insert(DocumentTopicsEntity(documentId, topic.id, pages.min(), pages.max()))
         }
+        db.notesFtsDao().deleteOrphanTopics()
+    }
+
+    /**
+     * D0239-2: what you answered and reviewed under a title that says nothing ("Vocabulary") goes to the topic of the PDF it
+     * came from. Once after the update and after an import; again, it changes nothing. What came from a deleted PDF stays as it is.
+     */
+    suspend fun topicsByDocument(): Unit = db.withWriteTransaction {
+        val docs = db.documentsDao().all().associateBy { it.id }
+        val topics = db.topicsDao().all().associateBy { it.id }
+        val ids = Topics(db, progress)
+        /** The topic [chunk]'s PDF gives instead of [topicId]; null if it stays. */
+        suspend fun moved(topicId: Long?, chunk: String?): Long? {
+            val topic = topics[topicId] ?: return null
+            val doc = docs[CHUNK_DOCUMENT.find(chunk.orEmpty())?.groupValues?.get(1)?.toLongOrNull()] ?: return null
+            // A "General" section was already called like its PDF, with the file's underscores.
+            val title = if (topic.name.equals(cleanTopic(doc.originalName.substringBeforeLast(".")), ignoreCase = true)) GENERAL_TOPIC else topic.name
+            return ids.idFor(topicName(title, doc.originalName), topic.category).takeIf { it != topic.id }
+        }
+        val old = mutableSetOf<Long>()
+        val new = mutableSetOf<Long>()
+        val questions = db.questionsDao().all().map { q ->
+            val to = moved(q.topicId, q.sourceChunkIds) ?: return@map q
+            old += q.topicId!!; new += to
+            q.copy(topicId = to).also { db.questionsDao().update(it) }
+        }.associate { it.id to it.topicId }
+        val cards = db.flashcardsDao().all().map { c ->
+            val to = moved(c.topicId, c.sourceChunkId) ?: return@map c
+            old += c.topicId!!; new += to
+            c.copy(topicId = to).also { db.flashcardsDao().update(it) }
+        }.associate { it.id to it.topicId }
+        // A session's topics: those of its answers, or of the cards reviewed while it lasted.
+        val answers = db.questionAttemptsDao().all().groupBy { it.sessionId }
+        val reviews = db.flashcardReviewsDao().all()
+        val sessions = db.studySessionsDao().all().associateBy { it.id }
+        for ((id, rows) in db.studySessionTopicsDao().all().groupBy { it.sessionId }) {
+            val session = sessions[id] ?: continue
+            val studied = if (session.mode == "flashcards") reviews.filter { it.reviewedAt in session.startedAt..session.startedAt + (session.durationSeconds + 1) * 1000 }.mapNotNull { cards[it.flashcardId] }
+            else answers[id].orEmpty().mapNotNull { questions[it.questionId] }
+            val gone = rows.filter { it.topicId in old && it.topicId !in studied }
+            val come = studied.filter { it in new }.toSet() - rows.map { it.topicId }.toSet()
+            if (studied.none { it in new }) continue // nothing says which PDF it was
+            gone.forEach { db.studySessionTopicsDao().delete(it) }
+            come.forEach { db.studySessionTopicsDao().insert(StudySessionTopicsEntity(id, it)) }
+        }
+        db.userTopicProgressDao().all().filter { it.topicId in old }.forEach { db.userTopicProgressDao().delete(it) }
+        db.mlTopicScoresDao().all().filter { it.topicId in old }.forEach { db.mlTopicScoresDao().delete(it) }
+        (old + new).forEach { progress.recomputeTopic(it) }
+        for (doc in docs.values.filter { it.status == "ready" && files.extracted(it.id).isFile }) syncTopics(doc.id)
         db.notesFtsDao().deleteOrphanTopics()
     }
 

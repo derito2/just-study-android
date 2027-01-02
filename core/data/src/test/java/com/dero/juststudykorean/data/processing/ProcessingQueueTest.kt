@@ -19,6 +19,7 @@ import com.dero.juststudykorean.data.flashcards.FlashcardRepository
 import com.dero.juststudykorean.data.notes.NotesSource
 import com.dero.juststudykorean.data.progress.ProgressRepository
 import com.dero.juststudykorean.data.time.FixedClock
+import com.dero.juststudykorean.korean.coach.topicName
 import com.dero.juststudykorean.korean.referencePoints
 import com.dero.juststudykorean.pdf.ParsedDocument
 import com.dero.juststudykorean.pdf.PdfError
@@ -118,7 +119,7 @@ class ProcessingQueueTest {
         assertEquals("MuPDF read it once", 1, parses.get())
         val chunks = notes.chunks(doc)
         assertEquals(mapOf("grammar_points" to chunks.sumOf { referencePoints(it).size }, "notes_fts" to chunks.size,
-            "document_topics" to chunks.map { it.topic.lowercase() }.filter { it != "general" }.distinct().size, "processing_jobs" to 0), rows(id))
+            "document_topics" to chunks.filter { it.topic != "General" }.map { topicName(it).lowercase() }.distinct().size, "processing_jobs" to 0), rows(id))
         // A stage run twice (killed after its work, before saving the next stage) writes the same rows again.
         indexer.storeGrammar(id); indexer.index(id); indexer.syncTopics(id)
         assertEquals(rows(id), rows(id).also { indexer.storeGrammar(id) })

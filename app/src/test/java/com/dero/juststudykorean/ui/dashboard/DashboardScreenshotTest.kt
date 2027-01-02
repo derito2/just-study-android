@@ -145,8 +145,17 @@ class DashboardScreenshotTest {
     @Test
     fun dashboardAt130PercentDark() = snap("dashboard_130_dark", studied, dark = true, fontScale = 1.3f)
 
+    /** D0239-1: the topic is the PDF's name, as long as you called it. */
+    private val longTopic = studied.copy(recommended = listOf(studied.recommended!![0].copy(name = "Extra Notes Unit1 Lessons 1-25")))
+
     @Test
-    fun firstDay() = snap("dashboard_first_day", firstDay)
+    fun longTopicAt130Percent() = snap("dashboard_long_topic_130", longTopic, fontScale = 1.3f)
+
+    @Test
+    fun longTopicAt130PercentDark() = snap("dashboard_long_topic_130_dark", longTopic, dark = true, fontScale = 1.3f)
+
+    @Test
+    fun firstDay() =snap("dashboard_first_day", firstDay)
 
     @Test
     fun firstDayDark() = snap("dashboard_first_day_dark", firstDay, dark = true)

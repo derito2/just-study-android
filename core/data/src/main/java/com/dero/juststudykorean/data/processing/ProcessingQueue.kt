@@ -56,7 +56,7 @@ sealed interface UploadResult {
 private const val MAX_UPLOAD_BYTES = 25L * 1024 * 1024 // the web's max_upload_mb
 private val CONTROL = Regex("[\\x00-\\x1f\\x7f]")
 /** The document of a chunk id, "3:1:0", alone (a card) or in a JSON list (a question). */
-private val CHUNK_DOCUMENT = Regex("(?:^|\")(\\d+):")
+internal val CHUNK_DOCUMENT = Regex("(?:^|\")(\\d+):")
 const val ALREADY_IN_LIBRARY = "This PDF is already in your Library."
 const val NOT_ENOUGH_SPACE = "Not enough space on the phone. Free up some space and try again."
 

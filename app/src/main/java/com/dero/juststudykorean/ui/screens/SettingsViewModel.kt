@@ -79,6 +79,7 @@ class SettingsViewModel @Inject constructor(
         when (val result = importer.import(uri)) {
             is ImportResult.Ok -> {
                 indexer.rebuildIndex() // the notes index is not in the backup: rebuilt from its extracted/
+                indexer.topicsByDocument() // a backup of before: its "Vocabulary" goes to each PDF (D0239-2)
                 words.rebuildWordState() // nor is word_state: written again from the imported cards, Games and Quiz
                 flashcards.rebuildFsrs() // nor is fsrs_state (D021-14): replayed from the imported reviews
                 prefs.setReaderVersion(0) // an older app may have read it: its documents are read again at the next open (D0236-6)
