@@ -1,7 +1,5 @@
 package com.dero.juststudykorean.ai
 
-import android.content.Context
-import android.content.ContextWrapper
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.lifecycle.Lifecycle
@@ -12,11 +10,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.dero.juststudykorean.MainActivity
 import com.dero.juststudykorean.data.ai.CoachAi
-import com.dero.juststudykorean.data.ai.MessyNotes
 import com.dero.juststudykorean.data.ai.QuizAi
-import com.dero.juststudykorean.data.backup.BackupFormat
 import com.dero.juststudykorean.data.coach.CoachEngine
-import com.dero.juststudykorean.data.db.DocumentsEntity
 import com.dero.juststudykorean.data.db.JustStudyDatabase
 import com.dero.juststudykorean.data.db.ProcessingJobsEntity
 import com.dero.juststudykorean.data.flashcards.FlashcardRepository
@@ -109,16 +104,7 @@ class AiCheckTest {
                 val coach = CoachEngine(db, clock, progress, FlashcardRepository(db, clock, progress, notes), notes)
                 val coachAi = CoachAi(gate, db)
                 for (q in listOf("What should I study?", "Quiz on my mistakes", "How am I doing?")) measure("5 coach", gate) { coachAi.write(coach.ask(q)) }
-                // Use 6: messy notes, on a synthetic document that exists only in the copy (its pages in files/ai-check).
-                val sandbox = object : ContextWrapper(context) { override fun getFilesDir() = File(dir, "files") }
-                File(sandbox.filesDir, "${BackupFormat.FILES_DIR}/${BackupFormat.extractedEntry("990001")}").apply { parentFile!!.mkdirs() }
-                    .writeText("""{"pages": [{"page_number": 1, "section": "Vocabulary", "text": "Meaning: the words below\n사과\napple\n우유\nmilk", "tables": []}]}""")
-                db.documentsDao().insert(DocumentsEntity(990001, "messy.pdf", "messy.pdf", "sha", 1, "ready", true, 0, 0, 0, "[]", null, 0, 0))
-                val sandboxNotes = NotesSource(sandbox as Context)
-                val sandboxFiles = com.dero.juststudykorean.data.documents.DocumentFiles(sandbox)
-                val messy = MessyNotes(gate, db, sandboxNotes, sandboxFiles, com.dero.juststudykorean.data.documents.DocumentIndexer(db, clock, progress, sandboxNotes, sandboxFiles))
-                measure("6 messy notes", gate) { messy.readReady() }
-                // Use 7 (Grammar) left Gemini Nano: D0202-10; use 8, the Dashboard's week, was removed: AJ-10.
+                // Use 6 (messy notes) was removed: D0237-1; use 7 (Grammar) left Gemini Nano: D0202-10; use 8, the Dashboard's week, was removed: AJ-10.
 
                 // Leaving the app with a call in progress: no crash, and the next call works again.
                 val pending = async { runCatching { quizAi.explainMistake("Pick one: 책___", "이", "가", "이/가 = subject marker") } }

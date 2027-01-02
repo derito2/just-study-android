@@ -49,7 +49,6 @@ Ninguno tiene brillos, degradados ni contorno. Los colores base son los de hoy (
 | Library | Choose files / Uploading… | 8R | KO 파일 선택 / 올리는 중… |
 | | All vocabulary | 8B | EN+KO |
 | | Words · Grammar · Fragments | 1B | EN |
-| | Add all, Add | 8R | KO 모두 추가, 추가 |
 | | Delete / Cancel (diálogo) | 1B | KO 삭제 / 취소 |
 | | Skip / Skip all | 1B | KO 건너뛰기 / 모두 건너뛰기 |
 | Flashcards | Create cards / Creating… | 8R | KO 카드 만들기 / 카드 만드는 중… |

@@ -4,9 +4,6 @@ import com.dero.juststudykorean.ui.navigation.LocalPeeking
 import com.dero.juststudykorean.ui.components.Lucide
 import com.dero.juststudykorean.ui.components.IconAction
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.SnackbarResult
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.dero.juststudykorean.data.ai.MessyNotesState
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -74,19 +71,11 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
     val docs by vm.documents.collectAsStateWithLifecycle()
     val uploading by vm.uploading.collectAsStateWithLifecycle()
     val open by vm.open.collectAsStateWithLifecycle()
-    val messy by vm.messy.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(vm) { vm.readMessyNotes(); onPauseOrDispose {} }
     val extracted by vm.extracted.collectAsStateWithLifecycle()
     val duplicates by vm.duplicates.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val peeking = LocalPeeking.current
     LaunchedEffect(peeking) { if (!peeking) vm.messages.collect { snackbar.showSnackbar(it) } }
-    LaunchedEffect(peeking) {
-        if (peeking) return@LaunchedEffect // its messages wait until you are here
-        vm.addedWords.collect { n ->
-            if (snackbar.showSnackbar("Added $n ${if (n == 1) "word" else "words"}.", actionLabel = "Undo") == SnackbarResult.ActionPerformed) vm.undoPairs()
-        }
-    }
 
     val context = LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.upload(it) }
@@ -111,7 +100,7 @@ fun LibraryScreen(onMore: () -> Unit, onAllVocabulary: () -> Unit, onTemplate: (
         },
         onReprocess = vm::reprocess, onDetails = vm::toggle, onDelete = vm::delete,
         onSave = { d -> saving = d.document.storedName; save.launch(d.document.originalName) },
-        onRetry = vm::retry, onSkip = vm::skipDuplicate, onSkipAll = vm::skipAllDuplicates, messy = messy, onAddPairs = vm::addPairs,
+        onRetry = vm::retry, onSkip = vm::skipDuplicate, onSkipAll = vm::skipAllDuplicates,
     )
 }
 
@@ -138,8 +127,6 @@ fun LibraryContent(
     onSkipAll: () -> Unit,
     deleteAtStart: LibraryDocument? = null,
     removingAtStart: Boolean = false,
-    messy: Map<Long, MessyNotesState> = emptyMap(), // use 6 (phase 6)
-    onAddPairs: (Long, List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = { _, _ -> },
     onTemplate: () -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
@@ -180,8 +167,7 @@ fun LibraryContent(
                         DocumentCard(
                             d, open == d.document.id, extracted[d.document.id], zone,
                             onReprocess = { onReprocess(d.document.id) }, onDetails = { onDetails(d.document.id) },
-                            onDelete = { deleting = d }, onSave = { onSave(d) }, messy = messy[d.document.id],
-                            onAddPairs = { onAddPairs(d.document.id, it) }, removing = removing,
+                            onDelete = { deleting = d }, onSave = { onSave(d) }, removing = removing,
                         )
                     }
                 }

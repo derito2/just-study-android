@@ -2,9 +2,6 @@ package com.dero.juststudykorean.ui.library
 
 import com.dero.juststudykorean.data.meaning.MeaningIndex
 import kotlinx.coroutines.flow.transformLatest
-import com.dero.juststudykorean.korean.VocabPair
-import com.dero.juststudykorean.data.ai.MessyNotesState
-import com.dero.juststudykorean.data.ai.MessyNotes
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -66,39 +63,8 @@ class LibraryViewModel @Inject constructor(
     private val repo: DocumentRepository,
     private val queue: ProcessingQueue,
     private val files: DocumentFiles,
-    private val messyNotes: MessyNotes? = null,
     private val prefs: com.dero.juststudykorean.data.prefs.UserPrefs? = null,
 ) : ViewModel() {
-    /** Use 6: the model's pairs of each document's messy notes, and whether they wait for the app (design/library.md E). */
-    val messy: StateFlow<Map<Long, MessyNotesState>> = messyNotes?.state ?: MutableStateFlow(emptyMap())
-
-    /** On every return to the Library (the app in front): goes on with the messy notes not read yet. */
-    /** The last pairs added (for Undo): document and pairs. */
-    private var lastAdded: Pair<Long, List<VocabPair>>? = null
-    private val added = Channel<Int>(Channel.BUFFERED)
-    /** "Added {n} words." with Undo (design/library.md E). */
-    val addedWords = added.receiveAsFlow()
-
-    /** Add / Add all: the model's pairs become normal words of the document. */
-    fun addPairs(documentId: Long, pairs: List<VocabPair>) {
-        val m = messyNotes ?: return
-        viewModelScope.launch {
-            val done = runCatchingCancellable { m.accept(documentId, pairs) }.getOrDefault(emptyList())
-            if (done.isEmpty()) return@launch
-            lastAdded = documentId to done
-            reload(documentId) // read again with the new words
-            added.send(done.size)
-        }
-    }
-
-    fun undoPairs() {
-        val (id, pairs) = lastAdded ?: return
-        lastAdded = null
-        messyNotes?.let { m -> viewModelScope.launch { runCatchingCancellable { m.undo(id, pairs) }; reload(id) } }
-    }
-
-    fun readMessyNotes() { messyNotes?.let { m -> viewModelScope.launch { runCatchingCancellable { m.readReady() } } } }
-
     private val retry = MutableStateFlow(0)
     /** Documents uploaded or reprocessed here: when one is ready, its repeats are shown (DuplicateDialog). */
     private val watching = MutableStateFlow(emptySet<Long>())

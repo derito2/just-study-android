@@ -61,17 +61,9 @@ Un diálogo por cada repetido, *Already in the app* · 이미 있어요, con *(n
 
 Debajo, tres recuadros: *Now in the app* (`canvas`), *In the new PDF* (`tint`) y *Combined* (borde de 2 dp `line`). Botones: **Skip all** · 모두 건너뛰기 (Gray) y **Skip** · 건너뛰기 (`Action`).
 
-## E · Notas desordenadas (fase 6)
+## E · Notas desordenadas: quitado (D0237-1)
 
-Si las reglas no entienden un fragmento (`needs_llm_pairs`), el modelo propone pares *coreano = inglés*, validados como en la web. Solo corre con la app abierta: si sales, se pausa y la Card dice *"Waiting for you to open the app to read messy notes."* (12 sp, `muted`). Los pares que crea el modelo llevan AiMark en *Words detected*.
-
-**Aceptar pares (fase 7):** en *Words detected*, los pares del modelo van agrupados al principio, bajo *Found by AI in messy notes* (`section-title` de 14 sp, con AiMark).
-- Cada fila lleva a la derecha **Add** (Gray, Small).
-- Arriba del grupo, **Add all** (`Action`, Small).
-- **Al añadir:** el par pasa a ser una palabra normal del documento, igual que las de reglas, y la fila pierde AiMark y el botón. Solo se puede añadir si el coreano **y** el inglés aparecen literales en ese fragmento de tus notas: entonces son tuyos y el modelo solo los encontró.
-- Un par que no cumple eso no se muestra.
-- **Sin aceptar:** no están en Quiz, Flashcards ni Teacher.
-- Snackbar *Added {n} words.* con **Undo**.
+GNano ya no busca palabras en los PDF: no hay *Found by GNano in messy notes*, 추가, 모두 추가 ni el aviso de la Card. *Words detected ({n})* cuenta solo lo que usan Quiz y Flashcards. Las palabras que ya se habían añadido siguen siendo palabras normales del documento.
 
 ## Estados de la pantalla
 

@@ -4,6 +4,11 @@ Una entrada por decisión, la más reciente arriba: fecha, decisión, por qué y
 
 > **Versión:** D022-1 a D022-23 son de la **0.21.3** (no hay 0.22). Conservan su número; las decisiones nuevas de esta versión van como D0213.
 
+## 2027-01-01 — GNano deja de buscar palabras en los PDF (D0237-1…2)
+
+- **D0237-1 · Fuera «Found by GNano in messy notes»** (uso 6 de la fase 6), con 추가, 모두 추가, el aviso de la Card y las llamadas a Gemini Nano. Con D0236 las reglas leen todo lo que pide la plantilla, y lo que GNano proponía era sobre todo partículas ya leídas. GNano sigue en Quiz, Teacher, Reader, Music y Notes.
+- **D0237-2 · Las palabras ya añadidas se quedan.** Son líneas «coreano = inglés» al final de su página en el texto extraído, y también sobreviven a un reproceso. Si la página acaba en un grupo de partículas, el lector las separa: son palabras aparte, no el final de la última traducción. Si repiten una partícula que el documento ya tiene (`는` con `은/는`, `로` con `(으)로`), no salen otra vez. La línea no se borra. **Límite:** si la página acaba en un punto de gramática, la línea no se distingue de un ejemplo suyo (`frase = traducción`) y se sigue leyendo como tal.
+
 ## 2027-01-01 — El lector de PDF entiende toda la plantilla (D0236-1…9)
 
 - **D0236-1 · Partículas por líneas.** La fila se reconoce por lo que es cada línea (partícula / función en inglés / «ejemplo — traducción»), no por la forma de la partícula: valen largas, con paréntesis o espacio (`에다(가)`, `을/를 통해(서)`), la función puede llevar dos puntos o nombrar coreano y el ejemplo puede empezar con un número. Una celda puede ocupar varias líneas. Lo de antes queda como segunda lectura, si encuentra más filas.

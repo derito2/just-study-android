@@ -10,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import com.dero.juststudykorean.ui.components.PillTone
 import com.dero.juststudykorean.ui.components.Pill
-import com.dero.juststudykorean.data.ai.MessyNotesState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -83,9 +82,7 @@ internal fun DocumentCard(
     onDelete: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
-    messy: MessyNotesState? = null,
     removing: Boolean = false,
-    onAddPairs: (List<com.dero.juststudykorean.korean.VocabPair>) -> Unit = {},
 ) {
     val c = JustStudyTheme.colors
     val doc = item.document
@@ -125,8 +122,6 @@ internal fun DocumentCard(
                     listOf(plural(doc.pageCount.toInt(), "page"), plural(doc.tableCount.toInt(), "table"), plural(doc.charCount.toInt(), "character")).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = c.muted,
                 )
-                // design/library.md E: the messy notes wait for the app.
-                if (messy?.waiting == true) Text("Waiting for you to open the app to read messy notes.", style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = c.muted)
             }
             DocState.Failed, DocState.NotSupported -> Unit
         }
@@ -151,7 +146,7 @@ internal fun DocumentCard(
                 LucideIcon(Lucide.Download, contentDescription = "Save PDF", size = 20.dp, tint = c.control, animateKey = taps)
             }
         }
-        if (open) ExtractedView(extracted, aiPairs = messy?.pairs.orEmpty(), onAdd = onAddPairs)
+        if (open) ExtractedView(extracted)
     }
 }
 
